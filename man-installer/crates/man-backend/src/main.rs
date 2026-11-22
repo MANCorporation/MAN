@@ -3,6 +3,8 @@
 //!   man-installer-backend request          JSON Request on stdin, JSON-line Events on stdout (via pkexec)
 //!   man-installer-backend snapshot-auto K  K = daily | pre-update (systemd timer, apt hook)
 //!   man-installer-backend boot-cleanup     after a rollback (systemd, at boot)
+mod chronos;
+mod diskops;
 mod esp;
 mod install;
 mod locale;
@@ -60,6 +62,24 @@ fn handle(req: Request) -> anyhow::Result<String> {
             Ok(String::new())
         }
         Request::RecoveryReinstall { user, password, version } => recovery::reinstall(&user, &password, &version),
+        Request::ChronosProbe => {
+            emit(&Event::Chronos { probe: chronos::probe()? });
+            Ok(String::new())
+        }
+        Request::ChronosSetup { target, password, frequency } => chronos::setup(&target, password.as_deref(), frequency),
+        Request::ChronosSetFrequency { frequency } => chronos::set_frequency(frequency),
+        Request::ChronosStop => chronos::stop(),
+        Request::ChronosList { device, password } => {
+            emit(&Event::ChronosBackups { backups: chronos::list(&device, password.as_deref())? });
+            Ok(String::new())
+        }
+        Request::ChronosBrowse => chronos::browse(),
+        Request::ChronosRestore { device, password, machine_id, id, admin } => chronos::restore(&device, password.as_deref(), &machine_id, &id, admin),
+        Request::DiskErase { disk, token, format, name } => diskops::erase(&disk, &token, &format, &name),
+        Request::PartitionCreate { disk, token, start, size, format, name } => diskops::create(&disk, &token, start, size, &format, &name),
+        Request::PartitionFormat { device, format, name } => diskops::format(&device, &format, &name),
+        Request::PartitionDelete { device } => diskops::delete(&device),
+        Request::DiskCheck { device } => diskops::check(&device),
     }
 }
 
@@ -80,6 +100,9 @@ fn request() -> i32 {
         Request::Install { .. } => "install",
         Request::UpdateStage { .. } => "update",
         Request::RecoveryReinstall { .. } => "reinstall",
+        Request::ChronosSetup { .. } => "chronos setup",
+        Request::ChronosRestore { .. } => "chronos restore",
+        Request::DiskErase { .. } | Request::PartitionCreate { .. } | Request::PartitionFormat { .. } | Request::PartitionDelete { .. } => "disks",
         Request::Probe => "probe",
         _ => "request",
     };
@@ -137,6 +160,9 @@ fn main() {
             }
         },
         ["update-finish"] => report(update::finish()),
+        // man-chronos-backup.service (Back Up Now) and man-chronos-auto.service (timer, disk plugged in).
+        ["chronos-backup"] => report(chronos::backup(true)),
+        ["chronos-auto"] => report(chronos::backup(false)),
         ["encrypt-online"] => report(oobe::encrypt_online()),
         ["boot-cleanup"] => match snapshots::boot_cleanup() {
             Ok(()) => 0,
@@ -146,7 +172,7 @@ fn main() {
             }
         },
         _ => {
-            eprintln!("usage: man-installer-backend request | snapshot-auto daily|pre-update | boot-cleanup | esp-export | esp-requests | oobe-cleanup | encrypt-online | update-finish");
+            eprintln!("usage: man-installer-backend request | snapshot-auto daily|pre-update | boot-cleanup | esp-export | esp-requests | oobe-cleanup | encrypt-online | update-finish | chronos-backup | chronos-auto");
             2
         }
     };

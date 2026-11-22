@@ -4,7 +4,9 @@
 
 use serde::{Deserialize, Serialize};
 
+mod chronos;
 mod languages;
+pub use chronos::*;
 pub use languages::*;
 
 /// Privileged helper, started through pkexec (see the polkit policy).
@@ -536,6 +538,29 @@ pub enum Request {
     RecoveryFindRelease,
     /// MAN Recovery: download that MAN and install it again, keeping files and accounts.
     RecoveryReinstall { user: String, password: String, version: String },
+    /// Chronos: disks that can hold backups.
+    ChronosProbe,
+    /// Chronos: make a Chronos disk (or adopt one) and start using it.
+    ChronosSetup { target: ChronosTarget, password: Option<String>, frequency: Frequency },
+    ChronosSetFrequency { frequency: Frequency },
+    /// Chronos: stop backing up (the disk and its backups stay as they are).
+    ChronosStop,
+    /// Chronos: the backups on a Chronos disk (password when it has one).
+    ChronosList { device: String, password: Option<String> },
+    /// Chronos: show the backup disk read-only, for Files.
+    ChronosBrowse,
+    /// MAN Setup (as the setup account) or MAN Recovery (with an administrator's
+    /// password): make this computer what the backup was. Takes effect at the restart.
+    ChronosRestore { device: String, password: Option<String>, machine_id: String, id: String, admin: Option<(String, String)> },
+    /// MAN Disks: erase a whole disk with one partition.
+    DiskErase { disk: String, token: String, format: String, name: String },
+    /// MAN Disks: a new partition in free space.
+    PartitionCreate { disk: String, token: String, start: u64, size: u64, format: String, name: String },
+    /// MAN Disks: erase one partition with a new filesystem.
+    PartitionFormat { device: String, format: String, name: String },
+    PartitionDelete { device: String },
+    /// MAN Disks: check (and repair) a filesystem.
+    DiskCheck { device: String },
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -550,6 +575,8 @@ pub enum Event {
     Update { info: UpdateInfo },
     Recovery { info: RecoveryInfo },
     Release { release: RecoveryRelease },
+    Chronos { probe: ChronosProbe },
+    ChronosBackups { backups: Vec<ChronosBackup> },
     Done { message: String },
     Error { message: String, detail: String },
 }

@@ -253,3 +253,50 @@ right, like macOS. The Windows Program window is its own layout; `data/gtk/man-a
 Limits: scanners only know known malware, so a clean result is not proof of safety; the check runs only
 when a file is opened this way (not for `wine` in a terminal or programs a program starts); and Wine is
 not a sandbox: a program can reach everything the user can.
+
+## Chronos and MAN Disks (3.19.0)
+
+**Chronos** (`man-chronos`, com.man.Chronos) backs up the whole computer to a
+*MAN Chronos Disk*: one GPT partition of type `4d414e43-4852-4f4e-8f53-424b55503031`
+named "MAN Chronos Disk", Btrfs labelled the same (inside LUKS2 `MAN_CHRONOS`
+when it has a password). Layout and types: `man-common/src/chronos.rs`; backend:
+`man-backend/src/chronos.rs`.
+
+- Disk: a whole external disk, a new partition in free space, or space taken
+  from the end of MAN's own partition (Btrfs shrinks online, then the
+  partition with sgdisk + `partx -u`; never on Apple Silicon), or an existing
+  Chronos disk. A password is optional; a second LUKS key in
+  `/etc/man/chronos-keys/` (root only) lets automatic backups run.
+- Backup: read-only snapshots of `@system` and `@home` → `btrfs send | receive`
+  into `Backups/<machine-id>/<id>/{system,home}` (+ `boot/` kernels when /boot
+  is a partition). The last pair stays in `@chronos/<id>` on MAN's disk as the
+  base of the next, incremental, backup. Kept like Time Machine: all of the
+  last day, one per day for 30 days, one per week before; the oldest go when
+  less than 10 % is free.
+- Runs in `man-chronos-backup.service` (Back Up Now; polkit lets local users
+  start it) and `man-chronos-auto.service` (hourly timer `man-chronos.timer`,
+  and a udev rule when the disk is plugged in) — it backs up only when due
+  (Every Hour / Day / Week / Only When I Ask). Status: `/var/lib/man/chronos/status.json`.
+- Everything on the disk belongs to root: Files can show it (Browse Backups
+  mounts it read-only at `/run/man-chronos/browse`), only Chronos writes.
+  udev gives it the name "MAN Chronos Disk", the Chronos drive icon and no automount.
+- Restore (MAN Recovery → Restore Chronos Backup, MAN Setup → Restore From a
+  Chronos Backup, or the backend on a running system): receive into
+  `@system.chronos-*`/`@home.chronos-*`, keep this disk's fstab/crypttab/Recovery
+  mark, copy kernels, rebuild initramfs and grub.cfg, swap; the replaced
+  subvolumes go at the next healthy start (boot cleanup). Needs free space of
+  about 60 % of the backup's file size.
+
+**MAN Disks** (`man-disks`, com.man.Disks) replaces GNOME Disks in the app grid
+(GNOME Disks stays installed, hidden by `/usr/local/share/applications`): drives
+and partitions in a sidebar, a picture of the selection (capacity, coloured
+space bar, info grid), First Aid, Partition, Erase (exFAT, Ext4, NTFS, FAT32,
+Btrfs or MAN Chronos Disk), Mount/Unmount/Unlock/Eject (udisks), Info.
+Changes go through the backend (`diskops.rs`); MAN's own partitions, mounted
+system partitions and an Apple Silicon Mac's internal disk are refused.
+
+Tested in a VM (2026-11-22): setup on a USB disk and from MAN's own disk with
+a password, full + incremental backup, list, browse as the user, restore on a
+running system and restart, Recovery up to the restore, all Disks operations.
+Not tested yet: a full restore inside Recovery and in MAN Setup (the test
+filled the host disk), real hardware, translations (new texts are English only).

@@ -1,0 +1,10 @@
+// Chronos: anyone using the computer may start a backup ("Back Up Now")
+// without a password. Changing settings still needs an administrator.
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.systemd1.manage-units" &&
+        action.lookup("unit") == "man-chronos-backup.service" &&
+        action.lookup("verb") == "start" &&
+        subject.local && subject.active)
+        return polkit.Result.YES;
+    return polkit.Result.NOT_HANDLED;
+});

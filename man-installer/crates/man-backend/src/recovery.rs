@@ -229,7 +229,7 @@ pub fn active() -> bool {
 }
 
 /// The Btrfs device Recovery started from (root=UUID=… on the command line).
-fn device() -> Result<String> {
+pub(crate) fn device() -> Result<String> {
     let cmdline = read_to_string("/proc/cmdline").unwrap_or_default();
     let uuid = cmdline.split_whitespace().find_map(|a| a.strip_prefix("root=UUID=")).ok_or_else(|| anyhow!("MAN Recovery was not started from the boot menu."))?;
     query("blkid", &["-U", uuid]).ok_or_else(|| anyhow!("The disk of this MAN was not found."))
@@ -286,7 +286,7 @@ pub fn info() -> Result<RecoveryInfo> {
 }
 
 /// Check `password` against the installed system's own account database.
-fn check_password(sys: &Path, user: &str, password: &str) -> Result<()> {
+pub(crate) fn check_password(sys: &Path, user: &str, password: &str) -> Result<()> {
     let wrong = || anyhow!("The password is not correct.");
     if !admins(sys).iter().any(|a| a.name == user) {
         return Err(wrong());

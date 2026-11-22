@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="drive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f5f4"/>
+      <stop offset="1" stop-color="#c0bfbc"/>
+    </linearGradient>
+    <linearGradient id="dial" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dc8add"/>
+      <stop offset="1" stop-color="#9141ac"/>
+    </linearGradient>
+  </defs>
+  <!-- an Adwaita-style hard disk -->
+  <rect x="10" y="30" width="108" height="78" rx="12" fill="#77767b"/>
+  <rect x="10" y="26" width="108" height="78" rx="12" fill="url(#drive)"/>
+  <rect x="10" y="80" width="108" height="24" rx="0" fill="#000000" opacity="0.06"/>
+  <rect x="22" y="89" width="50" height="5" rx="2.5" fill="#9a9996"/>
+  <circle cx="104" cy="91.5" r="4" fill="#2ec27e"/>
+  <!-- the Chronos clock on it -->
+  <circle cx="64" cy="55" r="23" fill="#613583"/>
+  <circle cx="64" cy="53" r="23" fill="url(#dial)"/>
+  <circle cx="64" cy="53" r="15" fill="#ffffff"/>
+  <path d="M64 53 V44 M64 53 L70 57" fill="none" stroke="#613583" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M82 46 A19 19 0 1 0 83 58" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <path d="M79 40 L84 47 L87 39 Z" fill="#ffffff"/>
+</svg>

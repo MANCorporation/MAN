@@ -296,7 +296,7 @@ pub fn migrate_from(old: &Path, new: &Path) -> Result<()> {
 
 // ─────────────────────────── Boot preparation ───────────────────────────
 
-fn separate_boot() -> bool {
+pub(crate) fn separate_boot() -> bool {
     query("findmnt", &["-n", "-o", "FSTYPE", "--mountpoint", "/boot"]).is_some()
 }
 

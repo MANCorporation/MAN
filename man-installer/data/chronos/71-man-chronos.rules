@@ -1,0 +1,16 @@
+# MAN Chronos Disks: their own name and icon in Files and Disks, never
+# mounted by themselves, and a backup check when one is plugged in.
+SUBSYSTEM!="block", GOTO="man_chronos_end"
+ENV{ID_PART_ENTRY_TYPE}=="4d414e43-4852-4f4e-8f53-424b55503031", GOTO="man_chronos"
+ENV{ID_FS_LABEL_ENC}=="MAN\x20Chronos\x20Disk", GOTO="man_chronos_fs"
+GOTO="man_chronos_end"
+
+LABEL="man_chronos"
+ACTION=="add", TAG+="systemd", ENV{SYSTEMD_WANTS}+="man-chronos-auto.service"
+LABEL="man_chronos_fs"
+ENV{UDISKS_NAME}="MAN Chronos Disk"
+ENV{UDISKS_ICON_NAME}="com.man.ChronosDrive"
+ENV{UDISKS_SYMBOLIC_ICON_NAME}="com.man.ChronosDrive-symbolic"
+ENV{UDISKS_AUTO}="0"
+
+LABEL="man_chronos_end"

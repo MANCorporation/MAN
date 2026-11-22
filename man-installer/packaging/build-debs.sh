@@ -42,6 +42,18 @@ copyright() { # copyright PKGROOT
 r=$stage/man-system-tools
 put "$bin/man-installer-backend" "$r/usr/libexec/man-installer/man-installer-backend" 0755
 put "$bin/man-snapshots" "$r/usr/bin/man-snapshots" 0755
+# Chronos (backups) and MAN Disks; GNOME Disks stays for other apps but leaves the app grid.
+put "$bin/man-chronos" "$r/usr/bin/man-chronos" 0755
+put "$bin/man-disks" "$r/usr/bin/man-disks" 0755
+put "$data/applications/com.man.Chronos.desktop" "$r/usr/share/applications/com.man.Chronos.desktop" 0644
+put "$data/applications/com.man.Disks.desktop" "$r/usr/share/applications/com.man.Disks.desktop" 0644
+put "$data/chronos/org.gnome.DiskUtility.desktop" "$r/usr/local/share/applications/org.gnome.DiskUtility.desktop" 0644
+for i in com.man.Chronos com.man.ChronosDrive; do
+    put "$data/icons/$i.svg" "$r/usr/share/icons/hicolor/scalable/apps/$i.svg" 0644
+    put "$data/icons/$i-symbolic.svg" "$r/usr/share/icons/hicolor/symbolic/apps/$i-symbolic.svg" 0644
+done
+put "$data/chronos/71-man-chronos.rules" "$r/usr/lib/udev/rules.d/71-man-chronos.rules" 0644
+put "$data/chronos/49-man-chronos.rules" "$r/usr/share/polkit-1/rules.d/49-man-chronos.rules" 0644
 put "$data/applications/com.man.Snapshots.desktop" "$r/usr/share/applications/com.man.Snapshots.desktop" 0644
 put "$bin/man-oobe" "$r/usr/bin/man-oobe" 0755
 put "$bin/man-update" "$r/usr/bin/man-update" 0755
@@ -111,7 +123,7 @@ put "$data/grub/bootmenu-lib.sh" "$r/usr/lib/man/grub/bootmenu-lib.sh" 0644
 put "$data/initramfs/man-recovery.hook" "$r/usr/share/initramfs-tools/hooks/man-recovery" 0755
 put "$data/initramfs/man-recovery.bottom" "$r/usr/share/initramfs-tools/scripts/local-bottom/man-recovery" 0755
 put "$data/initramfs/man-recovery.post-update" "$r/etc/initramfs/post-update.d/man-recovery" 0755
-for u in man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-snapshot-daily.service man-snapshot-daily.timer man-boot-cleanup.service man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service; do
+for u in man-chronos-backup.service man-chronos-auto.service man-chronos.timer man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-snapshot-daily.service man-snapshot-daily.timer man-boot-cleanup.service man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service; do
     put "$data/systemd/$u" "$r/usr/lib/systemd/system/$u" 0644
 done
 put "$data/apt/80man-snapshot" "$r/etc/apt/apt.conf.d/80man-snapshot" 0644
@@ -143,14 +155,14 @@ Architecture: $arch
 Maintainer: MAN Developers <dev@man.local>
 Section: admin
 Priority: optional
-Depends: libc6 (>= 2.34), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), btrfs-progs, rsync, gdisk, parted, dosfstools, e2fsprogs, cryptsetup, cryptsetup-initramfs, initramfs-tools, busybox, $grub_efi, grub2-common, man-grub, pkexec, polkitd, util-linux, mutter, network-manager, dbus-daemon, dconf-cli, zstd, tar, efibootmgr, locales, iso-codes, tzdata, curl, apt, flatpak, libfuse2t64, rclone, fuse3, wine, clamav, clamav-freshclam, zenity
+Depends: libc6 (>= 2.34), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), btrfs-progs, rsync, gdisk, parted, dosfstools, e2fsprogs, cryptsetup, cryptsetup-initramfs, initramfs-tools, busybox, $grub_efi, grub2-common, man-grub, pkexec, polkitd, util-linux, mutter, network-manager, dbus-daemon, dconf-cli, zstd, tar, efibootmgr, locales, iso-codes, tzdata, curl, apt, flatpak, libfuse2t64, rclone, fuse3, wine, clamav, clamav-freshclam, zenity, exfatprogs, ntfs-3g, udisks2
 Description: MAN system backend, MAN Setup and snapshot manager
  Privileged backend used by the MAN installer, the Snapshots app for
  creating and restoring Btrfs system snapshots, MAN Setup (first-start
  setup with optional disk encryption), daily and pre-update
  automatic snapshots, boot-menu snapshot restore, MAN Update, App
- Installer (.deb, Flatpak and AppImage files) and the malware check and
- warnings for Windows programs.
+ Installer (.deb, Flatpak and AppImage files), the malware check and
+ warnings for Windows programs, Chronos backups and MAN Disks.
 EOF
 printf '%s\n' /etc/grub.d/06_man_bootmenu /etc/grub.d/41_man_update /etc/grub.d/42_man_snapshots /etc/grub.d/43_man_windows /etc/grub.d/49_man_bootmenu /etc/apt/apt.conf.d/80man-snapshot /etc/man/snapshots.conf /etc/xdg/gnome-mimeapps.list /etc/apt/sources.list.d/man-debian.sources /etc/apt/preferences.d/man-debian > "$r/DEBIAN/conffiles"
 cat > "$r/DEBIAN/postinst" <<'EOF'
@@ -168,6 +180,11 @@ if [ "$1" = configure ]; then
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload || true
         systemctl start man-snapshot-daily.timer man-boot-cleanup.timer || true
+        udevadm control --reload >/dev/null 2>&1 || true
+        # Chronos was set up before this update: keep its timer running.
+        if [ -f /etc/man/chronos.json ] && grep -q '"uuid"' /etc/man/chronos.json; then
+            systemctl enable --now man-chronos.timer >/dev/null 2>&1 || true
+        fi
     fi
     # The image was built with a local package folder as apt source; it does
     # not exist on MAN systems (Debian comes from man-debian.sources).
@@ -206,7 +223,7 @@ cat > "$r/DEBIAN/prerm" <<'EOF'
 #!/bin/sh
 set -e
 if [ "$1" = remove ]; then
-    systemctl disable --now man-snapshot-daily.timer man-boot-cleanup.timer >/dev/null 2>&1 || true
+    systemctl disable --now man-snapshot-daily.timer man-boot-cleanup.timer man-chronos.timer >/dev/null 2>&1 || true
     systemctl --global disable man-update-check.timer man-download-scan.service >/dev/null 2>&1 || true
     for h in kms live; do
         dpkg-divert --package man-system-tools --rename --quiet --remove /usr/share/initramfs-tools/hooks/$h || true

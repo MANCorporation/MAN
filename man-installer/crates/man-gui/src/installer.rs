@@ -660,7 +660,7 @@ fn destination_page(ctx: &C) -> adw::NavigationPage {
     man_group.add(&root_row);
     man_group.add(&boot_row);
     prefs.add(&man_group);
-    disks_btn.connect_clicked(|_| spawn_detached(&["gnome-disks"]));
+    disks_btn.connect_clicked(|_| spawn_detached(&["man-disks"]));
     {
         let ctx = ctx.clone();
         refresh_btn.connect_clicked(move |_| {

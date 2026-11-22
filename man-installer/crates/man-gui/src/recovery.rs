@@ -38,7 +38,7 @@ struct Ctx {
     /// The administrator who unlocked Recovery, and the password: each
     /// change is checked again by the system helper.
     who: RefCell<(String, String)>,
-    busy: Cell<bool>,
+    busy: Rc<Cell<bool>>,
 }
 type C = Rc<Ctx>;
 
@@ -201,13 +201,20 @@ fn options_page(ctx: &C) -> adw::NavigationPage {
     list.add_css_class("boxed-list");
     let restore = option_row("document-revert-symbolic", tr("Restore a Snapshot"), tr("Your system broke? Go back to a moment when everything worked. Your files stay."));
     let reinstall = option_row("folder-download-symbolic", tr("Reinstall MAN"), tr("Download the newest MAN and install it again. Your files, accounts and settings stay."));
+    let chronos = option_row("com.man.Chronos-symbolic", tr("Restore Chronos Backup"), tr("Bring the whole computer back from a backup disk: apps, settings, accounts and files."));
     let terminal = option_row("utilities-terminal-symbolic", tr("Terminal"), tr("For experts: type commands with full control of the computer."));
     restore.set_sensitive(!info.snapshots.is_empty() && !ctx.who.borrow().0.is_empty());
     if info.snapshots.is_empty() {
         restore.set_subtitle(tr("There are no snapshots on this computer."));
     }
     terminal.set_sensitive(!ctx.who.borrow().0.is_empty());
+    chronos.set_sensitive(!ctx.who.borrow().0.is_empty());
+    {
+        let ctx = ctx.clone();
+        chronos.connect_activated(move |_| restore_chronos(&ctx));
+    }
     list.append(&restore);
+    list.append(&chronos);
     list.append(&reinstall);
     list.append(&terminal);
     content.append(&list);
@@ -231,6 +238,28 @@ fn options_page(ctx: &C) -> adw::NavigationPage {
     }
     terminal.connect_activated(|_| spawn(&["kgx", "--", "sudo", "-i"]));
     card_page("options", tr("MAN Recovery"), &content, None)
+}
+
+// ─────────────────────────── Chronos ───────────────────────────
+
+fn restore_chronos(ctx: &C) {
+    let toasts = ctx.toasts.clone();
+    let host: crate::chronosui::H = Rc::new(crate::chronosui::Host {
+        nav: ctx.nav.clone(),
+        window: ctx.window.clone().upcast(),
+        toast: Rc::new(move |m: &str| toasts.add_toast(adw::Toast::new(m))),
+        page: Rc::new(|tag: &str, title: &str, content: &gtk::Widget, bottom: Option<&gtk::Widget>| card_page(tag, title, content, bottom)),
+        busy: ctx.busy.clone(),
+    });
+    let admin = Some(ctx.who.borrow().clone());
+    let on_done: Rc<dyn Fn(Result<String, backend::Failure>)> = {
+        let ctx = ctx.clone();
+        Rc::new(move |r: Result<String, backend::Failure>| {
+            let r = r.map_err(|f| (f.message, f.detail));
+            ctx.nav.push(&result_page(&ctx, r, tr("Your computer was restored from the backup. Restart to use it.")));
+        })
+    };
+    crate::chronosui::restore_start(&host, admin, on_done);
 }
 
 // ─────────────────────────── Restore ───────────────────────────
@@ -581,7 +610,7 @@ pub fn run(app: &adw::Application) {
     root.add_overlay(&column);
     window.set_content(Some(&root));
 
-    let ctx: C = Rc::new(Ctx { window: window.clone(), nav: nav.clone(), toasts, info: RefCell::default(), who: RefCell::default(), busy: Cell::new(false) });
+    let ctx: C = Rc::new(Ctx { window: window.clone(), nav: nav.clone(), toasts, info: RefCell::default(), who: RefCell::default(), busy: Rc::new(Cell::new(false)) });
     {
         let ctx = ctx.clone();
         restart_b.connect_clicked(move |_| {

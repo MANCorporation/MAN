@@ -1,0 +1,10 @@
+[Unit]
+Description=Chronos backup (Back Up Now)
+ConditionPathExists=/etc/man/chronos.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/man-installer/man-installer-backend chronos-backup
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

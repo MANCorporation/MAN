@@ -1,0 +1,13 @@
+[Unit]
+Description=Chronos automatic backups
+
+[Timer]
+# Checked every hour (and soon after the start); the service decides
+# whether a backup is due for the chosen frequency.
+OnBootSec=10min
+OnUnitActiveSec=1h
+RandomizedDelaySec=5min
+Unit=man-chronos-auto.service
+
+[Install]
+WantedBy=timers.target

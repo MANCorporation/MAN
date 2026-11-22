@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="drive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6f5f4"/>
+      <stop offset="1" stop-color="#c0bfbc"/>
+    </linearGradient>
+    <linearGradient id="dial" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dc8add"/>
+      <stop offset="1" stop-color="#9141ac"/>
+    </linearGradient>
+  </defs>
+  <!-- the backup drive -->
+  <rect x="12" y="80" width="104" height="36" rx="10" fill="#77767b"/>
+  <rect x="12" y="76" width="104" height="36" rx="10" fill="url(#drive)"/>
+  <rect x="24" y="96" width="44" height="4" rx="2" fill="#9a9996"/>
+  <circle cx="102" cy="98" r="4" fill="#2ec27e"/>
+  <!-- the clock -->
+  <circle cx="64" cy="54" r="42" fill="#613583"/>
+  <circle cx="64" cy="50" r="42" fill="url(#dial)"/>
+  <circle cx="64" cy="50" r="27" fill="#ffffff"/>
+  <g fill="#613583">
+    <rect x="62" y="26" width="4" height="7" rx="2"/>
+    <rect x="62" y="67" width="4" height="7" rx="2"/>
+    <rect x="40" y="48" width="7" height="4" rx="2"/>
+    <rect x="81" y="48" width="7" height="4" rx="2"/>
+  </g>
+  <path d="M64 50 V36 M64 50 L75 57" fill="none" stroke="#613583" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="50" r="4" fill="#613583"/>
+  <!-- going back in time: an arrow around the dial -->
+  <path d="M96 38 A35 35 0 1 0 98 58" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.95"/>
+  <path d="M90 30 L99 40 L104 27 Z" fill="#ffffff" opacity="0.95"/>
+</svg>

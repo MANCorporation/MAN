@@ -169,6 +169,12 @@ impl Mounts {
         Ok(format!("/dev/mapper/{name}"))
     }
 
+    /// Leave everything mounted and unlocked after this process ends.
+    pub fn forget(&mut self) {
+        self.points.clear();
+        self.mappers.clear();
+    }
+
     pub fn release(&mut self) {
         let _ = Command::new("sync").status();
         while let Some(p) = self.points.pop() {

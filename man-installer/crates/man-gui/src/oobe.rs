@@ -11,7 +11,7 @@ use man_common::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-const STEPS: [&str; 9] = ["language", "country", "licenses", "network", "account", "customize", "privacy", "encryption", "preparing"];
+const STEPS: [&str; 11] = ["language", "country", "how", "licenses", "network", "account", "customize", "privacy", "backup", "encryption", "preparing"];
 const MAN_WALLPAPER: &str = "/usr/share/backgrounds/man/wallpaper.jpg";
 /// Wallpaper thumbnails made at package installation (`man-oobe --generate-thumbnails`).
 const SYSTEM_THUMBS: &str = "/var/cache/man-oobe/thumbnails";
@@ -57,6 +57,9 @@ flowboxchild.wallpaper-child:selected { box-shadow: inset 0 0 0 3px var(--accent
 .license-text { font-size: 0.95em; }
 .prepare-spinner { -gtk-icon-size: 64px; }
 .done-icon { -gtk-icon-size: 96px; color: var(--success-color); }
+.oobe-ok { color: var(--success-color); font-weight: 700; }
+.oobe-option { padding: 10px 6px; }
+.oobe-option image.oobe-option-icon { -gtk-icon-size: 32px; color: var(--accent-color); }
 "#;
 
 #[derive(Clone)]
@@ -96,6 +99,8 @@ struct State {
     passphrase: String,
     passphrase2: String,
     finished: bool,
+    /// Chronos was set up on the Backups page.
+    chronos_ready: bool,
 }
 
 struct Ctx {
@@ -405,7 +410,8 @@ impl Ctx {
 
     fn update_dots(&self) {
         let tag = self.nav.visible_page().and_then(|p| p.tag()).map(|t| t.to_string()).unwrap_or_default();
-        let current = STEPS.iter().position(|s| *s == tag).unwrap_or(0);
+        // Pages of the Chronos screens keep the dots where they were.
+        let Some(current) = STEPS.iter().position(|s| *s == tag) else { return };
         for (i, d) in self.dots.iter().enumerate() {
             d.remove_css_class("active");
             d.remove_css_class("done");
@@ -576,7 +582,7 @@ fn country_page(ctx: &C) -> adw::NavigationPage {
     let next = pill(tr("_Next"), Some("suggested-action"));
     {
         let ctx = ctx.clone();
-        next.connect_clicked(move |_| ctx.nav.push(&licenses_page(&ctx)));
+        next.connect_clicked(move |_| ctx.nav.push(&how_page(&ctx)));
     }
     let (page, _) = chooser_page("country", tr("Country"), &top, &chooser, &next);
     let chosen = chooser.selected.clone();
@@ -1115,9 +1121,131 @@ fn privacy_page(ctx: &C) -> adw::NavigationPage {
     hint.set_visible(false);
     {
         let ctx = ctx.clone();
-        next.connect_clicked(move |_| ctx.nav.push(&encryption_page(&ctx)));
+        next.connect_clicked(move |_| ctx.nav.push(&backup_page(&ctx)));
     }
     setup_page("privacy", tr("Privacy"), &content, &next_bar(&next, &hint))
+}
+
+// ─────────────────────────── New computer or a backup ───────────────────────────
+
+fn chronos_host(ctx: &C) -> crate::chronosui::H {
+    let toasts = ctx.toasts.clone();
+    Rc::new(crate::chronosui::Host {
+        nav: ctx.nav.clone(),
+        window: ctx.window.clone().upcast(),
+        toast: Rc::new(move |m: &str| toasts.add_toast(adw::Toast::new(m))),
+        page: Rc::new(|tag: &str, title: &str, content: &gtk::Widget, bottom: Option<&gtk::Widget>| match bottom {
+            Some(b) => setup_page(tag, title, content, b),
+            None => setup_page(tag, title, content, &gtk::Box::new(gtk::Orientation::Vertical, 0)),
+        }),
+        busy: Rc::new(Cell::new(false)),
+    })
+}
+
+fn option_row(icon_name: &str, title: &str, subtitle: &str) -> adw::ActionRow {
+    let row = adw::ActionRow::builder().title(title).subtitle(subtitle).activatable(true).build();
+    row.add_css_class("oobe-option");
+    let img = gtk::Image::from_icon_name(icon_name);
+    img.add_css_class("oobe-option-icon");
+    row.add_prefix(&img);
+    row.add_suffix(&icon("go-next-symbolic"));
+    row
+}
+
+/// After language and country: a new computer, or everything back from Chronos.
+fn how_page(ctx: &C) -> adw::NavigationPage {
+    let content = vbox(18);
+    content.append(&heading(Some("computer-symbolic"), tr("Set Up This Computer"), tr("Are you new to MAN, or do you have a Chronos backup you want back?")));
+    let list = listbox();
+    let fresh = option_row("list-add-symbolic", tr("Set Up as a New Computer"), tr("Start fresh: choose your account, look and settings."));
+    let restore = option_row("com.man.Chronos-symbolic", tr("Restore From a Chronos Backup"), tr("Bring back apps, settings, accounts and files from a backup disk."));
+    list.append(&fresh);
+    list.append(&restore);
+    content.append(&list);
+    {
+        let ctx = ctx.clone();
+        fresh.connect_activated(move |_| ctx.nav.push(&licenses_page(&ctx)));
+    }
+    {
+        let ctx = ctx.clone();
+        restore.connect_activated(move |_| {
+            let on_done: Rc<dyn Fn(Result<String, backend::Failure>)> = {
+                let ctx = ctx.clone();
+                Rc::new(move |r: Result<String, backend::Failure>| match r {
+                    Ok(_) => {
+                        ctx.state.borrow_mut().finished = true;
+                        ctx.nav.push(&restored_page(&ctx));
+                    }
+                    Err(f) => {
+                        ctx.nav.pop_to_tag("how");
+                        let d = adw::AlertDialog::new(Some(tr("The Backup Could Not Be Restored")), Some(&f.message));
+                        d.add_response("ok", tr("_OK"));
+                        d.present(Some(&ctx.window));
+                    }
+                })
+            };
+            crate::chronosui::restore_start(&chronos_host(&ctx), None, on_done);
+        });
+    }
+    let hint = label(tr("Nothing changes until you confirm."), &["dim-label", "caption"]);
+    setup_page("how", tr("Set Up"), &content, &hint)
+}
+
+fn restored_page(ctx: &C) -> adw::NavigationPage {
+    let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(14).valign(gtk::Align::Center).vexpand(true).build();
+    let done = gtk::Image::from_icon_name("object-select-symbolic");
+    done.add_css_class("done-icon");
+    content.append(&done);
+    content.append(&label(tr("Welcome Back!"), &["oobe-title"]));
+    content.append(&label(tr("Your backup is on this computer now. Restart, then sign in like before."), &["dim-label"]));
+    let reboot = pill(tr("_Restart"), Some("suggested-action"));
+    reboot.set_width_request(220);
+    reboot.set_margin_top(18);
+    reboot.connect_clicked(|_| spawn_detached(&["systemctl", "reboot"]));
+    content.append(&reboot);
+    let tv = adw::ToolbarView::new();
+    tv.add_top_bar(&adw::HeaderBar::builder().show_end_title_buttons(false).show_start_title_buttons(false).show_title(false).show_back_button(false).build());
+    tv.set_content(Some(&adw::Clamp::builder().maximum_size(520).child(&content).build()));
+    let _ = ctx;
+    adw::NavigationPage::builder().title(tr("Done")).tag("restored").child(&tv).can_pop(false).build()
+}
+
+// ─────────────────────────── Backups ───────────────────────────
+
+fn backup_page(ctx: &C) -> adw::NavigationPage {
+    let content = vbox(18);
+    content.append(&heading(
+        Some("com.man.Chronos-symbolic"),
+        tr("Back Up This Computer"),
+        tr("Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."),
+    ));
+    let done = ctx.state.borrow().chronos_ready;
+    if done {
+        content.append(&label(tr("Backups are set up. The first one starts after setup."), &["oobe-ok"]));
+    }
+    let set_up = pill(if done { tr("_Choose Another Backup Disk…") } else { tr("_Set Up Backups…") }, if done { None } else { Some("suggested-action") });
+    content.append(&set_up);
+    let next = pill(if done { tr("_Next") } else { tr("_Not Now") }, if done { Some("suggested-action") } else { None });
+    {
+        let ctx = ctx.clone();
+        set_up.connect_clicked(move |_| {
+            let on_done: Rc<dyn Fn()> = {
+                let ctx = ctx.clone();
+                Rc::new(move || {
+                    ctx.state.borrow_mut().chronos_ready = true;
+                    ctx.nav.pop_to_tag("privacy");
+                    ctx.nav.push(&backup_page(&ctx));
+                })
+            };
+            crate::chronosui::setup_start(&chronos_host(&ctx), on_done);
+        });
+    }
+    {
+        let ctx = ctx.clone();
+        next.connect_clicked(move |_| ctx.nav.push(&encryption_page(&ctx)));
+    }
+    let hint = label(tr("You can set up backups later in the Chronos app."), &["dim-label", "caption"]);
+    setup_page("backup", tr("Backups"), &content, &next_bar(&next, &hint))
 }
 
 // ─────────────────────────── Encryption ───────────────────────────
