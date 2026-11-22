@@ -314,6 +314,832 @@ msgstr "এই কাজের জন্য প্রশাসকের অধ�
 msgid "The system helper stopped unexpectedly."
 msgstr "সিস্টেম সহায়ক অপ্রত্যাশিতভাবে থেমে গেছে।"
 
+#: chronos.rs:93
+msgid "Backing Up…"
+msgstr "ব্যাকআপ চলছে…"
+
+#: chronos.rs:96
+msgid "{phase} · {done} of about {total}"
+msgstr "{phase} · প্রায় {total}-এর মধ্যে {done}"
+
+#: chronos.rs:100
+msgid "{phase} · {done} copied"
+msgstr "{phase} · {done} কপি হয়েছে"
+
+#: chronos.rs:103
+msgid "The Last Backup Did Not Work"
+msgstr "শেষ ব্যাকআপটি হয়নি"
+
+#: chronos.rs:103
+msgid "Backups Are On"
+msgstr "ব্যাকআপ চালু আছে"
+
+#: chronos.rs:106
+msgid "Latest backup: {date}"
+msgstr "শেষ ব্যাকআপ: {date}"
+
+#: chronos.rs:107
+msgid "No backup yet"
+msgstr "এখনও কোনো ব্যাকআপ নেই"
+
+#: chronos.rs:117
+msgid "Inside this computer"
+msgstr "এই কম্পিউটারের ভেতরে"
+
+#: chronos.rs:117
+msgid "External disk"
+msgstr "বাইরের ডিস্ক"
+
+#: chronos.rs:118
+msgid "{free} free of {size}"
+msgstr "{size}-এর মধ্যে {free} খালি"
+
+#: chronos.rs:121
+msgid "not connected"
+msgstr "সংযুক্ত নয়"
+
+#: chronos.rs:126
+msgid "protected with a password"
+msgstr "পাসওয়ার্ড দিয়ে সুরক্ষিত"
+
+#: chronos.rs:130
+msgid "{date} · {count} backups"
+msgstr "{date} · {count}টি ব্যাকআপ"
+
+#: chronos.rs:131
+msgid "None yet"
+msgstr "এখনও নেই"
+
+#: chronos.rs:142
+msgid "Now"
+msgstr "এখন"
+
+#: chronos.rs:144
+msgid "When you choose Back Up Now"
+msgstr "যখন আপনি «এখনই ব্যাকআপ নিন» বেছে নেবেন"
+
+#: chronos.rs:146
+msgid "When the backup disk is connected"
+msgstr "যখন ব্যাকআপ ডিস্ক সংযুক্ত হবে"
+
+#: chronos.rs:155
+msgid "Within an hour"
+msgstr "এক ঘণ্টার মধ্যে"
+
+#: chronos.rs:157
+msgid "In about {n} minutes"
+msgstr "প্রায় {n} মিনিট পরে"
+
+#: chronos.rs:159
+msgid "In about {n} hours"
+msgstr "প্রায় {n} ঘণ্টা পরে"
+
+#: chronos.rs:161
+msgid "In about {n} days"
+msgstr "প্রায় {n} দিন পরে"
+
+#: chronos.rs:174
+msgid "The backup is starting."
+msgstr "ব্যাকআপ শুরু হচ্ছে।"
+
+#: chronos.rs:194
+msgid "Restore the Whole Computer"
+msgstr "পুরো কম্পিউটার পুনরুদ্ধার করুন"
+
+#: chronos.rs:195
+msgid ""
+"To bring everything back to an earlier backup, restart the computer and hold Alt (Option on a Mac keyboard). Choose MAN Recovery, then “Restore Chronos Backup”.\n"
+"\n"
+"To get back a single file or folder, use Browse Backups instead."
+msgstr ""
+"সবকিছু আগের কোনো ব্যাকআপে ফিরিয়ে আনতে, Alt (Mac কিবোর্ডে Option) চেপে ধরে কম্পিউটার আবার চালু করুন। MAN Recovery বেছে নিন, তারপর «Chronos ব্যাকআপ পুনরুদ্ধার করুন»।\n"
+"\n"
+"একটি ফাইল বা ফোল্ডার ফেরত পেতে বরং «ব্যাকআপ দেখুন» ব্যবহার করুন।"
+
+#: chronos.rs:197
+msgid "_OK"
+msgstr "ঠিক আছে(_O)"
+
+#: chronos.rs:202
+msgid "Turn Off Backups?"
+msgstr "ব্যাকআপ বন্ধ করবেন?"
+
+#: chronos.rs:202
+msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
+msgstr "Chronos এই কম্পিউটারের ব্যাকআপ নেওয়া বন্ধ করবে। ডিস্কে আগে থেকে থাকা ব্যাকআপগুলো সেখানেই থাকবে।"
+
+#: chronos.rs:203
+msgid "_Cancel"
+msgstr "বাতিল(_C)"
+
+#: chronos.rs:204
+msgid "_Turn Off"
+msgstr "_বন্ধ করুন"
+
+#: chronos.rs:230
+msgid "Chronos is ready. Your first backup starts now."
+msgstr "Chronos প্রস্তুত। আপনার প্রথম ব্যাকআপ এখন শুরু হচ্ছে।"
+
+#: chronos.rs:243
+msgid "Chronos"
+msgstr "Chronos"
+
+#: chronos.rs:264
+msgid "Back Up Your Whole Computer"
+msgstr "পুরো কম্পিউটারের ব্যাকআপ নিন"
+
+#: chronos.rs:265
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you can bring everything back."
+msgstr "Chronos প্রতি ঘণ্টায় নিজে থেকেই আপনার ফাইল, অ্যাপ আর সেটিংসের কপি একটি ব্যাকআপ ডিস্কে রাখে। কিছু গোলমাল হলে বা নতুন কম্পিউটার নিলে, সবকিছু ফিরিয়ে আনতে পারবেন।"
+
+#: chronos.rs:267
+msgid "_Choose Backup Disk…"
+msgstr "_ব্যাকআপ ডিস্ক বেছে নিন…"
+
+#: chronos.rs:290
+msgid "Backup Disk"
+msgstr "ব্যাকআপ ডিস্ক"
+
+#: chronos.rs:292
+msgid "Change…"
+msgstr "বদলান…"
+
+#: chronos.rs:295
+msgid "Oldest Backup"
+msgstr "সবচেয়ে পুরনো ব্যাকআপ"
+
+#: chronos.rs:300
+msgid "Schedule"
+msgstr "সময়সূচি"
+
+#: chronos.rs:302
+msgid "Back Up Automatically"
+msgstr "স্বয়ংক্রিয় ব্যাকআপ"
+
+#: chronos.rs:304
+msgid "Next Backup"
+msgstr "পরের ব্যাকআপ"
+
+#: chronos.rs:309
+msgid "Get Things Back"
+msgstr "জিনিস ফেরত পান"
+
+#: chronos.rs:310
+msgid "Browse Backups"
+msgstr "ব্যাকআপ দেখুন"
+
+#: chronos.rs:310
+msgid "Open your backups in Files and copy back what you need"
+msgstr "«ফাইল»-এ আপনার ব্যাকআপ খুলুন এবং যা দরকার তা আবার কপি করুন"
+
+#: chronos.rs:313
+msgid "Bring everything back to an earlier backup"
+msgstr "সবকিছু আগের ব্যাকআপে ফিরিয়ে আনুন"
+
+#: chronos.rs:321
+msgid "Turn Off Backups…"
+msgstr "ব্যাকআপ বন্ধ করুন…"
+
+#: chronos.rs:330
+msgid "Back Up Now"
+msgstr "এখনই ব্যাকআপ নিন"
+
+#: chronos.rs:332
+msgid "This backup disk is inside the computer. An external disk also keeps you safe if the computer breaks."
+msgstr "এই ব্যাকআপ ডিস্কটি কম্পিউটারের ভেতরে। বাইরের ডিস্ক কম্পিউটার নষ্ট হলেও আপনাকে রক্ষা করে।"
+
+#: chronos.rs:416
+msgid "Please wait until the backup disk is ready."
+msgstr "ব্যাকআপ ডিস্ক প্রস্তুত না হওয়া পর্যন্ত অপেক্ষা করুন।"
+
+#: chronosui.rs:88
+msgid "Today, {time}"
+msgstr "আজ, {time}"
+
+#: chronosui.rs:92
+msgid "Yesterday, {time}"
+msgstr "গতকাল, {time}"
+
+#: chronosui.rs:208
+msgid "Back Up This Computer"
+msgstr "এই কম্পিউটারের ব্যাকআপ নিন"
+
+#: chronosui.rs:208
+msgid "Looking for disks…"
+msgstr "ডিস্ক খোঁজা হচ্ছে…"
+
+#: chronosui.rs:224
+msgid "Disks Could Not Be Read"
+msgstr "ডিস্কগুলো পড়া যায়নি"
+
+#: chronosui.rs:234
+msgid "Choose a Backup Disk"
+msgstr "একটি ব্যাকআপ ডিস্ক বেছে নিন"
+
+#: chronosui.rs:235
+msgid "Chronos keeps copies of everything on this computer: your files, apps and settings. An external disk is best: if this computer breaks, your backups are safe."
+msgstr "Chronos এই কম্পিউটারের সবকিছুর কপি রাখে: আপনার ফাইল, অ্যাপ আর সেটিংস। বাইরের ডিস্ক সবচেয়ে ভালো: কম্পিউটার নষ্ট হলেও আপনার ব্যাকআপ নিরাপদ থাকে।"
+
+#: chronosui.rs:241
+msgid "Already has backups · inside this computer"
+msgstr "আগে থেকেই ব্যাকআপ আছে · এই কম্পিউটারের ভেতরে"
+
+#: chronosui.rs:241
+msgid "Already has backups"
+msgstr "আগে থেকেই ব্যাকআপ আছে"
+
+#: chronosui.rs:265
+msgid "This Computer’s Disk"
+msgstr "এই কম্পিউটারের ডিস্ক"
+
+#: chronosui.rs:265
+msgid "A backup partition of up to {size}. Safe from mistakes, but not if the disk breaks."
+msgstr "{size} পর্যন্ত একটি ব্যাকআপ পার্টিশন। ভুল থেকে রক্ষা করে, কিন্তু ডিস্ক নষ্ট হলে নয়।"
+
+#: chronosui.rs:273
+msgid "No disk for backups was found. Connect an external disk (at least 16 GB), then look again."
+msgstr "ব্যাকআপের জন্য কোনো ডিস্ক পাওয়া যায়নি। একটি বাইরের ডিস্ক (কমপক্ষে 16 GB) লাগান, তারপর আবার খুঁজুন।"
+
+#: chronosui.rs:275
+msgid "_Look Again"
+msgstr "_আবার খুঁজুন"
+
+#: chronosui.rs:291
+msgid "How Should Chronos Use “{disk}”?"
+msgstr "Chronos «{disk}» কীভাবে ব্যবহার করবে?"
+
+#: chronosui.rs:294
+msgid "Use the Whole Disk"
+msgstr "পুরো ডিস্ক ব্যবহার করুন"
+
+#: chronosui.rs:294
+msgid "Best for a disk only for backups. Everything on it now ({size}) is erased."
+msgstr "শুধু ব্যাকআপের ডিস্কের জন্য সবচেয়ে ভালো। এতে এখন যা আছে ({size}) সব মুছে যাবে।"
+
+#: chronosui.rs:298
+msgid "Everything on “{disk}” will be erased. This cannot be undone."
+msgstr "«{disk}»-এর সবকিছু মুছে যাবে। এটি ফেরানো যাবে না।"
+
+#: chronosui.rs:308
+msgid "Make a Backup Partition"
+msgstr "ব্যাকআপ পার্টিশন তৈরি করুন"
+
+#: chronosui.rs:310
+msgid "Keeps everything that is on the disk now. Up to {size} for backups."
+msgstr "ডিস্কে এখন যা আছে সব রাখে। ব্যাকআপের জন্য {size} পর্যন্ত।"
+
+#: chronosui.rs:312
+msgid "Needs at least 16 GB of free space on the disk. Make room in Disks first."
+msgstr "ডিস্কে কমপক্ষে 16 GB খালি জায়গা দরকার। আগে «ডিস্ক»-এ জায়গা খালি করুন।"
+
+#: chronosui.rs:323
+msgid "Backups inside this computer protect you from mistakes and broken updates, but not if the computer itself breaks or is lost. Add an external disk later for that."
+msgstr "কম্পিউটারের ভেতরের ব্যাকআপ ভুল আর ব্যর্থ আপডেট থেকে রক্ষা করে, কিন্তু কম্পিউটার নিজে নষ্ট বা হারিয়ে গেলে নয়। সেজন্য পরে একটি বাইরের ডিস্ক যোগ করুন।"
+
+#: chronosui.rs:332
+msgid "Size of the Backup Partition"
+msgstr "ব্যাকআপ পার্টিশনের আকার"
+
+#: chronosui.rs:332
+msgid "More space keeps backups from further back. Chronos removes the oldest backups by itself when the space is full."
+msgstr "বেশি জায়গায় আরও পুরনো ব্যাকআপ থাকে। জায়গা ভরে গেলে Chronos নিজেই সবচেয়ে পুরনোগুলো মুছে দেয়।"
+
+#: chronosui.rs:340
+msgid "Size in GB"
+msgstr "আকার GB-তে"
+
+#: chronosui.rs:343
+msgid "Taken from MAN’s free space. MAN keeps the rest ({size} free now)."
+msgstr "MAN-এর খালি জায়গা থেকে নেওয়া হবে। বাকিটা MAN রাখবে (এখন {size} খালি)।"
+
+#: chronosui.rs:362
+msgid "Backup Partition"
+msgstr "ব্যাকআপ পার্টিশন"
+
+#: chronosui.rs:385
+msgid "Almost Done"
+msgstr "প্রায় শেষ"
+
+#: chronosui.rs:385
+msgid "Backups go to “{disk}”."
+msgstr "ব্যাকআপ «{disk}»-এ যাবে।"
+
+#: chronosui.rs:390
+msgid "Protect Backups With a Password"
+msgstr "পাসওয়ার্ড দিয়ে ব্যাকআপ সুরক্ষিত করুন"
+
+#: chronosui.rs:390
+msgid "Then nobody can read your backups without it, even with the disk in their hands"
+msgstr "তাহলে এটি ছাড়া কেউ আপনার ব্যাকআপ পড়তে পারবে না, ডিস্ক হাতে থাকলেও"
+
+#: chronosui.rs:391
+msgid "Password"
+msgstr "পাসওয়ার্ড"
+
+#: chronosui.rs:392
+msgid "Password Again"
+msgstr "আবার পাসওয়ার্ড"
+
+#: chronosui.rs:410
+msgid "Password of the Backup Disk"
+msgstr "ব্যাকআপ ডিস্কের পাসওয়ার্ড"
+
+#: chronosui.rs:417
+msgid "Write the password down and keep it safe. Without it, the backups cannot be opened, not even by MAN."
+msgstr "পাসওয়ার্ডটি লিখে নিরাপদে রাখুন। এটি ছাড়া ব্যাকআপ খোলা যাবে না, MAN দিয়েও নয়।"
+
+#: chronosui.rs:419
+msgid "_Erase and Use for Backups"
+msgstr "_মুছুন এবং ব্যাকআপের জন্য ব্যবহার করুন"
+
+#: chronosui.rs:419
+msgid "_Use for Backups"
+msgstr "_ব্যাকআপের জন্য ব্যবহার করুন"
+
+#: chronosui.rs:426
+msgid "Type a password, or turn the password off."
+msgstr "একটি পাসওয়ার্ড লিখুন, অথবা পাসওয়ার্ড বন্ধ করুন।"
+
+#: chronosui.rs:430
+msgid "The passwords are not the same."
+msgstr "পাসওয়ার্ড দুটি এক নয়।"
+
+#: chronosui.rs:437
+msgid "Type the password of the backup disk."
+msgstr "ব্যাকআপ ডিস্কের পাসওয়ার্ড লিখুন।"
+
+#: chronosui.rs:451
+msgid "Erase “{disk}”?"
+msgstr "«{disk}» মুছবেন?"
+
+#: chronosui.rs:453
+msgid "_Erase"
+msgstr "_মুছুন"
+
+#: chronosui.rs:467
+msgid "Backup Settings"
+msgstr "ব্যাকআপ সেটিংস"
+
+#: chronosui.rs:472
+msgid "Every Hour"
+msgstr "প্রতি ঘণ্টায়"
+
+#: chronosui.rs:473
+msgid "Every Day"
+msgstr "প্রতিদিন"
+
+#: chronosui.rs:474
+msgid "Every Week"
+msgstr "প্রতি সপ্তাহে"
+
+#: chronosui.rs:475
+msgid "Only When I Ask"
+msgstr "শুধু যখন আমি বলব"
+
+#: chronosui.rs:484
+msgid "Preparing the Backup Disk"
+msgstr "ব্যাকআপ ডিস্ক প্রস্তুত হচ্ছে"
+
+#: chronosui.rs:484
+msgid "This takes a moment."
+msgstr "এতে একটু সময় লাগবে।"
+
+#: chronosui.rs:494
+msgid "The Backup Disk Could Not Be Prepared"
+msgstr "ব্যাকআপ ডিস্ক প্রস্তুত করা যায়নি"
+
+#: chronosui.rs:506
+msgid "Restore From Chronos"
+msgstr "Chronos থেকে পুনরুদ্ধার করুন"
+
+#: chronosui.rs:506
+msgid "Looking for backup disks…"
+msgstr "ব্যাকআপ ডিস্ক খোঁজা হচ্ছে…"
+
+#: chronosui.rs:530
+msgid "Connect the disk with your backups and choose it."
+msgstr "আপনার ব্যাকআপ থাকা ডিস্কটি লাগান এবং বেছে নিন।"
+
+#: chronosui.rs:532
+msgid "No backup disk was found. Connect it, wait a few seconds, then look again."
+msgstr "কোনো ব্যাকআপ ডিস্ক পাওয়া যায়নি। লাগান, কয়েক সেকেন্ড অপেক্ষা করুন, তারপর আবার খুঁজুন।"
+
+#: chronosui.rs:564
+msgid "This Backup Disk Has a Password"
+msgstr "এই ব্যাকআপ ডিস্কের পাসওয়ার্ড আছে"
+
+#: chronosui.rs:564
+msgid "Type the password chosen when the backups were set up."
+msgstr "ব্যাকআপ সেট করার সময় বেছে নেওয়া পাসওয়ার্ডটি লিখুন।"
+
+#: chronosui.rs:596
+msgid "Reading the backups…"
+msgstr "ব্যাকআপ পড়া হচ্ছে…"
+
+#: chronosui.rs:619
+msgid "Choose a Backup"
+msgstr "একটি ব্যাকআপ বেছে নিন"
+
+#: chronosui.rs:619
+msgid "Everything on this computer becomes what it was at that moment: apps, settings, accounts and files."
+msgstr "এই কম্পিউটারের সবকিছু সেই মুহূর্তের মতো হয়ে যাবে: অ্যাপ, সেটিংস, অ্যাকাউন্ট আর ফাইল।"
+
+#: chronosui.rs:621
+msgid "There are no backups on this disk yet."
+msgstr "এই ডিস্কে এখনও কোনো ব্যাকআপ নেই।"
+
+#: chronosui.rs:636
+msgid "Accounts: {names}"
+msgstr "অ্যাকাউন্ট: {names}"
+
+#: chronosui.rs:644
+msgid "From a different kind of computer"
+msgstr "অন্য ধরনের কম্পিউটার থেকে"
+
+#: chronosui.rs:656
+msgid "This computer becomes exactly what “{name}” was at {date}. Apps, settings, accounts and files from after that are replaced. When it is done, restart the computer."
+msgstr "এই কম্পিউটারটি ঠিক তেমন হয়ে যাবে যেমন «{name}» {date}-এ ছিল। তার পরের অ্যাপ, সেটিংস, অ্যাকাউন্ট আর ফাইল বদলে যাবে। শেষ হলে কম্পিউটার আবার চালু করুন।"
+
+#: chronosui.rs:660
+msgid "Restore This Backup?"
+msgstr "এই ব্যাকআপ পুনরুদ্ধার করবেন?"
+
+#: chronosui.rs:662
+msgid "_Restore"
+msgstr "পুনরুদ্ধার করুন(_R)"
+
+#: chronosui.rs:671
+msgid "Restoring Your Backup"
+msgstr "আপনার ব্যাকআপ পুনরুদ্ধার হচ্ছে"
+
+#: chronosui.rs:671
+msgid "Do not turn the computer off or disconnect the backup disk."
+msgstr "কম্পিউটার বন্ধ করবেন না বা ব্যাকআপ ডিস্ক খুলবেন না।"
+
+#: disks.rs:182
+msgid "NVMe Drive"
+msgstr "NVMe ড্রাইভ"
+
+#: disks.rs:183
+msgid "USB Drive"
+msgstr "USB ড্রাইভ"
+
+#: disks.rs:184
+msgid "Virtual Disk"
+msgstr "ভার্চুয়াল ডিস্ক"
+
+#: disks.rs:185
+msgid "Memory Card"
+msgstr "মেমোরি কার্ড"
+
+#: disks.rs:186
+msgid "Disk"
+msgstr "ডিস্ক"
+
+#: disks.rs:212
+msgid "MAN"
+msgstr "MAN"
+
+#: disks.rs:213
+msgid "MAN Start-up"
+msgstr "MAN স্টার্টআপ"
+
+#: disks.rs:214
+msgid "EFI System"
+msgstr "EFI সিস্টেম"
+
+#: disks.rs:215
+msgid "MAN Installer"
+msgstr "MAN ইনস্টলার"
+
+#: disks.rs:223
+msgid "Microsoft Reserved"
+msgstr "Microsoft-এর জন্য সংরক্ষিত"
+
+#: disks.rs:226
+msgid "macOS"
+msgstr "macOS"
+
+#: disks.rs:231
+msgid "Partition {n}"
+msgstr "পার্টিশন {n}"
+
+#: disks.rs:236
+msgid "Backups for Chronos · password protected"
+msgstr "Chronos-এর ব্যাকআপ · পাসওয়ার্ড দিয়ে সুরক্ষিত"
+
+#: disks.rs:236
+msgid "Backups for Chronos"
+msgstr "Chronos-এর ব্যাকআপ"
+
+#: disks.rs:239
+msgid "Encrypted (locked)"
+msgstr "এনক্রিপ্ট করা (লক করা)"
+
+#: disks.rs:240
+msgid "Encrypted · {fs}"
+msgstr "এনক্রিপ্ট করা · {fs}"
+
+#: disks.rs:241
+msgid "Unknown or empty"
+msgstr "অজানা বা খালি"
+
+#: disks.rs:254
+msgid "Swap"
+msgstr "সোয়াপ"
+
+#: disks.rs:257
+msgid "Disc image"
+msgstr "ডিস্ক ইমেজ"
+
+#: disks.rs:365
+msgid "Internal"
+msgstr "অভ্যন্তরীণ"
+
+#: disks.rs:365
+msgid "External"
+msgstr "বাহ্যিক"
+
+#: disks.rs:410
+msgid "No Disks"
+msgstr "কোনো ডিস্ক নেই"
+
+#: disks.rs:435
+msgid "Unmount"
+msgstr "আনমাউন্ট"
+
+#: disks.rs:436
+msgid "Unlock"
+msgstr "আনলক করুন"
+
+#: disks.rs:437
+msgid "Mount"
+msgstr "মাউন্ট"
+
+#: disks.rs:438
+msgid "Eject"
+msgstr "বের করুন"
+
+#: disks.rs:602
+msgid "Memory card"
+msgstr "মেমোরি কার্ড"
+
+#: disks.rs:603
+msgid "Virtual"
+msgstr "ভার্চুয়াল"
+
+#: disks.rs:613
+msgid "None"
+msgstr "কোনোটি নয়"
+
+#: disks.rs:621
+msgid "Shared by {n} partitions"
+msgstr "{n}টি পার্টিশনে ভাগ করা"
+
+#: disks.rs:622
+msgid "One partition"
+msgstr "একটি পার্টিশন"
+
+#: disks.rs:645
+msgid "Free"
+msgstr "খালি"
+
+#: disks.rs:652
+msgid "Partitions"
+msgstr "পার্টিশন"
+
+#: disks.rs:653
+msgid "Capacity"
+msgstr "ধারণক্ষমতা"
+
+#: disks.rs:654
+msgid "Unpartitioned"
+msgstr "পার্টিশন করা নেই"
+
+#: disks.rs:655
+msgid "Partitioned"
+msgstr "পার্টিশন করা"
+
+#: disks.rs:656
+msgid "Partition map"
+msgstr "পার্টিশন টেবিল"
+
+#: disks.rs:657
+msgid "Connection"
+msgstr "সংযোগ"
+
+#: disks.rs:658
+msgid "Device"
+msgstr "ডিভাইস"
+
+#: disks.rs:659
+msgid "Serial number"
+msgstr "সিরিয়াল নম্বর"
+
+#: disks.rs:667
+msgid "Partition"
+msgstr "পার্টিশন"
+
+#: disks.rs:687
+msgid "Used"
+msgstr "ব্যবহৃত"
+
+#: disks.rs:690
+msgid "Reserved"
+msgstr "সংরক্ষিত"
+
+#: disks.rs:700
+msgid "Only Chronos writes to this disk. Open Chronos to see your backups."
+msgstr "এই ডিস্কে শুধু Chronos লেখে। আপনার ব্যাকআপ দেখতে Chronos খুলুন।"
+
+#: disks.rs:702
+msgid "Unlock it to see how full it is."
+msgstr "কতটা ভরা তা দেখতে আনলক করুন।"
+
+#: disks.rs:706
+msgid "Mount it to see how full it is."
+msgstr "কতটা ভরা তা দেখতে মাউন্ট করুন।"
+
+#: disks.rs:715
+msgid "Not mounted"
+msgstr "মাউন্ট করা নেই"
+
+#: disks.rs:723
+msgid "Mount point"
+msgstr "মাউন্ট পয়েন্ট"
+
+#: disks.rs:725
+msgid "Available"
+msgstr "উপলব্ধ"
+
+#: disks.rs:728
+msgid "Owner disk"
+msgstr "ডিস্ক"
+
+#: disks.rs:729
+msgid "UUID"
+msgstr "UUID"
+
+#: disks.rs:755
+msgid "Works with MAN, Windows and Mac. Best for USB disks."
+msgstr "MAN, Windows আর Mac-এ চলে। USB ডিস্কের জন্য সবচেয়ে ভালো।"
+
+#: disks.rs:756
+msgid "For MAN and Linux only."
+msgstr "শুধু MAN আর Linux-এর জন্য।"
+
+#: disks.rs:757
+msgid "For Windows."
+msgstr "Windows-এর জন্য।"
+
+#: disks.rs:758
+msgid "For older devices. Files up to 4 GB."
+msgstr "পুরনো যন্ত্রের জন্য। 4 GB পর্যন্ত ফাইল।"
+
+#: disks.rs:759
+msgid "For MAN and Linux, with snapshots."
+msgstr "MAN আর Linux-এর জন্য, স্ন্যাপশট সহ।"
+
+#: disks.rs:760
+msgid "For backups of this computer with Chronos."
+msgstr "Chronos দিয়ে এই কম্পিউটারের ব্যাকআপের জন্য।"
+
+#: disks.rs:777
+msgid "That Did Not Work"
+msgstr "এটি কাজ করেনি"
+
+#: disks.rs:790
+msgid "Name"
+msgstr "নাম"
+
+#: disks.rs:790
+msgid "Untitled"
+msgstr "শিরোনামহীন"
+
+#: disks.rs:794
+msgid "Format"
+msgstr "ফরম্যাট"
+
+#: disks.rs:830
+msgid "Everything on “{disk}” ({size}) is deleted: all its partitions and files. This cannot be undone."
+msgstr "«{disk}»-এর সবকিছু ({size}) মুছে যাবে: সব পার্টিশন আর ফাইল। এটি ফেরানো যাবে না।"
+
+#: disks.rs:840
+msgid "Erasing…"
+msgstr "মুছে ফেলা হচ্ছে…"
+
+#: disks.rs:845
+msgid "Everything on “{name}” ({size}) is deleted. The other partitions of the disk stay as they are."
+msgstr "«{name}»-এর সবকিছু ({size}) মুছে যাবে। ডিস্কের অন্য পার্টিশন যেমন আছে তেমনই থাকবে।"
+
+#: disks.rs:846
+msgid "Erase “{name}”?"
+msgstr "«{name}» মুছবেন?"
+
+#: disks.rs:859
+msgid "There is no free space on this disk. Make a partition smaller or delete one first."
+msgstr "এই ডিস্কে খালি জায়গা নেই। আগে একটি পার্টিশন ছোট করুন বা সরান।"
+
+#: disks.rs:864
+msgid "A new partition in the free space of “{disk}” (up to {size}). Nothing else on the disk changes."
+msgstr "«{disk}»-এর খালি জায়গায় নতুন পার্টিশন ({size} পর্যন্ত)। ডিস্কে আর কিছু বদলায় না।"
+
+#: disks.rs:866
+msgid "New Partition"
+msgstr "নতুন পার্টিশন"
+
+#: disks.rs:866
+msgid "_Create"
+msgstr "তৈরি করুন(_C)"
+
+#: disks.rs:875
+msgid "Creating the partition…"
+msgstr "পার্টিশন তৈরি হচ্ছে…"
+
+#: disks.rs:883
+msgid "Delete “{name}”?"
+msgstr "«{name}» সরাবেন?"
+
+#: disks.rs:884
+msgid "The partition and all its files ({size}) are deleted. Its space becomes free space. This cannot be undone."
+msgstr "পার্টিশন আর এর সব ফাইল ({size}) সরানো হবে। এর জায়গা খালি হবে। এটি ফেরানো যাবে না।"
+
+#: disks.rs:887
+msgid "_Delete"
+msgstr "মুছুন(_D)"
+
+#: disks.rs:895
+msgid "Deleting…"
+msgstr "সরানো হচ্ছে…"
+
+#: disks.rs:905
+msgid "Check “{name}”?"
+msgstr "«{name}» পরীক্ষা করবেন?"
+
+#: disks.rs:906
+msgid "First Aid looks for problems on the partition and repairs them. A mounted partition may be unmounted while it is checked."
+msgstr "প্রাথমিক চিকিৎসা পার্টিশনের সমস্যা খুঁজে ঠিক করে। পরীক্ষার সময় মাউন্ট করা পার্টিশন আনমাউন্ট হতে পারে।"
+
+#: disks.rs:909
+msgid "_Check"
+msgstr "_পরীক্ষা করুন"
+
+#: disks.rs:916
+msgid "Checking… this can take a while."
+msgstr "পরীক্ষা চলছে… কিছু সময় লাগতে পারে।"
+
+#: disks.rs:939
+msgid "That did not work."
+msgstr "এটা হয়নি।"
+
+#: disks.rs:971
+msgid "Unlock “{name}”"
+msgstr "«{name}» আনলক করুন"
+
+#: disks.rs:971
+msgid "Type the password of this encrypted partition."
+msgstr "এই এনক্রিপ্ট করা পার্টিশনের পাসওয়ার্ড লিখুন।"
+
+#: disks.rs:975
+msgid "_Unlock"
+msgstr "_আনলক করুন"
+
+#: disks.rs:1023
+msgid "Disks"
+msgstr "ডিস্ক"
+
+#: disks.rs:1032
+msgid "Delete Partition"
+msgstr "পার্টিশন সরান"
+
+#: disks.rs:1047
+msgid "First Aid"
+msgstr "প্রাথমিক চিকিৎসা"
+
+#: disks.rs:1047
+msgid "Check and repair"
+msgstr "পরীক্ষা ও মেরামত"
+
+#: disks.rs:1048
+msgid "Make a new partition in free space"
+msgstr "খালি জায়গায় নতুন পার্টিশন তৈরি করুন"
+
+#: disks.rs:1049
+msgid "Erase"
+msgstr "মুছুন"
+
+#: disks.rs:1049
+msgid "Erase and format"
+msgstr "মুছুন এবং ফরম্যাট করুন"
+
+#: disks.rs:1050
+msgid "Mount, unmount or eject"
+msgstr "মাউন্ট, আনমাউন্ট বা বের করুন"
+
+#: disks.rs:1051
+msgid "Info"
+msgstr "তথ্য"
+
 #: installer.rs:89
 msgid "No EFI system partition"
 msgstr "কোনো EFI সিস্টেম পার্টিশন নেই"
@@ -377,10 +1203,6 @@ msgstr "MAN ইনস্টল করুন(_I)…"
 #: installer.rs:231
 msgid "_Keep Trying MAN"
 msgstr "MAN চেষ্টা চালিয়ে যান(_K)"
-
-#: installer.rs:234
-msgid "Looking for disks…"
-msgstr "ডিস্ক খোঁজা হচ্ছে…"
 
 #: installer.rs:261
 msgid "Welcome"
@@ -459,10 +1281,6 @@ msgid "No space for MAN was prepared yet. In macOS, run MAN-Mac/install-man.sh f
 msgstr "MAN-এর জন্য এখনও জায়গা প্রস্তুত করা হয়নি। macOS-এ MAN USB স্টিক থেকে MAN-Mac/install-man.sh চালান এবং “MAN boot loader + space for MAN” বেছে নিন।"
 
 #: installer.rs:433
-msgid "Disk"
-msgstr "ডিস্ক"
-
-#: installer.rs:433
 msgid "Choose the disk to erase. Disks that cannot be used are shown with the reason."
 msgstr "মোছার জন্য ডিস্ক বেছে নিন। যে ডিস্ক ব্যবহার করা যায় না সেগুলো কারণসহ দেখানো হয়।"
 
@@ -514,17 +1332,9 @@ msgstr "{model}-এ MAN"
 msgid "Passphrase for {device}"
 msgstr "{device}-এর পাসফ্রেজ"
 
-#: installer.rs:541
-msgid "Unlock"
-msgstr "আনলক করুন"
-
 #: installer.rs:578
 msgid "The installation could not be inspected."
 msgstr "ইনস্টলেশন পরীক্ষা করা যায়নি।"
-
-#: installer.rs:595
-msgid "Partitions"
-msgstr "পার্টিশন"
 
 #: installer.rs:596
 msgid "The system partition is formatted with Btrfs and holds @system, @home and @snapshots. Partitions on the disk MAN is running from are not listed."
@@ -882,10 +1692,6 @@ msgstr "ইনস্টল করা সিস্টেম একটি নত�
 msgid "Reinstall"
 msgstr "পুনরায় ইনস্টল করুন"
 
-#: installer.rs:1100
-msgid "_Cancel"
-msgstr "বাতিল(_C)"
-
 #: installer.rs:1119
 msgid "Installing MAN"
 msgstr "MAN ইনস্টল হচ্ছে"
@@ -1006,10 +1812,6 @@ msgstr "লাইব্রেরি সম্পাদনা করুন"
 msgid "New Library"
 msgstr "নতুন লাইব্রেরি"
 
-#: marquee.rs:267
-msgid "Name"
-msgstr "নাম"
-
 #: marquee.rs:274
 msgid "Folders and Files"
 msgstr "ফোল্ডার ও ফাইল"
@@ -1114,383 +1916,455 @@ msgstr "নেটওয়ার্কের পাসওয়ার্ড ল�
 msgid "C_onnect"
 msgstr "সংযোগ করুন(_O)"
 
-#: oobe.rs:166
+#: oobe.rs:171
 msgid "The system disk was not found."
 msgstr "সিস্টেম ডিস্ক পাওয়া যায়নি।"
 
-#: oobe.rs:174
+#: oobe.rs:179
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "এনক্রিপশনের জন্য MAN ইনস্টলারের তৈরি Btrfs লেআউট প্রয়োজন।"
 
-#: oobe.rs:186
+#: oobe.rs:191
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "এই ইনস্টলেশনে এনক্রিপশনের জন্য প্রয়োজনীয় আলাদা বুট পার্টিশন নেই। এনক্রিপশন ব্যবহার করতে “ডিস্ক মুছুন” দিয়ে MAN পুনরায় ইনস্টল করুন।"
 
-#: oobe.rs:510
+#: oobe.rs:516
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Where Are You?"
 msgstr "আপনি কোথায় আছেন?"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Your country or region sets the date, time and number formats."
 msgstr "আপনার দেশ বা অঞ্চল তারিখ, সময় ও সংখ্যার বিন্যাস ঠিক করে।"
 
-#: oobe.rs:581
+#: oobe.rs:587
 msgid "Country"
 msgstr "দেশ"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "GNU General Public License, version 2"
 msgstr "GNU জেনারেল পাবলিক লাইসেন্স, সংস্করণ ২"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "The Linux kernel and many system tools"
 msgstr "Linux কার্নেল ও অনেক সিস্টেম টুল"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "GNU General Public License, version 3"
 msgstr "GNU জেনারেল পাবলিক লাইসেন্স, সংস্করণ ৩"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "Many GNU and GNOME programs"
 msgstr "অনেক GNU ও GNOME প্রোগ্রাম"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU লেসার জেনারেল পাবলিক লাইসেন্স, সংস্করণ ২.১"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib ও অনেক লাইব্রেরি"
 
-#: oobe.rs:599
+#: oobe.rs:605
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU লেসার জেনারেল পাবলিক লাইসেন্স, সংস্করণ ৩"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla পাবলিক লাইসেন্স ২.০"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla ও অন্যদের প্রোগ্রাম ও লাইব্রেরি"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Apache License 2.0"
 msgstr "Apache লাইসেন্স ২.০"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Libraries and tools"
 msgstr "লাইব্রেরি ও টুল"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "License Agreement"
 msgstr "লাইসেন্স চুক্তি"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "অনুগ্রহ করে MAN যে শর্তে দেওয়া হয় তা পড়ুন ও গ্রহণ করুন।"
 
-#: oobe.rs:617
+#: oobe.rs:623
 msgid "Licenses"
 msgstr "লাইসেন্স"
 
-#: oobe.rs:625
+#: oobe.rs:631
 msgid "The license text is not available ({path})."
 msgstr "লাইসেন্সের লেখা পাওয়া যাচ্ছে না ({path})।"
 
-#: oobe.rs:631
+#: oobe.rs:637
 msgid "I have read and accept the license terms"
 msgstr "আমি লাইসেন্সের শর্ত পড়েছি এবং গ্রহণ করছি"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connect to the Internet"
 msgstr "ইন্টারনেটে সংযোগ করুন"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "সংযোগ থাকলে MAN সময় ঠিক করতে ও আপনার সফটওয়্যার হালনাগাদ রাখতে পারে। এটি পরেও করতে পারেন।"
 
-#: oobe.rs:660
+#: oobe.rs:666
 msgid "Checking the connection…"
 msgstr "সংযোগ পরীক্ষা করা হচ্ছে…"
 
-#: oobe.rs:666
+#: oobe.rs:672
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi নেটওয়ার্ক"
 
-#: oobe.rs:668
+#: oobe.rs:674
 msgid "Search Again"
 msgstr "আবার খুঁজুন"
 
-#: oobe.rs:679
+#: oobe.rs:685
 msgid "_Skip"
 msgstr "এড়িয়ে যান(_S)"
 
-#: oobe.rs:680
+#: oobe.rs:686
 msgid "You can connect later in Settings."
 msgstr "পরে সেটিংসে গিয়ে সংযোগ করতে পারেন।"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Connected"
 msgstr "সংযুক্ত"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Not Connected"
 msgstr "সংযুক্ত নয়"
 
-#: oobe.rs:717
+#: oobe.rs:723
 msgid "No networks found"
 msgstr "কোনো নেটওয়ার্ক পাওয়া যায়নি"
 
-#: oobe.rs:746
+#: oobe.rs:752
 msgid "Internet"
 msgstr "ইন্টারনেট"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "Create Your Account"
 msgstr "আপনার অ্যাকাউন্ট তৈরি করুন"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "আপনি এই কম্পিউটারের প্রশাসক হবেন, sudo-র মাধ্যমে সম্পূর্ণ root অ্যাক্সেস সহ।"
 
-#: oobe.rs:780
+#: oobe.rs:786
 msgid "Full Name"
 msgstr "পুরো নাম"
 
-#: oobe.rs:781
+#: oobe.rs:787
 msgid "Username"
 msgstr "ব্যবহারকারীর নাম"
 
-#: oobe.rs:782
-msgid "Password"
-msgstr "পাসওয়ার্ড"
-
-#: oobe.rs:783
+#: oobe.rs:789
 msgid "Confirm Password"
 msgstr "পাসওয়ার্ড নিশ্চিত করুন"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Log In Automatically"
 msgstr "স্বয়ংক্রিয়ভাবে লগ ইন"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Skip the login screen when the computer starts"
 msgstr "কম্পিউটার চালুর সময় লগ ইন স্ক্রিন এড়িয়ে যান"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Existing Home Folders"
 msgstr "বিদ্যমান হোম ফোল্ডার"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "আগের ইনস্টলেশনের ফোল্ডার ব্যবহার চালিয়ে যেতে একই ব্যবহারকারীর নাম ব্যবহার করুন।"
 
-#: oobe.rs:795
+#: oobe.rs:801
 msgid "Use"
 msgstr "ব্যবহার করুন"
 
-#: oobe.rs:805
+#: oobe.rs:811
 msgid "Advanced"
 msgstr "উন্নত"
 
-#: oobe.rs:806
+#: oobe.rs:812
 msgid "Computer Name"
 msgstr "কম্পিউটারের নাম"
 
-#: oobe.rs:808
+#: oobe.rs:814
 msgid "Set a Root Password"
 msgstr "root পাসওয়ার্ড সেট করুন"
 
-#: oobe.rs:809
+#: oobe.rs:815
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "সরাসরি root হিসেবে লগ ইন করতে দেয়। এটি ছাড়া নিজের পাসওয়ার্ড দিয়ে sudo ব্যবহার করুন।"
 
-#: oobe.rs:813
+#: oobe.rs:819
 msgid "Root Password"
 msgstr "root পাসওয়ার্ড"
 
-#: oobe.rs:814
+#: oobe.rs:820
 msgid "Confirm Root Password"
 msgstr "root পাসওয়ার্ড নিশ্চিত করুন"
 
-#: oobe.rs:838
+#: oobe.rs:844
 msgid "Enter your name."
 msgstr "আপনার নাম লিখুন।"
 
-#: oobe.rs:840
+#: oobe.rs:846
 msgid "Choose a username."
 msgstr "একটি ব্যবহারকারীর নাম বেছে নিন।"
 
-#: oobe.rs:842
+#: oobe.rs:848
 msgid "This username is already used by the system."
 msgstr "এই ব্যবহারকারীর নাম সিস্টেম ইতিমধ্যে ব্যবহার করছে।"
 
-#: oobe.rs:845
+#: oobe.rs:851
 msgid "This username is reserved by the system."
 msgstr "এই ব্যবহারকারীর নাম সিস্টেমের জন্য সংরক্ষিত।"
 
-#: oobe.rs:847
+#: oobe.rs:853
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "ব্যবহারকারীর নামে ছোট হাতের ইংরেজি অক্ষর, অঙ্ক, - ও _ থাকে এবং একটি অক্ষর দিয়ে শুরু হয়।"
 
-#: oobe.rs:850
+#: oobe.rs:856
 msgid "Choose a password."
 msgstr "একটি পাসওয়ার্ড বেছে নিন।"
 
-#: oobe.rs:852
+#: oobe.rs:858
 msgid "The passwords do not match."
 msgstr "পাসওয়ার্ড মিলছে না।"
 
-#: oobe.rs:854
+#: oobe.rs:860
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "কম্পিউটারের নামে অক্ষর, অঙ্ক ও ড্যাশ থাকতে পারে।"
 
-#: oobe.rs:856
+#: oobe.rs:862
 msgid "Enter the root password twice."
 msgstr "root পাসওয়ার্ড দুবার লিখুন।"
 
-#: oobe.rs:862
+#: oobe.rs:868
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "পরামর্শ: ৮ বা তার বেশি অক্ষরের পাসওয়ার্ড অনেক বেশি নিরাপদ।"
 
-#: oobe.rs:942
+#: oobe.rs:948
 msgid "Account"
 msgstr "অ্যাকাউন্ট"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Dark"
 msgstr "গাঢ়"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Light"
 msgstr "হালকা"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Make It Yours"
 msgstr "নিজের মতো করে নিন"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "একটি শৈলী, অ্যাকসেন্ট রং ও ওয়ালপেপার বেছে নিন। প্রতিটি পরিবর্তন সঙ্গে সঙ্গে দেখতে পাবেন।"
 
-#: oobe.rs:971
+#: oobe.rs:977
 msgid "Style"
 msgstr "শৈলী"
 
-#: oobe.rs:991
+#: oobe.rs:997
 msgid "Accent Color"
 msgstr "অ্যাকসেন্ট রং"
 
-#: oobe.rs:1034
+#: oobe.rs:1040
 msgid "Wallpaper"
 msgstr "ওয়ালপেপার"
 
-#: oobe.rs:1078
+#: oobe.rs:1084
 msgid "Customize"
 msgstr "কাস্টমাইজ করুন"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Privacy"
 msgstr "গোপনীয়তা"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "কোন বৈশিষ্ট্যগুলো আপনার তথ্য ব্যবহার করতে পারবে তা বেছে নিন। যেকোনো সময় সেটিংসে এটি বদলাতে পারেন।"
 
-#: oobe.rs:1088
+#: oobe.rs:1094
 msgid "Location Services"
 msgstr "অবস্থান পরিষেবা"
 
-#: oobe.rs:1089
+#: oobe.rs:1095
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Maps ও Weather-এর মতো অ্যাপকে কাছের Wi-Fi নেটওয়ার্ক দিয়ে আপনার আনুমানিক অবস্থান জানতে দেয়।"
 
-#: oobe.rs:1093
+#: oobe.rs:1099
 msgid "Automatic Time Zone"
 msgstr "স্বয়ংক্রিয় সময় অঞ্চল"
 
-#: oobe.rs:1094
+#: oobe.rs:1100
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "ভ্রমণের সময় সময় অঞ্চল ঠিক রাখতে আপনার অবস্থান ব্যবহার করে।"
 
-#: oobe.rs:1127
+#: oobe.rs:1158
+msgid "Set Up This Computer"
+msgstr "এই কম্পিউটার সেট আপ করুন"
+
+#: oobe.rs:1158
+msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
+msgstr "আপনি কি MAN-এ নতুন, নাকি আপনার কাছে ফেরত চাওয়ার মতো Chronos ব্যাকআপ আছে?"
+
+#: oobe.rs:1160
+msgid "Set Up as a New Computer"
+msgstr "নতুন কম্পিউটার হিসেবে সেট আপ করুন"
+
+#: oobe.rs:1160
+msgid "Start fresh: choose your account, look and settings."
+msgstr "নতুন করে শুরু করুন: আপনার অ্যাকাউন্ট, চেহারা আর সেটিংস বেছে নিন।"
+
+#: oobe.rs:1161
+msgid "Restore From a Chronos Backup"
+msgstr "Chronos ব্যাকআপ থেকে পুনরুদ্ধার করুন"
+
+#: oobe.rs:1161
+msgid "Bring back apps, settings, accounts and files from a backup disk."
+msgstr "ব্যাকআপ ডিস্ক থেকে অ্যাপ, সেটিংস, অ্যাকাউন্ট আর ফাইল ফিরিয়ে আনুন।"
+
+#: oobe.rs:1181
+msgid "The Backup Could Not Be Restored"
+msgstr "ব্যাকআপ পুনরুদ্ধার করা যায়নি"
+
+#: oobe.rs:1190
+msgid "Nothing changes until you confirm."
+msgstr "আপনি নিশ্চিত না করা পর্যন্ত কিছুই বদলাবে না।"
+
+#: oobe.rs:1191
+msgid "Set Up"
+msgstr "সেটআপ"
+
+#: oobe.rs:1199
+msgid "Welcome Back!"
+msgstr "আবার স্বাগতম!"
+
+#: oobe.rs:1200
+msgid "Your backup is on this computer now. Restart, then sign in like before."
+msgstr "আপনার ব্যাকআপ এখন এই কম্পিউটারে। আবার চালু করুন, তারপর আগের মতো সাইন ইন করুন।"
+
+#: oobe.rs:1201
+msgid "_Restart"
+msgstr "_পুনরায় চালু করুন"
+
+#: oobe.rs:1220
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
+msgstr "Chronos প্রতি ঘণ্টায় নিজে থেকেই আপনার ফাইল, অ্যাপ আর সেটিংসের কপি একটি ব্যাকআপ ডিস্কে রাখে। কিছু গোলমাল হলে বা নতুন কম্পিউটার নিলে, সবকিছু ফেরত পাবেন।"
+
+#: oobe.rs:1224
+msgid "Backups are set up. The first one starts after setup."
+msgstr "ব্যাকআপ সেট হয়েছে। প্রথমটি সেটআপের পরে শুরু হবে।"
+
+#: oobe.rs:1226
+msgid "_Choose Another Backup Disk…"
+msgstr "_অন্য ব্যাকআপ ডিস্ক বেছে নিন…"
+
+#: oobe.rs:1226
+msgid "_Set Up Backups…"
+msgstr "_ব্যাকআপ সেট আপ করুন…"
+
+#: oobe.rs:1228
+msgid "_Not Now"
+msgstr "_এখন নয়"
+
+#: oobe.rs:1247
+msgid "You can set up backups later in the Chronos app."
+msgstr "আপনি পরে Chronos অ্যাপে ব্যাকআপ সেট আপ করতে পারেন।"
+
+#: oobe.rs:1248
+msgid "Backups"
+msgstr "ব্যাকআপ"
+
+#: oobe.rs:1255
 msgid "_Finish Setup"
 msgstr "সেটআপ শেষ করুন(_F)"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your Disk Is Encrypted"
 msgstr "আপনার ডিস্ক এনক্রিপ্টেড"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "আপনার ডেটা সুরক্ষিত। কম্পিউটার প্রতিবার চালু হলে পাসফ্রেজ চাওয়া হয়।"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Disk Encryption"
 msgstr "ডিস্ক এনক্রিপশন"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "কম্পিউটার হারালে বা চুরি হলে এনক্রিপশন আপনার ডেটা রক্ষা করে।"
 
-#: oobe.rs:1137
+#: oobe.rs:1265
 msgid "Not available on this installation"
 msgstr "এই ইনস্টলেশনে উপলব্ধ নয়"
 
-#: oobe.rs:1143
+#: oobe.rs:1271
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "কম্পিউটার হারালে বা চুরি হলে এনক্রিপশন আপনার ফাইল রক্ষা করে। পাসফ্রেজ ছাড়া কেউ ডিস্ক পড়তে পারবে না।"
 
-#: oobe.rs:1146
+#: oobe.rs:1274
 msgid "Encrypt the Disk"
 msgstr "ডিস্ক এনক্রিপ্ট করুন"
 
-#: oobe.rs:1147
+#: oobe.rs:1275
 msgid "The passphrase is asked every time the computer starts."
 msgstr "কম্পিউটার প্রতিবার চালু হলে পাসফ্রেজ চাওয়া হয়।"
 
-#: oobe.rs:1155
+#: oobe.rs:1283
 msgid "Encryption starts at the next restart"
 msgstr "পরের বার পুনরায় চালু করলে এনক্রিপশন শুরু হবে"
 
-#: oobe.rs:1156
+#: oobe.rs:1284
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "এরপর আপনি কম্পিউটার ব্যবহার করার সময় ডিস্ক পটভূমিতে এনক্রিপ্ট হয়। পাসফ্রেজ হারালে কেউ ডেটা পুনরুদ্ধার করতে পারবে না।"
 
-#: oobe.rs:1253
+#: oobe.rs:1381
 msgid "Preparing MAN"
 msgstr "MAN প্রস্তুত হচ্ছে"
 
-#: oobe.rs:1254
+#: oobe.rs:1382
 msgid "Getting everything ready…"
 msgstr "সবকিছু প্রস্তুত করা হচ্ছে…"
 
-#: oobe.rs:1259
+#: oobe.rs:1387
 msgid "_Reboot"
 msgstr "পুনরায় চালু করুন(_R)"
 
-#: oobe.rs:1261
+#: oobe.rs:1389
 msgid "_Go Back"
 msgstr "ফিরে যান(_G)"
 
-#: oobe.rs:1275
+#: oobe.rs:1403
 msgid "Preparing"
 msgstr "প্রস্তুত হচ্ছে"
 
-#: oobe.rs:1288
+#: oobe.rs:1416
 msgid "Setup Log"
 msgstr "সেটআপ লগ"
 
-#: oobe.rs:1320
+#: oobe.rs:1448
 msgid "All Done!"
 msgstr "সব শেষ!"
 
-#: oobe.rs:1330
+#: oobe.rs:1458
 msgid "Something Went Wrong"
 msgstr "কিছু ভুল হয়েছে"
 
@@ -1531,110 +2405,110 @@ msgid "Download the newest MAN and install it again. Your files, accounts and se
 msgstr "নতুনতম MAN ডাউনলোড করে আবার ইনস্টল করুন। আপনার ফাইল, অ্যাকাউন্ট ও সেটিংস থাকবে।"
 
 #: recovery.rs:204
+msgid "Restore Chronos Backup"
+msgstr "Chronos ব্যাকআপ পুনরুদ্ধার করুন"
+
+#: recovery.rs:204
+msgid "Bring the whole computer back from a backup disk: apps, settings, accounts and files."
+msgstr "ব্যাকআপ ডিস্ক থেকে পুরো কম্পিউটার ফিরিয়ে আনুন: অ্যাপ, সেটিংস, অ্যাকাউন্ট আর ফাইল।"
+
+#: recovery.rs:205
 msgid "Terminal"
 msgstr "টার্মিনাল"
 
-#: recovery.rs:204
+#: recovery.rs:205
 msgid "For experts: type commands with full control of the computer."
 msgstr "বিশেষজ্ঞদের জন্য: কম্পিউটারের পূর্ণ নিয়ন্ত্রণ নিয়ে কমান্ড লিখুন।"
 
-#: recovery.rs:207
+#: recovery.rs:208
 msgid "There are no snapshots on this computer."
 msgstr "এই কম্পিউটারে কোনো স্ন্যাপশট নেই।"
 
-#: recovery.rs:240
+#: recovery.rs:259
+msgid "Your computer was restored from the backup. Restart to use it."
+msgstr "আপনার কম্পিউটার ব্যাকআপ থেকে পুনরুদ্ধার হয়েছে। ব্যবহারের জন্য আবার চালু করুন।"
+
+#: recovery.rs:269
 msgid "Choose a moment when everything worked. The files in your home folder stay as they are now."
 msgstr "যখন সবকিছু কাজ করত এমন একটি মুহূর্ত বেছে নিন। আপনার হোম ফোল্ডারের ফাইল এখন যেমন আছে তেমনই থাকবে।"
 
-#: recovery.rs:257
+#: recovery.rs:286
 msgid "Restore “{name}”?"
 msgstr "“{name}” পুনরুদ্ধার করবেন?"
 
-#: recovery.rs:258
+#: recovery.rs:287
 msgid "Your system goes back to how it was on {date}. Your files stay. The system as it is now is kept as a snapshot, so you can come back to it."
 msgstr "আপনার সিস্টেম {date} তারিখে যেমন ছিল তেমন অবস্থায় ফিরে যাবে। আপনার ফাইল থাকবে। এখনকার সিস্টেম একটি স্ন্যাপশট হিসেবে রাখা হয়, যাতে আপনি এতে ফিরে আসতে পারেন।"
 
-#: recovery.rs:261
-msgid "_Restore"
-msgstr "পুনরুদ্ধার করুন(_R)"
-
-#: recovery.rs:270
+#: recovery.rs:299
 msgid "Restoring Your System"
 msgstr "আপনার সিস্টেম পুনরুদ্ধার করা হচ্ছে"
 
-#: recovery.rs:275
+#: recovery.rs:304
 msgid "Your system was restored. Restart to use it."
 msgstr "আপনার সিস্টেম পুনরুদ্ধার করা হয়েছে। ব্যবহার করতে পুনরায় চালু করুন।"
 
-#: recovery.rs:283
+#: recovery.rs:312
 msgid "MAN Recovery downloads the newest MAN. Connect to a network first."
 msgstr "MAN পুনরুদ্ধার নতুনতম MAN ডাউনলোড করে। প্রথমে একটি নেটওয়ার্কে সংযোগ করুন।"
 
-#: recovery.rs:388
+#: recovery.rs:417
 msgid "Looking for the newest MAN…"
 msgstr "নতুনতম MAN খোঁজা হচ্ছে…"
 
-#: recovery.rs:394
+#: recovery.rs:423
 msgid "Your files, accounts and settings stay."
 msgstr "আপনার ফাইল, অ্যাকাউন্ট ও সেটিংস থাকবে।"
 
-#: recovery.rs:395
+#: recovery.rs:424
 msgid "Apps you installed as Flatpaks stay; other apps you added may need to be installed again."
 msgstr "Flatpak হিসেবে ইনস্টল করা অ্যাপ থাকবে; আপনার যোগ করা অন্য অ্যাপ আবার ইনস্টল করতে হতে পারে।"
 
-#: recovery.rs:396
+#: recovery.rs:425
 msgid "The system as it is now is kept as a snapshot."
 msgstr "এখনকার সিস্টেম একটি স্ন্যাপশট হিসেবে রাখা হয়।"
 
-#: recovery.rs:397
+#: recovery.rs:426
 msgid "Keep the computer plugged in. This takes a while."
 msgstr "কম্পিউটার চার্জে লাগিয়ে রাখুন। এতে কিছু সময় লাগে।"
 
-#: recovery.rs:407
+#: recovery.rs:436
 msgid "_Reinstall MAN"
 msgstr "_MAN পুনরায় ইনস্টল করুন"
 
-#: recovery.rs:426
+#: recovery.rs:455
 msgid "MAN {version} ({size}) will be downloaded and installed on this computer."
 msgstr "MAN {version} ({size}) ডাউনলোড করে এই কম্পিউটারে ইনস্টল করা হবে।"
 
-#: recovery.rs:437
+#: recovery.rs:466
 msgid "No MAN for this computer was found."
 msgstr "এই কম্পিউটারের জন্য কোনো MAN পাওয়া যায়নি।"
 
-#: recovery.rs:445
+#: recovery.rs:474
 msgid "Reinstalling MAN"
 msgstr "MAN পুনরায় ইনস্টল করা হচ্ছে"
 
-#: recovery.rs:460
+#: recovery.rs:489
 msgid "MAN was installed again. Your files and accounts were kept. Restart to use it."
 msgstr "MAN আবার ইনস্টল করা হয়েছে। আপনার ফাইল ও অ্যাকাউন্ট রাখা হয়েছে। ব্যবহার করতে পুনরায় চালু করুন।"
 
-#: recovery.rs:472
+#: recovery.rs:501
 msgid "Do not turn the computer off."
 msgstr "কম্পিউটার বন্ধ করবেন না।"
 
-#: recovery.rs:519
-msgid "That Did Not Work"
-msgstr "এটি কাজ করেনি"
-
-#: recovery.rs:521
+#: recovery.rs:550
 msgid "_Details"
 msgstr "_বিস্তারিত"
 
-#: recovery.rs:529
-msgid "_Restart"
-msgstr "_পুনরায় চালু করুন"
-
-#: recovery.rs:533
+#: recovery.rs:562
 msgid "_Back to MAN Recovery"
 msgstr "_MAN পুনরুদ্ধারে ফিরে যান"
 
-#: recovery.rs:575
+#: recovery.rs:604
 msgid "_Shut Down"
 msgstr "_বন্ধ করুন"
 
-#: recovery.rs:605
+#: recovery.rs:634
 msgid "Looking at this computer…"
 msgstr "এই কম্পিউটার দেখা হচ্ছে…"
 
@@ -1678,10 +2552,6 @@ msgstr "স্ন্যাপশট মুছুন"
 msgid "{free} free of {size}. System, home and snapshots share this space; snapshots only use space for what changed since they were taken."
 msgstr "{size}-এর মধ্যে {free} খালি। সিস্টেম, হোম ফোল্ডার ও স্ন্যাপশট এই জায়গা ভাগ করে; স্ন্যাপশট কেবল তৈরির পর থেকে যা বদলেছে তার জন্য জায়গা নেয়।"
 
-#: snapshots.rs:220
-msgid "_OK"
-msgstr "ঠিক আছে(_O)"
-
 #: snapshots.rs:229
 msgid "Create Snapshot"
 msgstr "স্ন্যাপশট তৈরি করুন"
@@ -1694,10 +2564,6 @@ msgstr "সিস্টেমের বর্তমান অবস্থা স
 msgid "Description, for example “Before installing drivers”"
 msgstr "বিবরণ, যেমন “ড্রাইভার ইনস্টলের আগে”"
 
-#: snapshots.rs:233
-msgid "_Create"
-msgstr "তৈরি করুন(_C)"
-
 #: snapshots.rs:245
 msgid "Manual snapshot"
 msgstr "ম্যানুয়াল স্ন্যাপশট"
@@ -1709,10 +2575,6 @@ msgstr "স্ন্যাপশট মুছবেন?"
 #: snapshots.rs:254
 msgid "“{description}” from {date} will be deleted permanently."
 msgstr "{date}-এর “{description}” স্থায়ীভাবে মুছে যাবে।"
-
-#: snapshots.rs:257
-msgid "_Delete"
-msgstr "মুছুন(_D)"
 
 #: snapshots.rs:271
 msgid "Restore This Snapshot?"
@@ -2202,11 +3064,11 @@ msgstr "এই প্রোগ্রামটি ম্যালওয়্য�
 msgid "Getting the newest package lists…"
 msgstr "সর্বশেষ প্যাকেজ তালিকা আনা হচ্ছে…"
 
-#: apphelper.rs:211
+#: apphelper.rs:218
 msgid "Copying the app"
 msgstr "অ্যাপটি কপি করা হচ্ছে"
 
-#: apphelper.rs:215
+#: apphelper.rs:222
 msgid "Adding the app to the menu"
 msgstr "অ্যাপটি মেনুতে যোগ করা হচ্ছে"
 
@@ -2214,13 +3076,249 @@ msgstr "অ্যাপটি মেনুতে যোগ করা হচ্�
 msgid "The file was not found."
 msgstr "ফাইলটি পাওয়া যায়নি।"
 
-#: apphelper.rs:116
+#: apphelper.rs:120
 msgid "The package could not be installed."
 msgstr "প্যাকেজটি ইনস্টল করা যায়নি।"
 
-#: apphelper.rs:201
+#: apphelper.rs:208
 msgid "The app's menu entry is not valid."
 msgstr "অ্যাপের মেনু এন্ট্রি বৈধ নয়।"
+
+#: chronos.rs:942
+msgid "Opening the backup disk"
+msgstr "ব্যাকআপ ডিস্ক খোলা হচ্ছে"
+
+#: chronos.rs:962
+msgid "Checking the space on this computer"
+msgstr "এই কম্পিউটারের জায়গা পরীক্ষা করা হচ্ছে"
+
+#: chronos.rs:970
+msgid "Copying the system and apps"
+msgstr "সিস্টেম আর অ্যাপ কপি হচ্ছে"
+
+#: chronos.rs:972
+msgid "Copying your files"
+msgstr "আপনার ফাইল কপি হচ্ছে"
+
+#: chronos.rs:974
+msgid "Preparing the restored system"
+msgstr "পুনরুদ্ধার করা সিস্টেম প্রস্তুত হচ্ছে"
+
+#: chronos.rs:1006
+msgid "Switching to the restored system"
+msgstr "পুনরুদ্ধার করা সিস্টেমে যাওয়া হচ্ছে"
+
+#: chronos.rs:758
+msgid "Taking a picture of this computer"
+msgstr "এই কম্পিউটারের স্ন্যাপশট নেওয়া হচ্ছে"
+
+#: chronos.rs:820
+msgid "Saving start-up files"
+msgstr "স্টার্টআপ ফাইল সংরক্ষণ হচ্ছে"
+
+#: chronos.rs:845
+msgid "Cleaning up"
+msgstr "গুছিয়ে নেওয়া হচ্ছে"
+
+#: chronos.rs:68
+msgid "This computer has no machine id."
+msgstr "এই কম্পিউটারের কোনো মেশিন ID নেই।"
+
+#: chronos.rs:85
+msgid "Chronos is already busy with a backup."
+msgstr "Chronos ইতিমধ্যে ব্যাকআপ নিচ্ছে।"
+
+#: chronos.rs:172
+msgid "The password of the backup disk is needed."
+msgstr "ব্যাকআপ ডিস্কের পাসওয়ার্ড দরকার।"
+
+#: chronos.rs:175
+msgid "The password of the backup disk is not correct."
+msgstr "ব্যাকআপ ডিস্কের পাসওয়ার্ড সঠিক নয়।"
+
+#: chronos.rs:180
+msgid "The backup disk could not be opened."
+msgstr "ব্যাকআপ ডিস্ক খোলা যায়নি।"
+
+#: chronos.rs:182
+msgid "This is not a Chronos backup disk."
+msgstr "এটি Chronos ব্যাকআপ ডিস্ক নয়।"
+
+#: chronos.rs:215
+msgid "MAN's disk was not found."
+msgstr "MAN-এর ডিস্ক পাওয়া যায়নি।"
+
+#: chronos.rs:220
+msgid "The encrypted partition was not found."
+msgstr "এনক্রিপ্ট করা পার্টিশন পাওয়া যায়নি।"
+
+#: chronos.rs:258
+msgid "A part of this disk is in use by the system. Choose another disk."
+msgstr "এই ডিস্কের কিছু অংশ সিস্টেম ব্যবহার করছে। অন্য ডিস্ক বেছে নিন।"
+
+#: chronos.rs:260
+msgid "A part of this disk is in use. Close the files and apps using it, then try again."
+msgstr "এই ডিস্কের কিছু অংশ ব্যবহারে আছে। যেসব ফাইল আর অ্যাপ এটি ব্যবহার করছে সেগুলো বন্ধ করে আবার চেষ্টা করুন।"
+
+#: chronos.rs:271
+msgid "The disk is no longer there."
+msgstr "ডিস্কটি আর এখানে নেই।"
+
+#: chronos.rs:273
+msgid "The disk changed since you chose it. Nothing was changed; please choose it again."
+msgstr "বেছে নেওয়ার পর ডিস্কটি বদলে গেছে। কিছুই বদলানো হয়নি; আবার বেছে নিন।"
+
+#: chronos.rs:276
+msgid "This disk cannot be written to."
+msgstr "এই ডিস্কে লেখা যায় না।"
+
+#: chronos.rs:291
+msgid "The new partition is ready after a restart. Restart the computer, then choose it again in Chronos."
+msgstr "আবার চালু করার পরে নতুন পার্টিশন প্রস্তুত হবে। কম্পিউটার আবার চালু করুন, তারপর Chronos-এ আবার বেছে নিন।"
+
+#: chronos.rs:298
+msgid "MAN runs from this disk; it cannot be erased."
+msgstr "MAN এই ডিস্ক থেকে চলছে; এটি মোছা যাবে না।"
+
+#: chronos.rs:315
+msgid "This space on the disk is no longer free."
+msgstr "ডিস্কের এই জায়গা আর খালি নেই।"
+
+#: chronos.rs:318
+msgid "The space is too small for backups."
+msgstr "জায়গাটি ব্যাকআপের জন্য খুব ছোট।"
+
+#: chronos.rs:333
+msgid "There is not enough free space on this computer's disk for a backup partition of this size."
+msgstr "এই কম্পিউটারের ডিস্কে এত বড় ব্যাকআপ পার্টিশনের জন্য যথেষ্ট খালি জায়গা নেই।"
+
+#: chronos.rs:372
+msgid "The password is empty."
+msgstr "পাসওয়ার্ড খালি।"
+
+#: chronos.rs:375
+msgid "The new backup disk has no id."
+msgstr "নতুন ব্যাকআপ ডিস্কের কোনো ID নেই।"
+
+#: chronos.rs:590
+msgid "NOSPACE"
+msgstr "NOSPACE"
+
+#: chronos.rs:803
+msgid "The backup disk is full."
+msgstr "ব্যাকআপ ডিস্ক ভরে গেছে।"
+
+#: chronos.rs:890
+msgid "Chronos has no backup disk yet."
+msgstr "Chronos-এর এখনও কোনো ব্যাকআপ ডিস্ক নেই।"
+
+#: chronos.rs:929
+msgid "Invalid backup."
+msgstr "অবৈধ ব্যাকআপ।"
+
+#: chronos.rs:939
+msgid "An administrator's password is needed."
+msgstr "একজন প্রশাসকের পাসওয়ার্ড দরকার।"
+
+#: chronos.rs:946
+msgid "This backup was not found."
+msgstr "এই ব্যাকআপটি পাওয়া যায়নি।"
+
+#: chronos.rs:948
+msgid "This backup is from a different kind of computer and cannot be restored here."
+msgstr "এই ব্যাকআপটি অন্য ধরনের কম্পিউটারের, এখানে পুনরুদ্ধার করা যাবে না।"
+
+#: chronos.rs:997
+msgid "This computer’s disk became full while restoring. Nothing was changed."
+msgstr "পুনরুদ্ধারের সময় এই কম্পিউটারের ডিস্ক ভরে গেছে। কিছুই বদলানো হয়নি।"
+
+#: chronos.rs:1059
+msgid "The backup has no start-up files for its system."
+msgstr "ব্যাকআপে এর সিস্টেমের স্টার্টআপ ফাইল নেই।"
+
+#: chronos.rs:481
+msgid "Saved."
+msgstr "সংরক্ষিত।"
+
+#: chronos.rs:499
+msgid "Chronos is off. Your backups stay on the disk."
+msgstr "Chronos বন্ধ আছে। আপনার ব্যাকআপ ডিস্কেই থাকবে।"
+
+#: diskops.rs:37
+msgid "The Mac's own disk is managed by macOS. Use DUHACH! in macOS to change MAN's space."
+msgstr "Mac-এর নিজের ডিস্ক macOS পরিচালনা করে। MAN-এর জায়গা macOS-এ DUHACH! দিয়ে বদলান।"
+
+#: diskops.rs:54
+msgid "The partition is no longer there."
+msgstr "পার্টিশনটি আর এখানে নেই।"
+
+#: diskops.rs:63
+msgid "MAN is using this partition, so it cannot be changed."
+msgstr "MAN এই পার্টিশন ব্যবহার করছে, তাই এটি বদলানো যাবে না।"
+
+#: diskops.rs:65
+msgid "The partition is in use. Close the files and apps using it, then try again."
+msgstr "পার্টিশনটি ব্যবহারে আছে। যেসব ফাইল আর অ্যাপ এটি ব্যবহার করছে সেগুলো বন্ধ করে আবার চেষ্টা করুন।"
+
+#: diskops.rs:141
+msgid "The partition table is full."
+msgstr "পার্টিশন টেবিল ভরে গেছে।"
+
+#: diskops.rs:156
+msgid "The partition was not found."
+msgstr "পার্টিশন পাওয়া যায়নি।"
+
+#: diskops.rs:182
+msgid "The new partition did not show up. Restart the computer and try again."
+msgstr "নতুন পার্টিশন দেখা যায়নি। কম্পিউটার আবার চালু করে আবার চেষ্টা করুন।"
+
+#: diskops.rs:218
+msgid "This is a MAN Chronos Disk. Turn off backups to it in Chronos first, or delete the partition."
+msgstr "এটি একটি MAN Chronos Disk। আগে Chronos-এ এতে ব্যাকআপ বন্ধ করুন, অথবা পার্টিশনটি সরান।"
+
+#: diskops.rs:221
+msgid "This partition holds a MAN installation or start-up files. It is not erased from here."
+msgstr "এই পার্টিশনে MAN ইনস্টলেশন বা স্টার্টআপ ফাইল আছে। এখান থেকে এটি মোছা হয় না।"
+
+#: diskops.rs:231
+msgid "This partition holds a MAN installation or start-up files. It is not deleted from here."
+msgstr "এই পার্টিশনে MAN ইনস্টলেশন বা স্টার্টআপ ফাইল আছে। এখান থেকে এটি সরানো হয় না।"
+
+#: diskops.rs:237
+msgid "Chronos is backing up to this partition. Turn off backups in Chronos first."
+msgstr "Chronos এই পার্টিশনে ব্যাকআপ নিচ্ছে। আগে Chronos-এ ব্যাকআপ বন্ধ করুন।"
+
+#: diskops.rs:242
+msgid "Partition number not found."
+msgstr "পার্টিশন নম্বর পাওয়া যায়নি।"
+
+#: diskops.rs:254
+msgid "Choose a partition to check."
+msgstr "পরীক্ষার জন্য একটি পার্টিশন বেছে নিন।"
+
+#: diskops.rs:274
+msgid "Unlock the partition in Files first, then check it."
+msgstr "আগে «ফাইল»-এ পার্টিশনটি আনলক করুন, তারপর পরীক্ষা করুন।"
+
+#: diskops.rs:275
+msgid "This kind of partition cannot be checked."
+msgstr "এই ধরনের পার্টিশন পরীক্ষা করা যায় না।"
+
+#: diskops.rs:212
+msgid "The partition was created."
+msgstr "পার্টিশন তৈরি হয়েছে।"
+
+#: diskops.rs:225
+msgid "The partition was erased."
+msgstr "পার্টিশন মোছা হয়েছে।"
+
+#: diskops.rs:249
+msgid "The partition was deleted."
+msgstr "পার্টিশন সরানো হয়েছে।"
+
+#: diskops.rs:278
+msgid "The check is finished. No problems are left."
+msgstr "পরীক্ষা শেষ। কোনো সমস্যা বাকি নেই।"
 
 #: install.rs:17
 msgid "Checking the installation plan"
@@ -2294,75 +3392,75 @@ msgstr "বর্তমান সিস্টেম স্ন্যাপশট 
 msgid "Removing the previous system"
 msgstr "আগের সিস্টেম সরানো হচ্ছে"
 
-#: install.rs:615
+#: install.rs:640
 msgid "Writing file system table"
 msgstr "ফাইল সিস্টেম টেবিল লেখা হচ্ছে"
 
-#: install.rs:639
+#: install.rs:664
 msgid "Setting computer name and identity"
 msgstr "কম্পিউটারের নাম ও পরিচয় সেট হচ্ছে"
 
-#: install.rs:654
+#: install.rs:679
 msgid "Removing the live session accounts"
 msgstr "লাইভ সেশনের অ্যাকাউন্ট সরানো হচ্ছে"
 
-#: install.rs:687
+#: install.rs:712
 msgid "Creating your account"
 msgstr "আপনার অ্যাকাউন্ট তৈরি হচ্ছে"
 
-#: install.rs:699
+#: install.rs:724
 msgid "Preparing MAN Setup for the first start"
 msgstr "প্রথম চালুর জন্য MAN Setup প্রস্তুত হচ্ছে"
 
-#: install.rs:705
+#: install.rs:730
 msgid "Setting time zone and keyboard"
 msgstr "সময় অঞ্চল ও কীবোর্ড সেট হচ্ছে"
 
-#: install.rs:730
+#: install.rs:755
 msgid "Removing the installer from the new system"
 msgstr "নতুন সিস্টেম থেকে ইনস্টলার সরানো হচ্ছে"
 
-#: install.rs:737
+#: install.rs:762
 msgid "Building the boot image (initramfs)"
 msgstr "বুট ইমেজ (initramfs) তৈরি হচ্ছে"
 
-#: install.rs:767
+#: install.rs:792
 msgid "Configuring GRUB"
 msgstr "GRUB কনফিগার হচ্ছে"
 
-#: install.rs:785
+#: install.rs:810
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI সিস্টেম পার্টিশনে GRUB ইনস্টল হচ্ছে"
 
-#: install.rs:802
+#: install.rs:827
 msgid "Installing the fallback boot loader"
 msgstr "ব্যাকআপ বুট লোডার ইনস্টল হচ্ছে"
 
-#: install.rs:809
+#: install.rs:834
 msgid "Writing the boot menu"
 msgstr "বুট মেনু লেখা হচ্ছে"
 
-#: install.rs:834
+#: install.rs:859
 msgid "Disk ready"
 msgstr "ডিস্ক প্রস্তুত"
 
-#: install.rs:853
+#: install.rs:878
 msgid "Keeping your accounts and settings"
 msgstr "আপনার অ্যাকাউন্ট ও সেটিংস রাখা হচ্ছে"
 
-#: install.rs:869
+#: install.rs:894
 msgid "Skipped"
 msgstr "এড়িয়ে যাওয়া হয়েছে"
 
-#: install.rs:873
+#: install.rs:898
 msgid "Creating a snapshot of the fresh system"
 msgstr "নতুন সিস্টেমের স্ন্যাপশট তৈরি হচ্ছে"
 
-#: install.rs:879
+#: install.rs:904
 msgid "Adding the snapshot to the boot menu"
 msgstr "স্ন্যাপশট বুট মেনুতে যোগ হচ্ছে"
 
-#: install.rs:883
+#: install.rs:908
 msgid "Unmounting"
 msgstr "আনমাউন্ট হচ্ছে"
 
@@ -2426,7 +3524,7 @@ msgstr "নিশ্চিত করা ডিস্কে বেছে নে�
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "এনক্রিপ্টেড ইনস্টলেশনে কোনো MAN_BOOT পার্টিশন নেই।"
 
-#: install.rs:745
+#: install.rs:770
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot-এ মিলে যাওয়া মডিউলসহ কোনো কার্নেল পাওয়া যায়নি।"
 
@@ -2702,6 +3800,14 @@ msgstr "প্যাকেজ ইনস্টলার"
 msgid "Install apps from .deb, Flatpak and AppImage files"
 msgstr ".deb, Flatpak ও AppImage ফাইল থেকে অ্যাপ ইনস্টল করুন"
 
+#: com.man.Chronos.desktop
+msgid "Back up the whole computer and get it back"
+msgstr "পুরো কম্পিউটারের ব্যাকআপ নিন এবং ফেরত পান"
+
+#: com.man.Disks.desktop
+msgid "See your disks, erase them and make partitions"
+msgstr "আপনার ডিস্ক দেখুন, মুছুন এবং পার্টিশন তৈরি করুন"
+
 #: com.man.DownloadScan.desktop
 msgid "Check a Windows program for malware and run it"
 msgstr "Windows প্রোগ্রাম ম্যালওয়্যারের জন্য পরীক্ষা করে চালান"
@@ -2749,6 +3855,10 @@ msgstr "MAN হালনাগাদ বিজ্ঞপ্তি"
 #: com.man.UpdateNotice.desktop
 msgid "Tells you once after logging in that MAN was updated"
 msgstr "লগ ইনের পর একবার জানায় যে MAN হালনাগাদ হয়েছে"
+
+#: org.gnome.DiskUtility.desktop
+msgid "GNOME Disks"
+msgstr "GNOME Disks"
 
 #: com.man.Oobe.desktop
 msgid "Set up your new MAN computer"

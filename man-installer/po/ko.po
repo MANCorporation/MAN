@@ -314,6 +314,832 @@ msgstr "이 작업에는 관리자 권한이 필요합니다."
 msgid "The system helper stopped unexpectedly."
 msgstr "시스템 도우미가 예기치 않게 중지되었습니다."
 
+#: chronos.rs:93
+msgid "Backing Up…"
+msgstr "백업하는 중…"
+
+#: chronos.rs:96
+msgid "{phase} · {done} of about {total}"
+msgstr "{phase} · 약 {total} 중 {done}"
+
+#: chronos.rs:100
+msgid "{phase} · {done} copied"
+msgstr "{phase} · {done} 복사됨"
+
+#: chronos.rs:103
+msgid "The Last Backup Did Not Work"
+msgstr "마지막 백업이 실패했습니다"
+
+#: chronos.rs:103
+msgid "Backups Are On"
+msgstr "백업이 켜져 있습니다"
+
+#: chronos.rs:106
+msgid "Latest backup: {date}"
+msgstr "최근 백업: {date}"
+
+#: chronos.rs:107
+msgid "No backup yet"
+msgstr "아직 백업 없음"
+
+#: chronos.rs:117
+msgid "Inside this computer"
+msgstr "이 컴퓨터 안"
+
+#: chronos.rs:117
+msgid "External disk"
+msgstr "외장 디스크"
+
+#: chronos.rs:118
+msgid "{free} free of {size}"
+msgstr "{size} 중 {free} 남음"
+
+#: chronos.rs:121
+msgid "not connected"
+msgstr "연결 안 됨"
+
+#: chronos.rs:126
+msgid "protected with a password"
+msgstr "암호로 보호됨"
+
+#: chronos.rs:130
+msgid "{date} · {count} backups"
+msgstr "{date} · 백업 {count}개"
+
+#: chronos.rs:131
+msgid "None yet"
+msgstr "아직 없음"
+
+#: chronos.rs:142
+msgid "Now"
+msgstr "지금"
+
+#: chronos.rs:144
+msgid "When you choose Back Up Now"
+msgstr "「지금 백업」을 선택하면"
+
+#: chronos.rs:146
+msgid "When the backup disk is connected"
+msgstr "백업 디스크가 연결되면"
+
+#: chronos.rs:155
+msgid "Within an hour"
+msgstr "1시간 이내"
+
+#: chronos.rs:157
+msgid "In about {n} minutes"
+msgstr "약 {n}분 후"
+
+#: chronos.rs:159
+msgid "In about {n} hours"
+msgstr "약 {n}시간 후"
+
+#: chronos.rs:161
+msgid "In about {n} days"
+msgstr "약 {n}일 후"
+
+#: chronos.rs:174
+msgid "The backup is starting."
+msgstr "백업을 시작합니다."
+
+#: chronos.rs:194
+msgid "Restore the Whole Computer"
+msgstr "컴퓨터 전체 복원"
+
+#: chronos.rs:195
+msgid ""
+"To bring everything back to an earlier backup, restart the computer and hold Alt (Option on a Mac keyboard). Choose MAN Recovery, then “Restore Chronos Backup”.\n"
+"\n"
+"To get back a single file or folder, use Browse Backups instead."
+msgstr ""
+"모든 것을 이전 백업으로 되돌리려면 Alt 키(Mac 키보드에서는 Option)를 누른 채 컴퓨터를 다시 시작하세요. MAN Recovery를 선택한 다음 「Chronos 백업 복원」을 선택하세요.\n"
+"\n"
+"파일이나 폴더 하나만 되찾으려면 「백업 둘러보기」를 사용하세요."
+
+#: chronos.rs:197
+msgid "_OK"
+msgstr "확인(_O)"
+
+#: chronos.rs:202
+msgid "Turn Off Backups?"
+msgstr "백업을 끌까요?"
+
+#: chronos.rs:202
+msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
+msgstr "Chronos가 이 컴퓨터의 백업을 멈춥니다. 디스크에 이미 있는 백업은 그대로 남습니다."
+
+#: chronos.rs:203
+msgid "_Cancel"
+msgstr "취소(_C)"
+
+#: chronos.rs:204
+msgid "_Turn Off"
+msgstr "끄기(_T)"
+
+#: chronos.rs:230
+msgid "Chronos is ready. Your first backup starts now."
+msgstr "Chronos가 준비되었습니다. 첫 번째 백업이 지금 시작됩니다."
+
+#: chronos.rs:243
+msgid "Chronos"
+msgstr "Chronos"
+
+#: chronos.rs:264
+msgid "Back Up Your Whole Computer"
+msgstr "컴퓨터 전체를 백업하세요"
+
+#: chronos.rs:265
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you can bring everything back."
+msgstr "Chronos는 파일, 앱, 설정의 사본을 매시간 자동으로 백업 디스크에 저장합니다. 문제가 생기거나 새 컴퓨터를 사도 모든 것을 되찾을 수 있습니다."
+
+#: chronos.rs:267
+msgid "_Choose Backup Disk…"
+msgstr "백업 디스크 선택…(_C)"
+
+#: chronos.rs:290
+msgid "Backup Disk"
+msgstr "백업 디스크"
+
+#: chronos.rs:292
+msgid "Change…"
+msgstr "변경…"
+
+#: chronos.rs:295
+msgid "Oldest Backup"
+msgstr "가장 오래된 백업"
+
+#: chronos.rs:300
+msgid "Schedule"
+msgstr "일정"
+
+#: chronos.rs:302
+msgid "Back Up Automatically"
+msgstr "자동으로 백업"
+
+#: chronos.rs:304
+msgid "Next Backup"
+msgstr "다음 백업"
+
+#: chronos.rs:309
+msgid "Get Things Back"
+msgstr "되찾기"
+
+#: chronos.rs:310
+msgid "Browse Backups"
+msgstr "백업 둘러보기"
+
+#: chronos.rs:310
+msgid "Open your backups in Files and copy back what you need"
+msgstr "「파일」에서 백업을 열고 필요한 것을 다시 복사하세요"
+
+#: chronos.rs:313
+msgid "Bring everything back to an earlier backup"
+msgstr "모든 것을 이전 백업으로 되돌리기"
+
+#: chronos.rs:321
+msgid "Turn Off Backups…"
+msgstr "백업 끄기…"
+
+#: chronos.rs:330
+msgid "Back Up Now"
+msgstr "지금 백업"
+
+#: chronos.rs:332
+msgid "This backup disk is inside the computer. An external disk also keeps you safe if the computer breaks."
+msgstr "이 백업 디스크는 컴퓨터 안에 있습니다. 외장 디스크는 컴퓨터가 고장 나도 안전합니다."
+
+#: chronos.rs:416
+msgid "Please wait until the backup disk is ready."
+msgstr "백업 디스크가 준비될 때까지 기다려 주세요."
+
+#: chronosui.rs:88
+msgid "Today, {time}"
+msgstr "오늘 {time}"
+
+#: chronosui.rs:92
+msgid "Yesterday, {time}"
+msgstr "어제 {time}"
+
+#: chronosui.rs:208
+msgid "Back Up This Computer"
+msgstr "이 컴퓨터 백업"
+
+#: chronosui.rs:208
+msgid "Looking for disks…"
+msgstr "디스크를 찾는 중…"
+
+#: chronosui.rs:224
+msgid "Disks Could Not Be Read"
+msgstr "디스크를 읽을 수 없습니다"
+
+#: chronosui.rs:234
+msgid "Choose a Backup Disk"
+msgstr "백업 디스크 선택"
+
+#: chronosui.rs:235
+msgid "Chronos keeps copies of everything on this computer: your files, apps and settings. An external disk is best: if this computer breaks, your backups are safe."
+msgstr "Chronos는 이 컴퓨터의 모든 것(파일, 앱, 설정)의 사본을 보관합니다. 외장 디스크가 가장 좋습니다. 컴퓨터가 고장 나도 백업은 안전합니다."
+
+#: chronosui.rs:241
+msgid "Already has backups · inside this computer"
+msgstr "이미 백업 있음 · 이 컴퓨터 안"
+
+#: chronosui.rs:241
+msgid "Already has backups"
+msgstr "이미 백업 있음"
+
+#: chronosui.rs:265
+msgid "This Computer’s Disk"
+msgstr "이 컴퓨터의 디스크"
+
+#: chronosui.rs:265
+msgid "A backup partition of up to {size}. Safe from mistakes, but not if the disk breaks."
+msgstr "최대 {size}의 백업 파티션. 실수로부터는 보호하지만 디스크 고장은 막지 못합니다."
+
+#: chronosui.rs:273
+msgid "No disk for backups was found. Connect an external disk (at least 16 GB), then look again."
+msgstr "백업용 디스크를 찾지 못했습니다. 외장 디스크(16 GB 이상)를 연결한 다음 다시 찾아보세요."
+
+#: chronosui.rs:275
+msgid "_Look Again"
+msgstr "다시 찾기(_L)"
+
+#: chronosui.rs:291
+msgid "How Should Chronos Use “{disk}”?"
+msgstr "Chronos가 「{disk}」을(를) 어떻게 사용할까요?"
+
+#: chronosui.rs:294
+msgid "Use the Whole Disk"
+msgstr "디스크 전체 사용"
+
+#: chronosui.rs:294
+msgid "Best for a disk only for backups. Everything on it now ({size}) is erased."
+msgstr "백업 전용 디스크에 가장 좋습니다. 지금 들어 있는 모든 것({size})이 지워집니다."
+
+#: chronosui.rs:298
+msgid "Everything on “{disk}” will be erased. This cannot be undone."
+msgstr "「{disk}」의 모든 것이 지워집니다. 되돌릴 수 없습니다."
+
+#: chronosui.rs:308
+msgid "Make a Backup Partition"
+msgstr "백업 파티션 만들기"
+
+#: chronosui.rs:310
+msgid "Keeps everything that is on the disk now. Up to {size} for backups."
+msgstr "디스크에 지금 있는 것은 모두 유지됩니다. 최대 {size}를 백업에 사용합니다."
+
+#: chronosui.rs:312
+msgid "Needs at least 16 GB of free space on the disk. Make room in Disks first."
+msgstr "디스크에 16 GB 이상의 여유 공간이 필요합니다. 먼저 「디스크」에서 공간을 만드세요."
+
+#: chronosui.rs:323
+msgid "Backups inside this computer protect you from mistakes and broken updates, but not if the computer itself breaks or is lost. Add an external disk later for that."
+msgstr "컴퓨터 안의 백업은 실수나 실패한 업데이트로부터 보호하지만, 컴퓨터 자체가 고장 나거나 분실되면 소용이 없습니다. 나중에 외장 디스크도 추가하세요."
+
+#: chronosui.rs:332
+msgid "Size of the Backup Partition"
+msgstr "백업 파티션 크기"
+
+#: chronosui.rs:332
+msgid "More space keeps backups from further back. Chronos removes the oldest backups by itself when the space is full."
+msgstr "공간이 클수록 더 오래된 백업까지 보관합니다. 공간이 차면 Chronos가 가장 오래된 백업을 자동으로 지웁니다."
+
+#: chronosui.rs:340
+msgid "Size in GB"
+msgstr "크기(GB)"
+
+#: chronosui.rs:343
+msgid "Taken from MAN’s free space. MAN keeps the rest ({size} free now)."
+msgstr "MAN의 여유 공간에서 가져옵니다. 나머지는 MAN이 사용합니다(지금 {size} 남음)."
+
+#: chronosui.rs:362
+msgid "Backup Partition"
+msgstr "백업 파티션"
+
+#: chronosui.rs:385
+msgid "Almost Done"
+msgstr "거의 다 되었습니다"
+
+#: chronosui.rs:385
+msgid "Backups go to “{disk}”."
+msgstr "백업은 「{disk}」에 저장됩니다."
+
+#: chronosui.rs:390
+msgid "Protect Backups With a Password"
+msgstr "암호로 백업 보호"
+
+#: chronosui.rs:390
+msgid "Then nobody can read your backups without it, even with the disk in their hands"
+msgstr "그러면 디스크를 손에 쥐어도 암호 없이는 아무도 백업을 읽을 수 없습니다"
+
+#: chronosui.rs:391
+msgid "Password"
+msgstr "비밀번호"
+
+#: chronosui.rs:392
+msgid "Password Again"
+msgstr "암호 다시 입력"
+
+#: chronosui.rs:410
+msgid "Password of the Backup Disk"
+msgstr "백업 디스크 암호"
+
+#: chronosui.rs:417
+msgid "Write the password down and keep it safe. Without it, the backups cannot be opened, not even by MAN."
+msgstr "암호를 적어서 안전하게 보관하세요. 암호가 없으면 MAN도 백업을 열 수 없습니다."
+
+#: chronosui.rs:419
+msgid "_Erase and Use for Backups"
+msgstr "지우고 백업에 사용(_E)"
+
+#: chronosui.rs:419
+msgid "_Use for Backups"
+msgstr "백업에 사용(_U)"
+
+#: chronosui.rs:426
+msgid "Type a password, or turn the password off."
+msgstr "암호를 입력하거나 암호를 끄세요."
+
+#: chronosui.rs:430
+msgid "The passwords are not the same."
+msgstr "암호가 서로 다릅니다."
+
+#: chronosui.rs:437
+msgid "Type the password of the backup disk."
+msgstr "백업 디스크의 암호를 입력하세요."
+
+#: chronosui.rs:451
+msgid "Erase “{disk}”?"
+msgstr "「{disk}」을(를) 지울까요?"
+
+#: chronosui.rs:453
+msgid "_Erase"
+msgstr "지우기(_E)"
+
+#: chronosui.rs:467
+msgid "Backup Settings"
+msgstr "백업 설정"
+
+#: chronosui.rs:472
+msgid "Every Hour"
+msgstr "매시간"
+
+#: chronosui.rs:473
+msgid "Every Day"
+msgstr "매일"
+
+#: chronosui.rs:474
+msgid "Every Week"
+msgstr "매주"
+
+#: chronosui.rs:475
+msgid "Only When I Ask"
+msgstr "요청할 때만"
+
+#: chronosui.rs:484
+msgid "Preparing the Backup Disk"
+msgstr "백업 디스크 준비 중"
+
+#: chronosui.rs:484
+msgid "This takes a moment."
+msgstr "잠시 걸립니다."
+
+#: chronosui.rs:494
+msgid "The Backup Disk Could Not Be Prepared"
+msgstr "백업 디스크를 준비할 수 없습니다"
+
+#: chronosui.rs:506
+msgid "Restore From Chronos"
+msgstr "Chronos에서 복원"
+
+#: chronosui.rs:506
+msgid "Looking for backup disks…"
+msgstr "백업 디스크를 찾는 중…"
+
+#: chronosui.rs:530
+msgid "Connect the disk with your backups and choose it."
+msgstr "백업이 들어 있는 디스크를 연결하고 선택하세요."
+
+#: chronosui.rs:532
+msgid "No backup disk was found. Connect it, wait a few seconds, then look again."
+msgstr "백업 디스크를 찾지 못했습니다. 연결하고 몇 초 기다린 다음 다시 찾아보세요."
+
+#: chronosui.rs:564
+msgid "This Backup Disk Has a Password"
+msgstr "이 백업 디스크에는 암호가 있습니다"
+
+#: chronosui.rs:564
+msgid "Type the password chosen when the backups were set up."
+msgstr "백업을 설정할 때 정한 암호를 입력하세요."
+
+#: chronosui.rs:596
+msgid "Reading the backups…"
+msgstr "백업을 읽는 중…"
+
+#: chronosui.rs:619
+msgid "Choose a Backup"
+msgstr "백업 선택"
+
+#: chronosui.rs:619
+msgid "Everything on this computer becomes what it was at that moment: apps, settings, accounts and files."
+msgstr "이 컴퓨터의 모든 것이 그 순간의 상태로 돌아갑니다: 앱, 설정, 계정, 파일."
+
+#: chronosui.rs:621
+msgid "There are no backups on this disk yet."
+msgstr "이 디스크에는 아직 백업이 없습니다."
+
+#: chronosui.rs:636
+msgid "Accounts: {names}"
+msgstr "계정: {names}"
+
+#: chronosui.rs:644
+msgid "From a different kind of computer"
+msgstr "다른 종류의 컴퓨터에서 만든 백업"
+
+#: chronosui.rs:656
+msgid "This computer becomes exactly what “{name}” was at {date}. Apps, settings, accounts and files from after that are replaced. When it is done, restart the computer."
+msgstr "이 컴퓨터는 {date}의 「{name}」과(와) 똑같아집니다. 그 이후의 앱, 설정, 계정, 파일은 바뀝니다. 끝나면 컴퓨터를 다시 시작하세요."
+
+#: chronosui.rs:660
+msgid "Restore This Backup?"
+msgstr "이 백업을 복원할까요?"
+
+#: chronosui.rs:662
+msgid "_Restore"
+msgstr "복원(_R)"
+
+#: chronosui.rs:671
+msgid "Restoring Your Backup"
+msgstr "백업 복원 중"
+
+#: chronosui.rs:671
+msgid "Do not turn the computer off or disconnect the backup disk."
+msgstr "컴퓨터를 끄거나 백업 디스크를 분리하지 마세요."
+
+#: disks.rs:182
+msgid "NVMe Drive"
+msgstr "NVMe 드라이브"
+
+#: disks.rs:183
+msgid "USB Drive"
+msgstr "USB 드라이브"
+
+#: disks.rs:184
+msgid "Virtual Disk"
+msgstr "가상 디스크"
+
+#: disks.rs:185
+msgid "Memory Card"
+msgstr "메모리 카드"
+
+#: disks.rs:186
+msgid "Disk"
+msgstr "디스크"
+
+#: disks.rs:212
+msgid "MAN"
+msgstr "MAN"
+
+#: disks.rs:213
+msgid "MAN Start-up"
+msgstr "MAN 시작"
+
+#: disks.rs:214
+msgid "EFI System"
+msgstr "EFI 시스템"
+
+#: disks.rs:215
+msgid "MAN Installer"
+msgstr "MAN 설치 프로그램"
+
+#: disks.rs:223
+msgid "Microsoft Reserved"
+msgstr "Microsoft 예약"
+
+#: disks.rs:226
+msgid "macOS"
+msgstr "macOS"
+
+#: disks.rs:231
+msgid "Partition {n}"
+msgstr "파티션 {n}"
+
+#: disks.rs:236
+msgid "Backups for Chronos · password protected"
+msgstr "Chronos용 백업 · 암호로 보호됨"
+
+#: disks.rs:236
+msgid "Backups for Chronos"
+msgstr "Chronos용 백업"
+
+#: disks.rs:239
+msgid "Encrypted (locked)"
+msgstr "암호화됨(잠김)"
+
+#: disks.rs:240
+msgid "Encrypted · {fs}"
+msgstr "암호화됨 · {fs}"
+
+#: disks.rs:241
+msgid "Unknown or empty"
+msgstr "알 수 없음 또는 비어 있음"
+
+#: disks.rs:254
+msgid "Swap"
+msgstr "스왑"
+
+#: disks.rs:257
+msgid "Disc image"
+msgstr "디스크 이미지"
+
+#: disks.rs:365
+msgid "Internal"
+msgstr "내장"
+
+#: disks.rs:365
+msgid "External"
+msgstr "외장"
+
+#: disks.rs:410
+msgid "No Disks"
+msgstr "디스크 없음"
+
+#: disks.rs:435
+msgid "Unmount"
+msgstr "마운트 해제"
+
+#: disks.rs:436
+msgid "Unlock"
+msgstr "잠금 해제"
+
+#: disks.rs:437
+msgid "Mount"
+msgstr "마운트"
+
+#: disks.rs:438
+msgid "Eject"
+msgstr "꺼내기"
+
+#: disks.rs:602
+msgid "Memory card"
+msgstr "메모리 카드"
+
+#: disks.rs:603
+msgid "Virtual"
+msgstr "가상"
+
+#: disks.rs:613
+msgid "None"
+msgstr "없음"
+
+#: disks.rs:621
+msgid "Shared by {n} partitions"
+msgstr "파티션 {n}개가 공유"
+
+#: disks.rs:622
+msgid "One partition"
+msgstr "파티션 1개"
+
+#: disks.rs:645
+msgid "Free"
+msgstr "여유"
+
+#: disks.rs:652
+msgid "Partitions"
+msgstr "파티션"
+
+#: disks.rs:653
+msgid "Capacity"
+msgstr "용량"
+
+#: disks.rs:654
+msgid "Unpartitioned"
+msgstr "파티션 없음"
+
+#: disks.rs:655
+msgid "Partitioned"
+msgstr "파티션 있음"
+
+#: disks.rs:656
+msgid "Partition map"
+msgstr "파티션 테이블"
+
+#: disks.rs:657
+msgid "Connection"
+msgstr "연결"
+
+#: disks.rs:658
+msgid "Device"
+msgstr "장치"
+
+#: disks.rs:659
+msgid "Serial number"
+msgstr "일련 번호"
+
+#: disks.rs:667
+msgid "Partition"
+msgstr "파티션"
+
+#: disks.rs:687
+msgid "Used"
+msgstr "사용됨"
+
+#: disks.rs:690
+msgid "Reserved"
+msgstr "예약됨"
+
+#: disks.rs:700
+msgid "Only Chronos writes to this disk. Open Chronos to see your backups."
+msgstr "이 디스크에는 Chronos만 씁니다. 백업을 보려면 Chronos를 여세요."
+
+#: disks.rs:702
+msgid "Unlock it to see how full it is."
+msgstr "얼마나 찼는지 보려면 잠금을 해제하세요."
+
+#: disks.rs:706
+msgid "Mount it to see how full it is."
+msgstr "얼마나 찼는지 보려면 마운트하세요."
+
+#: disks.rs:715
+msgid "Not mounted"
+msgstr "마운트 안 됨"
+
+#: disks.rs:723
+msgid "Mount point"
+msgstr "마운트 위치"
+
+#: disks.rs:725
+msgid "Available"
+msgstr "사용 가능"
+
+#: disks.rs:728
+msgid "Owner disk"
+msgstr "디스크"
+
+#: disks.rs:729
+msgid "UUID"
+msgstr "UUID"
+
+#: disks.rs:755
+msgid "Works with MAN, Windows and Mac. Best for USB disks."
+msgstr "MAN, Windows, Mac에서 작동합니다. USB 디스크에 가장 좋습니다."
+
+#: disks.rs:756
+msgid "For MAN and Linux only."
+msgstr "MAN과 Linux 전용."
+
+#: disks.rs:757
+msgid "For Windows."
+msgstr "Windows용."
+
+#: disks.rs:758
+msgid "For older devices. Files up to 4 GB."
+msgstr "오래된 기기용. 파일당 최대 4 GB."
+
+#: disks.rs:759
+msgid "For MAN and Linux, with snapshots."
+msgstr "MAN과 Linux용, 스냅샷 지원."
+
+#: disks.rs:760
+msgid "For backups of this computer with Chronos."
+msgstr "Chronos로 이 컴퓨터를 백업하는 용도."
+
+#: disks.rs:777
+msgid "That Did Not Work"
+msgstr "작업에 실패했습니다"
+
+#: disks.rs:790
+msgid "Name"
+msgstr "이름"
+
+#: disks.rs:790
+msgid "Untitled"
+msgstr "제목 없음"
+
+#: disks.rs:794
+msgid "Format"
+msgstr "형식"
+
+#: disks.rs:830
+msgid "Everything on “{disk}” ({size}) is deleted: all its partitions and files. This cannot be undone."
+msgstr "「{disk}」의 모든 것({size})이 삭제됩니다: 모든 파티션과 파일. 되돌릴 수 없습니다."
+
+#: disks.rs:840
+msgid "Erasing…"
+msgstr "지우는 중…"
+
+#: disks.rs:845
+msgid "Everything on “{name}” ({size}) is deleted. The other partitions of the disk stay as they are."
+msgstr "「{name}」의 모든 것({size})이 삭제됩니다. 디스크의 다른 파티션은 그대로입니다."
+
+#: disks.rs:846
+msgid "Erase “{name}”?"
+msgstr "「{name}」을(를) 지울까요?"
+
+#: disks.rs:859
+msgid "There is no free space on this disk. Make a partition smaller or delete one first."
+msgstr "이 디스크에는 여유 공간이 없습니다. 먼저 파티션을 줄이거나 삭제하세요."
+
+#: disks.rs:864
+msgid "A new partition in the free space of “{disk}” (up to {size}). Nothing else on the disk changes."
+msgstr "「{disk}」의 여유 공간에 새 파티션(최대 {size}). 디스크의 다른 부분은 바뀌지 않습니다."
+
+#: disks.rs:866
+msgid "New Partition"
+msgstr "새 파티션"
+
+#: disks.rs:866
+msgid "_Create"
+msgstr "만들기(_C)"
+
+#: disks.rs:875
+msgid "Creating the partition…"
+msgstr "파티션 만드는 중…"
+
+#: disks.rs:883
+msgid "Delete “{name}”?"
+msgstr "「{name}」을(를) 삭제할까요?"
+
+#: disks.rs:884
+msgid "The partition and all its files ({size}) are deleted. Its space becomes free space. This cannot be undone."
+msgstr "파티션과 그 안의 모든 파일({size})이 삭제됩니다. 그 공간은 비게 됩니다. 되돌릴 수 없습니다."
+
+#: disks.rs:887
+msgid "_Delete"
+msgstr "삭제(_D)"
+
+#: disks.rs:895
+msgid "Deleting…"
+msgstr "삭제하는 중…"
+
+#: disks.rs:905
+msgid "Check “{name}”?"
+msgstr "「{name}」을(를) 검사할까요?"
+
+#: disks.rs:906
+msgid "First Aid looks for problems on the partition and repairs them. A mounted partition may be unmounted while it is checked."
+msgstr "응급 처치는 파티션의 문제를 찾아 고칩니다. 마운트된 파티션은 검사하는 동안 마운트 해제될 수 있습니다."
+
+#: disks.rs:909
+msgid "_Check"
+msgstr "검사(_C)"
+
+#: disks.rs:916
+msgid "Checking… this can take a while."
+msgstr "검사하는 중… 시간이 걸릴 수 있습니다."
+
+#: disks.rs:939
+msgid "That did not work."
+msgstr "잘 되지 않았습니다."
+
+#: disks.rs:971
+msgid "Unlock “{name}”"
+msgstr "「{name}」 잠금 해제"
+
+#: disks.rs:971
+msgid "Type the password of this encrypted partition."
+msgstr "이 암호화된 파티션의 암호를 입력하세요."
+
+#: disks.rs:975
+msgid "_Unlock"
+msgstr "잠금 해제(_U)"
+
+#: disks.rs:1023
+msgid "Disks"
+msgstr "디스크"
+
+#: disks.rs:1032
+msgid "Delete Partition"
+msgstr "파티션 삭제"
+
+#: disks.rs:1047
+msgid "First Aid"
+msgstr "응급 처치"
+
+#: disks.rs:1047
+msgid "Check and repair"
+msgstr "검사 및 복구"
+
+#: disks.rs:1048
+msgid "Make a new partition in free space"
+msgstr "여유 공간에 새 파티션 만들기"
+
+#: disks.rs:1049
+msgid "Erase"
+msgstr "지우기"
+
+#: disks.rs:1049
+msgid "Erase and format"
+msgstr "지우고 포맷"
+
+#: disks.rs:1050
+msgid "Mount, unmount or eject"
+msgstr "마운트, 마운트 해제 또는 꺼내기"
+
+#: disks.rs:1051
+msgid "Info"
+msgstr "정보"
+
 #: installer.rs:89
 msgid "No EFI system partition"
 msgstr "EFI 시스템 파티션이 없음"
@@ -377,10 +1203,6 @@ msgstr "MAN 설치(_I)…"
 #: installer.rs:231
 msgid "_Keep Trying MAN"
 msgstr "MAN 계속 체험(_K)"
-
-#: installer.rs:234
-msgid "Looking for disks…"
-msgstr "디스크를 찾는 중…"
 
 #: installer.rs:261
 msgid "Welcome"
@@ -459,10 +1281,6 @@ msgid "No space for MAN was prepared yet. In macOS, run MAN-Mac/install-man.sh f
 msgstr "아직 MAN을 위한 공간이 준비되지 않았습니다. macOS에서 MAN USB 메모리의 MAN-Mac/install-man.sh를 실행하고 “MAN boot loader + space for MAN”을 선택하십시오."
 
 #: installer.rs:433
-msgid "Disk"
-msgstr "디스크"
-
-#: installer.rs:433
 msgid "Choose the disk to erase. Disks that cannot be used are shown with the reason."
 msgstr "지울 디스크를 선택하세요. 사용할 수 없는 디스크는 이유와 함께 표시됩니다."
 
@@ -514,17 +1332,9 @@ msgstr "{model}의 MAN"
 msgid "Passphrase for {device}"
 msgstr "{device}의 암호"
 
-#: installer.rs:541
-msgid "Unlock"
-msgstr "잠금 해제"
-
 #: installer.rs:578
 msgid "The installation could not be inspected."
 msgstr "설치를 검사할 수 없습니다."
-
-#: installer.rs:595
-msgid "Partitions"
-msgstr "파티션"
 
 #: installer.rs:596
 msgid "The system partition is formatted with Btrfs and holds @system, @home and @snapshots. Partitions on the disk MAN is running from are not listed."
@@ -882,10 +1692,6 @@ msgstr "설치된 시스템이 새 복사본으로 교체됩니다. /home의 개
 msgid "Reinstall"
 msgstr "다시 설치"
 
-#: installer.rs:1100
-msgid "_Cancel"
-msgstr "취소(_C)"
-
 #: installer.rs:1119
 msgid "Installing MAN"
 msgstr "MAN 설치 중"
@@ -1006,10 +1812,6 @@ msgstr "라이브러리 편집"
 msgid "New Library"
 msgstr "새 라이브러리"
 
-#: marquee.rs:267
-msgid "Name"
-msgstr "이름"
-
 #: marquee.rs:274
 msgid "Folders and Files"
 msgstr "폴더 및 파일"
@@ -1114,383 +1916,455 @@ msgstr "네트워크 암호를 입력하세요."
 msgid "C_onnect"
 msgstr "연결(_O)"
 
-#: oobe.rs:166
+#: oobe.rs:171
 msgid "The system disk was not found."
 msgstr "시스템 디스크를 찾을 수 없습니다."
 
-#: oobe.rs:174
+#: oobe.rs:179
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "암호화하려면 MAN 설치 프로그램이 만든 Btrfs 구성이 필요합니다."
 
-#: oobe.rs:186
+#: oobe.rs:191
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "이 설치에는 암호화에 필요한 별도의 부트 파티션이 없습니다. 암호화를 사용하려면 '디스크 지우기'로 MAN을 다시 설치하세요."
 
-#: oobe.rs:510
+#: oobe.rs:516
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Where Are You?"
 msgstr "어디에 계신가요?"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Your country or region sets the date, time and number formats."
 msgstr "국가나 지역에 따라 날짜, 시간, 숫자 형식이 정해집니다."
 
-#: oobe.rs:581
+#: oobe.rs:587
 msgid "Country"
 msgstr "국가"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "GNU General Public License, version 2"
 msgstr "GNU 일반 공중 사용 허가서 버전 2"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "The Linux kernel and many system tools"
 msgstr "Linux 커널과 많은 시스템 도구"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "GNU General Public License, version 3"
 msgstr "GNU 일반 공중 사용 허가서 버전 3"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "Many GNU and GNOME programs"
 msgstr "많은 GNU 및 GNOME 프로그램"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU 약소 일반 공중 사용 허가서 버전 2.1"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib 및 많은 라이브러리"
 
-#: oobe.rs:599
+#: oobe.rs:605
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU 약소 일반 공중 사용 허가서 버전 3"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla 공중 사용 허가서 2.0"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla 등의 프로그램과 라이브러리"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Apache License 2.0"
 msgstr "Apache 라이선스 2.0"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Libraries and tools"
 msgstr "라이브러리와 도구"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "License Agreement"
 msgstr "사용권 계약"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "MAN이 제공되는 조건을 읽고 동의해 주세요."
 
-#: oobe.rs:617
+#: oobe.rs:623
 msgid "Licenses"
 msgstr "라이선스"
 
-#: oobe.rs:625
+#: oobe.rs:631
 msgid "The license text is not available ({path})."
 msgstr "라이선스 텍스트를 사용할 수 없습니다 ({path})."
 
-#: oobe.rs:631
+#: oobe.rs:637
 msgid "I have read and accept the license terms"
 msgstr "라이선스 조건을 읽었으며 동의합니다"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connect to the Internet"
 msgstr "인터넷에 연결"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "연결하면 MAN이 시간을 맞추고 소프트웨어를 최신으로 유지할 수 있습니다. 나중에 해도 됩니다."
 
-#: oobe.rs:660
+#: oobe.rs:666
 msgid "Checking the connection…"
 msgstr "연결을 확인하는 중…"
 
-#: oobe.rs:666
+#: oobe.rs:672
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi 네트워크"
 
-#: oobe.rs:668
+#: oobe.rs:674
 msgid "Search Again"
 msgstr "다시 검색"
 
-#: oobe.rs:679
+#: oobe.rs:685
 msgid "_Skip"
 msgstr "건너뛰기(_S)"
 
-#: oobe.rs:680
+#: oobe.rs:686
 msgid "You can connect later in Settings."
 msgstr "나중에 설정에서 연결할 수 있습니다."
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Connected"
 msgstr "연결됨"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Not Connected"
 msgstr "연결 안 됨"
 
-#: oobe.rs:717
+#: oobe.rs:723
 msgid "No networks found"
 msgstr "네트워크를 찾을 수 없음"
 
-#: oobe.rs:746
+#: oobe.rs:752
 msgid "Internet"
 msgstr "인터넷"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "Create Your Account"
 msgstr "계정 만들기"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "이 컴퓨터의 관리자가 되며, sudo로 root 전체 권한을 사용할 수 있습니다."
 
-#: oobe.rs:780
+#: oobe.rs:786
 msgid "Full Name"
 msgstr "이름"
 
-#: oobe.rs:781
+#: oobe.rs:787
 msgid "Username"
 msgstr "사용자 이름"
 
-#: oobe.rs:782
-msgid "Password"
-msgstr "비밀번호"
-
-#: oobe.rs:783
+#: oobe.rs:789
 msgid "Confirm Password"
 msgstr "비밀번호 확인"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Log In Automatically"
 msgstr "자동 로그인"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Skip the login screen when the computer starts"
 msgstr "컴퓨터를 시작할 때 로그인 화면 건너뛰기"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Existing Home Folders"
 msgstr "기존 홈 폴더"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "이전 설치에서 남은 폴더를 계속 쓰려면 같은 사용자 이름을 사용하세요."
 
-#: oobe.rs:795
+#: oobe.rs:801
 msgid "Use"
 msgstr "사용"
 
-#: oobe.rs:805
+#: oobe.rs:811
 msgid "Advanced"
 msgstr "고급"
 
-#: oobe.rs:806
+#: oobe.rs:812
 msgid "Computer Name"
 msgstr "컴퓨터 이름"
 
-#: oobe.rs:808
+#: oobe.rs:814
 msgid "Set a Root Password"
 msgstr "root 비밀번호 설정"
 
-#: oobe.rs:809
+#: oobe.rs:815
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "root로 바로 로그인할 수 있게 합니다. 설정하지 않으면 자신의 비밀번호로 sudo를 사용하세요."
 
-#: oobe.rs:813
+#: oobe.rs:819
 msgid "Root Password"
 msgstr "root 비밀번호"
 
-#: oobe.rs:814
+#: oobe.rs:820
 msgid "Confirm Root Password"
 msgstr "root 비밀번호 확인"
 
-#: oobe.rs:838
+#: oobe.rs:844
 msgid "Enter your name."
 msgstr "이름을 입력하세요."
 
-#: oobe.rs:840
+#: oobe.rs:846
 msgid "Choose a username."
 msgstr "사용자 이름을 고르세요."
 
-#: oobe.rs:842
+#: oobe.rs:848
 msgid "This username is already used by the system."
 msgstr "이 사용자 이름은 이미 시스템에서 사용 중입니다."
 
-#: oobe.rs:845
+#: oobe.rs:851
 msgid "This username is reserved by the system."
 msgstr "이 사용자 이름은 시스템에서 예약되어 있습니다."
 
-#: oobe.rs:847
+#: oobe.rs:853
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "사용자 이름에는 영문 소문자, 숫자, -, _를 쓰며 영문자로 시작해야 합니다."
 
-#: oobe.rs:850
+#: oobe.rs:856
 msgid "Choose a password."
 msgstr "비밀번호를 고르세요."
 
-#: oobe.rs:852
+#: oobe.rs:858
 msgid "The passwords do not match."
 msgstr "비밀번호가 일치하지 않습니다."
 
-#: oobe.rs:854
+#: oobe.rs:860
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "컴퓨터 이름에는 영문자, 숫자, 하이픈을 쓸 수 있습니다."
 
-#: oobe.rs:856
+#: oobe.rs:862
 msgid "Enter the root password twice."
 msgstr "root 비밀번호를 두 번 입력하세요."
 
-#: oobe.rs:862
+#: oobe.rs:868
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "팁: 8자 이상의 비밀번호가 훨씬 안전합니다."
 
-#: oobe.rs:942
+#: oobe.rs:948
 msgid "Account"
 msgstr "계정"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Dark"
 msgstr "어둡게"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Light"
 msgstr "밝게"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Make It Yours"
 msgstr "나만의 스타일로"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "스타일, 강조 색상, 배경 화면을 고르세요. 변경 사항이 바로 보입니다."
 
-#: oobe.rs:971
+#: oobe.rs:977
 msgid "Style"
 msgstr "스타일"
 
-#: oobe.rs:991
+#: oobe.rs:997
 msgid "Accent Color"
 msgstr "강조 색상"
 
-#: oobe.rs:1034
+#: oobe.rs:1040
 msgid "Wallpaper"
 msgstr "배경 화면"
 
-#: oobe.rs:1078
+#: oobe.rs:1084
 msgid "Customize"
 msgstr "사용자 지정"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Privacy"
 msgstr "개인 정보"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "나에 대한 정보를 사용할 수 있는 기능을 고르세요. 설정에서 언제든지 바꿀 수 있습니다."
 
-#: oobe.rs:1088
+#: oobe.rs:1094
 msgid "Location Services"
 msgstr "위치 서비스"
 
-#: oobe.rs:1089
+#: oobe.rs:1095
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "지도, 날씨 같은 앱이 주변 Wi-Fi 네트워크로 대략적인 위치를 알아낼 수 있게 합니다."
 
-#: oobe.rs:1093
+#: oobe.rs:1099
 msgid "Automatic Time Zone"
 msgstr "자동 시간대"
 
-#: oobe.rs:1094
+#: oobe.rs:1100
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "여행할 때 위치를 이용해 시간대를 올바르게 유지합니다."
 
-#: oobe.rs:1127
+#: oobe.rs:1158
+msgid "Set Up This Computer"
+msgstr "이 컴퓨터 설정"
+
+#: oobe.rs:1158
+msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
+msgstr "MAN이 처음이신가요, 아니면 되찾고 싶은 Chronos 백업이 있나요?"
+
+#: oobe.rs:1160
+msgid "Set Up as a New Computer"
+msgstr "새 컴퓨터로 설정"
+
+#: oobe.rs:1160
+msgid "Start fresh: choose your account, look and settings."
+msgstr "처음부터 시작: 계정, 모양, 설정을 고르세요."
+
+#: oobe.rs:1161
+msgid "Restore From a Chronos Backup"
+msgstr "Chronos 백업에서 복원"
+
+#: oobe.rs:1161
+msgid "Bring back apps, settings, accounts and files from a backup disk."
+msgstr "백업 디스크에서 앱, 설정, 계정, 파일을 되찾으세요."
+
+#: oobe.rs:1181
+msgid "The Backup Could Not Be Restored"
+msgstr "백업을 복원할 수 없습니다"
+
+#: oobe.rs:1190
+msgid "Nothing changes until you confirm."
+msgstr "확인하기 전에는 아무것도 바뀌지 않습니다."
+
+#: oobe.rs:1191
+msgid "Set Up"
+msgstr "설정"
+
+#: oobe.rs:1199
+msgid "Welcome Back!"
+msgstr "다시 오신 것을 환영합니다!"
+
+#: oobe.rs:1200
+msgid "Your backup is on this computer now. Restart, then sign in like before."
+msgstr "백업이 이제 이 컴퓨터에 있습니다. 다시 시작한 다음 예전처럼 로그인하세요."
+
+#: oobe.rs:1201
+msgid "_Restart"
+msgstr "다시 시작(_R)"
+
+#: oobe.rs:1220
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
+msgstr "Chronos는 파일, 앱, 설정의 사본을 매시간 자동으로 백업 디스크에 저장합니다. 문제가 생기거나 새 컴퓨터를 사도 모든 것을 되찾습니다."
+
+#: oobe.rs:1224
+msgid "Backups are set up. The first one starts after setup."
+msgstr "백업이 설정되었습니다. 첫 백업은 설정이 끝난 뒤 시작됩니다."
+
+#: oobe.rs:1226
+msgid "_Choose Another Backup Disk…"
+msgstr "다른 백업 디스크 선택…(_C)"
+
+#: oobe.rs:1226
+msgid "_Set Up Backups…"
+msgstr "백업 설정…(_S)"
+
+#: oobe.rs:1228
+msgid "_Not Now"
+msgstr "나중에(_N)"
+
+#: oobe.rs:1247
+msgid "You can set up backups later in the Chronos app."
+msgstr "나중에 Chronos 앱에서 백업을 설정할 수 있습니다."
+
+#: oobe.rs:1248
+msgid "Backups"
+msgstr "백업"
+
+#: oobe.rs:1255
 msgid "_Finish Setup"
 msgstr "설정 완료(_F)"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your Disk Is Encrypted"
 msgstr "디스크가 암호화되어 있습니다"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "데이터가 보호되고 있습니다. 컴퓨터를 시작할 때마다 암호를 묻습니다."
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Disk Encryption"
 msgstr "디스크 암호화"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "암호화는 컴퓨터를 잃어버리거나 도난당해도 데이터를 보호합니다."
 
-#: oobe.rs:1137
+#: oobe.rs:1265
 msgid "Not available on this installation"
 msgstr "이 설치에서는 사용할 수 없음"
 
-#: oobe.rs:1143
+#: oobe.rs:1271
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "암호화는 컴퓨터를 잃어버리거나 도난당해도 파일을 보호합니다. 암호 없이는 누구도 디스크를 읽을 수 없습니다."
 
-#: oobe.rs:1146
+#: oobe.rs:1274
 msgid "Encrypt the Disk"
 msgstr "디스크 암호화"
 
-#: oobe.rs:1147
+#: oobe.rs:1275
 msgid "The passphrase is asked every time the computer starts."
 msgstr "컴퓨터를 시작할 때마다 암호를 묻습니다."
 
-#: oobe.rs:1155
+#: oobe.rs:1283
 msgid "Encryption starts at the next restart"
 msgstr "다음에 다시 시작할 때 암호화가 시작됩니다"
 
-#: oobe.rs:1156
+#: oobe.rs:1284
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "그 후 컴퓨터를 사용하는 동안 백그라운드에서 디스크가 암호화됩니다. 암호를 잃어버리면 누구도 데이터를 복구할 수 없습니다."
 
-#: oobe.rs:1253
+#: oobe.rs:1381
 msgid "Preparing MAN"
 msgstr "MAN 준비 중"
 
-#: oobe.rs:1254
+#: oobe.rs:1382
 msgid "Getting everything ready…"
 msgstr "모든 것을 준비하는 중…"
 
-#: oobe.rs:1259
+#: oobe.rs:1387
 msgid "_Reboot"
 msgstr "다시 시작(_R)"
 
-#: oobe.rs:1261
+#: oobe.rs:1389
 msgid "_Go Back"
 msgstr "뒤로(_G)"
 
-#: oobe.rs:1275
+#: oobe.rs:1403
 msgid "Preparing"
 msgstr "준비 중"
 
-#: oobe.rs:1288
+#: oobe.rs:1416
 msgid "Setup Log"
 msgstr "설정 로그"
 
-#: oobe.rs:1320
+#: oobe.rs:1448
 msgid "All Done!"
 msgstr "모두 끝났습니다!"
 
-#: oobe.rs:1330
+#: oobe.rs:1458
 msgid "Something Went Wrong"
 msgstr "문제가 발생했습니다"
 
@@ -1531,110 +2405,110 @@ msgid "Download the newest MAN and install it again. Your files, accounts and se
 msgstr "최신 MAN을 내려받아 다시 설치합니다. 파일, 계정, 설정은 그대로 남습니다."
 
 #: recovery.rs:204
+msgid "Restore Chronos Backup"
+msgstr "Chronos 백업 복원"
+
+#: recovery.rs:204
+msgid "Bring the whole computer back from a backup disk: apps, settings, accounts and files."
+msgstr "백업 디스크에서 컴퓨터 전체를 되찾으세요: 앱, 설정, 계정, 파일."
+
+#: recovery.rs:205
 msgid "Terminal"
 msgstr "터미널"
 
-#: recovery.rs:204
+#: recovery.rs:205
 msgid "For experts: type commands with full control of the computer."
 msgstr "전문가용: 컴퓨터를 완전히 제어하는 명령을 입력합니다."
 
-#: recovery.rs:207
+#: recovery.rs:208
 msgid "There are no snapshots on this computer."
 msgstr "이 컴퓨터에는 스냅샷이 없습니다."
 
-#: recovery.rs:240
+#: recovery.rs:259
+msgid "Your computer was restored from the backup. Restart to use it."
+msgstr "컴퓨터가 백업에서 복원되었습니다. 사용하려면 다시 시작하세요."
+
+#: recovery.rs:269
 msgid "Choose a moment when everything worked. The files in your home folder stay as they are now."
 msgstr "모든 것이 잘 작동하던 때를 고르십시오. 홈 폴더의 파일은 지금 그대로 남습니다."
 
-#: recovery.rs:257
+#: recovery.rs:286
 msgid "Restore “{name}”?"
 msgstr "“{name}”(으)로 복원할까요?"
 
-#: recovery.rs:258
+#: recovery.rs:287
 msgid "Your system goes back to how it was on {date}. Your files stay. The system as it is now is kept as a snapshot, so you can come back to it."
 msgstr "시스템이 {date}의 상태로 돌아갑니다. 파일은 그대로 남습니다. 지금의 시스템은 스냅샷으로 보관되므로 다시 돌아올 수 있습니다."
 
-#: recovery.rs:261
-msgid "_Restore"
-msgstr "복원(_R)"
-
-#: recovery.rs:270
+#: recovery.rs:299
 msgid "Restoring Your System"
 msgstr "시스템 복원 중"
 
-#: recovery.rs:275
+#: recovery.rs:304
 msgid "Your system was restored. Restart to use it."
 msgstr "시스템이 복원되었습니다. 사용하려면 다시 시작하십시오."
 
-#: recovery.rs:283
+#: recovery.rs:312
 msgid "MAN Recovery downloads the newest MAN. Connect to a network first."
 msgstr "MAN 복구는 최신 MAN을 내려받습니다. 먼저 네트워크에 연결하십시오."
 
-#: recovery.rs:388
+#: recovery.rs:417
 msgid "Looking for the newest MAN…"
 msgstr "최신 MAN을 찾는 중…"
 
-#: recovery.rs:394
+#: recovery.rs:423
 msgid "Your files, accounts and settings stay."
 msgstr "파일, 계정, 설정은 그대로 남습니다."
 
-#: recovery.rs:395
+#: recovery.rs:424
 msgid "Apps you installed as Flatpaks stay; other apps you added may need to be installed again."
 msgstr "Flatpak으로 설치한 앱은 남습니다. 추가한 다른 앱은 다시 설치해야 할 수 있습니다."
 
-#: recovery.rs:396
+#: recovery.rs:425
 msgid "The system as it is now is kept as a snapshot."
 msgstr "지금의 시스템은 스냅샷으로 보관됩니다."
 
-#: recovery.rs:397
+#: recovery.rs:426
 msgid "Keep the computer plugged in. This takes a while."
 msgstr "컴퓨터를 전원에 연결해 두십시오. 시간이 좀 걸립니다."
 
-#: recovery.rs:407
+#: recovery.rs:436
 msgid "_Reinstall MAN"
 msgstr "MAN 다시 설치(_R)"
 
-#: recovery.rs:426
+#: recovery.rs:455
 msgid "MAN {version} ({size}) will be downloaded and installed on this computer."
 msgstr "MAN {version}({size})을(를) 내려받아 이 컴퓨터에 설치합니다."
 
-#: recovery.rs:437
+#: recovery.rs:466
 msgid "No MAN for this computer was found."
 msgstr "이 컴퓨터용 MAN을 찾지 못했습니다."
 
-#: recovery.rs:445
+#: recovery.rs:474
 msgid "Reinstalling MAN"
 msgstr "MAN 다시 설치 중"
 
-#: recovery.rs:460
+#: recovery.rs:489
 msgid "MAN was installed again. Your files and accounts were kept. Restart to use it."
 msgstr "MAN을 다시 설치했습니다. 파일과 계정은 유지되었습니다. 사용하려면 다시 시작하십시오."
 
-#: recovery.rs:472
+#: recovery.rs:501
 msgid "Do not turn the computer off."
 msgstr "컴퓨터를 끄지 마십시오."
 
-#: recovery.rs:519
-msgid "That Did Not Work"
-msgstr "작업에 실패했습니다"
-
-#: recovery.rs:521
+#: recovery.rs:550
 msgid "_Details"
 msgstr "자세히(_D)"
 
-#: recovery.rs:529
-msgid "_Restart"
-msgstr "다시 시작(_R)"
-
-#: recovery.rs:533
+#: recovery.rs:562
 msgid "_Back to MAN Recovery"
 msgstr "MAN 복구로 돌아가기(_B)"
 
-#: recovery.rs:575
+#: recovery.rs:604
 msgid "_Shut Down"
 msgstr "시스템 끄기(_S)"
 
-#: recovery.rs:605
+#: recovery.rs:634
 msgid "Looking at this computer…"
 msgstr "이 컴퓨터를 살펴보는 중…"
 
@@ -1678,10 +2552,6 @@ msgstr "스냅샷 삭제"
 msgid "{free} free of {size}. System, home and snapshots share this space; snapshots only use space for what changed since they were taken."
 msgstr "{size} 중 {free} 여유. 시스템, 홈 폴더, 스냅샷이 이 공간을 공유하며, 스냅샷은 만든 뒤 바뀐 부분만큼만 공간을 씁니다."
 
-#: snapshots.rs:220
-msgid "_OK"
-msgstr "확인(_O)"
-
 #: snapshots.rs:229
 msgid "Create Snapshot"
 msgstr "스냅샷 만들기"
@@ -1694,10 +2564,6 @@ msgstr "시스템의 현재 상태를 저장합니다. 홈 폴더의 개인 파�
 msgid "Description, for example “Before installing drivers”"
 msgstr "설명, 예: '드라이버 설치 전'"
 
-#: snapshots.rs:233
-msgid "_Create"
-msgstr "만들기(_C)"
-
 #: snapshots.rs:245
 msgid "Manual snapshot"
 msgstr "수동 스냅샷"
@@ -1709,10 +2575,6 @@ msgstr "스냅샷을 삭제할까요?"
 #: snapshots.rs:254
 msgid "“{description}” from {date} will be deleted permanently."
 msgstr "{date}의 '{description}'이(가) 영구적으로 삭제됩니다."
-
-#: snapshots.rs:257
-msgid "_Delete"
-msgstr "삭제(_D)"
 
 #: snapshots.rs:271
 msgid "Restore This Snapshot?"
@@ -2202,11 +3064,11 @@ msgstr "이 프로그램의 악성 코드를 확인하는 중"
 msgid "Getting the newest package lists…"
 msgstr "최신 패키지 목록을 가져오는 중…"
 
-#: apphelper.rs:211
+#: apphelper.rs:218
 msgid "Copying the app"
 msgstr "앱 복사 중"
 
-#: apphelper.rs:215
+#: apphelper.rs:222
 msgid "Adding the app to the menu"
 msgstr "메뉴에 앱 추가 중"
 
@@ -2214,13 +3076,249 @@ msgstr "메뉴에 앱 추가 중"
 msgid "The file was not found."
 msgstr "파일을 찾을 수 없습니다."
 
-#: apphelper.rs:116
+#: apphelper.rs:120
 msgid "The package could not be installed."
 msgstr "패키지를 설치할 수 없습니다."
 
-#: apphelper.rs:201
+#: apphelper.rs:208
 msgid "The app's menu entry is not valid."
 msgstr "앱의 메뉴 항목이 올바르지 않습니다."
+
+#: chronos.rs:942
+msgid "Opening the backup disk"
+msgstr "백업 디스크 여는 중"
+
+#: chronos.rs:962
+msgid "Checking the space on this computer"
+msgstr "이 컴퓨터의 공간 확인 중"
+
+#: chronos.rs:970
+msgid "Copying the system and apps"
+msgstr "시스템과 앱 복사 중"
+
+#: chronos.rs:972
+msgid "Copying your files"
+msgstr "파일 복사 중"
+
+#: chronos.rs:974
+msgid "Preparing the restored system"
+msgstr "복원된 시스템 준비 중"
+
+#: chronos.rs:1006
+msgid "Switching to the restored system"
+msgstr "복원된 시스템으로 전환 중"
+
+#: chronos.rs:758
+msgid "Taking a picture of this computer"
+msgstr "이 컴퓨터의 스냅샷을 만드는 중"
+
+#: chronos.rs:820
+msgid "Saving start-up files"
+msgstr "시작 파일 저장 중"
+
+#: chronos.rs:845
+msgid "Cleaning up"
+msgstr "정리하는 중"
+
+#: chronos.rs:68
+msgid "This computer has no machine id."
+msgstr "이 컴퓨터에는 머신 ID가 없습니다."
+
+#: chronos.rs:85
+msgid "Chronos is already busy with a backup."
+msgstr "Chronos가 이미 백업하고 있습니다."
+
+#: chronos.rs:172
+msgid "The password of the backup disk is needed."
+msgstr "백업 디스크의 암호가 필요합니다."
+
+#: chronos.rs:175
+msgid "The password of the backup disk is not correct."
+msgstr "백업 디스크의 암호가 틀렸습니다."
+
+#: chronos.rs:180
+msgid "The backup disk could not be opened."
+msgstr "백업 디스크를 열 수 없습니다."
+
+#: chronos.rs:182
+msgid "This is not a Chronos backup disk."
+msgstr "Chronos 백업 디스크가 아닙니다."
+
+#: chronos.rs:215
+msgid "MAN's disk was not found."
+msgstr "MAN의 디스크를 찾을 수 없습니다."
+
+#: chronos.rs:220
+msgid "The encrypted partition was not found."
+msgstr "암호화된 파티션을 찾을 수 없습니다."
+
+#: chronos.rs:258
+msgid "A part of this disk is in use by the system. Choose another disk."
+msgstr "이 디스크의 일부를 시스템이 사용하고 있습니다. 다른 디스크를 고르세요."
+
+#: chronos.rs:260
+msgid "A part of this disk is in use. Close the files and apps using it, then try again."
+msgstr "이 디스크의 일부가 사용 중입니다. 사용 중인 파일과 앱을 닫고 다시 시도하세요."
+
+#: chronos.rs:271
+msgid "The disk is no longer there."
+msgstr "디스크가 더 이상 없습니다."
+
+#: chronos.rs:273
+msgid "The disk changed since you chose it. Nothing was changed; please choose it again."
+msgstr "선택한 뒤 디스크가 바뀌었습니다. 아무것도 바꾸지 않았습니다. 다시 선택하세요."
+
+#: chronos.rs:276
+msgid "This disk cannot be written to."
+msgstr "이 디스크에 쓸 수 없습니다."
+
+#: chronos.rs:291
+msgid "The new partition is ready after a restart. Restart the computer, then choose it again in Chronos."
+msgstr "새 파티션은 다시 시작한 뒤에 준비됩니다. 컴퓨터를 다시 시작한 다음 Chronos에서 다시 선택하세요."
+
+#: chronos.rs:298
+msgid "MAN runs from this disk; it cannot be erased."
+msgstr "MAN이 이 디스크에서 실행 중이라 지울 수 없습니다."
+
+#: chronos.rs:315
+msgid "This space on the disk is no longer free."
+msgstr "디스크의 이 공간은 더 이상 비어 있지 않습니다."
+
+#: chronos.rs:318
+msgid "The space is too small for backups."
+msgstr "공간이 너무 작아 백업에 쓸 수 없습니다."
+
+#: chronos.rs:333
+msgid "There is not enough free space on this computer's disk for a backup partition of this size."
+msgstr "이 컴퓨터의 디스크에는 이 크기의 백업 파티션을 만들 여유 공간이 부족합니다."
+
+#: chronos.rs:372
+msgid "The password is empty."
+msgstr "암호가 비어 있습니다."
+
+#: chronos.rs:375
+msgid "The new backup disk has no id."
+msgstr "새 백업 디스크에 ID가 없습니다."
+
+#: chronos.rs:590
+msgid "NOSPACE"
+msgstr "NOSPACE"
+
+#: chronos.rs:803
+msgid "The backup disk is full."
+msgstr "백업 디스크가 가득 찼습니다."
+
+#: chronos.rs:890
+msgid "Chronos has no backup disk yet."
+msgstr "Chronos에 아직 백업 디스크가 없습니다."
+
+#: chronos.rs:929
+msgid "Invalid backup."
+msgstr "잘못된 백업입니다."
+
+#: chronos.rs:939
+msgid "An administrator's password is needed."
+msgstr "관리자 암호가 필요합니다."
+
+#: chronos.rs:946
+msgid "This backup was not found."
+msgstr "이 백업을 찾을 수 없습니다."
+
+#: chronos.rs:948
+msgid "This backup is from a different kind of computer and cannot be restored here."
+msgstr "이 백업은 다른 종류의 컴퓨터에서 만든 것이라 여기서 복원할 수 없습니다."
+
+#: chronos.rs:997
+msgid "This computer’s disk became full while restoring. Nothing was changed."
+msgstr "복원하는 동안 이 컴퓨터의 디스크가 가득 찼습니다. 아무것도 바꾸지 않았습니다."
+
+#: chronos.rs:1059
+msgid "The backup has no start-up files for its system."
+msgstr "이 백업에는 시스템의 시작 파일이 없습니다."
+
+#: chronos.rs:481
+msgid "Saved."
+msgstr "저장했습니다."
+
+#: chronos.rs:499
+msgid "Chronos is off. Your backups stay on the disk."
+msgstr "Chronos가 꺼져 있습니다. 백업은 디스크에 그대로 있습니다."
+
+#: diskops.rs:37
+msgid "The Mac's own disk is managed by macOS. Use DUHACH! in macOS to change MAN's space."
+msgstr "Mac 내장 디스크는 macOS가 관리합니다. MAN의 공간은 macOS의 DUHACH!에서 바꾸세요."
+
+#: diskops.rs:54
+msgid "The partition is no longer there."
+msgstr "파티션이 더 이상 없습니다."
+
+#: diskops.rs:63
+msgid "MAN is using this partition, so it cannot be changed."
+msgstr "MAN이 이 파티션을 사용하고 있어 바꿀 수 없습니다."
+
+#: diskops.rs:65
+msgid "The partition is in use. Close the files and apps using it, then try again."
+msgstr "파티션이 사용 중입니다. 사용 중인 파일과 앱을 닫고 다시 시도하세요."
+
+#: diskops.rs:141
+msgid "The partition table is full."
+msgstr "파티션 테이블이 가득 찼습니다."
+
+#: diskops.rs:156
+msgid "The partition was not found."
+msgstr "파티션을 찾을 수 없습니다."
+
+#: diskops.rs:182
+msgid "The new partition did not show up. Restart the computer and try again."
+msgstr "새 파티션이 나타나지 않았습니다. 컴퓨터를 다시 시작하고 다시 시도하세요."
+
+#: diskops.rs:218
+msgid "This is a MAN Chronos Disk. Turn off backups to it in Chronos first, or delete the partition."
+msgstr "이것은 MAN Chronos Disk입니다. 먼저 Chronos에서 이 디스크로의 백업을 끄거나 파티션을 삭제하세요."
+
+#: diskops.rs:221
+msgid "This partition holds a MAN installation or start-up files. It is not erased from here."
+msgstr "이 파티션에는 MAN 설치나 시작 파일이 있습니다. 여기서는 지우지 않습니다."
+
+#: diskops.rs:231
+msgid "This partition holds a MAN installation or start-up files. It is not deleted from here."
+msgstr "이 파티션에는 MAN 설치나 시작 파일이 있습니다. 여기서는 삭제하지 않습니다."
+
+#: diskops.rs:237
+msgid "Chronos is backing up to this partition. Turn off backups in Chronos first."
+msgstr "Chronos가 이 파티션에 백업하고 있습니다. 먼저 Chronos에서 백업을 끄세요."
+
+#: diskops.rs:242
+msgid "Partition number not found."
+msgstr "파티션 번호를 찾을 수 없습니다."
+
+#: diskops.rs:254
+msgid "Choose a partition to check."
+msgstr "검사할 파티션을 고르세요."
+
+#: diskops.rs:274
+msgid "Unlock the partition in Files first, then check it."
+msgstr "먼저 「파일」에서 파티션 잠금을 해제한 다음 검사하세요."
+
+#: diskops.rs:275
+msgid "This kind of partition cannot be checked."
+msgstr "이 종류의 파티션은 검사할 수 없습니다."
+
+#: diskops.rs:212
+msgid "The partition was created."
+msgstr "파티션을 만들었습니다."
+
+#: diskops.rs:225
+msgid "The partition was erased."
+msgstr "파티션을 지웠습니다."
+
+#: diskops.rs:249
+msgid "The partition was deleted."
+msgstr "파티션을 삭제했습니다."
+
+#: diskops.rs:278
+msgid "The check is finished. No problems are left."
+msgstr "검사가 끝났습니다. 남은 문제가 없습니다."
 
 #: install.rs:17
 msgid "Checking the installation plan"
@@ -2294,75 +3392,75 @@ msgstr "현재 시스템을 스냅샷으로 저장하는 중"
 msgid "Removing the previous system"
 msgstr "이전 시스템 제거 중"
 
-#: install.rs:615
+#: install.rs:640
 msgid "Writing file system table"
 msgstr "파일 시스템 테이블 쓰는 중"
 
-#: install.rs:639
+#: install.rs:664
 msgid "Setting computer name and identity"
 msgstr "컴퓨터 이름과 식별 정보 설정 중"
 
-#: install.rs:654
+#: install.rs:679
 msgid "Removing the live session accounts"
 msgstr "라이브 세션 계정 제거 중"
 
-#: install.rs:687
+#: install.rs:712
 msgid "Creating your account"
 msgstr "계정 만드는 중"
 
-#: install.rs:699
+#: install.rs:724
 msgid "Preparing MAN Setup for the first start"
 msgstr "처음 시작을 위해 MAN Setup 준비 중"
 
-#: install.rs:705
+#: install.rs:730
 msgid "Setting time zone and keyboard"
 msgstr "시간대와 키보드 설정 중"
 
-#: install.rs:730
+#: install.rs:755
 msgid "Removing the installer from the new system"
 msgstr "새 시스템에서 설치 프로그램 제거 중"
 
-#: install.rs:737
+#: install.rs:762
 msgid "Building the boot image (initramfs)"
 msgstr "부팅 이미지(initramfs) 만드는 중"
 
-#: install.rs:767
+#: install.rs:792
 msgid "Configuring GRUB"
 msgstr "GRUB 구성 중"
 
-#: install.rs:785
+#: install.rs:810
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI 시스템 파티션에 GRUB 설치 중"
 
-#: install.rs:802
+#: install.rs:827
 msgid "Installing the fallback boot loader"
 msgstr "예비 부트로더 설치 중"
 
-#: install.rs:809
+#: install.rs:834
 msgid "Writing the boot menu"
 msgstr "시작 메뉴 쓰는 중"
 
-#: install.rs:834
+#: install.rs:859
 msgid "Disk ready"
 msgstr "디스크 준비 완료"
 
-#: install.rs:853
+#: install.rs:878
 msgid "Keeping your accounts and settings"
 msgstr "계정과 설정을 유지하는 중"
 
-#: install.rs:869
+#: install.rs:894
 msgid "Skipped"
 msgstr "건너뜀"
 
-#: install.rs:873
+#: install.rs:898
 msgid "Creating a snapshot of the fresh system"
 msgstr "새 시스템의 스냅샷 만드는 중"
 
-#: install.rs:879
+#: install.rs:904
 msgid "Adding the snapshot to the boot menu"
 msgstr "스냅샷을 시작 메뉴에 추가하는 중"
 
-#: install.rs:883
+#: install.rs:908
 msgid "Unmounting"
 msgstr "마운트 해제 중"
 
@@ -2426,7 +3524,7 @@ msgstr "확인한 디스크에 선택한 설치가 없습니다."
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "암호화된 설치에 MAN_BOOT 파티션이 없습니다."
 
-#: install.rs:745
+#: install.rs:770
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot에서 일치하는 모듈이 있는 커널을 찾을 수 없습니다."
 
@@ -2702,6 +3800,14 @@ msgstr "패키지 설치 프로그램"
 msgid "Install apps from .deb, Flatpak and AppImage files"
 msgstr ".deb, Flatpak, AppImage 파일에서 앱을 설치합니다"
 
+#: com.man.Chronos.desktop
+msgid "Back up the whole computer and get it back"
+msgstr "컴퓨터 전체를 백업하고 되찾기"
+
+#: com.man.Disks.desktop
+msgid "See your disks, erase them and make partitions"
+msgstr "디스크를 보고, 지우고, 파티션을 만드세요"
+
 #: com.man.DownloadScan.desktop
 msgid "Check a Windows program for malware and run it"
 msgstr "Windows 프로그램의 악성 코드를 확인하고 실행합니다"
@@ -2749,6 +3855,10 @@ msgstr "MAN 업데이트 알림"
 #: com.man.UpdateNotice.desktop
 msgid "Tells you once after logging in that MAN was updated"
 msgstr "로그인 후 한 번 MAN이 업데이트되었음을 알림"
+
+#: org.gnome.DiskUtility.desktop
+msgid "GNOME Disks"
+msgstr "GNOME Disks"
 
 #: com.man.Oobe.desktop
 msgid "Set up your new MAN computer"

@@ -314,6 +314,832 @@ msgstr "இந்தச் செயலுக்கு நிர்வாகி 
 msgid "The system helper stopped unexpectedly."
 msgstr "கணினி உதவி எதிர்பாராமல் நின்றுவிட்டது."
 
+#: chronos.rs:93
+msgid "Backing Up…"
+msgstr "காப்புப்பிரதி எடுக்கப்படுகிறது…"
+
+#: chronos.rs:96
+msgid "{phase} · {done} of about {total}"
+msgstr "{phase} · சுமார் {total} இல் {done}"
+
+#: chronos.rs:100
+msgid "{phase} · {done} copied"
+msgstr "{phase} · {done} நகலெடுக்கப்பட்டது"
+
+#: chronos.rs:103
+msgid "The Last Backup Did Not Work"
+msgstr "கடைசி காப்புப்பிரதி வெற்றிபெறவில்லை"
+
+#: chronos.rs:103
+msgid "Backups Are On"
+msgstr "காப்புப்பிரதிகள் இயக்கத்தில் உள்ளன"
+
+#: chronos.rs:106
+msgid "Latest backup: {date}"
+msgstr "கடைசி காப்புப்பிரதி: {date}"
+
+#: chronos.rs:107
+msgid "No backup yet"
+msgstr "இன்னும் காப்புப்பிரதி இல்லை"
+
+#: chronos.rs:117
+msgid "Inside this computer"
+msgstr "இந்தக் கணினியின் உள்ளே"
+
+#: chronos.rs:117
+msgid "External disk"
+msgstr "வெளிப்புற வட்டு"
+
+#: chronos.rs:118
+msgid "{free} free of {size}"
+msgstr "{size} இல் {free} காலி"
+
+#: chronos.rs:121
+msgid "not connected"
+msgstr "இணைக்கப்படவில்லை"
+
+#: chronos.rs:126
+msgid "protected with a password"
+msgstr "கடவுச்சொல்லால் பாதுகாக்கப்பட்டது"
+
+#: chronos.rs:130
+msgid "{date} · {count} backups"
+msgstr "{date} · {count} காப்புப்பிரதிகள்"
+
+#: chronos.rs:131
+msgid "None yet"
+msgstr "இன்னும் இல்லை"
+
+#: chronos.rs:142
+msgid "Now"
+msgstr "இப்போது"
+
+#: chronos.rs:144
+msgid "When you choose Back Up Now"
+msgstr "«இப்போது காப்புப்பிரதி எடு» என்பதைத் தேர்வுசெய்யும்போது"
+
+#: chronos.rs:146
+msgid "When the backup disk is connected"
+msgstr "காப்புப்பிரதி வட்டு இணைக்கப்படும்போது"
+
+#: chronos.rs:155
+msgid "Within an hour"
+msgstr "ஒரு மணி நேரத்திற்குள்"
+
+#: chronos.rs:157
+msgid "In about {n} minutes"
+msgstr "சுமார் {n} நிமிடங்களில்"
+
+#: chronos.rs:159
+msgid "In about {n} hours"
+msgstr "சுமார் {n} மணி நேரத்தில்"
+
+#: chronos.rs:161
+msgid "In about {n} days"
+msgstr "சுமார் {n} நாட்களில்"
+
+#: chronos.rs:174
+msgid "The backup is starting."
+msgstr "காப்புப்பிரதி தொடங்குகிறது."
+
+#: chronos.rs:194
+msgid "Restore the Whole Computer"
+msgstr "முழுக் கணினியையும் மீட்டமை"
+
+#: chronos.rs:195
+msgid ""
+"To bring everything back to an earlier backup, restart the computer and hold Alt (Option on a Mac keyboard). Choose MAN Recovery, then “Restore Chronos Backup”.\n"
+"\n"
+"To get back a single file or folder, use Browse Backups instead."
+msgstr ""
+"எல்லாவற்றையும் முந்தைய காப்புப்பிரதிக்குத் திருப்ப, Alt (Mac விசைப்பலகையில் Option) ஐ அழுத்திப் பிடித்தபடி கணினியை மீண்டும் தொடங்கவும். MAN Recovery ஐத் தேர்வுசெய்து, பிறகு «Chronos காப்புப்பிரதியை மீட்டமை».\n"
+"\n"
+"ஒரு கோப்பு அல்லது கோப்புறையை மட்டும் மீட்க «காப்புப்பிரதிகளை உலாவு» ஐப் பயன்படுத்தவும்."
+
+#: chronos.rs:197
+msgid "_OK"
+msgstr "சரி(_O)"
+
+#: chronos.rs:202
+msgid "Turn Off Backups?"
+msgstr "காப்புப்பிரதிகளை அணைக்கவா?"
+
+#: chronos.rs:202
+msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
+msgstr "Chronos இந்தக் கணினியின் காப்புப்பிரதி எடுப்பதை நிறுத்தும். வட்டில் ஏற்கனவே உள்ள காப்புப்பிரதிகள் அங்கேயே இருக்கும்."
+
+#: chronos.rs:203
+msgid "_Cancel"
+msgstr "ரத்துசெய்(_C)"
+
+#: chronos.rs:204
+msgid "_Turn Off"
+msgstr "_அணை"
+
+#: chronos.rs:230
+msgid "Chronos is ready. Your first backup starts now."
+msgstr "Chronos தயார். உங்கள் முதல் காப்புப்பிரதி இப்போது தொடங்குகிறது."
+
+#: chronos.rs:243
+msgid "Chronos"
+msgstr "Chronos"
+
+#: chronos.rs:264
+msgid "Back Up Your Whole Computer"
+msgstr "உங்கள் முழுக் கணினியின் காப்புப்பிரதி எடுங்கள்"
+
+#: chronos.rs:265
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you can bring everything back."
+msgstr "Chronos ஒவ்வொரு மணி நேரமும் தானாக உங்கள் கோப்புகள், பயன்பாடுகள், அமைப்புகளின் நகல்களைக் காப்புப்பிரதி வட்டில் வைக்கிறது. ஏதாவது தவறினால் அல்லது புதிய கணினி வாங்கினால், எல்லாவற்றையும் திரும்பப் பெறலாம்."
+
+#: chronos.rs:267
+msgid "_Choose Backup Disk…"
+msgstr "_காப்புப்பிரதி வட்டைத் தேர்வுசெய்…"
+
+#: chronos.rs:290
+msgid "Backup Disk"
+msgstr "காப்புப்பிரதி வட்டு"
+
+#: chronos.rs:292
+msgid "Change…"
+msgstr "மாற்று…"
+
+#: chronos.rs:295
+msgid "Oldest Backup"
+msgstr "பழமையான காப்புப்பிரதி"
+
+#: chronos.rs:300
+msgid "Schedule"
+msgstr "அட்டவணை"
+
+#: chronos.rs:302
+msgid "Back Up Automatically"
+msgstr "தானாகக் காப்புப்பிரதி எடு"
+
+#: chronos.rs:304
+msgid "Next Backup"
+msgstr "அடுத்த காப்புப்பிரதி"
+
+#: chronos.rs:309
+msgid "Get Things Back"
+msgstr "திரும்பப் பெறுதல்"
+
+#: chronos.rs:310
+msgid "Browse Backups"
+msgstr "காப்புப்பிரதிகளை உலாவு"
+
+#: chronos.rs:310
+msgid "Open your backups in Files and copy back what you need"
+msgstr "«கோப்புகள்» இல் காப்புப்பிரதிகளைத் திறந்து தேவையானதைத் திரும்ப நகலெடுங்கள்"
+
+#: chronos.rs:313
+msgid "Bring everything back to an earlier backup"
+msgstr "எல்லாவற்றையும் முந்தைய காப்புப்பிரதிக்குத் திருப்பு"
+
+#: chronos.rs:321
+msgid "Turn Off Backups…"
+msgstr "காப்புப்பிரதிகளை அணை…"
+
+#: chronos.rs:330
+msgid "Back Up Now"
+msgstr "இப்போது காப்புப்பிரதி எடு"
+
+#: chronos.rs:332
+msgid "This backup disk is inside the computer. An external disk also keeps you safe if the computer breaks."
+msgstr "இந்தக் காப்புப்பிரதி வட்டு கணினியின் உள்ளே உள்ளது. கணினி பழுதானாலும் வெளிப்புற வட்டு உங்களைக் காக்கும்."
+
+#: chronos.rs:416
+msgid "Please wait until the backup disk is ready."
+msgstr "காப்புப்பிரதி வட்டு தயாராகும் வரை காத்திருக்கவும்."
+
+#: chronosui.rs:88
+msgid "Today, {time}"
+msgstr "இன்று, {time}"
+
+#: chronosui.rs:92
+msgid "Yesterday, {time}"
+msgstr "நேற்று, {time}"
+
+#: chronosui.rs:208
+msgid "Back Up This Computer"
+msgstr "இந்தக் கணினியின் காப்புப்பிரதி எடு"
+
+#: chronosui.rs:208
+msgid "Looking for disks…"
+msgstr "வட்டுகளைத் தேடுகிறது…"
+
+#: chronosui.rs:224
+msgid "Disks Could Not Be Read"
+msgstr "வட்டுகளைப் படிக்க முடியவில்லை"
+
+#: chronosui.rs:234
+msgid "Choose a Backup Disk"
+msgstr "காப்புப்பிரதி வட்டைத் தேர்வுசெய்யுங்கள்"
+
+#: chronosui.rs:235
+msgid "Chronos keeps copies of everything on this computer: your files, apps and settings. An external disk is best: if this computer breaks, your backups are safe."
+msgstr "Chronos இந்தக் கணினியிலுள்ள எல்லாவற்றின் நகல்களையும் வைக்கிறது: உங்கள் கோப்புகள், பயன்பாடுகள், அமைப்புகள். வெளிப்புற வட்டு சிறந்தது: கணினி பழுதானாலும் காப்புப்பிரதிகள் பாதுகாப்பாக இருக்கும்."
+
+#: chronosui.rs:241
+msgid "Already has backups · inside this computer"
+msgstr "ஏற்கனவே காப்புப்பிரதிகள் உள்ளன · இந்தக் கணினியின் உள்ளே"
+
+#: chronosui.rs:241
+msgid "Already has backups"
+msgstr "ஏற்கனவே காப்புப்பிரதிகள் உள்ளன"
+
+#: chronosui.rs:265
+msgid "This Computer’s Disk"
+msgstr "இந்தக் கணினியின் வட்டு"
+
+#: chronosui.rs:265
+msgid "A backup partition of up to {size}. Safe from mistakes, but not if the disk breaks."
+msgstr "{size} வரையிலான காப்புப்பிரதி பகிர்வு. தவறுகளிலிருந்து காக்கும், ஆனால் வட்டு பழுதானால் இல்லை."
+
+#: chronosui.rs:273
+msgid "No disk for backups was found. Connect an external disk (at least 16 GB), then look again."
+msgstr "காப்புப்பிரதிக்கு வட்டு எதுவும் கிடைக்கவில்லை. ஒரு வெளிப்புற வட்டை (குறைந்தது 16 GB) இணைத்து மீண்டும் தேடுங்கள்."
+
+#: chronosui.rs:275
+msgid "_Look Again"
+msgstr "_மீண்டும் தேடு"
+
+#: chronosui.rs:291
+msgid "How Should Chronos Use “{disk}”?"
+msgstr "Chronos «{disk}» ஐ எப்படிப் பயன்படுத்த வேண்டும்?"
+
+#: chronosui.rs:294
+msgid "Use the Whole Disk"
+msgstr "முழு வட்டையும் பயன்படுத்து"
+
+#: chronosui.rs:294
+msgid "Best for a disk only for backups. Everything on it now ({size}) is erased."
+msgstr "காப்புப்பிரதிக்கு மட்டுமான வட்டுக்குச் சிறந்தது. அதில் இப்போதுள்ள அனைத்தும் ({size}) அழிக்கப்படும்."
+
+#: chronosui.rs:298
+msgid "Everything on “{disk}” will be erased. This cannot be undone."
+msgstr "«{disk}» இல் உள்ள அனைத்தும் அழிக்கப்படும். இதைத் திரும்பப் பெற முடியாது."
+
+#: chronosui.rs:308
+msgid "Make a Backup Partition"
+msgstr "காப்புப்பிரதி பகிர்வை உருவாக்கு"
+
+#: chronosui.rs:310
+msgid "Keeps everything that is on the disk now. Up to {size} for backups."
+msgstr "வட்டில் இப்போதுள்ள அனைத்தையும் வைத்திருக்கும். காப்புப்பிரதிக்கு {size} வரை."
+
+#: chronosui.rs:312
+msgid "Needs at least 16 GB of free space on the disk. Make room in Disks first."
+msgstr "வட்டில் குறைந்தது 16 GB காலி இடம் தேவை. முதலில் «வட்டுகள்» இல் இடம் ஒதுக்குங்கள்."
+
+#: chronosui.rs:323
+msgid "Backups inside this computer protect you from mistakes and broken updates, but not if the computer itself breaks or is lost. Add an external disk later for that."
+msgstr "கணினியின் உள்ளே உள்ள காப்புப்பிரதிகள் தவறுகளிலிருந்தும் தோல்வியடைந்த புதுப்பிப்புகளிலிருந்தும் காக்கும், ஆனால் கணினியே பழுதானாலோ தொலைந்தாலோ இல்லை. அதற்குப் பின்னர் ஒரு வெளிப்புற வட்டைச் சேருங்கள்."
+
+#: chronosui.rs:332
+msgid "Size of the Backup Partition"
+msgstr "காப்புப்பிரதி பகிர்வின் அளவு"
+
+#: chronosui.rs:332
+msgid "More space keeps backups from further back. Chronos removes the oldest backups by itself when the space is full."
+msgstr "அதிக இடம் பழைய காப்புப்பிரதிகளையும் வைத்திருக்கும். இடம் நிரம்பும்போது Chronos பழமையானவற்றைத் தானாக நீக்கும்."
+
+#: chronosui.rs:340
+msgid "Size in GB"
+msgstr "அளவு GB இல்"
+
+#: chronosui.rs:343
+msgid "Taken from MAN’s free space. MAN keeps the rest ({size} free now)."
+msgstr "MAN இன் காலி இடத்திலிருந்து எடுக்கப்படும். மீதி MAN இடம் இருக்கும் (இப்போது {size} காலி)."
+
+#: chronosui.rs:362
+msgid "Backup Partition"
+msgstr "காப்புப்பிரதி பகிர்வு"
+
+#: chronosui.rs:385
+msgid "Almost Done"
+msgstr "கிட்டத்தட்ட முடிந்தது"
+
+#: chronosui.rs:385
+msgid "Backups go to “{disk}”."
+msgstr "காப்புப்பிரதிகள் «{disk}» க்குச் செல்லும்."
+
+#: chronosui.rs:390
+msgid "Protect Backups With a Password"
+msgstr "காப்புப்பிரதிகளைக் கடவுச்சொல்லால் பாதுகா"
+
+#: chronosui.rs:390
+msgid "Then nobody can read your backups without it, even with the disk in their hands"
+msgstr "அப்போது அது இல்லாமல் யாரும் உங்கள் காப்புப்பிரதிகளைப் படிக்க முடியாது, வட்டு கையில் இருந்தாலும்"
+
+#: chronosui.rs:391
+msgid "Password"
+msgstr "கடவுச்சொல்"
+
+#: chronosui.rs:392
+msgid "Password Again"
+msgstr "மீண்டும் கடவுச்சொல்"
+
+#: chronosui.rs:410
+msgid "Password of the Backup Disk"
+msgstr "காப்புப்பிரதி வட்டின் கடவுச்சொல்"
+
+#: chronosui.rs:417
+msgid "Write the password down and keep it safe. Without it, the backups cannot be opened, not even by MAN."
+msgstr "கடவுச்சொல்லை எழுதிப் பாதுகாப்பாக வையுங்கள். அது இல்லாமல் காப்புப்பிரதிகளைத் திறக்க முடியாது, MAN ஆலும் கூட."
+
+#: chronosui.rs:419
+msgid "_Erase and Use for Backups"
+msgstr "_அழித்துக் காப்புப்பிரதிக்குப் பயன்படுத்து"
+
+#: chronosui.rs:419
+msgid "_Use for Backups"
+msgstr "_காப்புப்பிரதிக்குப் பயன்படுத்து"
+
+#: chronosui.rs:426
+msgid "Type a password, or turn the password off."
+msgstr "கடவுச்சொல்லை உள்ளிடுங்கள், அல்லது கடவுச்சொல்லை அணையுங்கள்."
+
+#: chronosui.rs:430
+msgid "The passwords are not the same."
+msgstr "கடவுச்சொற்கள் ஒன்றாக இல்லை."
+
+#: chronosui.rs:437
+msgid "Type the password of the backup disk."
+msgstr "காப்புப்பிரதி வட்டின் கடவுச்சொல்லை உள்ளிடுங்கள்."
+
+#: chronosui.rs:451
+msgid "Erase “{disk}”?"
+msgstr "«{disk}» ஐ அழிக்கவா?"
+
+#: chronosui.rs:453
+msgid "_Erase"
+msgstr "_அழி"
+
+#: chronosui.rs:467
+msgid "Backup Settings"
+msgstr "காப்புப்பிரதி அமைப்புகள்"
+
+#: chronosui.rs:472
+msgid "Every Hour"
+msgstr "ஒவ்வொரு மணி நேரமும்"
+
+#: chronosui.rs:473
+msgid "Every Day"
+msgstr "ஒவ்வொரு நாளும்"
+
+#: chronosui.rs:474
+msgid "Every Week"
+msgstr "ஒவ்வொரு வாரமும்"
+
+#: chronosui.rs:475
+msgid "Only When I Ask"
+msgstr "நான் கேட்கும்போது மட்டும்"
+
+#: chronosui.rs:484
+msgid "Preparing the Backup Disk"
+msgstr "காப்புப்பிரதி வட்டு தயாராகிறது"
+
+#: chronosui.rs:484
+msgid "This takes a moment."
+msgstr "இதற்குச் சிறிது நேரம் ஆகும்."
+
+#: chronosui.rs:494
+msgid "The Backup Disk Could Not Be Prepared"
+msgstr "காப்புப்பிரதி வட்டைத் தயார் செய்ய முடியவில்லை"
+
+#: chronosui.rs:506
+msgid "Restore From Chronos"
+msgstr "Chronos இலிருந்து மீட்டமை"
+
+#: chronosui.rs:506
+msgid "Looking for backup disks…"
+msgstr "காப்புப்பிரதி வட்டுகள் தேடப்படுகின்றன…"
+
+#: chronosui.rs:530
+msgid "Connect the disk with your backups and choose it."
+msgstr "உங்கள் காப்புப்பிரதிகள் உள்ள வட்டை இணைத்து அதைத் தேர்வுசெய்யுங்கள்."
+
+#: chronosui.rs:532
+msgid "No backup disk was found. Connect it, wait a few seconds, then look again."
+msgstr "காப்புப்பிரதி வட்டு கிடைக்கவில்லை. அதை இணைத்து, சில வினாடிகள் காத்திருந்து, மீண்டும் தேடுங்கள்."
+
+#: chronosui.rs:564
+msgid "This Backup Disk Has a Password"
+msgstr "இந்தக் காப்புப்பிரதி வட்டுக்குக் கடவுச்சொல் உள்ளது"
+
+#: chronosui.rs:564
+msgid "Type the password chosen when the backups were set up."
+msgstr "காப்புப்பிரதிகளை அமைக்கும்போது தேர்ந்தெடுத்த கடவுச்சொல்லை உள்ளிடுங்கள்."
+
+#: chronosui.rs:596
+msgid "Reading the backups…"
+msgstr "காப்புப்பிரதிகள் படிக்கப்படுகின்றன…"
+
+#: chronosui.rs:619
+msgid "Choose a Backup"
+msgstr "காப்புப்பிரதியைத் தேர்வுசெய்யுங்கள்"
+
+#: chronosui.rs:619
+msgid "Everything on this computer becomes what it was at that moment: apps, settings, accounts and files."
+msgstr "இந்தக் கணினியில் உள்ள அனைத்தும் அந்தக் கணத்தில் இருந்தது போல ஆகும்: பயன்பாடுகள், அமைப்புகள், கணக்குகள், கோப்புகள்."
+
+#: chronosui.rs:621
+msgid "There are no backups on this disk yet."
+msgstr "இந்த வட்டில் இன்னும் காப்புப்பிரதிகள் இல்லை."
+
+#: chronosui.rs:636
+msgid "Accounts: {names}"
+msgstr "கணக்குகள்: {names}"
+
+#: chronosui.rs:644
+msgid "From a different kind of computer"
+msgstr "வேறு வகைக் கணினியிலிருந்து"
+
+#: chronosui.rs:656
+msgid "This computer becomes exactly what “{name}” was at {date}. Apps, settings, accounts and files from after that are replaced. When it is done, restart the computer."
+msgstr "இந்தக் கணினி {date} அன்று «{name}» இருந்தது போலவே ஆகும். அதற்குப் பிறகான பயன்பாடுகள், அமைப்புகள், கணக்குகள், கோப்புகள் மாற்றப்படும். முடிந்ததும் கணினியை மீண்டும் தொடங்குங்கள்."
+
+#: chronosui.rs:660
+msgid "Restore This Backup?"
+msgstr "இந்தக் காப்புப்பிரதியை மீட்டமைக்கவா?"
+
+#: chronosui.rs:662
+msgid "_Restore"
+msgstr "மீட்டமை(_R)"
+
+#: chronosui.rs:671
+msgid "Restoring Your Backup"
+msgstr "உங்கள் காப்புப்பிரதி மீட்டமைக்கப்படுகிறது"
+
+#: chronosui.rs:671
+msgid "Do not turn the computer off or disconnect the backup disk."
+msgstr "கணினியை அணைக்கவோ காப்புப்பிரதி வட்டைத் துண்டிக்கவோ வேண்டாம்."
+
+#: disks.rs:182
+msgid "NVMe Drive"
+msgstr "NVMe இயக்ககம்"
+
+#: disks.rs:183
+msgid "USB Drive"
+msgstr "USB இயக்ககம்"
+
+#: disks.rs:184
+msgid "Virtual Disk"
+msgstr "மெய்நிகர் வட்டு"
+
+#: disks.rs:185
+msgid "Memory Card"
+msgstr "நினைவக அட்டை"
+
+#: disks.rs:186
+msgid "Disk"
+msgstr "வட்டு"
+
+#: disks.rs:212
+msgid "MAN"
+msgstr "MAN"
+
+#: disks.rs:213
+msgid "MAN Start-up"
+msgstr "MAN தொடக்கம்"
+
+#: disks.rs:214
+msgid "EFI System"
+msgstr "EFI அமைப்பு"
+
+#: disks.rs:215
+msgid "MAN Installer"
+msgstr "MAN நிறுவி"
+
+#: disks.rs:223
+msgid "Microsoft Reserved"
+msgstr "Microsoft க்கு ஒதுக்கப்பட்டது"
+
+#: disks.rs:226
+msgid "macOS"
+msgstr "macOS"
+
+#: disks.rs:231
+msgid "Partition {n}"
+msgstr "பகிர்வு {n}"
+
+#: disks.rs:236
+msgid "Backups for Chronos · password protected"
+msgstr "Chronos க்கான காப்புப்பிரதிகள் · கடவுச்சொல்லால் பாதுகாக்கப்பட்டது"
+
+#: disks.rs:236
+msgid "Backups for Chronos"
+msgstr "Chronos க்கான காப்புப்பிரதிகள்"
+
+#: disks.rs:239
+msgid "Encrypted (locked)"
+msgstr "மறையாக்கப்பட்டது (பூட்டப்பட்டது)"
+
+#: disks.rs:240
+msgid "Encrypted · {fs}"
+msgstr "மறையாக்கப்பட்டது · {fs}"
+
+#: disks.rs:241
+msgid "Unknown or empty"
+msgstr "தெரியாதது அல்லது காலி"
+
+#: disks.rs:254
+msgid "Swap"
+msgstr "ஸ்வாப்"
+
+#: disks.rs:257
+msgid "Disc image"
+msgstr "வட்டுப் படிமம்"
+
+#: disks.rs:365
+msgid "Internal"
+msgstr "உள்ளக"
+
+#: disks.rs:365
+msgid "External"
+msgstr "வெளிப்புற"
+
+#: disks.rs:410
+msgid "No Disks"
+msgstr "வட்டுகள் இல்லை"
+
+#: disks.rs:435
+msgid "Unmount"
+msgstr "ஏற்றத்தை நீக்கு"
+
+#: disks.rs:436
+msgid "Unlock"
+msgstr "திற"
+
+#: disks.rs:437
+msgid "Mount"
+msgstr "ஏற்று"
+
+#: disks.rs:438
+msgid "Eject"
+msgstr "வெளியேற்று"
+
+#: disks.rs:602
+msgid "Memory card"
+msgstr "நினைவக அட்டை"
+
+#: disks.rs:603
+msgid "Virtual"
+msgstr "மெய்நிகர்"
+
+#: disks.rs:613
+msgid "None"
+msgstr "ஏதுமில்லை"
+
+#: disks.rs:621
+msgid "Shared by {n} partitions"
+msgstr "{n} பகிர்வுகள் பகிர்கின்றன"
+
+#: disks.rs:622
+msgid "One partition"
+msgstr "ஒரு பகிர்வு"
+
+#: disks.rs:645
+msgid "Free"
+msgstr "காலி"
+
+#: disks.rs:652
+msgid "Partitions"
+msgstr "பகிர்வுகள்"
+
+#: disks.rs:653
+msgid "Capacity"
+msgstr "கொள்ளளவு"
+
+#: disks.rs:654
+msgid "Unpartitioned"
+msgstr "பகிர்வு இல்லாதது"
+
+#: disks.rs:655
+msgid "Partitioned"
+msgstr "பகிர்வு செய்யப்பட்டது"
+
+#: disks.rs:656
+msgid "Partition map"
+msgstr "பகிர்வு அட்டவணை"
+
+#: disks.rs:657
+msgid "Connection"
+msgstr "இணைப்பு"
+
+#: disks.rs:658
+msgid "Device"
+msgstr "சாதனம்"
+
+#: disks.rs:659
+msgid "Serial number"
+msgstr "வரிசை எண்"
+
+#: disks.rs:667
+msgid "Partition"
+msgstr "பகிர்வு"
+
+#: disks.rs:687
+msgid "Used"
+msgstr "பயன்படுத்தப்பட்டது"
+
+#: disks.rs:690
+msgid "Reserved"
+msgstr "ஒதுக்கப்பட்டது"
+
+#: disks.rs:700
+msgid "Only Chronos writes to this disk. Open Chronos to see your backups."
+msgstr "இந்த வட்டில் Chronos மட்டுமே எழுதுகிறது. உங்கள் காப்புப்பிரதிகளைப் பார்க்க Chronos ஐத் திறங்கள்."
+
+#: disks.rs:702
+msgid "Unlock it to see how full it is."
+msgstr "எவ்வளவு நிரம்பியுள்ளது என்று பார்க்கப் பூட்டைத் திறங்கள்."
+
+#: disks.rs:706
+msgid "Mount it to see how full it is."
+msgstr "எவ்வளவு நிரம்பியுள்ளது என்று பார்க்க ஏற்றுங்கள்."
+
+#: disks.rs:715
+msgid "Not mounted"
+msgstr "ஏற்றப்படவில்லை"
+
+#: disks.rs:723
+msgid "Mount point"
+msgstr "ஏற்றப் புள்ளி"
+
+#: disks.rs:725
+msgid "Available"
+msgstr "கிடைக்கிறது"
+
+#: disks.rs:728
+msgid "Owner disk"
+msgstr "வட்டு"
+
+#: disks.rs:729
+msgid "UUID"
+msgstr "UUID"
+
+#: disks.rs:755
+msgid "Works with MAN, Windows and Mac. Best for USB disks."
+msgstr "MAN, Windows, Mac உடன் செயல்படும். USB வட்டுகளுக்குச் சிறந்தது."
+
+#: disks.rs:756
+msgid "For MAN and Linux only."
+msgstr "MAN, Linux க்கு மட்டும்."
+
+#: disks.rs:757
+msgid "For Windows."
+msgstr "Windows க்கு."
+
+#: disks.rs:758
+msgid "For older devices. Files up to 4 GB."
+msgstr "பழைய சாதனங்களுக்கு. 4 GB வரை கோப்புகள்."
+
+#: disks.rs:759
+msgid "For MAN and Linux, with snapshots."
+msgstr "MAN, Linux க்கு, ஸ்னாப்ஷாட்களுடன்."
+
+#: disks.rs:760
+msgid "For backups of this computer with Chronos."
+msgstr "Chronos மூலம் இந்தக் கணினியின் காப்புப்பிரதிக்கு."
+
+#: disks.rs:777
+msgid "That Did Not Work"
+msgstr "அது வேலை செய்யவில்லை"
+
+#: disks.rs:790
+msgid "Name"
+msgstr "பெயர்"
+
+#: disks.rs:790
+msgid "Untitled"
+msgstr "தலைப்பில்லாதது"
+
+#: disks.rs:794
+msgid "Format"
+msgstr "வடிவம்"
+
+#: disks.rs:830
+msgid "Everything on “{disk}” ({size}) is deleted: all its partitions and files. This cannot be undone."
+msgstr "«{disk}» இல் உள்ள அனைத்தும் ({size}) அழிக்கப்படும்: எல்லாப் பகிர்வுகளும் கோப்புகளும். இதைத் திரும்பப் பெற முடியாது."
+
+#: disks.rs:840
+msgid "Erasing…"
+msgstr "அழிக்கப்படுகிறது…"
+
+#: disks.rs:845
+msgid "Everything on “{name}” ({size}) is deleted. The other partitions of the disk stay as they are."
+msgstr "«{name}» இல் உள்ள அனைத்தும் ({size}) அழிக்கப்படும். வட்டின் மற்ற பகிர்வுகள் அப்படியே இருக்கும்."
+
+#: disks.rs:846
+msgid "Erase “{name}”?"
+msgstr "«{name}» ஐ அழிக்கவா?"
+
+#: disks.rs:859
+msgid "There is no free space on this disk. Make a partition smaller or delete one first."
+msgstr "இந்த வட்டில் காலி இடம் இல்லை. முதலில் ஒரு பகிர்வைச் சிறிதாக்குங்கள் அல்லது நீக்குங்கள்."
+
+#: disks.rs:864
+msgid "A new partition in the free space of “{disk}” (up to {size}). Nothing else on the disk changes."
+msgstr "«{disk}» இன் காலி இடத்தில் புதிய பகிர்வு ({size} வரை). வட்டில் வேறு எதுவும் மாறாது."
+
+#: disks.rs:866
+msgid "New Partition"
+msgstr "புதிய பகிர்வு"
+
+#: disks.rs:866
+msgid "_Create"
+msgstr "உருவாக்கு(_C)"
+
+#: disks.rs:875
+msgid "Creating the partition…"
+msgstr "பகிர்வு உருவாக்கப்படுகிறது…"
+
+#: disks.rs:883
+msgid "Delete “{name}”?"
+msgstr "«{name}» ஐ நீக்கவா?"
+
+#: disks.rs:884
+msgid "The partition and all its files ({size}) are deleted. Its space becomes free space. This cannot be undone."
+msgstr "பகிர்வும் அதன் எல்லாக் கோப்புகளும் ({size}) நீக்கப்படும். அதன் இடம் காலியாகும். இதைத் திரும்பப் பெற முடியாது."
+
+#: disks.rs:887
+msgid "_Delete"
+msgstr "நீக்கு(_D)"
+
+#: disks.rs:895
+msgid "Deleting…"
+msgstr "நீக்கப்படுகிறது…"
+
+#: disks.rs:905
+msgid "Check “{name}”?"
+msgstr "«{name}» ஐச் சரிபார்க்கவா?"
+
+#: disks.rs:906
+msgid "First Aid looks for problems on the partition and repairs them. A mounted partition may be unmounted while it is checked."
+msgstr "முதலுதவி பகிர்வில் உள்ள சிக்கல்களைக் கண்டறிந்து சரிசெய்யும். சரிபார்ப்பின்போது ஏற்றப்பட்ட பகிர்வின் ஏற்றம் நீக்கப்படலாம்."
+
+#: disks.rs:909
+msgid "_Check"
+msgstr "_சரிபார்"
+
+#: disks.rs:916
+msgid "Checking… this can take a while."
+msgstr "சரிபார்க்கப்படுகிறது… இதற்குச் சிறிது நேரம் ஆகலாம்."
+
+#: disks.rs:939
+msgid "That did not work."
+msgstr "அது செயல்படவில்லை."
+
+#: disks.rs:971
+msgid "Unlock “{name}”"
+msgstr "«{name}» ஐத் திற"
+
+#: disks.rs:971
+msgid "Type the password of this encrypted partition."
+msgstr "இந்த மறையாக்கப்பட்ட பகிர்வின் கடவுச்சொல்லை உள்ளிடுங்கள்."
+
+#: disks.rs:975
+msgid "_Unlock"
+msgstr "_திற"
+
+#: disks.rs:1023
+msgid "Disks"
+msgstr "வட்டுகள்"
+
+#: disks.rs:1032
+msgid "Delete Partition"
+msgstr "பகிர்வை நீக்கு"
+
+#: disks.rs:1047
+msgid "First Aid"
+msgstr "முதலுதவி"
+
+#: disks.rs:1047
+msgid "Check and repair"
+msgstr "சரிபார்த்துச் சரிசெய்"
+
+#: disks.rs:1048
+msgid "Make a new partition in free space"
+msgstr "காலி இடத்தில் புதிய பகிர்வை உருவாக்கு"
+
+#: disks.rs:1049
+msgid "Erase"
+msgstr "அழி"
+
+#: disks.rs:1049
+msgid "Erase and format"
+msgstr "அழித்து வடிவமை"
+
+#: disks.rs:1050
+msgid "Mount, unmount or eject"
+msgstr "ஏற்று, ஏற்றம் நீக்கு அல்லது வெளியேற்று"
+
+#: disks.rs:1051
+msgid "Info"
+msgstr "தகவல்"
+
 #: installer.rs:89
 msgid "No EFI system partition"
 msgstr "EFI கணினிப் பகிர்வு இல்லை"
@@ -377,10 +1203,6 @@ msgstr "MAN-ஐ நிறுவு(_I)…"
 #: installer.rs:231
 msgid "_Keep Trying MAN"
 msgstr "MAN-ஐத் தொடர்ந்து முயல்(_K)"
-
-#: installer.rs:234
-msgid "Looking for disks…"
-msgstr "வட்டுகளைத் தேடுகிறது…"
 
 #: installer.rs:261
 msgid "Welcome"
@@ -459,10 +1281,6 @@ msgid "No space for MAN was prepared yet. In macOS, run MAN-Mac/install-man.sh f
 msgstr "MAN க்கான இடம் இன்னும் தயாரிக்கப்படவில்லை. macOS இல் MAN USB குச்சியிலிருந்து MAN-Mac/install-man.sh ஐ இயக்கி “MAN boot loader + space for MAN” ஐத் தேர்ந்தெடுக்கவும்."
 
 #: installer.rs:433
-msgid "Disk"
-msgstr "வட்டு"
-
-#: installer.rs:433
 msgid "Choose the disk to erase. Disks that cannot be used are shown with the reason."
 msgstr "அழிக்க வேண்டிய வட்டைத் தேர்ந்தெடுக்கவும். பயன்படுத்த முடியாத வட்டுகள் காரணத்துடன் காட்டப்படும்."
 
@@ -514,17 +1332,9 @@ msgstr "{model}-இல் MAN"
 msgid "Passphrase for {device}"
 msgstr "{device}-க்கான கடவுச்சொற்றொடர்"
 
-#: installer.rs:541
-msgid "Unlock"
-msgstr "திற"
-
 #: installer.rs:578
 msgid "The installation could not be inspected."
 msgstr "நிறுவலைச் சரிபார்க்க முடியவில்லை."
-
-#: installer.rs:595
-msgid "Partitions"
-msgstr "பகிர்வுகள்"
 
 #: installer.rs:596
 msgid "The system partition is formatted with Btrfs and holds @system, @home and @snapshots. Partitions on the disk MAN is running from are not listed."
@@ -882,10 +1692,6 @@ msgstr "நிறுவப்பட்ட அமைப்பு புதிய 
 msgid "Reinstall"
 msgstr "மீண்டும் நிறுவு"
 
-#: installer.rs:1100
-msgid "_Cancel"
-msgstr "ரத்துசெய்(_C)"
-
 #: installer.rs:1119
 msgid "Installing MAN"
 msgstr "MAN நிறுவப்படுகிறது"
@@ -1006,10 +1812,6 @@ msgstr "நூலகத்தைத் திருத்து"
 msgid "New Library"
 msgstr "புதிய நூலகம்"
 
-#: marquee.rs:267
-msgid "Name"
-msgstr "பெயர்"
-
 #: marquee.rs:274
 msgid "Folders and Files"
 msgstr "கோப்புறைகளும் கோப்புகளும்"
@@ -1114,383 +1916,455 @@ msgstr "வலையமைப்புக் கடவுச்சொல்ல�
 msgid "C_onnect"
 msgstr "இணை(_O)"
 
-#: oobe.rs:166
+#: oobe.rs:171
 msgid "The system disk was not found."
 msgstr "கணினி வட்டு கிடைக்கவில்லை."
 
-#: oobe.rs:174
+#: oobe.rs:179
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "மறையாக்கத்துக்கு MAN நிறுவி உருவாக்கிய Btrfs அமைப்பு தேவை."
 
-#: oobe.rs:186
+#: oobe.rs:191
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "இந்த நிறுவலில் மறையாக்கத்துக்குத் தேவையான தனித் துவக்கப் பகிர்வு இல்லை. மறையாக்கத்தைப் பயன்படுத்த “வட்டை அழி” மூலம் MAN-ஐ மீண்டும் நிறுவவும்."
 
-#: oobe.rs:510
+#: oobe.rs:516
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Where Are You?"
 msgstr "நீங்கள் எங்கே இருக்கிறீர்கள்?"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Your country or region sets the date, time and number formats."
 msgstr "உங்கள் நாடு அல்லது பகுதி தேதி, நேரம், எண்களின் வடிவத்தைத் தீர்மானிக்கிறது."
 
-#: oobe.rs:581
+#: oobe.rs:587
 msgid "Country"
 msgstr "நாடு"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "GNU General Public License, version 2"
 msgstr "GNU பொது மக்கள் உரிமம், பதிப்பு 2"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "The Linux kernel and many system tools"
 msgstr "Linux கர்னலும் பல கணினிக் கருவிகளும்"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "GNU General Public License, version 3"
 msgstr "GNU பொது மக்கள் உரிமம், பதிப்பு 3"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "Many GNU and GNOME programs"
 msgstr "பல GNU, GNOME நிரல்கள்"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU குறைந்த பொது மக்கள் உரிமம், பதிப்பு 2.1"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib மற்றும் பல நூலகங்கள்"
 
-#: oobe.rs:599
+#: oobe.rs:605
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU குறைந்த பொது மக்கள் உரிமம், பதிப்பு 3"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla பொது உரிமம் 2.0"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla மற்றும் பிறரின் நிரல்களும் நூலகங்களும்"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Apache License 2.0"
 msgstr "Apache உரிமம் 2.0"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Libraries and tools"
 msgstr "நூலகங்களும் கருவிகளும்"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "License Agreement"
 msgstr "உரிம ஒப்பந்தம்"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "MAN வழங்கப்படும் விதிமுறைகளைப் படித்து ஏற்கவும்."
 
-#: oobe.rs:617
+#: oobe.rs:623
 msgid "Licenses"
 msgstr "உரிமங்கள்"
 
-#: oobe.rs:625
+#: oobe.rs:631
 msgid "The license text is not available ({path})."
 msgstr "உரிம உரை கிடைக்கவில்லை ({path})."
 
-#: oobe.rs:631
+#: oobe.rs:637
 msgid "I have read and accept the license terms"
 msgstr "உரிம விதிமுறைகளைப் படித்து ஏற்கிறேன்"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connect to the Internet"
 msgstr "இணையத்துடன் இணை"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "இணைப்பு இருந்தால் MAN நேரத்தை அமைத்து உங்கள் மென்பொருளைப் புதுப்பித்த நிலையில் வைக்கும். இதைப் பின்னரும் செய்யலாம்."
 
-#: oobe.rs:660
+#: oobe.rs:666
 msgid "Checking the connection…"
 msgstr "இணைப்பைச் சரிபார்க்கிறது…"
 
-#: oobe.rs:666
+#: oobe.rs:672
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi வலையமைப்புகள்"
 
-#: oobe.rs:668
+#: oobe.rs:674
 msgid "Search Again"
 msgstr "மீண்டும் தேடு"
 
-#: oobe.rs:679
+#: oobe.rs:685
 msgid "_Skip"
 msgstr "தவிர்(_S)"
 
-#: oobe.rs:680
+#: oobe.rs:686
 msgid "You can connect later in Settings."
 msgstr "பின்னர் அமைப்புகளில் இணைக்கலாம்."
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Connected"
 msgstr "இணைக்கப்பட்டது"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Not Connected"
 msgstr "இணைக்கப்படவில்லை"
 
-#: oobe.rs:717
+#: oobe.rs:723
 msgid "No networks found"
 msgstr "வலையமைப்புகள் எதுவும் கிடைக்கவில்லை"
 
-#: oobe.rs:746
+#: oobe.rs:752
 msgid "Internet"
 msgstr "இணையம்"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "Create Your Account"
 msgstr "உங்கள் கணக்கை உருவாக்கவும்"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "நீங்கள் இந்தக் கணினியின் நிர்வாகியாக இருப்பீர்கள், sudo மூலம் முழு root அணுகலுடன்."
 
-#: oobe.rs:780
+#: oobe.rs:786
 msgid "Full Name"
 msgstr "முழுப் பெயர்"
 
-#: oobe.rs:781
+#: oobe.rs:787
 msgid "Username"
 msgstr "பயனர்பெயர்"
 
-#: oobe.rs:782
-msgid "Password"
-msgstr "கடவுச்சொல்"
-
-#: oobe.rs:783
+#: oobe.rs:789
 msgid "Confirm Password"
 msgstr "கடவுச்சொல்லை உறுதிப்படுத்து"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Log In Automatically"
 msgstr "தானியங்கு உள்நுழைவு"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Skip the login screen when the computer starts"
 msgstr "கணினி தொடங்கும்போது உள்நுழைவுத் திரையைத் தவிர்"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Existing Home Folders"
 msgstr "உள்ள முகப்புக் கோப்புறைகள்"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "முந்தைய நிறுவலின் கோப்புறையைத் தொடர்ந்து பயன்படுத்த அதே பயனர்பெயரைப் பயன்படுத்தவும்."
 
-#: oobe.rs:795
+#: oobe.rs:801
 msgid "Use"
 msgstr "பயன்படுத்து"
 
-#: oobe.rs:805
+#: oobe.rs:811
 msgid "Advanced"
 msgstr "மேம்பட்டவை"
 
-#: oobe.rs:806
+#: oobe.rs:812
 msgid "Computer Name"
 msgstr "கணினிப் பெயர்"
 
-#: oobe.rs:808
+#: oobe.rs:814
 msgid "Set a Root Password"
 msgstr "root கடவுச்சொல்லை அமை"
 
-#: oobe.rs:809
+#: oobe.rs:815
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "நேரடியாக root ஆக உள்நுழைய அனுமதிக்கிறது. இல்லாவிட்டால் உங்கள் சொந்தக் கடவுச்சொல்லுடன் sudo பயன்படுத்தவும்."
 
-#: oobe.rs:813
+#: oobe.rs:819
 msgid "Root Password"
 msgstr "root கடவுச்சொல்"
 
-#: oobe.rs:814
+#: oobe.rs:820
 msgid "Confirm Root Password"
 msgstr "root கடவுச்சொல்லை உறுதிப்படுத்து"
 
-#: oobe.rs:838
+#: oobe.rs:844
 msgid "Enter your name."
 msgstr "உங்கள் பெயரை உள்ளிடவும்."
 
-#: oobe.rs:840
+#: oobe.rs:846
 msgid "Choose a username."
 msgstr "ஒரு பயனர்பெயரைத் தேர்ந்தெடுக்கவும்."
 
-#: oobe.rs:842
+#: oobe.rs:848
 msgid "This username is already used by the system."
 msgstr "இந்தப் பயனர்பெயரை அமைப்பு ஏற்கனவே பயன்படுத்துகிறது."
 
-#: oobe.rs:845
+#: oobe.rs:851
 msgid "This username is reserved by the system."
 msgstr "இந்தப் பயனர்பெயர் அமைப்புக்காக ஒதுக்கப்பட்டுள்ளது."
 
-#: oobe.rs:847
+#: oobe.rs:853
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "பயனர்பெயர்களில் சிறிய ஆங்கில எழுத்துகள், இலக்கங்கள், -, _ இருக்கும்; அவை ஒரு எழுத்தில் தொடங்கும்."
 
-#: oobe.rs:850
+#: oobe.rs:856
 msgid "Choose a password."
 msgstr "ஒரு கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்."
 
-#: oobe.rs:852
+#: oobe.rs:858
 msgid "The passwords do not match."
 msgstr "கடவுச்சொற்கள் பொருந்தவில்லை."
 
-#: oobe.rs:854
+#: oobe.rs:860
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "கணினிப் பெயரில் எழுத்துகள், இலக்கங்கள், கோடுகள் இருக்கலாம்."
 
-#: oobe.rs:856
+#: oobe.rs:862
 msgid "Enter the root password twice."
 msgstr "root கடவுச்சொல்லை இருமுறை உள்ளிடவும்."
 
-#: oobe.rs:862
+#: oobe.rs:868
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "குறிப்பு: 8 அல்லது அதற்கு மேற்பட்ட எழுத்துகள் கொண்ட கடவுச்சொல் மிகவும் பாதுகாப்பானது."
 
-#: oobe.rs:942
+#: oobe.rs:948
 msgid "Account"
 msgstr "கணக்கு"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Dark"
 msgstr "இருண்ட"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Light"
 msgstr "வெளிர்"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Make It Yours"
 msgstr "உங்களுடையதாக்குங்கள்"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "ஒரு பாணி, முதன்மை நிறம், பின்னணிப் படத்தைத் தேர்ந்தெடுக்கவும். ஒவ்வொரு மாற்றமும் உடனே தெரியும்."
 
-#: oobe.rs:971
+#: oobe.rs:977
 msgid "Style"
 msgstr "பாணி"
 
-#: oobe.rs:991
+#: oobe.rs:997
 msgid "Accent Color"
 msgstr "முதன்மை நிறம்"
 
-#: oobe.rs:1034
+#: oobe.rs:1040
 msgid "Wallpaper"
 msgstr "பின்னணிப் படம்"
 
-#: oobe.rs:1078
+#: oobe.rs:1084
 msgid "Customize"
 msgstr "தனிப்பயனாக்கு"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Privacy"
 msgstr "தனியுரிமை"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "எந்த அம்சங்கள் உங்களைப் பற்றிய தகவலைப் பயன்படுத்தலாம் என்பதைத் தேர்ந்தெடுக்கவும். இதை எப்போது வேண்டுமானாலும் அமைப்புகளில் மாற்றலாம்."
 
-#: oobe.rs:1088
+#: oobe.rs:1094
 msgid "Location Services"
 msgstr "இருப்பிடச் சேவைகள்"
 
-#: oobe.rs:1089
+#: oobe.rs:1095
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Maps, Weather போன்ற செயலிகள் அருகிலுள்ள Wi-Fi வலையமைப்புகள் மூலம் உங்கள் தோராயமான இருப்பிடத்தைக் கண்டறிய அனுமதிக்கிறது."
 
-#: oobe.rs:1093
+#: oobe.rs:1099
 msgid "Automatic Time Zone"
 msgstr "தானியங்கு நேர மண்டலம்"
 
-#: oobe.rs:1094
+#: oobe.rs:1100
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "பயணத்தின்போது நேர மண்டலத்தைச் சரியாக வைக்க உங்கள் இருப்பிடத்தைப் பயன்படுத்துகிறது."
 
-#: oobe.rs:1127
+#: oobe.rs:1158
+msgid "Set Up This Computer"
+msgstr "இந்தக் கணினியை அமை"
+
+#: oobe.rs:1158
+msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
+msgstr "நீங்கள் MAN க்குப் புதியவரா, அல்லது திரும்பப் பெற விரும்பும் Chronos காப்புப்பிரதி உள்ளதா?"
+
+#: oobe.rs:1160
+msgid "Set Up as a New Computer"
+msgstr "புதிய கணினியாக அமை"
+
+#: oobe.rs:1160
+msgid "Start fresh: choose your account, look and settings."
+msgstr "புதிதாகத் தொடங்குங்கள்: உங்கள் கணக்கு, தோற்றம், அமைப்புகளைத் தேர்வுசெய்யுங்கள்."
+
+#: oobe.rs:1161
+msgid "Restore From a Chronos Backup"
+msgstr "Chronos காப்புப்பிரதியிலிருந்து மீட்டமை"
+
+#: oobe.rs:1161
+msgid "Bring back apps, settings, accounts and files from a backup disk."
+msgstr "காப்புப்பிரதி வட்டிலிருந்து பயன்பாடுகள், அமைப்புகள், கணக்குகள், கோப்புகளைத் திரும்பப் பெறுங்கள்."
+
+#: oobe.rs:1181
+msgid "The Backup Could Not Be Restored"
+msgstr "காப்புப்பிரதியை மீட்டமைக்க முடியவில்லை"
+
+#: oobe.rs:1190
+msgid "Nothing changes until you confirm."
+msgstr "நீங்கள் உறுதிசெய்யும் வரை எதுவும் மாறாது."
+
+#: oobe.rs:1191
+msgid "Set Up"
+msgstr "அமைவு"
+
+#: oobe.rs:1199
+msgid "Welcome Back!"
+msgstr "மீண்டும் வருக!"
+
+#: oobe.rs:1200
+msgid "Your backup is on this computer now. Restart, then sign in like before."
+msgstr "உங்கள் காப்புப்பிரதி இப்போது இந்தக் கணினியில் உள்ளது. மீண்டும் தொடங்கி, முன்பு போலவே உள்நுழையுங்கள்."
+
+#: oobe.rs:1201
+msgid "_Restart"
+msgstr "_மறுதொடக்கம்"
+
+#: oobe.rs:1220
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
+msgstr "Chronos ஒவ்வொரு மணி நேரமும் தானாக உங்கள் கோப்புகள், பயன்பாடுகள், அமைப்புகளின் நகல்களைக் காப்புப்பிரதி வட்டில் வைக்கிறது. ஏதாவது தவறினால் அல்லது புதிய கணினி வாங்கினால், எல்லாம் திரும்பக் கிடைக்கும்."
+
+#: oobe.rs:1224
+msgid "Backups are set up. The first one starts after setup."
+msgstr "காப்புப்பிரதிகள் அமைக்கப்பட்டன. முதலாவது அமைவுக்குப் பிறகு தொடங்கும்."
+
+#: oobe.rs:1226
+msgid "_Choose Another Backup Disk…"
+msgstr "_வேறு காப்புப்பிரதி வட்டைத் தேர்வுசெய்…"
+
+#: oobe.rs:1226
+msgid "_Set Up Backups…"
+msgstr "_காப்புப்பிரதிகளை அமை…"
+
+#: oobe.rs:1228
+msgid "_Not Now"
+msgstr "_இப்போது வேண்டாம்"
+
+#: oobe.rs:1247
+msgid "You can set up backups later in the Chronos app."
+msgstr "காப்புப்பிரதிகளைப் பின்னர் Chronos பயன்பாட்டில் அமைக்கலாம்."
+
+#: oobe.rs:1248
+msgid "Backups"
+msgstr "காப்புப்பிரதிகள்"
+
+#: oobe.rs:1255
 msgid "_Finish Setup"
 msgstr "அமைவை முடி(_F)"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your Disk Is Encrypted"
 msgstr "உங்கள் வட்டு மறையாக்கப்பட்டுள்ளது"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "உங்கள் தரவு பாதுகாப்பாக உள்ளது. கணினி ஒவ்வொரு முறை தொடங்கும்போதும் கடவுச்சொற்றொடர் கேட்கப்படும்."
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Disk Encryption"
 msgstr "வட்டு மறையாக்கம்"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "கணினி தொலைந்தால் அல்லது திருடப்பட்டால் மறையாக்கம் உங்கள் தரவைப் பாதுகாக்கிறது."
 
-#: oobe.rs:1137
+#: oobe.rs:1265
 msgid "Not available on this installation"
 msgstr "இந்த நிறுவலில் கிடைக்காது"
 
-#: oobe.rs:1143
+#: oobe.rs:1271
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "கணினி தொலைந்தால் அல்லது திருடப்பட்டால் மறையாக்கம் உங்கள் கோப்புகளைப் பாதுகாக்கிறது. கடவுச்சொற்றொடர் இல்லாமல் யாராலும் வட்டைப் படிக்க முடியாது."
 
-#: oobe.rs:1146
+#: oobe.rs:1274
 msgid "Encrypt the Disk"
 msgstr "வட்டை மறையாக்கு"
 
-#: oobe.rs:1147
+#: oobe.rs:1275
 msgid "The passphrase is asked every time the computer starts."
 msgstr "கணினி ஒவ்வொரு முறை தொடங்கும்போதும் கடவுச்சொற்றொடர் கேட்கப்படும்."
 
-#: oobe.rs:1155
+#: oobe.rs:1283
 msgid "Encryption starts at the next restart"
 msgstr "அடுத்த மறுதொடக்கத்தில் மறையாக்கம் தொடங்கும்"
 
-#: oobe.rs:1156
+#: oobe.rs:1284
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "பின்னர் நீங்கள் கணினியைப் பயன்படுத்தும்போது வட்டு பின்னணியில் மறையாக்கப்படும். கடவுச்சொற்றொடர் தொலைந்தால் யாராலும் தரவை மீட்க முடியாது."
 
-#: oobe.rs:1253
+#: oobe.rs:1381
 msgid "Preparing MAN"
 msgstr "MAN தயாராகிறது"
 
-#: oobe.rs:1254
+#: oobe.rs:1382
 msgid "Getting everything ready…"
 msgstr "அனைத்தும் தயாராகிறது…"
 
-#: oobe.rs:1259
+#: oobe.rs:1387
 msgid "_Reboot"
 msgstr "மறுதொடக்கு(_R)"
 
-#: oobe.rs:1261
+#: oobe.rs:1389
 msgid "_Go Back"
 msgstr "பின்செல்(_G)"
 
-#: oobe.rs:1275
+#: oobe.rs:1403
 msgid "Preparing"
 msgstr "தயாராகிறது"
 
-#: oobe.rs:1288
+#: oobe.rs:1416
 msgid "Setup Log"
 msgstr "அமைவுப் பதிவு"
 
-#: oobe.rs:1320
+#: oobe.rs:1448
 msgid "All Done!"
 msgstr "அனைத்தும் தயார்!"
 
-#: oobe.rs:1330
+#: oobe.rs:1458
 msgid "Something Went Wrong"
 msgstr "ஏதோ தவறு நடந்தது"
 
@@ -1531,110 +2405,110 @@ msgid "Download the newest MAN and install it again. Your files, accounts and se
 msgstr "புதிய MAN ஐப் பதிவிறக்கி மீண்டும் நிறுவுங்கள். உங்கள் கோப்புகள், கணக்குகள், அமைப்புகள் இருக்கும்."
 
 #: recovery.rs:204
+msgid "Restore Chronos Backup"
+msgstr "Chronos காப்புப்பிரதியை மீட்டமை"
+
+#: recovery.rs:204
+msgid "Bring the whole computer back from a backup disk: apps, settings, accounts and files."
+msgstr "காப்புப்பிரதி வட்டிலிருந்து முழுக் கணினியையும் திரும்பப் பெறுங்கள்: பயன்பாடுகள், அமைப்புகள், கணக்குகள், கோப்புகள்."
+
+#: recovery.rs:205
 msgid "Terminal"
 msgstr "முனையம்"
 
-#: recovery.rs:204
+#: recovery.rs:205
 msgid "For experts: type commands with full control of the computer."
 msgstr "நிபுணர்களுக்கு: கணினியின் முழுக் கட்டுப்பாட்டுடன் கட்டளைகளைத் தட்டச்சு செய்யவும்."
 
-#: recovery.rs:207
+#: recovery.rs:208
 msgid "There are no snapshots on this computer."
 msgstr "இந்தக் கணினியில் ஸ்னாப்ஷாட்கள் இல்லை."
 
-#: recovery.rs:240
+#: recovery.rs:259
+msgid "Your computer was restored from the backup. Restart to use it."
+msgstr "உங்கள் கணினி காப்புப்பிரதியிலிருந்து மீட்டமைக்கப்பட்டது. பயன்படுத்த மீண்டும் தொடங்குங்கள்."
+
+#: recovery.rs:269
 msgid "Choose a moment when everything worked. The files in your home folder stay as they are now."
 msgstr "எல்லாம் இயங்கிய தருணத்தைத் தேர்ந்தெடுங்கள். உங்கள் முகப்புக் கோப்புறையில் உள்ள கோப்புகள் இப்போது உள்ளபடியே இருக்கும்."
 
-#: recovery.rs:257
+#: recovery.rs:286
 msgid "Restore “{name}”?"
 msgstr "“{name}” ஐ மீட்டமைக்கவா?"
 
-#: recovery.rs:258
+#: recovery.rs:287
 msgid "Your system goes back to how it was on {date}. Your files stay. The system as it is now is kept as a snapshot, so you can come back to it."
 msgstr "உங்கள் கணினி {date} அன்று இருந்த நிலைக்குத் திரும்பும். உங்கள் கோப்புகள் இருக்கும். இப்போதைய கணினி ஸ்னாப்ஷாட்டாக வைக்கப்படும், எனவே நீங்கள் அதற்குத் திரும்பலாம்."
 
-#: recovery.rs:261
-msgid "_Restore"
-msgstr "மீட்டமை(_R)"
-
-#: recovery.rs:270
+#: recovery.rs:299
 msgid "Restoring Your System"
 msgstr "உங்கள் கணினி மீட்டமைக்கப்படுகிறது"
 
-#: recovery.rs:275
+#: recovery.rs:304
 msgid "Your system was restored. Restart to use it."
 msgstr "உங்கள் கணினி மீட்டமைக்கப்பட்டது. பயன்படுத்த மறுதொடக்கம் செய்யவும்."
 
-#: recovery.rs:283
+#: recovery.rs:312
 msgid "MAN Recovery downloads the newest MAN. Connect to a network first."
 msgstr "MAN மீட்பு புதிய MAN ஐப் பதிவிறக்குகிறது. முதலில் ஒரு பிணையத்துடன் இணைக்கவும்."
 
-#: recovery.rs:388
+#: recovery.rs:417
 msgid "Looking for the newest MAN…"
 msgstr "புதிய MAN தேடப்படுகிறது…"
 
-#: recovery.rs:394
+#: recovery.rs:423
 msgid "Your files, accounts and settings stay."
 msgstr "உங்கள் கோப்புகள், கணக்குகள், அமைப்புகள் இருக்கும்."
 
-#: recovery.rs:395
+#: recovery.rs:424
 msgid "Apps you installed as Flatpaks stay; other apps you added may need to be installed again."
 msgstr "Flatpak ஆக நிறுவிய பயன்பாடுகள் இருக்கும்; நீங்கள் சேர்த்த மற்ற பயன்பாடுகளை மீண்டும் நிறுவ வேண்டியிருக்கலாம்."
 
-#: recovery.rs:396
+#: recovery.rs:425
 msgid "The system as it is now is kept as a snapshot."
 msgstr "இப்போதைய கணினி ஸ்னாப்ஷாட்டாக வைக்கப்படும்."
 
-#: recovery.rs:397
+#: recovery.rs:426
 msgid "Keep the computer plugged in. This takes a while."
 msgstr "கணினியை மின்சாரத்தில் இணைத்தே வைத்திருங்கள். இதற்குச் சிறிது நேரம் ஆகும்."
 
-#: recovery.rs:407
+#: recovery.rs:436
 msgid "_Reinstall MAN"
 msgstr "_MAN ஐ மீண்டும் நிறுவு"
 
-#: recovery.rs:426
+#: recovery.rs:455
 msgid "MAN {version} ({size}) will be downloaded and installed on this computer."
 msgstr "MAN {version} ({size}) பதிவிறக்கப்பட்டு இந்தக் கணினியில் நிறுவப்படும்."
 
-#: recovery.rs:437
+#: recovery.rs:466
 msgid "No MAN for this computer was found."
 msgstr "இந்தக் கணினிக்கான MAN கிடைக்கவில்லை."
 
-#: recovery.rs:445
+#: recovery.rs:474
 msgid "Reinstalling MAN"
 msgstr "MAN மீண்டும் நிறுவப்படுகிறது"
 
-#: recovery.rs:460
+#: recovery.rs:489
 msgid "MAN was installed again. Your files and accounts were kept. Restart to use it."
 msgstr "MAN மீண்டும் நிறுவப்பட்டது. உங்கள் கோப்புகளும் கணக்குகளும் வைக்கப்பட்டன. பயன்படுத்த மறுதொடக்கம் செய்யவும்."
 
-#: recovery.rs:472
+#: recovery.rs:501
 msgid "Do not turn the computer off."
 msgstr "கணினியை அணைக்க வேண்டாம்."
 
-#: recovery.rs:519
-msgid "That Did Not Work"
-msgstr "அது வேலை செய்யவில்லை"
-
-#: recovery.rs:521
+#: recovery.rs:550
 msgid "_Details"
 msgstr "_விவரங்கள்"
 
-#: recovery.rs:529
-msgid "_Restart"
-msgstr "_மறுதொடக்கம்"
-
-#: recovery.rs:533
+#: recovery.rs:562
 msgid "_Back to MAN Recovery"
 msgstr "_MAN மீட்புக்குத் திரும்பு"
 
-#: recovery.rs:575
+#: recovery.rs:604
 msgid "_Shut Down"
 msgstr "_அணை"
 
-#: recovery.rs:605
+#: recovery.rs:634
 msgid "Looking at this computer…"
 msgstr "இந்தக் கணினி பார்க்கப்படுகிறது…"
 
@@ -1678,10 +2552,6 @@ msgstr "ஸ்னாப்ஷாட்டை நீக்கு"
 msgid "{free} free of {size}. System, home and snapshots share this space; snapshots only use space for what changed since they were taken."
 msgstr "{size}-இல் {free} காலி. அமைப்பு, முகப்புக் கோப்புறைகள், ஸ்னாப்ஷாட்கள் இந்த இடத்தைப் பகிர்கின்றன; ஸ்னாப்ஷாட்கள் உருவான பிறகு மாறியவற்றுக்கு மட்டுமே இடம் எடுக்கும்."
 
-#: snapshots.rs:220
-msgid "_OK"
-msgstr "சரி(_O)"
-
 #: snapshots.rs:229
 msgid "Create Snapshot"
 msgstr "ஸ்னாப்ஷாட் உருவாக்கு"
@@ -1694,10 +2564,6 @@ msgstr "அமைப்பின் தற்போதைய நிலையை�
 msgid "Description, for example “Before installing drivers”"
 msgstr "விளக்கம், எ.கா. “இயக்கிகளை நிறுவுவதற்கு முன்”"
 
-#: snapshots.rs:233
-msgid "_Create"
-msgstr "உருவாக்கு(_C)"
-
 #: snapshots.rs:245
 msgid "Manual snapshot"
 msgstr "கைமுறை ஸ்னாப்ஷாட்"
@@ -1709,10 +2575,6 @@ msgstr "ஸ்னாப்ஷாட்டை நீக்கவா?"
 #: snapshots.rs:254
 msgid "“{description}” from {date} will be deleted permanently."
 msgstr "{date} இன் “{description}” நிரந்தரமாக நீக்கப்படும்."
-
-#: snapshots.rs:257
-msgid "_Delete"
-msgstr "நீக்கு(_D)"
 
 #: snapshots.rs:271
 msgid "Restore This Snapshot?"
@@ -2202,11 +3064,11 @@ msgstr "இந்த நிரலில் தீம்பொருள் உள
 msgid "Getting the newest package lists…"
 msgstr "புதிய தொகுப்புப் பட்டியல்கள் பெறப்படுகின்றன…"
 
-#: apphelper.rs:211
+#: apphelper.rs:218
 msgid "Copying the app"
 msgstr "பயன்பாடு நகலெடுக்கப்படுகிறது"
 
-#: apphelper.rs:215
+#: apphelper.rs:222
 msgid "Adding the app to the menu"
 msgstr "பயன்பாடு மெனுவில் சேர்க்கப்படுகிறது"
 
@@ -2214,13 +3076,249 @@ msgstr "பயன்பாடு மெனுவில் சேர்க்க�
 msgid "The file was not found."
 msgstr "கோப்பு கிடைக்கவில்லை."
 
-#: apphelper.rs:116
+#: apphelper.rs:120
 msgid "The package could not be installed."
 msgstr "தொகுப்பை நிறுவ முடியவில்லை."
 
-#: apphelper.rs:201
+#: apphelper.rs:208
 msgid "The app's menu entry is not valid."
 msgstr "பயன்பாட்டின் மெனு உள்ளீடு செல்லாது."
+
+#: chronos.rs:942
+msgid "Opening the backup disk"
+msgstr "காப்புப்பிரதி வட்டு திறக்கப்படுகிறது"
+
+#: chronos.rs:962
+msgid "Checking the space on this computer"
+msgstr "இந்தக் கணினியின் இடம் சரிபார்க்கப்படுகிறது"
+
+#: chronos.rs:970
+msgid "Copying the system and apps"
+msgstr "அமைப்பும் பயன்பாடுகளும் நகலெடுக்கப்படுகின்றன"
+
+#: chronos.rs:972
+msgid "Copying your files"
+msgstr "உங்கள் கோப்புகள் நகலெடுக்கப்படுகின்றன"
+
+#: chronos.rs:974
+msgid "Preparing the restored system"
+msgstr "மீட்டமைக்கப்பட்ட அமைப்பு தயாராகிறது"
+
+#: chronos.rs:1006
+msgid "Switching to the restored system"
+msgstr "மீட்டமைக்கப்பட்ட அமைப்புக்கு மாறுகிறது"
+
+#: chronos.rs:758
+msgid "Taking a picture of this computer"
+msgstr "இந்தக் கணினியின் ஸ்னாப்ஷாட் எடுக்கப்படுகிறது"
+
+#: chronos.rs:820
+msgid "Saving start-up files"
+msgstr "தொடக்கக் கோப்புகள் சேமிக்கப்படுகின்றன"
+
+#: chronos.rs:845
+msgid "Cleaning up"
+msgstr "ஒழுங்குபடுத்தப்படுகிறது"
+
+#: chronos.rs:68
+msgid "This computer has no machine id."
+msgstr "இந்தக் கணினிக்கு இயந்திர ID இல்லை."
+
+#: chronos.rs:85
+msgid "Chronos is already busy with a backup."
+msgstr "Chronos ஏற்கனவே காப்புப்பிரதி எடுக்கிறது."
+
+#: chronos.rs:172
+msgid "The password of the backup disk is needed."
+msgstr "காப்புப்பிரதி வட்டின் கடவுச்சொல் தேவை."
+
+#: chronos.rs:175
+msgid "The password of the backup disk is not correct."
+msgstr "காப்புப்பிரதி வட்டின் கடவுச்சொல் சரியில்லை."
+
+#: chronos.rs:180
+msgid "The backup disk could not be opened."
+msgstr "காப்புப்பிரதி வட்டைத் திறக்க முடியவில்லை."
+
+#: chronos.rs:182
+msgid "This is not a Chronos backup disk."
+msgstr "இது Chronos காப்புப்பிரதி வட்டு அல்ல."
+
+#: chronos.rs:215
+msgid "MAN's disk was not found."
+msgstr "MAN இன் வட்டு கிடைக்கவில்லை."
+
+#: chronos.rs:220
+msgid "The encrypted partition was not found."
+msgstr "மறையாக்கப்பட்ட பகிர்வு கிடைக்கவில்லை."
+
+#: chronos.rs:258
+msgid "A part of this disk is in use by the system. Choose another disk."
+msgstr "இந்த வட்டின் ஒரு பகுதியை அமைப்பு பயன்படுத்துகிறது. வேறு வட்டைத் தேர்வுசெய்யுங்கள்."
+
+#: chronos.rs:260
+msgid "A part of this disk is in use. Close the files and apps using it, then try again."
+msgstr "இந்த வட்டின் ஒரு பகுதி பயன்பாட்டில் உள்ளது. அதைப் பயன்படுத்தும் கோப்புகளையும் பயன்பாடுகளையும் மூடி, மீண்டும் முயலுங்கள்."
+
+#: chronos.rs:271
+msgid "The disk is no longer there."
+msgstr "வட்டு இப்போது இங்கே இல்லை."
+
+#: chronos.rs:273
+msgid "The disk changed since you chose it. Nothing was changed; please choose it again."
+msgstr "தேர்வுசெய்த பிறகு வட்டு மாறியுள்ளது. எதுவும் மாற்றப்படவில்லை; மீண்டும் தேர்வுசெய்யுங்கள்."
+
+#: chronos.rs:276
+msgid "This disk cannot be written to."
+msgstr "இந்த வட்டில் எழுத முடியாது."
+
+#: chronos.rs:291
+msgid "The new partition is ready after a restart. Restart the computer, then choose it again in Chronos."
+msgstr "புதிய பகிர்வு மீண்டும் தொடங்கிய பிறகு தயாராகும். கணினியை மீண்டும் தொடங்கி, Chronos இல் அதை மீண்டும் தேர்வுசெய்யுங்கள்."
+
+#: chronos.rs:298
+msgid "MAN runs from this disk; it cannot be erased."
+msgstr "MAN இந்த வட்டிலிருந்து இயங்குகிறது; அதை அழிக்க முடியாது."
+
+#: chronos.rs:315
+msgid "This space on the disk is no longer free."
+msgstr "வட்டில் இந்த இடம் இனி காலியாக இல்லை."
+
+#: chronos.rs:318
+msgid "The space is too small for backups."
+msgstr "இடம் காப்புப்பிரதிக்கு மிகச் சிறியது."
+
+#: chronos.rs:333
+msgid "There is not enough free space on this computer's disk for a backup partition of this size."
+msgstr "இந்தக் கணினியின் வட்டில் இவ்வளவு பெரிய காப்புப்பிரதி பகிர்வுக்குப் போதுமான காலி இடம் இல்லை."
+
+#: chronos.rs:372
+msgid "The password is empty."
+msgstr "கடவுச்சொல் காலியாக உள்ளது."
+
+#: chronos.rs:375
+msgid "The new backup disk has no id."
+msgstr "புதிய காப்புப்பிரதி வட்டுக்கு ID இல்லை."
+
+#: chronos.rs:590
+msgid "NOSPACE"
+msgstr "NOSPACE"
+
+#: chronos.rs:803
+msgid "The backup disk is full."
+msgstr "காப்புப்பிரதி வட்டு நிரம்பியுள்ளது."
+
+#: chronos.rs:890
+msgid "Chronos has no backup disk yet."
+msgstr "Chronos க்கு இன்னும் காப்புப்பிரதி வட்டு இல்லை."
+
+#: chronos.rs:929
+msgid "Invalid backup."
+msgstr "தவறான காப்புப்பிரதி."
+
+#: chronos.rs:939
+msgid "An administrator's password is needed."
+msgstr "நிர்வாகியின் கடவுச்சொல் தேவை."
+
+#: chronos.rs:946
+msgid "This backup was not found."
+msgstr "இந்தக் காப்புப்பிரதி கிடைக்கவில்லை."
+
+#: chronos.rs:948
+msgid "This backup is from a different kind of computer and cannot be restored here."
+msgstr "இந்தக் காப்புப்பிரதி வேறு வகைக் கணினியைச் சேர்ந்தது, இங்கே மீட்டமைக்க முடியாது."
+
+#: chronos.rs:997
+msgid "This computer’s disk became full while restoring. Nothing was changed."
+msgstr "மீட்டமைக்கும்போது இந்தக் கணினியின் வட்டு நிரம்பியது. எதுவும் மாற்றப்படவில்லை."
+
+#: chronos.rs:1059
+msgid "The backup has no start-up files for its system."
+msgstr "காப்புப்பிரதியில் அதன் அமைப்புக்கான தொடக்கக் கோப்புகள் இல்லை."
+
+#: chronos.rs:481
+msgid "Saved."
+msgstr "சேமிக்கப்பட்டது."
+
+#: chronos.rs:499
+msgid "Chronos is off. Your backups stay on the disk."
+msgstr "Chronos அணைக்கப்பட்டுள்ளது. உங்கள் காப்புப்பிரதிகள் வட்டிலேயே இருக்கும்."
+
+#: diskops.rs:37
+msgid "The Mac's own disk is managed by macOS. Use DUHACH! in macOS to change MAN's space."
+msgstr "Mac இன் சொந்த வட்டை macOS நிர்வகிக்கிறது. MAN இன் இடத்தை macOS இல் DUHACH! மூலம் மாற்றுங்கள்."
+
+#: diskops.rs:54
+msgid "The partition is no longer there."
+msgstr "பகிர்வு இப்போது இங்கே இல்லை."
+
+#: diskops.rs:63
+msgid "MAN is using this partition, so it cannot be changed."
+msgstr "MAN இந்தப் பகிர்வைப் பயன்படுத்துகிறது, எனவே அதை மாற்ற முடியாது."
+
+#: diskops.rs:65
+msgid "The partition is in use. Close the files and apps using it, then try again."
+msgstr "பகிர்வு பயன்பாட்டில் உள்ளது. அதைப் பயன்படுத்தும் கோப்புகளையும் பயன்பாடுகளையும் மூடி, மீண்டும் முயலுங்கள்."
+
+#: diskops.rs:141
+msgid "The partition table is full."
+msgstr "பகிர்வு அட்டவணை நிரம்பியுள்ளது."
+
+#: diskops.rs:156
+msgid "The partition was not found."
+msgstr "பகிர்வு கிடைக்கவில்லை."
+
+#: diskops.rs:182
+msgid "The new partition did not show up. Restart the computer and try again."
+msgstr "புதிய பகிர்வு தோன்றவில்லை. கணினியை மீண்டும் தொடங்கி மீண்டும் முயலுங்கள்."
+
+#: diskops.rs:218
+msgid "This is a MAN Chronos Disk. Turn off backups to it in Chronos first, or delete the partition."
+msgstr "இது ஒரு MAN Chronos Disk. முதலில் Chronos இல் இதற்கான காப்புப்பிரதிகளை அணையுங்கள், அல்லது பகிர்வை நீக்குங்கள்."
+
+#: diskops.rs:221
+msgid "This partition holds a MAN installation or start-up files. It is not erased from here."
+msgstr "இந்தப் பகிர்வில் MAN நிறுவல் அல்லது தொடக்கக் கோப்புகள் உள்ளன. இங்கிருந்து அழிக்கப்படாது."
+
+#: diskops.rs:231
+msgid "This partition holds a MAN installation or start-up files. It is not deleted from here."
+msgstr "இந்தப் பகிர்வில் MAN நிறுவல் அல்லது தொடக்கக் கோப்புகள் உள்ளன. இங்கிருந்து நீக்கப்படாது."
+
+#: diskops.rs:237
+msgid "Chronos is backing up to this partition. Turn off backups in Chronos first."
+msgstr "Chronos இந்தப் பகிர்வுக்குக் காப்புப்பிரதி எடுக்கிறது. முதலில் Chronos இல் காப்புப்பிரதிகளை அணையுங்கள்."
+
+#: diskops.rs:242
+msgid "Partition number not found."
+msgstr "பகிர்வு எண் கிடைக்கவில்லை."
+
+#: diskops.rs:254
+msgid "Choose a partition to check."
+msgstr "சரிபார்க்க ஒரு பகிர்வைத் தேர்வுசெய்யுங்கள்."
+
+#: diskops.rs:274
+msgid "Unlock the partition in Files first, then check it."
+msgstr "முதலில் «கோப்புகள்» இல் பகிர்வைத் திறந்து, பிறகு சரிபார்க்கவும்."
+
+#: diskops.rs:275
+msgid "This kind of partition cannot be checked."
+msgstr "இந்த வகைப் பகிர்வைச் சரிபார்க்க முடியாது."
+
+#: diskops.rs:212
+msgid "The partition was created."
+msgstr "பகிர்வு உருவாக்கப்பட்டது."
+
+#: diskops.rs:225
+msgid "The partition was erased."
+msgstr "பகிர்வு அழிக்கப்பட்டது."
+
+#: diskops.rs:249
+msgid "The partition was deleted."
+msgstr "பகிர்வு நீக்கப்பட்டது."
+
+#: diskops.rs:278
+msgid "The check is finished. No problems are left."
+msgstr "சரிபார்ப்பு முடிந்தது. சிக்கல்கள் எதுவும் இல்லை."
 
 #: install.rs:17
 msgid "Checking the installation plan"
@@ -2294,75 +3392,75 @@ msgstr "தற்போதைய அமைப்பை ஸ்னாப்ஷா�
 msgid "Removing the previous system"
 msgstr "முந்தைய அமைப்பை நீக்குகிறது"
 
-#: install.rs:615
+#: install.rs:640
 msgid "Writing file system table"
 msgstr "கோப்பு முறைமை அட்டவணையை எழுதுகிறது"
 
-#: install.rs:639
+#: install.rs:664
 msgid "Setting computer name and identity"
 msgstr "கணினிப் பெயரையும் அடையாளத்தையும் அமைக்கிறது"
 
-#: install.rs:654
+#: install.rs:679
 msgid "Removing the live session accounts"
 msgstr "நேரலை அமர்வுக் கணக்குகளை நீக்குகிறது"
 
-#: install.rs:687
+#: install.rs:712
 msgid "Creating your account"
 msgstr "உங்கள் கணக்கை உருவாக்குகிறது"
 
-#: install.rs:699
+#: install.rs:724
 msgid "Preparing MAN Setup for the first start"
 msgstr "முதல் தொடக்கத்துக்கு MAN Setup-ஐத் தயாரிக்கிறது"
 
-#: install.rs:705
+#: install.rs:730
 msgid "Setting time zone and keyboard"
 msgstr "நேர மண்டலத்தையும் விசைப்பலகையையும் அமைக்கிறது"
 
-#: install.rs:730
+#: install.rs:755
 msgid "Removing the installer from the new system"
 msgstr "புதிய அமைப்பிலிருந்து நிறுவியை நீக்குகிறது"
 
-#: install.rs:737
+#: install.rs:762
 msgid "Building the boot image (initramfs)"
 msgstr "துவக்கப் படிமத்தை (initramfs) உருவாக்குகிறது"
 
-#: install.rs:767
+#: install.rs:792
 msgid "Configuring GRUB"
 msgstr "GRUB-ஐ உள்ளமைக்கிறது"
 
-#: install.rs:785
+#: install.rs:810
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI கணினிப் பகிர்வில் GRUB-ஐ நிறுவுகிறது"
 
-#: install.rs:802
+#: install.rs:827
 msgid "Installing the fallback boot loader"
 msgstr "காப்புத் துவக்க ஏற்றியை நிறுவுகிறது"
 
-#: install.rs:809
+#: install.rs:834
 msgid "Writing the boot menu"
 msgstr "துவக்கப் பட்டியலை எழுதுகிறது"
 
-#: install.rs:834
+#: install.rs:859
 msgid "Disk ready"
 msgstr "வட்டு தயார்"
 
-#: install.rs:853
+#: install.rs:878
 msgid "Keeping your accounts and settings"
 msgstr "உங்கள் கணக்குகளும் அமைப்புகளும் வைக்கப்படுகின்றன"
 
-#: install.rs:869
+#: install.rs:894
 msgid "Skipped"
 msgstr "தவிர்க்கப்பட்டது"
 
-#: install.rs:873
+#: install.rs:898
 msgid "Creating a snapshot of the fresh system"
 msgstr "புதிய அமைப்பின் ஸ்னாப்ஷாட்டை உருவாக்குகிறது"
 
-#: install.rs:879
+#: install.rs:904
 msgid "Adding the snapshot to the boot menu"
 msgstr "ஸ்னாப்ஷாட்டைத் துவக்கப் பட்டியலில் சேர்க்கிறது"
 
-#: install.rs:883
+#: install.rs:908
 msgid "Unmounting"
 msgstr "இறக்குகிறது"
 
@@ -2426,7 +3524,7 @@ msgstr "உறுதிப்படுத்திய வட்டில் த�
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "மறையாக்கப்பட்ட நிறுவலில் MAN_BOOT பகிர்வு இல்லை."
 
-#: install.rs:745
+#: install.rs:770
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot-இல் பொருந்தும் தொகுதிகளுடன் கர்னல் கிடைக்கவில்லை."
 
@@ -2702,6 +3800,14 @@ msgstr "தொகுப்பு நிறுவி"
 msgid "Install apps from .deb, Flatpak and AppImage files"
 msgstr ".deb, Flatpak, AppImage கோப்புகளிலிருந்து பயன்பாடுகளை நிறுவவும்"
 
+#: com.man.Chronos.desktop
+msgid "Back up the whole computer and get it back"
+msgstr "முழுக் கணினியின் காப்புப்பிரதி எடுத்துத் திரும்பப் பெறுங்கள்"
+
+#: com.man.Disks.desktop
+msgid "See your disks, erase them and make partitions"
+msgstr "உங்கள் வட்டுகளைப் பாருங்கள், அழியுங்கள், பகிர்வுகளை உருவாக்குங்கள்"
+
 #: com.man.DownloadScan.desktop
 msgid "Check a Windows program for malware and run it"
 msgstr "Windows நிரலில் தீம்பொருளைச் சரிபார்த்து இயக்கு"
@@ -2749,6 +3855,10 @@ msgstr "MAN புதுப்பிப்பு அறிவிப்பு"
 #: com.man.UpdateNotice.desktop
 msgid "Tells you once after logging in that MAN was updated"
 msgstr "உள்நுழைந்த பிறகு MAN புதுப்பிக்கப்பட்டதை ஒருமுறை தெரிவிக்கிறது"
+
+#: org.gnome.DiskUtility.desktop
+msgid "GNOME Disks"
+msgstr "GNOME Disks"
 
 #: com.man.Oobe.desktop
 msgid "Set up your new MAN computer"

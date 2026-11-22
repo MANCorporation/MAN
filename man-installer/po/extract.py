@@ -29,8 +29,11 @@ def messages():
         for m in re.finditer(r'const STEPS[^=]*=\s*\[(.*?)\];', src, re.S):
             for s in re.finditer(LIT, m.group(1)):
                 add(unescape(s.group(1)), line(m.start()))
-        pats = [r'\bstep\([^,]*,[^,]*,\s*' + LIT, r'\bprogress\([^,]*,\s*' + LIT,
+        pats = [r'\bstep\([^,]*,[^,]*,\s*' + LIT, r'\bprogress\([^,]*,\s*' + LIT, r'\bphase\(\s*' + LIT,
                 r'\b(?:bail|anyhow)!\(\s*' + LIT + r'\s*\)', r'\bfail\(\s*' + LIT]
+        # Chronos and Disks: their result messages are shown translated too.
+        if f.name in ('chronos.rs', 'diskops.rs'):
+            pats = pats + [r'\bOk\(\s*' + LIT + r'\.into\(\)\)', r'\bOk\(\s*' + LIT + r'\.to_string\(\)\)']
         for p in pats:
             for m in re.finditer(p, src):
                 msg = unescape(m.group(1))

@@ -298,5 +298,10 @@ system partitions and an Apple Silicon Mac's internal disk are refused.
 Tested in a VM (2026-11-22): setup on a USB disk and from MAN's own disk with
 a password, full + incremental backup, list, browse as the user, restore on a
 running system and restart, Recovery up to the restore, all Disks operations.
-Not tested yet: a full restore inside Recovery and in MAN Setup (the test
-filled the host disk), real hardware, translations (new texts are English only).
+Also tested (2026-11-22, second VM run): a full restore inside MAN Recovery
+(restart → MAN Recovery → Restore Chronos Backup → restart: the backup's files
+back, later files gone) and in MAN Setup on a freshly installed MAN (Set Up →
+Restore From a Chronos Backup → restart: the backup's account logs in, Chronos
+keeps backing up to the same disk). Not tested: real hardware.
+Translations: 270 texts in 71 languages (machine-written), dev-tools/i18n/
+tx-chronos-*.txt → `new-chronos.py`; `check-chronos.py` checks them first.

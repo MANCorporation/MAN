@@ -314,6 +314,832 @@ msgstr "この操作には管理者権限が必要です。"
 msgid "The system helper stopped unexpectedly."
 msgstr "システムヘルパーが予期せず停止しました。"
 
+#: chronos.rs:93
+msgid "Backing Up…"
+msgstr "バックアップ中…"
+
+#: chronos.rs:96
+msgid "{phase} · {done} of about {total}"
+msgstr "{phase} · 約 {total} 中 {done}"
+
+#: chronos.rs:100
+msgid "{phase} · {done} copied"
+msgstr "{phase} · {done} をコピー済み"
+
+#: chronos.rs:103
+msgid "The Last Backup Did Not Work"
+msgstr "前回のバックアップは失敗しました"
+
+#: chronos.rs:103
+msgid "Backups Are On"
+msgstr "バックアップはオンです"
+
+#: chronos.rs:106
+msgid "Latest backup: {date}"
+msgstr "最新のバックアップ: {date}"
+
+#: chronos.rs:107
+msgid "No backup yet"
+msgstr "まだバックアップはありません"
+
+#: chronos.rs:117
+msgid "Inside this computer"
+msgstr "このコンピューター内"
+
+#: chronos.rs:117
+msgid "External disk"
+msgstr "外部ディスク"
+
+#: chronos.rs:118
+msgid "{free} free of {size}"
+msgstr "{size} 中 {free} 空き"
+
+#: chronos.rs:121
+msgid "not connected"
+msgstr "未接続"
+
+#: chronos.rs:126
+msgid "protected with a password"
+msgstr "パスワードで保護"
+
+#: chronos.rs:130
+msgid "{date} · {count} backups"
+msgstr "{date} · バックアップ {count} 件"
+
+#: chronos.rs:131
+msgid "None yet"
+msgstr "まだありません"
+
+#: chronos.rs:142
+msgid "Now"
+msgstr "今"
+
+#: chronos.rs:144
+msgid "When you choose Back Up Now"
+msgstr "「今すぐバックアップ」を選んだとき"
+
+#: chronos.rs:146
+msgid "When the backup disk is connected"
+msgstr "バックアップディスクを接続したとき"
+
+#: chronos.rs:155
+msgid "Within an hour"
+msgstr "1 時間以内"
+
+#: chronos.rs:157
+msgid "In about {n} minutes"
+msgstr "約 {n} 分後"
+
+#: chronos.rs:159
+msgid "In about {n} hours"
+msgstr "約 {n} 時間後"
+
+#: chronos.rs:161
+msgid "In about {n} days"
+msgstr "約 {n} 日後"
+
+#: chronos.rs:174
+msgid "The backup is starting."
+msgstr "バックアップを開始します。"
+
+#: chronos.rs:194
+msgid "Restore the Whole Computer"
+msgstr "コンピューター全体を復元"
+
+#: chronos.rs:195
+msgid ""
+"To bring everything back to an earlier backup, restart the computer and hold Alt (Option on a Mac keyboard). Choose MAN Recovery, then “Restore Chronos Backup”.\n"
+"\n"
+"To get back a single file or folder, use Browse Backups instead."
+msgstr ""
+"以前のバックアップにすべて戻すには、Alt キー（Mac のキーボードでは Option）を押したままコンピューターを再起動します。MAN Recovery を選び、「Chronos バックアップを復元」を選んでください。\n"
+"\n"
+"ファイルやフォルダーを 1 つだけ戻すときは「バックアップを表示」を使ってください。"
+
+#: chronos.rs:197
+msgid "_OK"
+msgstr "OK(_O)"
+
+#: chronos.rs:202
+msgid "Turn Off Backups?"
+msgstr "バックアップをオフにしますか?"
+
+#: chronos.rs:202
+msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
+msgstr "Chronos はこのコンピューターのバックアップをやめます。ディスクにあるバックアップはそのまま残ります。"
+
+#: chronos.rs:203
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: chronos.rs:204
+msgid "_Turn Off"
+msgstr "オフにする(_T)"
+
+#: chronos.rs:230
+msgid "Chronos is ready. Your first backup starts now."
+msgstr "Chronos の準備ができました。最初のバックアップを今始めます。"
+
+#: chronos.rs:243
+msgid "Chronos"
+msgstr "Chronos"
+
+#: chronos.rs:264
+msgid "Back Up Your Whole Computer"
+msgstr "コンピューター全体をバックアップ"
+
+#: chronos.rs:265
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you can bring everything back."
+msgstr "Chronos はファイル、アプリ、設定のコピーを 1 時間ごとに自動でバックアップディスクに保存します。何か問題が起きたときや新しいコンピューターにしたときも、すべて元に戻せます。"
+
+#: chronos.rs:267
+msgid "_Choose Backup Disk…"
+msgstr "バックアップディスクを選択…(_C)"
+
+#: chronos.rs:290
+msgid "Backup Disk"
+msgstr "バックアップディスク"
+
+#: chronos.rs:292
+msgid "Change…"
+msgstr "変更…"
+
+#: chronos.rs:295
+msgid "Oldest Backup"
+msgstr "最も古いバックアップ"
+
+#: chronos.rs:300
+msgid "Schedule"
+msgstr "スケジュール"
+
+#: chronos.rs:302
+msgid "Back Up Automatically"
+msgstr "自動でバックアップ"
+
+#: chronos.rs:304
+msgid "Next Backup"
+msgstr "次のバックアップ"
+
+#: chronos.rs:309
+msgid "Get Things Back"
+msgstr "取り戻す"
+
+#: chronos.rs:310
+msgid "Browse Backups"
+msgstr "バックアップを表示"
+
+#: chronos.rs:310
+msgid "Open your backups in Files and copy back what you need"
+msgstr "「ファイル」でバックアップを開いて、必要なものをコピーして戻せます"
+
+#: chronos.rs:313
+msgid "Bring everything back to an earlier backup"
+msgstr "すべてを以前のバックアップに戻す"
+
+#: chronos.rs:321
+msgid "Turn Off Backups…"
+msgstr "バックアップをオフにする…"
+
+#: chronos.rs:330
+msgid "Back Up Now"
+msgstr "今すぐバックアップ"
+
+#: chronos.rs:332
+msgid "This backup disk is inside the computer. An external disk also keeps you safe if the computer breaks."
+msgstr "このバックアップディスクはコンピューターの中にあります。外部ディスクならコンピューターが壊れても安心です。"
+
+#: chronos.rs:416
+msgid "Please wait until the backup disk is ready."
+msgstr "バックアップディスクの準備ができるまでお待ちください。"
+
+#: chronosui.rs:88
+msgid "Today, {time}"
+msgstr "今日 {time}"
+
+#: chronosui.rs:92
+msgid "Yesterday, {time}"
+msgstr "昨日 {time}"
+
+#: chronosui.rs:208
+msgid "Back Up This Computer"
+msgstr "このコンピューターをバックアップ"
+
+#: chronosui.rs:208
+msgid "Looking for disks…"
+msgstr "ディスクを検索しています…"
+
+#: chronosui.rs:224
+msgid "Disks Could Not Be Read"
+msgstr "ディスクを読み取れませんでした"
+
+#: chronosui.rs:234
+msgid "Choose a Backup Disk"
+msgstr "バックアップディスクを選んでください"
+
+#: chronosui.rs:235
+msgid "Chronos keeps copies of everything on this computer: your files, apps and settings. An external disk is best: if this computer breaks, your backups are safe."
+msgstr "Chronos はこのコンピューターのすべて（ファイル、アプリ、設定）のコピーを保存します。外部ディスクがいちばんです。コンピューターが壊れてもバックアップは無事です。"
+
+#: chronosui.rs:241
+msgid "Already has backups · inside this computer"
+msgstr "バックアップあり · このコンピューター内"
+
+#: chronosui.rs:241
+msgid "Already has backups"
+msgstr "バックアップあり"
+
+#: chronosui.rs:265
+msgid "This Computer’s Disk"
+msgstr "このコンピューターのディスク"
+
+#: chronosui.rs:265
+msgid "A backup partition of up to {size}. Safe from mistakes, but not if the disk breaks."
+msgstr "最大 {size} のバックアップ用パーティション。操作ミスからは守れますが、ディスクの故障からは守れません。"
+
+#: chronosui.rs:273
+msgid "No disk for backups was found. Connect an external disk (at least 16 GB), then look again."
+msgstr "バックアップに使えるディスクが見つかりません。外部ディスク（16 GB 以上）を接続して、もう一度探してください。"
+
+#: chronosui.rs:275
+msgid "_Look Again"
+msgstr "もう一度探す(_L)"
+
+#: chronosui.rs:291
+msgid "How Should Chronos Use “{disk}”?"
+msgstr "Chronos は「{disk}」をどう使いますか?"
+
+#: chronosui.rs:294
+msgid "Use the Whole Disk"
+msgstr "ディスク全体を使う"
+
+#: chronosui.rs:294
+msgid "Best for a disk only for backups. Everything on it now ({size}) is erased."
+msgstr "バックアップ専用のディスクに最適です。今入っているもの（{size}）はすべて消去されます。"
+
+#: chronosui.rs:298
+msgid "Everything on “{disk}” will be erased. This cannot be undone."
+msgstr "「{disk}」のすべてが消去されます。元に戻せません。"
+
+#: chronosui.rs:308
+msgid "Make a Backup Partition"
+msgstr "バックアップ用パーティションを作成"
+
+#: chronosui.rs:310
+msgid "Keeps everything that is on the disk now. Up to {size} for backups."
+msgstr "ディスクに今あるものはそのまま残ります。最大 {size} をバックアップに使います。"
+
+#: chronosui.rs:312
+msgid "Needs at least 16 GB of free space on the disk. Make room in Disks first."
+msgstr "ディスクに 16 GB 以上の空きが必要です。先に「ディスク」で空きを作ってください。"
+
+#: chronosui.rs:323
+msgid "Backups inside this computer protect you from mistakes and broken updates, but not if the computer itself breaks or is lost. Add an external disk later for that."
+msgstr "コンピューター内のバックアップは操作ミスや失敗したアップデートからは守れますが、コンピューター自体が壊れたりなくなったりしたときは守れません。あとで外部ディスクも追加してください。"
+
+#: chronosui.rs:332
+msgid "Size of the Backup Partition"
+msgstr "バックアップ用パーティションのサイズ"
+
+#: chronosui.rs:332
+msgid "More space keeps backups from further back. Chronos removes the oldest backups by itself when the space is full."
+msgstr "容量が大きいほど、古いバックアップまで残せます。いっぱいになると Chronos が古いものから自動で削除します。"
+
+#: chronosui.rs:340
+msgid "Size in GB"
+msgstr "サイズ（GB）"
+
+#: chronosui.rs:343
+msgid "Taken from MAN’s free space. MAN keeps the rest ({size} free now)."
+msgstr "MAN の空き容量から割り当てます。残りは MAN が使います（現在の空き {size}）。"
+
+#: chronosui.rs:362
+msgid "Backup Partition"
+msgstr "バックアップ用パーティション"
+
+#: chronosui.rs:385
+msgid "Almost Done"
+msgstr "もう少しで完了"
+
+#: chronosui.rs:385
+msgid "Backups go to “{disk}”."
+msgstr "バックアップは「{disk}」に保存されます。"
+
+#: chronosui.rs:390
+msgid "Protect Backups With a Password"
+msgstr "パスワードでバックアップを保護"
+
+#: chronosui.rs:390
+msgid "Then nobody can read your backups without it, even with the disk in their hands"
+msgstr "パスワードがなければ、ディスクを手にしてもバックアップを読めません"
+
+#: chronosui.rs:391
+msgid "Password"
+msgstr "パスワード"
+
+#: chronosui.rs:392
+msgid "Password Again"
+msgstr "パスワード（確認）"
+
+#: chronosui.rs:410
+msgid "Password of the Backup Disk"
+msgstr "バックアップディスクのパスワード"
+
+#: chronosui.rs:417
+msgid "Write the password down and keep it safe. Without it, the backups cannot be opened, not even by MAN."
+msgstr "パスワードは書き留めて大切に保管してください。パスワードがないとバックアップを開けません。MAN でも開けません。"
+
+#: chronosui.rs:419
+msgid "_Erase and Use for Backups"
+msgstr "消去してバックアップに使う(_E)"
+
+#: chronosui.rs:419
+msgid "_Use for Backups"
+msgstr "バックアップに使う(_U)"
+
+#: chronosui.rs:426
+msgid "Type a password, or turn the password off."
+msgstr "パスワードを入力するか、パスワードをオフにしてください。"
+
+#: chronosui.rs:430
+msgid "The passwords are not the same."
+msgstr "パスワードが一致しません。"
+
+#: chronosui.rs:437
+msgid "Type the password of the backup disk."
+msgstr "バックアップディスクのパスワードを入力してください。"
+
+#: chronosui.rs:451
+msgid "Erase “{disk}”?"
+msgstr "「{disk}」を消去しますか?"
+
+#: chronosui.rs:453
+msgid "_Erase"
+msgstr "消去(_E)"
+
+#: chronosui.rs:467
+msgid "Backup Settings"
+msgstr "バックアップ設定"
+
+#: chronosui.rs:472
+msgid "Every Hour"
+msgstr "1 時間ごと"
+
+#: chronosui.rs:473
+msgid "Every Day"
+msgstr "毎日"
+
+#: chronosui.rs:474
+msgid "Every Week"
+msgstr "毎週"
+
+#: chronosui.rs:475
+msgid "Only When I Ask"
+msgstr "指示したときのみ"
+
+#: chronosui.rs:484
+msgid "Preparing the Backup Disk"
+msgstr "バックアップディスクを準備中"
+
+#: chronosui.rs:484
+msgid "This takes a moment."
+msgstr "少し時間がかかります。"
+
+#: chronosui.rs:494
+msgid "The Backup Disk Could Not Be Prepared"
+msgstr "バックアップディスクを準備できませんでした"
+
+#: chronosui.rs:506
+msgid "Restore From Chronos"
+msgstr "Chronos から復元"
+
+#: chronosui.rs:506
+msgid "Looking for backup disks…"
+msgstr "バックアップディスクを探しています…"
+
+#: chronosui.rs:530
+msgid "Connect the disk with your backups and choose it."
+msgstr "バックアップの入ったディスクを接続して選んでください。"
+
+#: chronosui.rs:532
+msgid "No backup disk was found. Connect it, wait a few seconds, then look again."
+msgstr "バックアップディスクが見つかりません。接続して数秒待ってから、もう一度探してください。"
+
+#: chronosui.rs:564
+msgid "This Backup Disk Has a Password"
+msgstr "このバックアップディスクにはパスワードがあります"
+
+#: chronosui.rs:564
+msgid "Type the password chosen when the backups were set up."
+msgstr "バックアップを設定したときに決めたパスワードを入力してください。"
+
+#: chronosui.rs:596
+msgid "Reading the backups…"
+msgstr "バックアップを読み込み中…"
+
+#: chronosui.rs:619
+msgid "Choose a Backup"
+msgstr "バックアップを選択"
+
+#: chronosui.rs:619
+msgid "Everything on this computer becomes what it was at that moment: apps, settings, accounts and files."
+msgstr "このコンピューターのすべてがその時点の状態に戻ります: アプリ、設定、アカウント、ファイル。"
+
+#: chronosui.rs:621
+msgid "There are no backups on this disk yet."
+msgstr "このディスクにはまだバックアップがありません。"
+
+#: chronosui.rs:636
+msgid "Accounts: {names}"
+msgstr "アカウント: {names}"
+
+#: chronosui.rs:644
+msgid "From a different kind of computer"
+msgstr "別の種類のコンピューターから"
+
+#: chronosui.rs:656
+msgid "This computer becomes exactly what “{name}” was at {date}. Apps, settings, accounts and files from after that are replaced. When it is done, restart the computer."
+msgstr "このコンピューターは {date} 時点の「{name}」とまったく同じになります。それ以降のアプリ、設定、アカウント、ファイルは置き換えられます。完了したらコンピューターを再起動してください。"
+
+#: chronosui.rs:660
+msgid "Restore This Backup?"
+msgstr "このバックアップを復元しますか?"
+
+#: chronosui.rs:662
+msgid "_Restore"
+msgstr "復元(_R)"
+
+#: chronosui.rs:671
+msgid "Restoring Your Backup"
+msgstr "バックアップを復元中"
+
+#: chronosui.rs:671
+msgid "Do not turn the computer off or disconnect the backup disk."
+msgstr "コンピューターの電源を切ったり、バックアップディスクを取り外したりしないでください。"
+
+#: disks.rs:182
+msgid "NVMe Drive"
+msgstr "NVMe ドライブ"
+
+#: disks.rs:183
+msgid "USB Drive"
+msgstr "USB ドライブ"
+
+#: disks.rs:184
+msgid "Virtual Disk"
+msgstr "仮想ディスク"
+
+#: disks.rs:185
+msgid "Memory Card"
+msgstr "メモリーカード"
+
+#: disks.rs:186
+msgid "Disk"
+msgstr "ディスク"
+
+#: disks.rs:212
+msgid "MAN"
+msgstr "MAN"
+
+#: disks.rs:213
+msgid "MAN Start-up"
+msgstr "MAN 起動"
+
+#: disks.rs:214
+msgid "EFI System"
+msgstr "EFI システム"
+
+#: disks.rs:215
+msgid "MAN Installer"
+msgstr "MAN インストーラー"
+
+#: disks.rs:223
+msgid "Microsoft Reserved"
+msgstr "Microsoft 予約"
+
+#: disks.rs:226
+msgid "macOS"
+msgstr "macOS"
+
+#: disks.rs:231
+msgid "Partition {n}"
+msgstr "パーティション {n}"
+
+#: disks.rs:236
+msgid "Backups for Chronos · password protected"
+msgstr "Chronos 用バックアップ · パスワード保護"
+
+#: disks.rs:236
+msgid "Backups for Chronos"
+msgstr "Chronos 用バックアップ"
+
+#: disks.rs:239
+msgid "Encrypted (locked)"
+msgstr "暗号化（ロック中）"
+
+#: disks.rs:240
+msgid "Encrypted · {fs}"
+msgstr "暗号化 · {fs}"
+
+#: disks.rs:241
+msgid "Unknown or empty"
+msgstr "不明または空"
+
+#: disks.rs:254
+msgid "Swap"
+msgstr "スワップ"
+
+#: disks.rs:257
+msgid "Disc image"
+msgstr "ディスクイメージ"
+
+#: disks.rs:365
+msgid "Internal"
+msgstr "内部"
+
+#: disks.rs:365
+msgid "External"
+msgstr "外部"
+
+#: disks.rs:410
+msgid "No Disks"
+msgstr "ディスクがありません"
+
+#: disks.rs:435
+msgid "Unmount"
+msgstr "マウント解除"
+
+#: disks.rs:436
+msgid "Unlock"
+msgstr "ロック解除"
+
+#: disks.rs:437
+msgid "Mount"
+msgstr "マウント"
+
+#: disks.rs:438
+msgid "Eject"
+msgstr "取り出す"
+
+#: disks.rs:602
+msgid "Memory card"
+msgstr "メモリーカード"
+
+#: disks.rs:603
+msgid "Virtual"
+msgstr "仮想"
+
+#: disks.rs:613
+msgid "None"
+msgstr "なし"
+
+#: disks.rs:621
+msgid "Shared by {n} partitions"
+msgstr "{n} 個のパーティションで共有"
+
+#: disks.rs:622
+msgid "One partition"
+msgstr "1 個のパーティション"
+
+#: disks.rs:645
+msgid "Free"
+msgstr "空き"
+
+#: disks.rs:652
+msgid "Partitions"
+msgstr "パーティション"
+
+#: disks.rs:653
+msgid "Capacity"
+msgstr "容量"
+
+#: disks.rs:654
+msgid "Unpartitioned"
+msgstr "未パーティション"
+
+#: disks.rs:655
+msgid "Partitioned"
+msgstr "パーティション済み"
+
+#: disks.rs:656
+msgid "Partition map"
+msgstr "パーティションテーブル"
+
+#: disks.rs:657
+msgid "Connection"
+msgstr "接続"
+
+#: disks.rs:658
+msgid "Device"
+msgstr "デバイス"
+
+#: disks.rs:659
+msgid "Serial number"
+msgstr "シリアル番号"
+
+#: disks.rs:667
+msgid "Partition"
+msgstr "パーティション"
+
+#: disks.rs:687
+msgid "Used"
+msgstr "使用済み"
+
+#: disks.rs:690
+msgid "Reserved"
+msgstr "予約済み"
+
+#: disks.rs:700
+msgid "Only Chronos writes to this disk. Open Chronos to see your backups."
+msgstr "このディスクには Chronos だけが書き込みます。バックアップを見るには Chronos を開いてください。"
+
+#: disks.rs:702
+msgid "Unlock it to see how full it is."
+msgstr "使用量を見るにはロックを解除してください。"
+
+#: disks.rs:706
+msgid "Mount it to see how full it is."
+msgstr "使用量を見るにはマウントしてください。"
+
+#: disks.rs:715
+msgid "Not mounted"
+msgstr "マウントされていません"
+
+#: disks.rs:723
+msgid "Mount point"
+msgstr "マウントポイント"
+
+#: disks.rs:725
+msgid "Available"
+msgstr "使用可能"
+
+#: disks.rs:728
+msgid "Owner disk"
+msgstr "ディスク"
+
+#: disks.rs:729
+msgid "UUID"
+msgstr "UUID"
+
+#: disks.rs:755
+msgid "Works with MAN, Windows and Mac. Best for USB disks."
+msgstr "MAN、Windows、Mac で使えます。USB ディスクに最適です。"
+
+#: disks.rs:756
+msgid "For MAN and Linux only."
+msgstr "MAN と Linux 専用。"
+
+#: disks.rs:757
+msgid "For Windows."
+msgstr "Windows 用。"
+
+#: disks.rs:758
+msgid "For older devices. Files up to 4 GB."
+msgstr "古い機器用。1 ファイル 4 GB まで。"
+
+#: disks.rs:759
+msgid "For MAN and Linux, with snapshots."
+msgstr "MAN と Linux 用、スナップショット対応。"
+
+#: disks.rs:760
+msgid "For backups of this computer with Chronos."
+msgstr "Chronos によるこのコンピューターのバックアップ用。"
+
+#: disks.rs:777
+msgid "That Did Not Work"
+msgstr "うまくいきませんでした"
+
+#: disks.rs:790
+msgid "Name"
+msgstr "名前"
+
+#: disks.rs:790
+msgid "Untitled"
+msgstr "名称未設定"
+
+#: disks.rs:794
+msgid "Format"
+msgstr "フォーマット"
+
+#: disks.rs:830
+msgid "Everything on “{disk}” ({size}) is deleted: all its partitions and files. This cannot be undone."
+msgstr "「{disk}」のすべて（{size}）が削除されます: すべてのパーティションとファイル。元に戻せません。"
+
+#: disks.rs:840
+msgid "Erasing…"
+msgstr "消去中…"
+
+#: disks.rs:845
+msgid "Everything on “{name}” ({size}) is deleted. The other partitions of the disk stay as they are."
+msgstr "「{name}」のすべて（{size}）が削除されます。ディスクのほかのパーティションはそのままです。"
+
+#: disks.rs:846
+msgid "Erase “{name}”?"
+msgstr "「{name}」を消去しますか?"
+
+#: disks.rs:859
+msgid "There is no free space on this disk. Make a partition smaller or delete one first."
+msgstr "このディスクには空きがありません。先にパーティションを小さくするか削除してください。"
+
+#: disks.rs:864
+msgid "A new partition in the free space of “{disk}” (up to {size}). Nothing else on the disk changes."
+msgstr "「{disk}」の空き領域に新しいパーティション（最大 {size}）。ディスクのほかの部分は変わりません。"
+
+#: disks.rs:866
+msgid "New Partition"
+msgstr "新しいパーティション"
+
+#: disks.rs:866
+msgid "_Create"
+msgstr "作成(_C)"
+
+#: disks.rs:875
+msgid "Creating the partition…"
+msgstr "パーティションを作成中…"
+
+#: disks.rs:883
+msgid "Delete “{name}”?"
+msgstr "「{name}」を削除しますか?"
+
+#: disks.rs:884
+msgid "The partition and all its files ({size}) are deleted. Its space becomes free space. This cannot be undone."
+msgstr "パーティションとそのすべてのファイル（{size}）が削除されます。その領域は空きになります。元に戻せません。"
+
+#: disks.rs:887
+msgid "_Delete"
+msgstr "削除(_D)"
+
+#: disks.rs:895
+msgid "Deleting…"
+msgstr "削除中…"
+
+#: disks.rs:905
+msgid "Check “{name}”?"
+msgstr "「{name}」を検査しますか?"
+
+#: disks.rs:906
+msgid "First Aid looks for problems on the partition and repairs them. A mounted partition may be unmounted while it is checked."
+msgstr "First Aid はパーティションの問題を探して修復します。マウント中のパーティションは検査中にマウント解除されることがあります。"
+
+#: disks.rs:909
+msgid "_Check"
+msgstr "検査(_C)"
+
+#: disks.rs:916
+msgid "Checking… this can take a while."
+msgstr "検査中… しばらくかかることがあります。"
+
+#: disks.rs:939
+msgid "That did not work."
+msgstr "うまくいきませんでした。"
+
+#: disks.rs:971
+msgid "Unlock “{name}”"
+msgstr "「{name}」のロックを解除"
+
+#: disks.rs:971
+msgid "Type the password of this encrypted partition."
+msgstr "この暗号化パーティションのパスワードを入力してください。"
+
+#: disks.rs:975
+msgid "_Unlock"
+msgstr "ロック解除(_U)"
+
+#: disks.rs:1023
+msgid "Disks"
+msgstr "ディスク"
+
+#: disks.rs:1032
+msgid "Delete Partition"
+msgstr "パーティションを削除"
+
+#: disks.rs:1047
+msgid "First Aid"
+msgstr "First Aid"
+
+#: disks.rs:1047
+msgid "Check and repair"
+msgstr "検査と修復"
+
+#: disks.rs:1048
+msgid "Make a new partition in free space"
+msgstr "空き領域に新しいパーティションを作成"
+
+#: disks.rs:1049
+msgid "Erase"
+msgstr "消去"
+
+#: disks.rs:1049
+msgid "Erase and format"
+msgstr "消去してフォーマット"
+
+#: disks.rs:1050
+msgid "Mount, unmount or eject"
+msgstr "マウント、マウント解除、取り出し"
+
+#: disks.rs:1051
+msgid "Info"
+msgstr "情報"
+
 #: installer.rs:89
 msgid "No EFI system partition"
 msgstr "EFI システムパーティションがありません"
@@ -377,10 +1203,6 @@ msgstr "MAN をインストール(_I)…"
 #: installer.rs:231
 msgid "_Keep Trying MAN"
 msgstr "MAN を試し続ける(_K)"
-
-#: installer.rs:234
-msgid "Looking for disks…"
-msgstr "ディスクを検索しています…"
 
 #: installer.rs:261
 msgid "Welcome"
@@ -459,10 +1281,6 @@ msgid "No space for MAN was prepared yet. In macOS, run MAN-Mac/install-man.sh f
 msgstr "MAN 用の領域がまだ用意されていません。macOS で MAN USB メモリーの MAN-Mac/install-man.sh を実行し、“MAN boot loader + space for MAN” を選んでください。"
 
 #: installer.rs:433
-msgid "Disk"
-msgstr "ディスク"
-
-#: installer.rs:433
 msgid "Choose the disk to erase. Disks that cannot be used are shown with the reason."
 msgstr "消去するディスクを選んでください。使えないディスクは理由とともに表示されます。"
 
@@ -514,17 +1332,9 @@ msgstr "{model} 上の MAN"
 msgid "Passphrase for {device}"
 msgstr "{device} のパスフレーズ"
 
-#: installer.rs:541
-msgid "Unlock"
-msgstr "ロック解除"
-
 #: installer.rs:578
 msgid "The installation could not be inspected."
 msgstr "インストールを調べられませんでした。"
-
-#: installer.rs:595
-msgid "Partitions"
-msgstr "パーティション"
 
 #: installer.rs:596
 msgid "The system partition is formatted with Btrfs and holds @system, @home and @snapshots. Partitions on the disk MAN is running from are not listed."
@@ -882,10 +1692,6 @@ msgstr "インストール済みのシステムが新しいコピーに置き換
 msgid "Reinstall"
 msgstr "再インストール"
 
-#: installer.rs:1100
-msgid "_Cancel"
-msgstr "キャンセル(_C)"
-
 #: installer.rs:1119
 msgid "Installing MAN"
 msgstr "MAN をインストール中"
@@ -1006,10 +1812,6 @@ msgstr "ライブラリを編集"
 msgid "New Library"
 msgstr "新しいライブラリ"
 
-#: marquee.rs:267
-msgid "Name"
-msgstr "名前"
-
 #: marquee.rs:274
 msgid "Folders and Files"
 msgstr "フォルダーとファイル"
@@ -1114,383 +1916,455 @@ msgstr "ネットワークのパスワードを入力してください。"
 msgid "C_onnect"
 msgstr "接続(_O)"
 
-#: oobe.rs:166
+#: oobe.rs:171
 msgid "The system disk was not found."
 msgstr "システムディスクが見つかりません。"
 
-#: oobe.rs:174
+#: oobe.rs:179
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "暗号化には MAN インストーラーが作成した Btrfs 構成が必要です。"
 
-#: oobe.rs:186
+#: oobe.rs:191
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "このインストールには暗号化に必要な別のブートパーティションがありません。暗号化を使うには「ディスクを消去」で MAN を再インストールしてください。"
 
-#: oobe.rs:510
+#: oobe.rs:516
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Where Are You?"
 msgstr "どこにお住まいですか?"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Your country or region sets the date, time and number formats."
 msgstr "国や地域によって日付、時刻、数値の形式が決まります。"
 
-#: oobe.rs:581
+#: oobe.rs:587
 msgid "Country"
 msgstr "国"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "GNU General Public License, version 2"
 msgstr "GNU 一般公衆利用許諾書 バージョン 2"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "The Linux kernel and many system tools"
 msgstr "Linux カーネルと多くのシステムツール"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "GNU General Public License, version 3"
 msgstr "GNU 一般公衆利用許諾書 バージョン 3"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "Many GNU and GNOME programs"
 msgstr "多くの GNU と GNOME のプログラム"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU 劣等一般公衆利用許諾書 バージョン 2.1"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GTK, GLib and many libraries"
 msgstr "GTK、GLib と多くのライブラリ"
 
-#: oobe.rs:599
+#: oobe.rs:605
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU 劣等一般公衆利用許諾書 バージョン 3"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla などのプログラムとライブラリ"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Apache License 2.0"
 msgstr "Apache License 2.0"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Libraries and tools"
 msgstr "ライブラリとツール"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "License Agreement"
 msgstr "使用許諾契約"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "MAN が提供される条件を読んで同意してください。"
 
-#: oobe.rs:617
+#: oobe.rs:623
 msgid "Licenses"
 msgstr "ライセンス"
 
-#: oobe.rs:625
+#: oobe.rs:631
 msgid "The license text is not available ({path})."
 msgstr "ライセンスの本文を表示できません ({path})。"
 
-#: oobe.rs:631
+#: oobe.rs:637
 msgid "I have read and accept the license terms"
 msgstr "ライセンス条項を読み、同意します"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connect to the Internet"
 msgstr "インターネットに接続"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "接続すると、MAN が時刻を合わせ、ソフトウェアを最新に保てます。あとで設定することもできます。"
 
-#: oobe.rs:660
+#: oobe.rs:666
 msgid "Checking the connection…"
 msgstr "接続を確認しています…"
 
-#: oobe.rs:666
+#: oobe.rs:672
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi ネットワーク"
 
-#: oobe.rs:668
+#: oobe.rs:674
 msgid "Search Again"
 msgstr "再検索"
 
-#: oobe.rs:679
+#: oobe.rs:685
 msgid "_Skip"
 msgstr "スキップ(_S)"
 
-#: oobe.rs:680
+#: oobe.rs:686
 msgid "You can connect later in Settings."
 msgstr "あとで「設定」から接続できます。"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Connected"
 msgstr "接続済み"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Not Connected"
 msgstr "未接続"
 
-#: oobe.rs:717
+#: oobe.rs:723
 msgid "No networks found"
 msgstr "ネットワークが見つかりません"
 
-#: oobe.rs:746
+#: oobe.rs:752
 msgid "Internet"
 msgstr "インターネット"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "Create Your Account"
 msgstr "アカウントを作成"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "あなたはこのコンピューターの管理者になり、sudo で root の全権限を使えます。"
 
-#: oobe.rs:780
+#: oobe.rs:786
 msgid "Full Name"
 msgstr "氏名"
 
-#: oobe.rs:781
+#: oobe.rs:787
 msgid "Username"
 msgstr "ユーザー名"
 
-#: oobe.rs:782
-msgid "Password"
-msgstr "パスワード"
-
-#: oobe.rs:783
+#: oobe.rs:789
 msgid "Confirm Password"
 msgstr "パスワードの確認"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Log In Automatically"
 msgstr "自動ログイン"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Skip the login screen when the computer starts"
 msgstr "コンピューター起動時にログイン画面を省略"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Existing Home Folders"
 msgstr "既存のホームフォルダー"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "以前のインストールから残したフォルダーを使い続けるには、同じユーザー名を使ってください。"
 
-#: oobe.rs:795
+#: oobe.rs:801
 msgid "Use"
 msgstr "使用"
 
-#: oobe.rs:805
+#: oobe.rs:811
 msgid "Advanced"
 msgstr "詳細設定"
 
-#: oobe.rs:806
+#: oobe.rs:812
 msgid "Computer Name"
 msgstr "コンピューター名"
 
-#: oobe.rs:808
+#: oobe.rs:814
 msgid "Set a Root Password"
 msgstr "root パスワードを設定"
 
-#: oobe.rs:809
+#: oobe.rs:815
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "root として直接ログインできるようにします。設定しない場合は、自分のパスワードで sudo を使います。"
 
-#: oobe.rs:813
+#: oobe.rs:819
 msgid "Root Password"
 msgstr "root パスワード"
 
-#: oobe.rs:814
+#: oobe.rs:820
 msgid "Confirm Root Password"
 msgstr "root パスワードの確認"
 
-#: oobe.rs:838
+#: oobe.rs:844
 msgid "Enter your name."
 msgstr "名前を入力してください。"
 
-#: oobe.rs:840
+#: oobe.rs:846
 msgid "Choose a username."
 msgstr "ユーザー名を選んでください。"
 
-#: oobe.rs:842
+#: oobe.rs:848
 msgid "This username is already used by the system."
 msgstr "このユーザー名はすでにシステムで使われています。"
 
-#: oobe.rs:845
+#: oobe.rs:851
 msgid "This username is reserved by the system."
 msgstr "このユーザー名はシステムで予約されています。"
 
-#: oobe.rs:847
+#: oobe.rs:853
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "ユーザー名には英小文字、数字、- と _ を使い、英字で始めます。"
 
-#: oobe.rs:850
+#: oobe.rs:856
 msgid "Choose a password."
 msgstr "パスワードを選んでください。"
 
-#: oobe.rs:852
+#: oobe.rs:858
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
-#: oobe.rs:854
+#: oobe.rs:860
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "コンピューター名には英字、数字、ハイフンを使えます。"
 
-#: oobe.rs:856
+#: oobe.rs:862
 msgid "Enter the root password twice."
 msgstr "root パスワードを 2 回入力してください。"
 
-#: oobe.rs:862
+#: oobe.rs:868
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "ヒント: 8 文字以上のパスワードのほうがずっと安全です。"
 
-#: oobe.rs:942
+#: oobe.rs:948
 msgid "Account"
 msgstr "アカウント"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Dark"
 msgstr "ダーク"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Light"
 msgstr "ライト"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Make It Yours"
 msgstr "自分好みに"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "スタイル、アクセントカラー、壁紙を選んでください。変更はすぐに反映されます。"
 
-#: oobe.rs:971
+#: oobe.rs:977
 msgid "Style"
 msgstr "スタイル"
 
-#: oobe.rs:991
+#: oobe.rs:997
 msgid "Accent Color"
 msgstr "アクセントカラー"
 
-#: oobe.rs:1034
+#: oobe.rs:1040
 msgid "Wallpaper"
 msgstr "壁紙"
 
-#: oobe.rs:1078
+#: oobe.rs:1084
 msgid "Customize"
 msgstr "カスタマイズ"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Privacy"
 msgstr "プライバシー"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "あなたに関する情報を使える機能を選んでください。「設定」でいつでも変更できます。"
 
-#: oobe.rs:1088
+#: oobe.rs:1094
 msgid "Location Services"
 msgstr "位置情報サービス"
 
-#: oobe.rs:1089
+#: oobe.rs:1095
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "マップや天気などのアプリが、近くの Wi-Fi ネットワークからおおよその現在地を調べられるようにします。"
 
-#: oobe.rs:1093
+#: oobe.rs:1099
 msgid "Automatic Time Zone"
 msgstr "タイムゾーンを自動設定"
 
-#: oobe.rs:1094
+#: oobe.rs:1100
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "旅行中も現在地を使ってタイムゾーンを正しく保ちます。"
 
-#: oobe.rs:1127
+#: oobe.rs:1158
+msgid "Set Up This Computer"
+msgstr "このコンピューターを設定"
+
+#: oobe.rs:1158
+msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
+msgstr "MAN は初めてですか? それとも戻したい Chronos バックアップがありますか?"
+
+#: oobe.rs:1160
+msgid "Set Up as a New Computer"
+msgstr "新しいコンピューターとして設定"
+
+#: oobe.rs:1160
+msgid "Start fresh: choose your account, look and settings."
+msgstr "最初から: アカウント、見た目、設定を選びます。"
+
+#: oobe.rs:1161
+msgid "Restore From a Chronos Backup"
+msgstr "Chronos バックアップから復元"
+
+#: oobe.rs:1161
+msgid "Bring back apps, settings, accounts and files from a backup disk."
+msgstr "バックアップディスクからアプリ、設定、アカウント、ファイルを戻します。"
+
+#: oobe.rs:1181
+msgid "The Backup Could Not Be Restored"
+msgstr "バックアップを復元できませんでした"
+
+#: oobe.rs:1190
+msgid "Nothing changes until you confirm."
+msgstr "確認するまで何も変わりません。"
+
+#: oobe.rs:1191
+msgid "Set Up"
+msgstr "設定"
+
+#: oobe.rs:1199
+msgid "Welcome Back!"
+msgstr "おかえりなさい!"
+
+#: oobe.rs:1200
+msgid "Your backup is on this computer now. Restart, then sign in like before."
+msgstr "バックアップはこのコンピューターに入りました。再起動して、以前と同じようにログインしてください。"
+
+#: oobe.rs:1201
+msgid "_Restart"
+msgstr "再起動(_R)"
+
+#: oobe.rs:1220
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
+msgstr "Chronos はファイル、アプリ、設定のコピーを 1 時間ごとに自動でバックアップディスクに保存します。何か問題が起きたときや新しいコンピューターにしたときも、すべて元に戻ります。"
+
+#: oobe.rs:1224
+msgid "Backups are set up. The first one starts after setup."
+msgstr "バックアップを設定しました。最初のバックアップは設定のあとに始まります。"
+
+#: oobe.rs:1226
+msgid "_Choose Another Backup Disk…"
+msgstr "別のバックアップディスクを選択…(_C)"
+
+#: oobe.rs:1226
+msgid "_Set Up Backups…"
+msgstr "バックアップを設定…(_S)"
+
+#: oobe.rs:1228
+msgid "_Not Now"
+msgstr "今はしない(_N)"
+
+#: oobe.rs:1247
+msgid "You can set up backups later in the Chronos app."
+msgstr "バックアップはあとで Chronos アプリで設定できます。"
+
+#: oobe.rs:1248
+msgid "Backups"
+msgstr "バックアップ"
+
+#: oobe.rs:1255
 msgid "_Finish Setup"
 msgstr "セットアップを完了(_F)"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your Disk Is Encrypted"
 msgstr "ディスクは暗号化されています"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "データは保護されています。コンピューターを起動するたびにパスフレーズを尋ねます。"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Disk Encryption"
 msgstr "ディスクの暗号化"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "暗号化は、コンピューターを紛失したり盗まれたりしてもデータを守ります。"
 
-#: oobe.rs:1137
+#: oobe.rs:1265
 msgid "Not available on this installation"
 msgstr "このインストールでは利用できません"
 
-#: oobe.rs:1143
+#: oobe.rs:1271
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "暗号化は、コンピューターを紛失したり盗まれたりしてもファイルを守ります。パスフレーズがなければ誰もディスクを読めません。"
 
-#: oobe.rs:1146
+#: oobe.rs:1274
 msgid "Encrypt the Disk"
 msgstr "ディスクを暗号化"
 
-#: oobe.rs:1147
+#: oobe.rs:1275
 msgid "The passphrase is asked every time the computer starts."
 msgstr "コンピューターを起動するたびにパスフレーズを尋ねます。"
 
-#: oobe.rs:1155
+#: oobe.rs:1283
 msgid "Encryption starts at the next restart"
 msgstr "暗号化は次回の再起動時に始まります"
 
-#: oobe.rs:1156
+#: oobe.rs:1284
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "その後、コンピューターを使っている間にバックグラウンドでディスクが暗号化されます。パスフレーズを失くすと、誰もデータを復元できません。"
 
-#: oobe.rs:1253
+#: oobe.rs:1381
 msgid "Preparing MAN"
 msgstr "MAN を準備しています"
 
-#: oobe.rs:1254
+#: oobe.rs:1382
 msgid "Getting everything ready…"
 msgstr "準備しています…"
 
-#: oobe.rs:1259
+#: oobe.rs:1387
 msgid "_Reboot"
 msgstr "再起動(_R)"
 
-#: oobe.rs:1261
+#: oobe.rs:1389
 msgid "_Go Back"
 msgstr "戻る(_G)"
 
-#: oobe.rs:1275
+#: oobe.rs:1403
 msgid "Preparing"
 msgstr "準備中"
 
-#: oobe.rs:1288
+#: oobe.rs:1416
 msgid "Setup Log"
 msgstr "セットアップログ"
 
-#: oobe.rs:1320
+#: oobe.rs:1448
 msgid "All Done!"
 msgstr "完了しました!"
 
-#: oobe.rs:1330
+#: oobe.rs:1458
 msgid "Something Went Wrong"
 msgstr "問題が発生しました"
 
@@ -1531,110 +2405,110 @@ msgid "Download the newest MAN and install it again. Your files, accounts and se
 msgstr "最新の MAN をダウンロードしてもう一度インストールします。ファイル、アカウント、設定はそのまま残ります。"
 
 #: recovery.rs:204
+msgid "Restore Chronos Backup"
+msgstr "Chronos バックアップを復元"
+
+#: recovery.rs:204
+msgid "Bring the whole computer back from a backup disk: apps, settings, accounts and files."
+msgstr "バックアップディスクからコンピューター全体を戻します: アプリ、設定、アカウント、ファイル。"
+
+#: recovery.rs:205
 msgid "Terminal"
 msgstr "ターミナル"
 
-#: recovery.rs:204
+#: recovery.rs:205
 msgid "For experts: type commands with full control of the computer."
 msgstr "上級者向け: コンピューターを完全に操作するコマンドを入力します。"
 
-#: recovery.rs:207
+#: recovery.rs:208
 msgid "There are no snapshots on this computer."
 msgstr "このコンピューターにはスナップショットがありません。"
 
-#: recovery.rs:240
+#: recovery.rs:259
+msgid "Your computer was restored from the backup. Restart to use it."
+msgstr "コンピューターをバックアップから復元しました。使うには再起動してください。"
+
+#: recovery.rs:269
 msgid "Choose a moment when everything worked. The files in your home folder stay as they are now."
 msgstr "すべてが動いていた時点を選んでください。ホームフォルダーのファイルは今のまま残ります。"
 
-#: recovery.rs:257
+#: recovery.rs:286
 msgid "Restore “{name}”?"
 msgstr "“{name}” を復元しますか?"
 
-#: recovery.rs:258
+#: recovery.rs:287
 msgid "Your system goes back to how it was on {date}. Your files stay. The system as it is now is kept as a snapshot, so you can come back to it."
 msgstr "システムは {date} の状態に戻ります。ファイルはそのまま残ります。今のシステムはスナップショットとして保存されるので、あとで戻れます。"
 
-#: recovery.rs:261
-msgid "_Restore"
-msgstr "復元(_R)"
-
-#: recovery.rs:270
+#: recovery.rs:299
 msgid "Restoring Your System"
 msgstr "システムを復元しています"
 
-#: recovery.rs:275
+#: recovery.rs:304
 msgid "Your system was restored. Restart to use it."
 msgstr "システムを復元しました。使うには再起動してください。"
 
-#: recovery.rs:283
+#: recovery.rs:312
 msgid "MAN Recovery downloads the newest MAN. Connect to a network first."
 msgstr "MAN リカバリーは最新の MAN をダウンロードします。先にネットワークに接続してください。"
 
-#: recovery.rs:388
+#: recovery.rs:417
 msgid "Looking for the newest MAN…"
 msgstr "最新の MAN を探しています…"
 
-#: recovery.rs:394
+#: recovery.rs:423
 msgid "Your files, accounts and settings stay."
 msgstr "ファイル、アカウント、設定はそのまま残ります。"
 
-#: recovery.rs:395
+#: recovery.rs:424
 msgid "Apps you installed as Flatpaks stay; other apps you added may need to be installed again."
 msgstr "Flatpak でインストールしたアプリは残ります。その他に追加したアプリは再インストールが必要な場合があります。"
 
-#: recovery.rs:396
+#: recovery.rs:425
 msgid "The system as it is now is kept as a snapshot."
 msgstr "今のシステムはスナップショットとして保存されます。"
 
-#: recovery.rs:397
+#: recovery.rs:426
 msgid "Keep the computer plugged in. This takes a while."
 msgstr "コンピューターを電源につないだままにしてください。しばらく時間がかかります。"
 
-#: recovery.rs:407
+#: recovery.rs:436
 msgid "_Reinstall MAN"
 msgstr "MAN を再インストール(_R)"
 
-#: recovery.rs:426
+#: recovery.rs:455
 msgid "MAN {version} ({size}) will be downloaded and installed on this computer."
 msgstr "MAN {version} ({size}) をダウンロードしてこのコンピューターにインストールします。"
 
-#: recovery.rs:437
+#: recovery.rs:466
 msgid "No MAN for this computer was found."
 msgstr "このコンピューター用の MAN が見つかりません。"
 
-#: recovery.rs:445
+#: recovery.rs:474
 msgid "Reinstalling MAN"
 msgstr "MAN を再インストールしています"
 
-#: recovery.rs:460
+#: recovery.rs:489
 msgid "MAN was installed again. Your files and accounts were kept. Restart to use it."
 msgstr "MAN を再インストールしました。ファイルとアカウントはそのまま残っています。使うには再起動してください。"
 
-#: recovery.rs:472
+#: recovery.rs:501
 msgid "Do not turn the computer off."
 msgstr "コンピューターの電源を切らないでください。"
 
-#: recovery.rs:519
-msgid "That Did Not Work"
-msgstr "うまくいきませんでした"
-
-#: recovery.rs:521
+#: recovery.rs:550
 msgid "_Details"
 msgstr "詳細(_D)"
 
-#: recovery.rs:529
-msgid "_Restart"
-msgstr "再起動(_R)"
-
-#: recovery.rs:533
+#: recovery.rs:562
 msgid "_Back to MAN Recovery"
 msgstr "MAN リカバリーに戻る(_B)"
 
-#: recovery.rs:575
+#: recovery.rs:604
 msgid "_Shut Down"
 msgstr "電源を切る(_S)"
 
-#: recovery.rs:605
+#: recovery.rs:634
 msgid "Looking at this computer…"
 msgstr "このコンピューターを調べています…"
 
@@ -1678,10 +2552,6 @@ msgstr "スナップショットを削除"
 msgid "{free} free of {size}. System, home and snapshots share this space; snapshots only use space for what changed since they were taken."
 msgstr "{size} 中 {free} が空いています。システム、ホームフォルダー、スナップショットがこの領域を共有します。スナップショットは作成後に変わった分だけ容量を使います。"
 
-#: snapshots.rs:220
-msgid "_OK"
-msgstr "OK(_O)"
-
 #: snapshots.rs:229
 msgid "Create Snapshot"
 msgstr "スナップショットを作成"
@@ -1694,10 +2564,6 @@ msgstr "システムの現在の状態を保存します。ホームフォルダ
 msgid "Description, for example “Before installing drivers”"
 msgstr "説明 (例:「ドライバーのインストール前」)"
 
-#: snapshots.rs:233
-msgid "_Create"
-msgstr "作成(_C)"
-
 #: snapshots.rs:245
 msgid "Manual snapshot"
 msgstr "手動スナップショット"
@@ -1709,10 +2575,6 @@ msgstr "スナップショットを削除しますか?"
 #: snapshots.rs:254
 msgid "“{description}” from {date} will be deleted permanently."
 msgstr "{date} の「{description}」は完全に削除されます。"
-
-#: snapshots.rs:257
-msgid "_Delete"
-msgstr "削除(_D)"
 
 #: snapshots.rs:271
 msgid "Restore This Snapshot?"
@@ -2202,11 +3064,11 @@ msgstr "このプログラムのマルウェアを確認しています"
 msgid "Getting the newest package lists…"
 msgstr "最新のパッケージ一覧を取得しています…"
 
-#: apphelper.rs:211
+#: apphelper.rs:218
 msgid "Copying the app"
 msgstr "アプリをコピーしています"
 
-#: apphelper.rs:215
+#: apphelper.rs:222
 msgid "Adding the app to the menu"
 msgstr "アプリをメニューに追加しています"
 
@@ -2214,13 +3076,249 @@ msgstr "アプリをメニューに追加しています"
 msgid "The file was not found."
 msgstr "ファイルが見つかりません。"
 
-#: apphelper.rs:116
+#: apphelper.rs:120
 msgid "The package could not be installed."
 msgstr "パッケージをインストールできませんでした。"
 
-#: apphelper.rs:201
+#: apphelper.rs:208
 msgid "The app's menu entry is not valid."
 msgstr "アプリのメニュー項目が正しくありません。"
+
+#: chronos.rs:942
+msgid "Opening the backup disk"
+msgstr "バックアップディスクを開いています"
+
+#: chronos.rs:962
+msgid "Checking the space on this computer"
+msgstr "このコンピューターの空き容量を確認中"
+
+#: chronos.rs:970
+msgid "Copying the system and apps"
+msgstr "システムとアプリをコピー中"
+
+#: chronos.rs:972
+msgid "Copying your files"
+msgstr "ファイルをコピー中"
+
+#: chronos.rs:974
+msgid "Preparing the restored system"
+msgstr "復元したシステムを準備中"
+
+#: chronos.rs:1006
+msgid "Switching to the restored system"
+msgstr "復元したシステムに切り替え中"
+
+#: chronos.rs:758
+msgid "Taking a picture of this computer"
+msgstr "このコンピューターのスナップショットを作成中"
+
+#: chronos.rs:820
+msgid "Saving start-up files"
+msgstr "起動ファイルを保存中"
+
+#: chronos.rs:845
+msgid "Cleaning up"
+msgstr "後片付け中"
+
+#: chronos.rs:68
+msgid "This computer has no machine id."
+msgstr "このコンピューターにはマシン ID がありません。"
+
+#: chronos.rs:85
+msgid "Chronos is already busy with a backup."
+msgstr "Chronos はすでにバックアップ中です。"
+
+#: chronos.rs:172
+msgid "The password of the backup disk is needed."
+msgstr "バックアップディスクのパスワードが必要です。"
+
+#: chronos.rs:175
+msgid "The password of the backup disk is not correct."
+msgstr "バックアップディスクのパスワードが違います。"
+
+#: chronos.rs:180
+msgid "The backup disk could not be opened."
+msgstr "バックアップディスクを開けませんでした。"
+
+#: chronos.rs:182
+msgid "This is not a Chronos backup disk."
+msgstr "これは Chronos のバックアップディスクではありません。"
+
+#: chronos.rs:215
+msgid "MAN's disk was not found."
+msgstr "MAN のディスクが見つかりません。"
+
+#: chronos.rs:220
+msgid "The encrypted partition was not found."
+msgstr "暗号化パーティションが見つかりません。"
+
+#: chronos.rs:258
+msgid "A part of this disk is in use by the system. Choose another disk."
+msgstr "このディスクの一部はシステムが使っています。別のディスクを選んでください。"
+
+#: chronos.rs:260
+msgid "A part of this disk is in use. Close the files and apps using it, then try again."
+msgstr "このディスクの一部が使用中です。使っているファイルやアプリを閉じてから、もう一度お試しください。"
+
+#: chronos.rs:271
+msgid "The disk is no longer there."
+msgstr "ディスクがなくなりました。"
+
+#: chronos.rs:273
+msgid "The disk changed since you chose it. Nothing was changed; please choose it again."
+msgstr "選んだあとでディスクが変わりました。何も変更していません。もう一度選んでください。"
+
+#: chronos.rs:276
+msgid "This disk cannot be written to."
+msgstr "このディスクには書き込めません。"
+
+#: chronos.rs:291
+msgid "The new partition is ready after a restart. Restart the computer, then choose it again in Chronos."
+msgstr "新しいパーティションは再起動後に使えるようになります。コンピューターを再起動して、Chronos でもう一度選んでください。"
+
+#: chronos.rs:298
+msgid "MAN runs from this disk; it cannot be erased."
+msgstr "MAN はこのディスクから動いているため、消去できません。"
+
+#: chronos.rs:315
+msgid "This space on the disk is no longer free."
+msgstr "ディスクのこの領域はもう空いていません。"
+
+#: chronos.rs:318
+msgid "The space is too small for backups."
+msgstr "領域が小さすぎてバックアップに使えません。"
+
+#: chronos.rs:333
+msgid "There is not enough free space on this computer's disk for a backup partition of this size."
+msgstr "このコンピューターのディスクには、このサイズのバックアップ用パーティションを作る空きがありません。"
+
+#: chronos.rs:372
+msgid "The password is empty."
+msgstr "パスワードが空です。"
+
+#: chronos.rs:375
+msgid "The new backup disk has no id."
+msgstr "新しいバックアップディスクに ID がありません。"
+
+#: chronos.rs:590
+msgid "NOSPACE"
+msgstr "NOSPACE"
+
+#: chronos.rs:803
+msgid "The backup disk is full."
+msgstr "バックアップディスクがいっぱいです。"
+
+#: chronos.rs:890
+msgid "Chronos has no backup disk yet."
+msgstr "Chronos にはまだバックアップディスクがありません。"
+
+#: chronos.rs:929
+msgid "Invalid backup."
+msgstr "無効なバックアップです。"
+
+#: chronos.rs:939
+msgid "An administrator's password is needed."
+msgstr "管理者のパスワードが必要です。"
+
+#: chronos.rs:946
+msgid "This backup was not found."
+msgstr "このバックアップが見つかりません。"
+
+#: chronos.rs:948
+msgid "This backup is from a different kind of computer and cannot be restored here."
+msgstr "このバックアップは別の種類のコンピューターのもので、ここでは復元できません。"
+
+#: chronos.rs:997
+msgid "This computer’s disk became full while restoring. Nothing was changed."
+msgstr "復元中にこのコンピューターのディスクがいっぱいになりました。何も変更していません。"
+
+#: chronos.rs:1059
+msgid "The backup has no start-up files for its system."
+msgstr "このバックアップにはそのシステムの起動ファイルがありません。"
+
+#: chronos.rs:481
+msgid "Saved."
+msgstr "保存しました。"
+
+#: chronos.rs:499
+msgid "Chronos is off. Your backups stay on the disk."
+msgstr "Chronos はオフです。バックアップはディスクに残っています。"
+
+#: diskops.rs:37
+msgid "The Mac's own disk is managed by macOS. Use DUHACH! in macOS to change MAN's space."
+msgstr "Mac 本体のディスクは macOS が管理しています。MAN の領域は macOS の DUHACH! で変更してください。"
+
+#: diskops.rs:54
+msgid "The partition is no longer there."
+msgstr "パーティションがなくなりました。"
+
+#: diskops.rs:63
+msgid "MAN is using this partition, so it cannot be changed."
+msgstr "MAN がこのパーティションを使っているため、変更できません。"
+
+#: diskops.rs:65
+msgid "The partition is in use. Close the files and apps using it, then try again."
+msgstr "パーティションが使用中です。使っているファイルやアプリを閉じてから、もう一度お試しください。"
+
+#: diskops.rs:141
+msgid "The partition table is full."
+msgstr "パーティションテーブルがいっぱいです。"
+
+#: diskops.rs:156
+msgid "The partition was not found."
+msgstr "パーティションが見つかりません。"
+
+#: diskops.rs:182
+msgid "The new partition did not show up. Restart the computer and try again."
+msgstr "新しいパーティションが表示されません。コンピューターを再起動して、もう一度お試しください。"
+
+#: diskops.rs:218
+msgid "This is a MAN Chronos Disk. Turn off backups to it in Chronos first, or delete the partition."
+msgstr "これは MAN Chronos Disk です。先に Chronos でこのディスクへのバックアップをオフにするか、パーティションを削除してください。"
+
+#: diskops.rs:221
+msgid "This partition holds a MAN installation or start-up files. It is not erased from here."
+msgstr "このパーティションには MAN のインストールまたは起動ファイルがあります。ここからは消去しません。"
+
+#: diskops.rs:231
+msgid "This partition holds a MAN installation or start-up files. It is not deleted from here."
+msgstr "このパーティションには MAN のインストールまたは起動ファイルがあります。ここからは削除しません。"
+
+#: diskops.rs:237
+msgid "Chronos is backing up to this partition. Turn off backups in Chronos first."
+msgstr "Chronos がこのパーティションにバックアップしています。先に Chronos でバックアップをオフにしてください。"
+
+#: diskops.rs:242
+msgid "Partition number not found."
+msgstr "パーティション番号が見つかりません。"
+
+#: diskops.rs:254
+msgid "Choose a partition to check."
+msgstr "検査するパーティションを選んでください。"
+
+#: diskops.rs:274
+msgid "Unlock the partition in Files first, then check it."
+msgstr "先に「ファイル」でパーティションのロックを解除してから検査してください。"
+
+#: diskops.rs:275
+msgid "This kind of partition cannot be checked."
+msgstr "この種類のパーティションは検査できません。"
+
+#: diskops.rs:212
+msgid "The partition was created."
+msgstr "パーティションを作成しました。"
+
+#: diskops.rs:225
+msgid "The partition was erased."
+msgstr "パーティションを消去しました。"
+
+#: diskops.rs:249
+msgid "The partition was deleted."
+msgstr "パーティションを削除しました。"
+
+#: diskops.rs:278
+msgid "The check is finished. No problems are left."
+msgstr "検査が完了しました。問題は残っていません。"
 
 #: install.rs:17
 msgid "Checking the installation plan"
@@ -2294,75 +3392,75 @@ msgstr "現在のシステムをスナップショットとして保存してい
 msgid "Removing the previous system"
 msgstr "以前のシステムを削除しています"
 
-#: install.rs:615
+#: install.rs:640
 msgid "Writing file system table"
 msgstr "ファイルシステムテーブルを書き込んでいます"
 
-#: install.rs:639
+#: install.rs:664
 msgid "Setting computer name and identity"
 msgstr "コンピューター名と識別情報を設定しています"
 
-#: install.rs:654
+#: install.rs:679
 msgid "Removing the live session accounts"
 msgstr "ライブセッションのアカウントを削除しています"
 
-#: install.rs:687
+#: install.rs:712
 msgid "Creating your account"
 msgstr "アカウントを作成しています"
 
-#: install.rs:699
+#: install.rs:724
 msgid "Preparing MAN Setup for the first start"
 msgstr "初回起動用に MAN Setup を準備しています"
 
-#: install.rs:705
+#: install.rs:730
 msgid "Setting time zone and keyboard"
 msgstr "タイムゾーンとキーボードを設定しています"
 
-#: install.rs:730
+#: install.rs:755
 msgid "Removing the installer from the new system"
 msgstr "新しいシステムからインストーラーを削除しています"
 
-#: install.rs:737
+#: install.rs:762
 msgid "Building the boot image (initramfs)"
 msgstr "起動イメージ (initramfs) を作成しています"
 
-#: install.rs:767
+#: install.rs:792
 msgid "Configuring GRUB"
 msgstr "GRUB を設定しています"
 
-#: install.rs:785
+#: install.rs:810
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI システムパーティションに GRUB をインストールしています"
 
-#: install.rs:802
+#: install.rs:827
 msgid "Installing the fallback boot loader"
 msgstr "予備のブートローダーをインストールしています"
 
-#: install.rs:809
+#: install.rs:834
 msgid "Writing the boot menu"
 msgstr "起動メニューを書き込んでいます"
 
-#: install.rs:834
+#: install.rs:859
 msgid "Disk ready"
 msgstr "ディスクの準備完了"
 
-#: install.rs:853
+#: install.rs:878
 msgid "Keeping your accounts and settings"
 msgstr "アカウントと設定を引き継いでいます"
 
-#: install.rs:869
+#: install.rs:894
 msgid "Skipped"
 msgstr "スキップしました"
 
-#: install.rs:873
+#: install.rs:898
 msgid "Creating a snapshot of the fresh system"
 msgstr "新しいシステムのスナップショットを作成しています"
 
-#: install.rs:879
+#: install.rs:904
 msgid "Adding the snapshot to the boot menu"
 msgstr "スナップショットを起動メニューに追加しています"
 
-#: install.rs:883
+#: install.rs:908
 msgid "Unmounting"
 msgstr "アンマウントしています"
 
@@ -2426,7 +3524,7 @@ msgstr "確定したディスクに、選んだインストールがありませ
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "暗号化されたインストールに MAN_BOOT パーティションがありません。"
 
-#: install.rs:745
+#: install.rs:770
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot に対応するモジュールのあるカーネルが見つかりません。"
 
@@ -2702,6 +3800,14 @@ msgstr "パッケージインストーラー"
 msgid "Install apps from .deb, Flatpak and AppImage files"
 msgstr ".deb、Flatpak、AppImage ファイルからアプリをインストールします"
 
+#: com.man.Chronos.desktop
+msgid "Back up the whole computer and get it back"
+msgstr "コンピューター全体をバックアップして元に戻す"
+
+#: com.man.Disks.desktop
+msgid "See your disks, erase them and make partitions"
+msgstr "ディスクを表示、消去し、パーティションを作成"
+
 #: com.man.DownloadScan.desktop
 msgid "Check a Windows program for malware and run it"
 msgstr "Windows プログラムのマルウェアを確認して実行します"
@@ -2749,6 +3855,10 @@ msgstr "MAN アップデートのお知らせ"
 #: com.man.UpdateNotice.desktop
 msgid "Tells you once after logging in that MAN was updated"
 msgstr "MAN がアップデートされたことをログイン後に 1 度お知らせします"
+
+#: org.gnome.DiskUtility.desktop
+msgid "GNOME Disks"
+msgstr "GNOME Disks"
 
 #: com.man.Oobe.desktop
 msgid "Set up your new MAN computer"

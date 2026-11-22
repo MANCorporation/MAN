@@ -314,6 +314,832 @@ msgstr "මෙම ක්‍රියාවට පරිපාලක අයිත
 msgid "The system helper stopped unexpectedly."
 msgstr "පද්ධති සහායකය අනපේක්ෂිතව නතර විය."
 
+#: chronos.rs:93
+msgid "Backing Up…"
+msgstr "උපස්ථ කරමින්…"
+
+#: chronos.rs:96
+msgid "{phase} · {done} of about {total}"
+msgstr "{phase} · ආසන්න {total} න් {done}"
+
+#: chronos.rs:100
+msgid "{phase} · {done} copied"
+msgstr "{phase} · {done} පිටපත් විය"
+
+#: chronos.rs:103
+msgid "The Last Backup Did Not Work"
+msgstr "අවසාන උපස්ථය සාර්ථක නොවීය"
+
+#: chronos.rs:103
+msgid "Backups Are On"
+msgstr "උපස්ථ සක්‍රියයි"
+
+#: chronos.rs:106
+msgid "Latest backup: {date}"
+msgstr "අවසාන උපස්ථය: {date}"
+
+#: chronos.rs:107
+msgid "No backup yet"
+msgstr "තවම උපස්ථයක් නැත"
+
+#: chronos.rs:117
+msgid "Inside this computer"
+msgstr "මෙම පරිගණකය ඇතුළත"
+
+#: chronos.rs:117
+msgid "External disk"
+msgstr "බාහිර තැටිය"
+
+#: chronos.rs:118
+msgid "{free} free of {size}"
+msgstr "{size} න් {free} නිදහස්"
+
+#: chronos.rs:121
+msgid "not connected"
+msgstr "සම්බන්ධ කර නැත"
+
+#: chronos.rs:126
+msgid "protected with a password"
+msgstr "මුරපදයකින් ආරක්ෂිතයි"
+
+#: chronos.rs:130
+msgid "{date} · {count} backups"
+msgstr "{date} · උපස්ථ {count}"
+
+#: chronos.rs:131
+msgid "None yet"
+msgstr "තවම නැත"
+
+#: chronos.rs:142
+msgid "Now"
+msgstr "දැන්"
+
+#: chronos.rs:144
+msgid "When you choose Back Up Now"
+msgstr "ඔබ «දැන් උපස්ථ කරන්න» තෝරන විට"
+
+#: chronos.rs:146
+msgid "When the backup disk is connected"
+msgstr "උපස්ථ තැටිය සම්බන්ධ කළ විට"
+
+#: chronos.rs:155
+msgid "Within an hour"
+msgstr "පැයක් ඇතුළත"
+
+#: chronos.rs:157
+msgid "In about {n} minutes"
+msgstr "ආසන්න වශයෙන් මිනිත්තු {n} කින්"
+
+#: chronos.rs:159
+msgid "In about {n} hours"
+msgstr "ආසන්න වශයෙන් පැය {n} කින්"
+
+#: chronos.rs:161
+msgid "In about {n} days"
+msgstr "ආසන්න වශයෙන් දින {n} කින්"
+
+#: chronos.rs:174
+msgid "The backup is starting."
+msgstr "උපස්ථය ආරම්භ වෙමින්."
+
+#: chronos.rs:194
+msgid "Restore the Whole Computer"
+msgstr "සම්පූර්ණ පරිගණකය ප්‍රතිසාධනය කරන්න"
+
+#: chronos.rs:195
+msgid ""
+"To bring everything back to an earlier backup, restart the computer and hold Alt (Option on a Mac keyboard). Choose MAN Recovery, then “Restore Chronos Backup”.\n"
+"\n"
+"To get back a single file or folder, use Browse Backups instead."
+msgstr ""
+"සියල්ල පෙර උපස්ථයකට ආපසු ගෙන ඒමට, Alt (Mac යතුරුපුවරුවේ Option) ඔබාගෙන පරිගණකය නැවත අරඹන්න. MAN Recovery තෝරා, පසුව «Chronos උපස්ථය ප්‍රතිසාධනය කරන්න».\n"
+"\n"
+"ගොනුවක් හෝ ෆෝල්ඩරයක් පමණක් ආපසු ගැනීමට «උපස්ථ බලන්න» භාවිත කරන්න."
+
+#: chronos.rs:197
+msgid "_OK"
+msgstr "හරි(_O)"
+
+#: chronos.rs:202
+msgid "Turn Off Backups?"
+msgstr "උපස්ථ අක්‍රිය කරන්නද?"
+
+#: chronos.rs:202
+msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
+msgstr "Chronos මෙම පරිගණකය උපස්ථ කිරීම නවත්වයි. තැටියේ දැනටමත් ඇති උපස්ථ එහිම පවතී."
+
+#: chronos.rs:203
+msgid "_Cancel"
+msgstr "අවලංගු කරන්න(_C)"
+
+#: chronos.rs:204
+msgid "_Turn Off"
+msgstr "_අක්‍රිය කරන්න"
+
+#: chronos.rs:230
+msgid "Chronos is ready. Your first backup starts now."
+msgstr "Chronos සූදානම්. ඔබේ පළමු උපස්ථය දැන් ආරම්භ වේ."
+
+#: chronos.rs:243
+msgid "Chronos"
+msgstr "Chronos"
+
+#: chronos.rs:264
+msgid "Back Up Your Whole Computer"
+msgstr "ඔබේ සම්පූර්ණ පරිගණකය උපස්ථ කරන්න"
+
+#: chronos.rs:265
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you can bring everything back."
+msgstr "Chronos සෑම පැයකම ස්වයංක්‍රීයව ඔබේ ගොනු, යෙදුම් සහ සැකසුම්වල පිටපත් උපස්ථ තැටියක තබයි. යමක් වැරදුණොත් හෝ නව පරිගණකයක් ලැබුණොත්, සියල්ල ආපසු ගත හැක."
+
+#: chronos.rs:267
+msgid "_Choose Backup Disk…"
+msgstr "_උපස්ථ තැටිය තෝරන්න…"
+
+#: chronos.rs:290
+msgid "Backup Disk"
+msgstr "උපස්ථ තැටිය"
+
+#: chronos.rs:292
+msgid "Change…"
+msgstr "වෙනස් කරන්න…"
+
+#: chronos.rs:295
+msgid "Oldest Backup"
+msgstr "පැරණිතම උපස්ථය"
+
+#: chronos.rs:300
+msgid "Schedule"
+msgstr "කාලසටහන"
+
+#: chronos.rs:302
+msgid "Back Up Automatically"
+msgstr "ස්වයංක්‍රීයව උපස්ථ කරන්න"
+
+#: chronos.rs:304
+msgid "Next Backup"
+msgstr "ඊළඟ උපස්ථය"
+
+#: chronos.rs:309
+msgid "Get Things Back"
+msgstr "දේවල් ආපසු ගන්න"
+
+#: chronos.rs:310
+msgid "Browse Backups"
+msgstr "උපස්ථ බලන්න"
+
+#: chronos.rs:310
+msgid "Open your backups in Files and copy back what you need"
+msgstr "ඔබේ උපස්ථ «ගොනු» තුළ විවෘත කර අවශ්‍ය දේ ආපසු පිටපත් කරන්න"
+
+#: chronos.rs:313
+msgid "Bring everything back to an earlier backup"
+msgstr "සියල්ල පෙර උපස්ථයකට ආපසු ගෙන එන්න"
+
+#: chronos.rs:321
+msgid "Turn Off Backups…"
+msgstr "උපස්ථ අක්‍රිය කරන්න…"
+
+#: chronos.rs:330
+msgid "Back Up Now"
+msgstr "දැන් උපස්ථ කරන්න"
+
+#: chronos.rs:332
+msgid "This backup disk is inside the computer. An external disk also keeps you safe if the computer breaks."
+msgstr "මෙම උපස්ථ තැටිය පරිගණකය ඇතුළත ඇත. පරිගණකය කැඩුණත් බාහිර තැටියක් ඔබව ආරක්ෂා කරයි."
+
+#: chronos.rs:416
+msgid "Please wait until the backup disk is ready."
+msgstr "උපස්ථ තැටිය සූදානම් වන තෙක් රැඳී සිටින්න."
+
+#: chronosui.rs:88
+msgid "Today, {time}"
+msgstr "අද, {time}"
+
+#: chronosui.rs:92
+msgid "Yesterday, {time}"
+msgstr "ඊයේ, {time}"
+
+#: chronosui.rs:208
+msgid "Back Up This Computer"
+msgstr "මෙම පරිගණකය උපස්ථ කරන්න"
+
+#: chronosui.rs:208
+msgid "Looking for disks…"
+msgstr "තැටි සොයමින්…"
+
+#: chronosui.rs:224
+msgid "Disks Could Not Be Read"
+msgstr "තැටි කියවිය නොහැකි විය"
+
+#: chronosui.rs:234
+msgid "Choose a Backup Disk"
+msgstr "උපස්ථ තැටියක් තෝරන්න"
+
+#: chronosui.rs:235
+msgid "Chronos keeps copies of everything on this computer: your files, apps and settings. An external disk is best: if this computer breaks, your backups are safe."
+msgstr "Chronos මෙම පරිගණකයේ සියල්ලේ පිටපත් තබයි: ඔබේ ගොනු, යෙදුම් සහ සැකසුම්. බාහිර තැටියක් හොඳම: පරිගණකය කැඩුණත් ඔබේ උපස්ථ ආරක්ෂිතයි."
+
+#: chronosui.rs:241
+msgid "Already has backups · inside this computer"
+msgstr "දැනටමත් උපස්ථ ඇත · මෙම පරිගණකය ඇතුළත"
+
+#: chronosui.rs:241
+msgid "Already has backups"
+msgstr "දැනටමත් උපස්ථ ඇත"
+
+#: chronosui.rs:265
+msgid "This Computer’s Disk"
+msgstr "මෙම පරිගණකයේ තැටිය"
+
+#: chronosui.rs:265
+msgid "A backup partition of up to {size}. Safe from mistakes, but not if the disk breaks."
+msgstr "{size} දක්වා උපස්ථ කොටසක්. වැරදිවලින් ආරක්ෂා කරයි, නමුත් තැටිය කැඩුණොත් නොවේ."
+
+#: chronosui.rs:273
+msgid "No disk for backups was found. Connect an external disk (at least 16 GB), then look again."
+msgstr "උපස්ථ සඳහා තැටියක් හමු නොවීය. බාහිර තැටියක් (අවම 16 GB) සම්බන්ධ කර නැවත සොයන්න."
+
+#: chronosui.rs:275
+msgid "_Look Again"
+msgstr "_නැවත සොයන්න"
+
+#: chronosui.rs:291
+msgid "How Should Chronos Use “{disk}”?"
+msgstr "Chronos «{disk}» භාවිත කළ යුත්තේ කෙසේද?"
+
+#: chronosui.rs:294
+msgid "Use the Whole Disk"
+msgstr "සම්පූර්ණ තැටිය භාවිත කරන්න"
+
+#: chronosui.rs:294
+msgid "Best for a disk only for backups. Everything on it now ({size}) is erased."
+msgstr "උපස්ථ සඳහා පමණක් වූ තැටියකට හොඳම. එහි දැන් ඇති සියල්ල ({size}) මකා දමනු ලැබේ."
+
+#: chronosui.rs:298
+msgid "Everything on “{disk}” will be erased. This cannot be undone."
+msgstr "«{disk}» හි සියල්ල මකා දමනු ලැබේ. මෙය අහෝසි කළ නොහැක."
+
+#: chronosui.rs:308
+msgid "Make a Backup Partition"
+msgstr "උපස්ථ කොටසක් සාදන්න"
+
+#: chronosui.rs:310
+msgid "Keeps everything that is on the disk now. Up to {size} for backups."
+msgstr "තැටියේ දැන් ඇති සියල්ල තබා ගනී. උපස්ථ සඳහා {size} දක්වා."
+
+#: chronosui.rs:312
+msgid "Needs at least 16 GB of free space on the disk. Make room in Disks first."
+msgstr "තැටියේ අවම 16 GB නිදහස් ඉඩක් අවශ්‍යයි. පළමුව «තැටි» තුළ ඉඩ සාදන්න."
+
+#: chronosui.rs:323
+msgid "Backups inside this computer protect you from mistakes and broken updates, but not if the computer itself breaks or is lost. Add an external disk later for that."
+msgstr "පරිගණකය ඇතුළත උපස්ථ වැරදි සහ අසාර්ථක යාවත්කාලීනවලින් ආරක්ෂා කරයි, නමුත් පරිගණකයම කැඩුණොත් හෝ නැතිවුණොත් නොවේ. ඒ සඳහා පසුව බාහිර තැටියක් එක් කරන්න."
+
+#: chronosui.rs:332
+msgid "Size of the Backup Partition"
+msgstr "උපස්ථ කොටසේ ප්‍රමාණය"
+
+#: chronosui.rs:332
+msgid "More space keeps backups from further back. Chronos removes the oldest backups by itself when the space is full."
+msgstr "වැඩි ඉඩක් පැරණි උපස්ථද තබා ගනී. ඉඩ පිරුණු විට Chronos පැරණිතම ඒවා තනිවම මකයි."
+
+#: chronosui.rs:340
+msgid "Size in GB"
+msgstr "ප්‍රමාණය GB වලින්"
+
+#: chronosui.rs:343
+msgid "Taken from MAN’s free space. MAN keeps the rest ({size} free now)."
+msgstr "MAN හි නිදහස් ඉඩෙන් ගනු ලැබේ. ඉතිරිය MAN ළඟ (දැන් {size} නිදහස්)."
+
+#: chronosui.rs:362
+msgid "Backup Partition"
+msgstr "උපස්ථ කොටස"
+
+#: chronosui.rs:385
+msgid "Almost Done"
+msgstr "බොහෝ දුරට අවසන්"
+
+#: chronosui.rs:385
+msgid "Backups go to “{disk}”."
+msgstr "උපස්ථ «{disk}» වෙත යයි."
+
+#: chronosui.rs:390
+msgid "Protect Backups With a Password"
+msgstr "මුරපදයකින් උපස්ථ ආරක්ෂා කරන්න"
+
+#: chronosui.rs:390
+msgid "Then nobody can read your backups without it, even with the disk in their hands"
+msgstr "එවිට එය නොමැතිව කිසිවෙකුට ඔබේ උපස්ථ කියවිය නොහැක, තැටිය අතේ තිබුණත්"
+
+#: chronosui.rs:391
+msgid "Password"
+msgstr "මුරපදය"
+
+#: chronosui.rs:392
+msgid "Password Again"
+msgstr "නැවත මුරපදය"
+
+#: chronosui.rs:410
+msgid "Password of the Backup Disk"
+msgstr "උපස්ථ තැටියේ මුරපදය"
+
+#: chronosui.rs:417
+msgid "Write the password down and keep it safe. Without it, the backups cannot be opened, not even by MAN."
+msgstr "මුරපදය ලියා ආරක්ෂිතව තබා ගන්න. එය නොමැතිව උපස්ථ විවෘත කළ නොහැක, MAN මඟින්වත්."
+
+#: chronosui.rs:419
+msgid "_Erase and Use for Backups"
+msgstr "_මකා උපස්ථ සඳහා භාවිත කරන්න"
+
+#: chronosui.rs:419
+msgid "_Use for Backups"
+msgstr "_උපස්ථ සඳහා භාවිත කරන්න"
+
+#: chronosui.rs:426
+msgid "Type a password, or turn the password off."
+msgstr "මුරපදයක් ටයිප් කරන්න, නැතහොත් මුරපදය අක්‍රිය කරන්න."
+
+#: chronosui.rs:430
+msgid "The passwords are not the same."
+msgstr "මුරපද සමාන නොවේ."
+
+#: chronosui.rs:437
+msgid "Type the password of the backup disk."
+msgstr "උපස්ථ තැටියේ මුරපදය ටයිප් කරන්න."
+
+#: chronosui.rs:451
+msgid "Erase “{disk}”?"
+msgstr "«{disk}» මකන්නද?"
+
+#: chronosui.rs:453
+msgid "_Erase"
+msgstr "_මකන්න"
+
+#: chronosui.rs:467
+msgid "Backup Settings"
+msgstr "උපස්ථ සැකසුම්"
+
+#: chronosui.rs:472
+msgid "Every Hour"
+msgstr "සෑම පැයකම"
+
+#: chronosui.rs:473
+msgid "Every Day"
+msgstr "සෑම දිනකම"
+
+#: chronosui.rs:474
+msgid "Every Week"
+msgstr "සෑම සතියකම"
+
+#: chronosui.rs:475
+msgid "Only When I Ask"
+msgstr "මා ඉල්ලූ විට පමණක්"
+
+#: chronosui.rs:484
+msgid "Preparing the Backup Disk"
+msgstr "උපස්ථ තැටිය සූදානම් කරමින්"
+
+#: chronosui.rs:484
+msgid "This takes a moment."
+msgstr "මෙයට මඳ වේලාවක් ගතවේ."
+
+#: chronosui.rs:494
+msgid "The Backup Disk Could Not Be Prepared"
+msgstr "උපස්ථ තැටිය සූදානම් කළ නොහැකි විය"
+
+#: chronosui.rs:506
+msgid "Restore From Chronos"
+msgstr "Chronos වෙතින් ප්‍රතිසාධනය කරන්න"
+
+#: chronosui.rs:506
+msgid "Looking for backup disks…"
+msgstr "උපස්ථ තැටි සොයමින්…"
+
+#: chronosui.rs:530
+msgid "Connect the disk with your backups and choose it."
+msgstr "ඔබේ උපස්ථ ඇති තැටිය සම්බන්ධ කර එය තෝරන්න."
+
+#: chronosui.rs:532
+msgid "No backup disk was found. Connect it, wait a few seconds, then look again."
+msgstr "උපස්ථ තැටියක් හමු නොවීය. එය සම්බන්ධ කර, තත්පර කිහිපයක් රැඳී, නැවත සොයන්න."
+
+#: chronosui.rs:564
+msgid "This Backup Disk Has a Password"
+msgstr "මෙම උපස්ථ තැටියට මුරපදයක් ඇත"
+
+#: chronosui.rs:564
+msgid "Type the password chosen when the backups were set up."
+msgstr "උපස්ථ සකසන විට තෝරාගත් මුරපදය ටයිප් කරන්න."
+
+#: chronosui.rs:596
+msgid "Reading the backups…"
+msgstr "උපස්ථ කියවමින්…"
+
+#: chronosui.rs:619
+msgid "Choose a Backup"
+msgstr "උපස්ථයක් තෝරන්න"
+
+#: chronosui.rs:619
+msgid "Everything on this computer becomes what it was at that moment: apps, settings, accounts and files."
+msgstr "මෙම පරිගණකයේ සියල්ල එම මොහොතේ තිබූ ආකාරයටම වේ: යෙදුම්, සැකසුම්, ගිණුම් සහ ගොනු."
+
+#: chronosui.rs:621
+msgid "There are no backups on this disk yet."
+msgstr "මෙම තැටියේ තවම උපස්ථ නැත."
+
+#: chronosui.rs:636
+msgid "Accounts: {names}"
+msgstr "ගිණුම්: {names}"
+
+#: chronosui.rs:644
+msgid "From a different kind of computer"
+msgstr "වෙනත් වර්ගයක පරිගණකයකින්"
+
+#: chronosui.rs:656
+msgid "This computer becomes exactly what “{name}” was at {date}. Apps, settings, accounts and files from after that are replaced. When it is done, restart the computer."
+msgstr "මෙම පරිගණකය {date} දින «{name}» තිබූ ආකාරයටම වේ. ඉන් පසු යෙදුම්, සැකසුම්, ගිණුම් සහ ගොනු ප්‍රතිස්ථාපනය වේ. අවසන් වූ විට පරිගණකය නැවත අරඹන්න."
+
+#: chronosui.rs:660
+msgid "Restore This Backup?"
+msgstr "මෙම උපස්ථය ප්‍රතිසාධනය කරන්නද?"
+
+#: chronosui.rs:662
+msgid "_Restore"
+msgstr "ප්‍රතිසාධනය කරන්න(_R)"
+
+#: chronosui.rs:671
+msgid "Restoring Your Backup"
+msgstr "ඔබේ උපස්ථය ප්‍රතිසාධනය කරමින්"
+
+#: chronosui.rs:671
+msgid "Do not turn the computer off or disconnect the backup disk."
+msgstr "පරිගණකය අක්‍රිය නොකරන්න, උපස්ථ තැටිය ඉවත් නොකරන්න."
+
+#: disks.rs:182
+msgid "NVMe Drive"
+msgstr "NVMe ධාවකය"
+
+#: disks.rs:183
+msgid "USB Drive"
+msgstr "USB ධාවකය"
+
+#: disks.rs:184
+msgid "Virtual Disk"
+msgstr "අතථ්‍ය තැටිය"
+
+#: disks.rs:185
+msgid "Memory Card"
+msgstr "මතක කාඩ්පත"
+
+#: disks.rs:186
+msgid "Disk"
+msgstr "තැටිය"
+
+#: disks.rs:212
+msgid "MAN"
+msgstr "MAN"
+
+#: disks.rs:213
+msgid "MAN Start-up"
+msgstr "MAN ආරම්භය"
+
+#: disks.rs:214
+msgid "EFI System"
+msgstr "EFI පද්ධතිය"
+
+#: disks.rs:215
+msgid "MAN Installer"
+msgstr "MAN ස්ථාපකය"
+
+#: disks.rs:223
+msgid "Microsoft Reserved"
+msgstr "Microsoft සඳහා වෙන් කර ඇත"
+
+#: disks.rs:226
+msgid "macOS"
+msgstr "macOS"
+
+#: disks.rs:231
+msgid "Partition {n}"
+msgstr "කොටස {n}"
+
+#: disks.rs:236
+msgid "Backups for Chronos · password protected"
+msgstr "Chronos සඳහා උපස්ථ · මුරපදයකින් ආරක්ෂිතයි"
+
+#: disks.rs:236
+msgid "Backups for Chronos"
+msgstr "Chronos සඳහා උපස්ථ"
+
+#: disks.rs:239
+msgid "Encrypted (locked)"
+msgstr "සංකේතනය කර ඇත (අගුළු දමා)"
+
+#: disks.rs:240
+msgid "Encrypted · {fs}"
+msgstr "සංකේතනය කර ඇත · {fs}"
+
+#: disks.rs:241
+msgid "Unknown or empty"
+msgstr "නොදන්නා හෝ හිස්"
+
+#: disks.rs:254
+msgid "Swap"
+msgstr "Swap"
+
+#: disks.rs:257
+msgid "Disc image"
+msgstr "තැටි රූපය"
+
+#: disks.rs:365
+msgid "Internal"
+msgstr "අභ්‍යන්තර"
+
+#: disks.rs:365
+msgid "External"
+msgstr "බාහිර"
+
+#: disks.rs:410
+msgid "No Disks"
+msgstr "තැටි නැත"
+
+#: disks.rs:435
+msgid "Unmount"
+msgstr "ඉවත් කරන්න"
+
+#: disks.rs:436
+msgid "Unlock"
+msgstr "අගුළු හරින්න"
+
+#: disks.rs:437
+msgid "Mount"
+msgstr "සවි කරන්න"
+
+#: disks.rs:438
+msgid "Eject"
+msgstr "පිට කරන්න"
+
+#: disks.rs:602
+msgid "Memory card"
+msgstr "මතක කාඩ්පත"
+
+#: disks.rs:603
+msgid "Virtual"
+msgstr "අතථ්‍ය"
+
+#: disks.rs:613
+msgid "None"
+msgstr "කිසිවක් නැත"
+
+#: disks.rs:621
+msgid "Shared by {n} partitions"
+msgstr "කොටස් {n} ක් බෙදා ගනී"
+
+#: disks.rs:622
+msgid "One partition"
+msgstr "එක් කොටසක්"
+
+#: disks.rs:645
+msgid "Free"
+msgstr "නිදහස්"
+
+#: disks.rs:652
+msgid "Partitions"
+msgstr "කොටස්"
+
+#: disks.rs:653
+msgid "Capacity"
+msgstr "ධාරිතාව"
+
+#: disks.rs:654
+msgid "Unpartitioned"
+msgstr "කොටස් නොකළ"
+
+#: disks.rs:655
+msgid "Partitioned"
+msgstr "කොටස් කළ"
+
+#: disks.rs:656
+msgid "Partition map"
+msgstr "කොටස් වගුව"
+
+#: disks.rs:657
+msgid "Connection"
+msgstr "සම්බන්ධතාව"
+
+#: disks.rs:658
+msgid "Device"
+msgstr "උපාංගය"
+
+#: disks.rs:659
+msgid "Serial number"
+msgstr "අනුක්‍රමික අංකය"
+
+#: disks.rs:667
+msgid "Partition"
+msgstr "කොටස"
+
+#: disks.rs:687
+msgid "Used"
+msgstr "භාවිත කළ"
+
+#: disks.rs:690
+msgid "Reserved"
+msgstr "වෙන් කළ"
+
+#: disks.rs:700
+msgid "Only Chronos writes to this disk. Open Chronos to see your backups."
+msgstr "මෙම තැටියට ලියන්නේ Chronos පමණි. ඔබේ උපස්ථ බැලීමට Chronos විවෘත කරන්න."
+
+#: disks.rs:702
+msgid "Unlock it to see how full it is."
+msgstr "කොතරම් පිරී ඇත්දැයි බැලීමට අගුළු හරින්න."
+
+#: disks.rs:706
+msgid "Mount it to see how full it is."
+msgstr "කොතරම් පිරී ඇත්දැයි බැලීමට සවි කරන්න."
+
+#: disks.rs:715
+msgid "Not mounted"
+msgstr "සවි කර නැත"
+
+#: disks.rs:723
+msgid "Mount point"
+msgstr "සවි ස්ථානය"
+
+#: disks.rs:725
+msgid "Available"
+msgstr "ලබා ගත හැක"
+
+#: disks.rs:728
+msgid "Owner disk"
+msgstr "තැටිය"
+
+#: disks.rs:729
+msgid "UUID"
+msgstr "UUID"
+
+#: disks.rs:755
+msgid "Works with MAN, Windows and Mac. Best for USB disks."
+msgstr "MAN, Windows සහ Mac සමඟ ක්‍රියා කරයි. USB තැටි සඳහා හොඳම."
+
+#: disks.rs:756
+msgid "For MAN and Linux only."
+msgstr "MAN සහ Linux සඳහා පමණි."
+
+#: disks.rs:757
+msgid "For Windows."
+msgstr "Windows සඳහා."
+
+#: disks.rs:758
+msgid "For older devices. Files up to 4 GB."
+msgstr "පැරණි උපාංග සඳහා. 4 GB දක්වා ගොනු."
+
+#: disks.rs:759
+msgid "For MAN and Linux, with snapshots."
+msgstr "MAN සහ Linux සඳහා, ක්ෂණික ඡායා සමඟ."
+
+#: disks.rs:760
+msgid "For backups of this computer with Chronos."
+msgstr "Chronos සමඟ මෙම පරිගණකයේ උපස්ථ සඳහා."
+
+#: disks.rs:777
+msgid "That Did Not Work"
+msgstr "එය සාර්ථක නොවීය"
+
+#: disks.rs:790
+msgid "Name"
+msgstr "නම"
+
+#: disks.rs:790
+msgid "Untitled"
+msgstr "නම් නොකළ"
+
+#: disks.rs:794
+msgid "Format"
+msgstr "ආකෘතිය"
+
+#: disks.rs:830
+msgid "Everything on “{disk}” ({size}) is deleted: all its partitions and files. This cannot be undone."
+msgstr "«{disk}» හි සියල්ල ({size}) මකා දමනු ලැබේ: සියලු කොටස් සහ ගොනු. මෙය අහෝසි කළ නොහැක."
+
+#: disks.rs:840
+msgid "Erasing…"
+msgstr "මකමින්…"
+
+#: disks.rs:845
+msgid "Everything on “{name}” ({size}) is deleted. The other partitions of the disk stay as they are."
+msgstr "«{name}» හි සියල්ල ({size}) මකා දමනු ලැබේ. තැටියේ අනෙක් කොටස් එලෙසම පවතී."
+
+#: disks.rs:846
+msgid "Erase “{name}”?"
+msgstr "«{name}» මකන්නද?"
+
+#: disks.rs:859
+msgid "There is no free space on this disk. Make a partition smaller or delete one first."
+msgstr "මෙම තැටියේ නිදහස් ඉඩ නැත. පළමුව කොටසක් කුඩා කරන්න හෝ ඉවත් කරන්න."
+
+#: disks.rs:864
+msgid "A new partition in the free space of “{disk}” (up to {size}). Nothing else on the disk changes."
+msgstr "«{disk}» හි නිදහස් ඉඩෙහි නව කොටසක් ({size} දක්වා). තැටියේ වෙනත් කිසිවක් වෙනස් නොවේ."
+
+#: disks.rs:866
+msgid "New Partition"
+msgstr "නව කොටස"
+
+#: disks.rs:866
+msgid "_Create"
+msgstr "සාදන්න(_C)"
+
+#: disks.rs:875
+msgid "Creating the partition…"
+msgstr "කොටස සාදමින්…"
+
+#: disks.rs:883
+msgid "Delete “{name}”?"
+msgstr "«{name}» ඉවත් කරන්නද?"
+
+#: disks.rs:884
+msgid "The partition and all its files ({size}) are deleted. Its space becomes free space. This cannot be undone."
+msgstr "කොටස සහ එහි සියලු ගොනු ({size}) ඉවත් කෙරේ. එහි ඉඩ නිදහස් වේ. මෙය අහෝසි කළ නොහැක."
+
+#: disks.rs:887
+msgid "_Delete"
+msgstr "මකන්න(_D)"
+
+#: disks.rs:895
+msgid "Deleting…"
+msgstr "ඉවත් කරමින්…"
+
+#: disks.rs:905
+msgid "Check “{name}”?"
+msgstr "«{name}» පරීක්ෂා කරන්නද?"
+
+#: disks.rs:906
+msgid "First Aid looks for problems on the partition and repairs them. A mounted partition may be unmounted while it is checked."
+msgstr "ප්‍රථමාධාර කොටසේ ගැටලු සොයා නිවැරදි කරයි. පරීක්ෂාව අතරතුර සවි කළ කොටසක් ඉවත් කළ හැක."
+
+#: disks.rs:909
+msgid "_Check"
+msgstr "_පරීක්ෂා කරන්න"
+
+#: disks.rs:916
+msgid "Checking… this can take a while."
+msgstr "පරීක්ෂා කරමින්… මෙයට කාලයක් ගත විය හැක."
+
+#: disks.rs:939
+msgid "That did not work."
+msgstr "එය සාර්ථක නොවීය."
+
+#: disks.rs:971
+msgid "Unlock “{name}”"
+msgstr "«{name}» අගුළු හරින්න"
+
+#: disks.rs:971
+msgid "Type the password of this encrypted partition."
+msgstr "මෙම සංකේතිත කොටසේ මුරපදය ටයිප් කරන්න."
+
+#: disks.rs:975
+msgid "_Unlock"
+msgstr "_අගුළු හරින්න"
+
+#: disks.rs:1023
+msgid "Disks"
+msgstr "තැටි"
+
+#: disks.rs:1032
+msgid "Delete Partition"
+msgstr "කොටස ඉවත් කරන්න"
+
+#: disks.rs:1047
+msgid "First Aid"
+msgstr "ප්‍රථමාධාර"
+
+#: disks.rs:1047
+msgid "Check and repair"
+msgstr "පරීක්ෂා කර නිවැරදි කරන්න"
+
+#: disks.rs:1048
+msgid "Make a new partition in free space"
+msgstr "නිදහස් ඉඩෙහි නව කොටසක් සාදන්න"
+
+#: disks.rs:1049
+msgid "Erase"
+msgstr "මකන්න"
+
+#: disks.rs:1049
+msgid "Erase and format"
+msgstr "මකා ආකෘතිගත කරන්න"
+
+#: disks.rs:1050
+msgid "Mount, unmount or eject"
+msgstr "සවි කරන්න, ඉවත් කරන්න හෝ පිට කරන්න"
+
+#: disks.rs:1051
+msgid "Info"
+msgstr "තොරතුරු"
+
 #: installer.rs:89
 msgid "No EFI system partition"
 msgstr "EFI පද්ධති කොටසක් නැත"
@@ -377,10 +1203,6 @@ msgstr "MAN ස්ථාපනය කරන්න(_I)…"
 #: installer.rs:231
 msgid "_Keep Trying MAN"
 msgstr "MAN දිගටම අත්හදා බලන්න(_K)"
-
-#: installer.rs:234
-msgid "Looking for disks…"
-msgstr "තැටි සොයමින්…"
 
 #: installer.rs:261
 msgid "Welcome"
@@ -459,10 +1281,6 @@ msgid "No space for MAN was prepared yet. In macOS, run MAN-Mac/install-man.sh f
 msgstr "MAN සඳහා තවමත් ඉඩක් සූදානම් කර නැත. macOS හි MAN USB ස්ටික් එකෙන් MAN-Mac/install-man.sh ධාවනය කර “MAN boot loader + space for MAN” තෝරන්න."
 
 #: installer.rs:433
-msgid "Disk"
-msgstr "තැටිය"
-
-#: installer.rs:433
 msgid "Choose the disk to erase. Disks that cannot be used are shown with the reason."
 msgstr "මැකිය යුතු තැටිය තෝරන්න. භාවිත කළ නොහැකි තැටි හේතුව සමඟ පෙන්වයි."
 
@@ -514,17 +1332,9 @@ msgstr "{model} මත MAN"
 msgid "Passphrase for {device}"
 msgstr "{device} සඳහා මුරවැකිය"
 
-#: installer.rs:541
-msgid "Unlock"
-msgstr "අගුළු හරින්න"
-
 #: installer.rs:578
 msgid "The installation could not be inspected."
 msgstr "ස්ථාපනය පරීක්ෂා කළ නොහැකි විය."
-
-#: installer.rs:595
-msgid "Partitions"
-msgstr "කොටස්"
 
 #: installer.rs:596
 msgid "The system partition is formatted with Btrfs and holds @system, @home and @snapshots. Partitions on the disk MAN is running from are not listed."
@@ -882,10 +1692,6 @@ msgstr "ස්ථාපිත පද්ධතිය නව පිටපතකි
 msgid "Reinstall"
 msgstr "යළි ස්ථාපනය කරන්න"
 
-#: installer.rs:1100
-msgid "_Cancel"
-msgstr "අවලංගු කරන්න(_C)"
-
 #: installer.rs:1119
 msgid "Installing MAN"
 msgstr "MAN ස්ථාපනය වෙමින්"
@@ -1006,10 +1812,6 @@ msgstr "පුස්තකාලය සංස්කරණය කරන්න"
 msgid "New Library"
 msgstr "නව පුස්තකාලය"
 
-#: marquee.rs:267
-msgid "Name"
-msgstr "නම"
-
 #: marquee.rs:274
 msgid "Folders and Files"
 msgstr "ෆෝල්ඩර සහ ගොනු"
@@ -1114,383 +1916,455 @@ msgstr "ජාල මුරපදය ඇතුළත් කරන්න."
 msgid "C_onnect"
 msgstr "සම්බන්ධ වන්න(_O)"
 
-#: oobe.rs:166
+#: oobe.rs:171
 msgid "The system disk was not found."
 msgstr "පද්ධති තැටිය හමු නොවීය."
 
-#: oobe.rs:174
+#: oobe.rs:179
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "සංකේතනයට MAN ස්ථාපකය සෑදූ Btrfs පිරිසැලසුම අවශ්‍යයි."
 
-#: oobe.rs:186
+#: oobe.rs:191
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "මෙම ස්ථාපනයේ සංකේතනයට අවශ්‍ය වෙනම ඇරඹුම් කොටසක් නැත. සංකේතනය භාවිතයට “තැටිය මකන්න” මගින් MAN යළි ස්ථාපනය කරන්න."
 
-#: oobe.rs:510
+#: oobe.rs:516
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Where Are You?"
 msgstr "ඔබ සිටින්නේ කොහේද?"
 
-#: oobe.rs:563
+#: oobe.rs:569
 msgid "Your country or region sets the date, time and number formats."
 msgstr "ඔබේ රට හෝ කලාපය දිනය, වේලාව සහ අංකවල ආකෘතිය තීරණය කරයි."
 
-#: oobe.rs:581
+#: oobe.rs:587
 msgid "Country"
 msgstr "රට"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "GNU General Public License, version 2"
 msgstr "GNU General Public License, අනුවාදය 2"
 
-#: oobe.rs:596
+#: oobe.rs:602
 msgid "The Linux kernel and many system tools"
 msgstr "Linux කර්නලය සහ බොහෝ පද්ධති මෙවලම්"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "GNU General Public License, version 3"
 msgstr "GNU General Public License, අනුවාදය 3"
 
-#: oobe.rs:597
+#: oobe.rs:603
 msgid "Many GNU and GNOME programs"
 msgstr "බොහෝ GNU සහ GNOME වැඩසටහන්"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Lesser General Public License, අනුවාදය 2.1"
 
-#: oobe.rs:598
+#: oobe.rs:604
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib සහ බොහෝ පුස්තකාල"
 
-#: oobe.rs:599
+#: oobe.rs:605
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Lesser General Public License, අනුවාදය 3"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:600
+#: oobe.rs:606
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla සහ අනෙකුත් අයගේ වැඩසටහන් සහ පුස්තකාල"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Apache License 2.0"
 msgstr "Apache බලපත්‍රය 2.0"
 
-#: oobe.rs:601
+#: oobe.rs:607
 msgid "Libraries and tools"
 msgstr "පුස්තකාල සහ මෙවලම්"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "License Agreement"
 msgstr "බලපත්‍ර ගිවිසුම"
 
-#: oobe.rs:606
+#: oobe.rs:612
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "කරුණාකර MAN සපයන කොන්දේසි කියවා පිළිගන්න."
 
-#: oobe.rs:617
+#: oobe.rs:623
 msgid "Licenses"
 msgstr "බලපත්‍ර"
 
-#: oobe.rs:625
+#: oobe.rs:631
 msgid "The license text is not available ({path})."
 msgstr "බලපත්‍ර පාඨය නොමැත ({path})."
 
-#: oobe.rs:631
+#: oobe.rs:637
 msgid "I have read and accept the license terms"
 msgstr "මම බලපත්‍ර කොන්දේසි කියවා පිළිගනිමි"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connect to the Internet"
 msgstr "අන්තර්ජාලයට සම්බන්ධ වන්න"
 
-#: oobe.rs:658
+#: oobe.rs:664
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "සම්බන්ධතාවයක් ඇත්නම් MAN හට වේලාව සැකසීමට සහ ඔබේ මෘදුකාංග යාවත්කාලීනව තබා ගැනීමට හැක. මෙය පසුවද කළ හැක."
 
-#: oobe.rs:660
+#: oobe.rs:666
 msgid "Checking the connection…"
 msgstr "සම්බන්ධතාවය පරීක්ෂා කරමින්…"
 
-#: oobe.rs:666
+#: oobe.rs:672
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi ජාල"
 
-#: oobe.rs:668
+#: oobe.rs:674
 msgid "Search Again"
 msgstr "නැවත සොයන්න"
 
-#: oobe.rs:679
+#: oobe.rs:685
 msgid "_Skip"
 msgstr "මඟ හරින්න(_S)"
 
-#: oobe.rs:680
+#: oobe.rs:686
 msgid "You can connect later in Settings."
 msgstr "පසුව සැකසුම් තුළ සම්බන්ධ විය හැක."
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Connected"
 msgstr "සම්බන්ධයි"
 
-#: oobe.rs:689
+#: oobe.rs:695
 msgid "Not Connected"
 msgstr "සම්බන්ධ වී නැත"
 
-#: oobe.rs:717
+#: oobe.rs:723
 msgid "No networks found"
 msgstr "ජාල හමු නොවීය"
 
-#: oobe.rs:746
+#: oobe.rs:752
 msgid "Internet"
 msgstr "අන්තර්ජාලය"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "Create Your Account"
 msgstr "ඔබේ ගිණුම සාදන්න"
 
-#: oobe.rs:777
+#: oobe.rs:783
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "ඔබ මෙම පරිගණකයේ පරිපාලක වනු ඇත, sudo හරහා සම්පූර්ණ root ප්‍රවේශය සමඟ."
 
-#: oobe.rs:780
+#: oobe.rs:786
 msgid "Full Name"
 msgstr "සම්පූර්ණ නම"
 
-#: oobe.rs:781
+#: oobe.rs:787
 msgid "Username"
 msgstr "පරිශීලක නාමය"
 
-#: oobe.rs:782
-msgid "Password"
-msgstr "මුරපදය"
-
-#: oobe.rs:783
+#: oobe.rs:789
 msgid "Confirm Password"
 msgstr "මුරපදය තහවුරු කරන්න"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Log In Automatically"
 msgstr "ස්වයංක්‍රීය පිවිසුම"
 
-#: oobe.rs:784
+#: oobe.rs:790
 msgid "Skip the login screen when the computer starts"
 msgstr "පරිගණකය ආරම්භ වන විට පිවිසුම් තිරය මඟ හරින්න"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Existing Home Folders"
 msgstr "පවතින නිවෙස් ෆෝල්ඩර"
 
-#: oobe.rs:791
+#: oobe.rs:797
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "පෙර ස්ථාපනයේ ෆෝල්ඩරය දිගටම භාවිතයට එම පරිශීලක නාමයම භාවිත කරන්න."
 
-#: oobe.rs:795
+#: oobe.rs:801
 msgid "Use"
 msgstr "භාවිත කරන්න"
 
-#: oobe.rs:805
+#: oobe.rs:811
 msgid "Advanced"
 msgstr "උසස්"
 
-#: oobe.rs:806
+#: oobe.rs:812
 msgid "Computer Name"
 msgstr "පරිගණක නාමය"
 
-#: oobe.rs:808
+#: oobe.rs:814
 msgid "Set a Root Password"
 msgstr "root මුරපදය සකසන්න"
 
-#: oobe.rs:809
+#: oobe.rs:815
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "සෘජුවම root ලෙස පිවිසීමට ඉඩ දෙයි. එය නොමැතිව ඔබේම මුරපදය සමඟ sudo භාවිත කරන්න."
 
-#: oobe.rs:813
+#: oobe.rs:819
 msgid "Root Password"
 msgstr "root මුරපදය"
 
-#: oobe.rs:814
+#: oobe.rs:820
 msgid "Confirm Root Password"
 msgstr "root මුරපදය තහවුරු කරන්න"
 
-#: oobe.rs:838
+#: oobe.rs:844
 msgid "Enter your name."
 msgstr "ඔබේ නම ඇතුළත් කරන්න."
 
-#: oobe.rs:840
+#: oobe.rs:846
 msgid "Choose a username."
 msgstr "පරිශීලක නාමයක් තෝරන්න."
 
-#: oobe.rs:842
+#: oobe.rs:848
 msgid "This username is already used by the system."
 msgstr "මෙම පරිශීලක නාමය පද්ධතිය දැනටමත් භාවිත කරයි."
 
-#: oobe.rs:845
+#: oobe.rs:851
 msgid "This username is reserved by the system."
 msgstr "මෙම පරිශීලක නාමය පද්ධතිය සඳහා වෙන් කර ඇත."
 
-#: oobe.rs:847
+#: oobe.rs:853
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "පරිශීලක නාමවල කුඩා ඉංග්‍රීසි අකුරු, ඉලක්කම්, - සහ _ ඇති අතර ඒවා අකුරකින් ආරම්භ වේ."
 
-#: oobe.rs:850
+#: oobe.rs:856
 msgid "Choose a password."
 msgstr "මුරපදයක් තෝරන්න."
 
-#: oobe.rs:852
+#: oobe.rs:858
 msgid "The passwords do not match."
 msgstr "මුරපද නොගැළපේ."
 
-#: oobe.rs:854
+#: oobe.rs:860
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "පරිගණක නාමයේ අකුරු, ඉලක්කම් සහ ඉරි තිබිය හැක."
 
-#: oobe.rs:856
+#: oobe.rs:862
 msgid "Enter the root password twice."
 msgstr "root මුරපදය දෙවරක් ඇතුළත් කරන්න."
 
-#: oobe.rs:862
+#: oobe.rs:868
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "ඉඟිය: අක්ෂර 8ක් හෝ වැඩි මුරපදයක් වඩා ආරක්ෂිතයි."
 
-#: oobe.rs:942
+#: oobe.rs:948
 msgid "Account"
 msgstr "ගිණුම"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Dark"
 msgstr "අඳුරු"
 
-#: oobe.rs:960
+#: oobe.rs:966
 msgid "Light"
 msgstr "ලා"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Make It Yours"
 msgstr "එය ඔබේම කරගන්න"
 
-#: oobe.rs:968
+#: oobe.rs:974
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "ශෛලියක්, උච්චාරණ වර්ණයක් සහ බිතුපතක් තෝරන්න. සෑම වෙනසක්ම වහාම දිස්වේ."
 
-#: oobe.rs:971
+#: oobe.rs:977
 msgid "Style"
 msgstr "ශෛලිය"
 
-#: oobe.rs:991
+#: oobe.rs:997
 msgid "Accent Color"
 msgstr "උච්චාරණ වර්ණය"
 
-#: oobe.rs:1034
+#: oobe.rs:1040
 msgid "Wallpaper"
 msgstr "බිතුපත"
 
-#: oobe.rs:1078
+#: oobe.rs:1084
 msgid "Customize"
 msgstr "අභිරුචිකරණය"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Privacy"
 msgstr "පෞද්ගලිකත්වය"
 
-#: oobe.rs:1085
+#: oobe.rs:1091
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "ඔබ ගැන තොරතුරු භාවිත කළ හැකි විශේෂාංග තෝරන්න. මෙය ඕනෑම වේලාවක සැකසුම් තුළ වෙනස් කළ හැක."
 
-#: oobe.rs:1088
+#: oobe.rs:1094
 msgid "Location Services"
 msgstr "ස්ථාන සේවා"
 
-#: oobe.rs:1089
+#: oobe.rs:1095
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Maps සහ Weather වැනි යෙදුම්වලට අසල Wi-Fi ජාල හරහා ඔබේ ආසන්න ස්ථානය සොයා ගැනීමට ඉඩ දෙයි."
 
-#: oobe.rs:1093
+#: oobe.rs:1099
 msgid "Automatic Time Zone"
 msgstr "ස්වයංක්‍රීය වේලා කලාපය"
 
-#: oobe.rs:1094
+#: oobe.rs:1100
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "ගමන් කරන විට වේලා කලාපය නිවැරදිව තබා ගැනීමට ඔබේ ස්ථානය භාවිත කරයි."
 
-#: oobe.rs:1127
+#: oobe.rs:1158
+msgid "Set Up This Computer"
+msgstr "මෙම පරිගණකය සකසන්න"
+
+#: oobe.rs:1158
+msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
+msgstr "ඔබ MAN වලට අලුත්ද, නැතහොත් ආපසු ගැනීමට අවශ්‍ය Chronos උපස්ථයක් තිබේද?"
+
+#: oobe.rs:1160
+msgid "Set Up as a New Computer"
+msgstr "නව පරිගණකයක් ලෙස සකසන්න"
+
+#: oobe.rs:1160
+msgid "Start fresh: choose your account, look and settings."
+msgstr "අලුතින් අරඹන්න: ඔබේ ගිණුම, පෙනුම සහ සැකසුම් තෝරන්න."
+
+#: oobe.rs:1161
+msgid "Restore From a Chronos Backup"
+msgstr "Chronos උපස්ථයකින් ප්‍රතිසාධනය කරන්න"
+
+#: oobe.rs:1161
+msgid "Bring back apps, settings, accounts and files from a backup disk."
+msgstr "උපස්ථ තැටියකින් යෙදුම්, සැකසුම්, ගිණුම් සහ ගොනු ආපසු ගන්න."
+
+#: oobe.rs:1181
+msgid "The Backup Could Not Be Restored"
+msgstr "උපස්ථය ප්‍රතිසාධනය කළ නොහැකි විය"
+
+#: oobe.rs:1190
+msgid "Nothing changes until you confirm."
+msgstr "ඔබ තහවුරු කරන තෙක් කිසිවක් වෙනස් නොවේ."
+
+#: oobe.rs:1191
+msgid "Set Up"
+msgstr "සැකසීම"
+
+#: oobe.rs:1199
+msgid "Welcome Back!"
+msgstr "නැවත සාදරයෙන් පිළිගනිමු!"
+
+#: oobe.rs:1200
+msgid "Your backup is on this computer now. Restart, then sign in like before."
+msgstr "ඔබේ උපස්ථය දැන් මෙම පරිගණකයේ ඇත. නැවත අරඹා, පෙර පරිදි පුරනය වන්න."
+
+#: oobe.rs:1201
+msgid "_Restart"
+msgstr "_නැවත අරඹන්න"
+
+#: oobe.rs:1220
+msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
+msgstr "Chronos සෑම පැයකම ස්වයංක්‍රීයව ඔබේ ගොනු, යෙදුම් සහ සැකසුම්වල පිටපත් උපස්ථ තැටියක තබයි. යමක් වැරදුණොත් හෝ නව පරිගණකයක් ලැබුණොත්, සියල්ල ආපසු ලැබේ."
+
+#: oobe.rs:1224
+msgid "Backups are set up. The first one starts after setup."
+msgstr "උපස්ථ සකසා ඇත. පළමුවැන්න සැකසීමෙන් පසු ආරම්භ වේ."
+
+#: oobe.rs:1226
+msgid "_Choose Another Backup Disk…"
+msgstr "_වෙනත් උපස්ථ තැටියක් තෝරන්න…"
+
+#: oobe.rs:1226
+msgid "_Set Up Backups…"
+msgstr "_උපස්ථ සකසන්න…"
+
+#: oobe.rs:1228
+msgid "_Not Now"
+msgstr "_දැන් නොවේ"
+
+#: oobe.rs:1247
+msgid "You can set up backups later in the Chronos app."
+msgstr "ඔබට පසුව Chronos යෙදුමේ උපස්ථ සැකසිය හැක."
+
+#: oobe.rs:1248
+msgid "Backups"
+msgstr "උපස්ථ"
+
+#: oobe.rs:1255
 msgid "_Finish Setup"
 msgstr "සැකසුම අවසන් කරන්න(_F)"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your Disk Is Encrypted"
 msgstr "ඔබේ තැටිය සංකේතනය කර ඇත"
 
-#: oobe.rs:1132
+#: oobe.rs:1260
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "ඔබේ දත්ත ආරක්ෂිතයි. පරිගණකය ආරම්භ වන සෑම විටම මුරවැකිය ඉල්ලයි."
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Disk Encryption"
 msgstr "තැටි සංකේතනය"
 
-#: oobe.rs:1135
+#: oobe.rs:1263
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "පරිගණකය නැති වුවහොත් හෝ සොරකම් කළහොත් සංකේතනය ඔබේ දත්ත ආරක්ෂා කරයි."
 
-#: oobe.rs:1137
+#: oobe.rs:1265
 msgid "Not available on this installation"
 msgstr "මෙම ස්ථාපනයේ නොමැත"
 
-#: oobe.rs:1143
+#: oobe.rs:1271
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "පරිගණකය නැති වුවහොත් හෝ සොරකම් කළහොත් සංකේතනය ඔබේ ගොනු ආරක්ෂා කරයි. මුරවැකිය නොමැතිව කිසිවෙකුට තැටිය කියවිය නොහැක."
 
-#: oobe.rs:1146
+#: oobe.rs:1274
 msgid "Encrypt the Disk"
 msgstr "තැටිය සංකේතනය කරන්න"
 
-#: oobe.rs:1147
+#: oobe.rs:1275
 msgid "The passphrase is asked every time the computer starts."
 msgstr "පරිගණකය ආරම්භ වන සෑම විටම මුරවැකිය ඉල්ලයි."
 
-#: oobe.rs:1155
+#: oobe.rs:1283
 msgid "Encryption starts at the next restart"
 msgstr "ඊළඟ යළි ආරම්භයේදී සංකේතනය ආරම්භ වේ"
 
-#: oobe.rs:1156
+#: oobe.rs:1284
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "ඉන්පසු ඔබ පරිගණකය භාවිත කරන අතරතුර තැටිය පසුබිමින් සංකේතනය වේ. මුරවැකිය නැති වුවහොත් කිසිවෙකුට දත්ත ප්‍රතිසාධනය කළ නොහැක."
 
-#: oobe.rs:1253
+#: oobe.rs:1381
 msgid "Preparing MAN"
 msgstr "MAN සූදානම් වෙමින්"
 
-#: oobe.rs:1254
+#: oobe.rs:1382
 msgid "Getting everything ready…"
 msgstr "සියල්ල සූදානම් කරමින්…"
 
-#: oobe.rs:1259
+#: oobe.rs:1387
 msgid "_Reboot"
 msgstr "යළි අරඹන්න(_R)"
 
-#: oobe.rs:1261
+#: oobe.rs:1389
 msgid "_Go Back"
 msgstr "ආපසු යන්න(_G)"
 
-#: oobe.rs:1275
+#: oobe.rs:1403
 msgid "Preparing"
 msgstr "සූදානම් වෙමින්"
 
-#: oobe.rs:1288
+#: oobe.rs:1416
 msgid "Setup Log"
 msgstr "සැකසුම් ලොගය"
 
-#: oobe.rs:1320
+#: oobe.rs:1448
 msgid "All Done!"
 msgstr "සියල්ල සූදානම්!"
 
-#: oobe.rs:1330
+#: oobe.rs:1458
 msgid "Something Went Wrong"
 msgstr "යමක් වැරදුණා"
 
@@ -1531,110 +2405,110 @@ msgid "Download the newest MAN and install it again. Your files, accounts and se
 msgstr "නවතම MAN බාගත කර නැවත ස්ථාපනය කරන්න. ඔබේ ගොනු, ගිණුම් සහ සැකසුම් රැඳේ."
 
 #: recovery.rs:204
+msgid "Restore Chronos Backup"
+msgstr "Chronos උපස්ථය ප්‍රතිසාධනය කරන්න"
+
+#: recovery.rs:204
+msgid "Bring the whole computer back from a backup disk: apps, settings, accounts and files."
+msgstr "උපස්ථ තැටියකින් සම්පූර්ණ පරිගණකය ආපසු ගන්න: යෙදුම්, සැකසුම්, ගිණුම් සහ ගොනු."
+
+#: recovery.rs:205
 msgid "Terminal"
 msgstr "ටර්මිනලය"
 
-#: recovery.rs:204
+#: recovery.rs:205
 msgid "For experts: type commands with full control of the computer."
 msgstr "විශේෂඥයින් සඳහා: පරිගණකයේ පූර්ණ පාලනය සමඟ විධාන ටයිප් කරන්න."
 
-#: recovery.rs:207
+#: recovery.rs:208
 msgid "There are no snapshots on this computer."
 msgstr "මෙම පරිගණකයේ සැණරූ නැත."
 
-#: recovery.rs:240
+#: recovery.rs:259
+msgid "Your computer was restored from the backup. Restart to use it."
+msgstr "ඔබේ පරිගණකය උපස්ථයෙන් ප්‍රතිසාධනය විය. භාවිත කිරීමට නැවත අරඹන්න."
+
+#: recovery.rs:269
 msgid "Choose a moment when everything worked. The files in your home folder stay as they are now."
 msgstr "සියල්ල ක්‍රියා කළ මොහොතක් තෝරන්න. ඔබේ නිවාස ෆෝල්ඩරයේ ගොනු දැන් තිබෙන ආකාරයටම රැඳේ."
 
-#: recovery.rs:257
+#: recovery.rs:286
 msgid "Restore “{name}”?"
 msgstr "“{name}” ප්‍රතිසාධනය කරන්නද?"
 
-#: recovery.rs:258
+#: recovery.rs:287
 msgid "Your system goes back to how it was on {date}. Your files stay. The system as it is now is kept as a snapshot, so you can come back to it."
 msgstr "ඔබේ පද්ධතිය {date} දින තිබූ ආකාරයට ආපසු යයි. ඔබේ ගොනු රැඳේ. දැන් පවතින පද්ධතිය සැණරුවක් ලෙස තබා ගනී, එබැවින් ඔබට එයට ආපසු පැමිණිය හැක."
 
-#: recovery.rs:261
-msgid "_Restore"
-msgstr "ප්‍රතිසාධනය කරන්න(_R)"
-
-#: recovery.rs:270
+#: recovery.rs:299
 msgid "Restoring Your System"
 msgstr "ඔබේ පද්ධතිය ප්‍රතිසාධනය වෙමින්"
 
-#: recovery.rs:275
+#: recovery.rs:304
 msgid "Your system was restored. Restart to use it."
 msgstr "ඔබේ පද්ධතිය ප්‍රතිසාධනය විය. භාවිත කිරීමට නැවත අරඹන්න."
 
-#: recovery.rs:283
+#: recovery.rs:312
 msgid "MAN Recovery downloads the newest MAN. Connect to a network first."
 msgstr "MAN ප්‍රතිසාධනය නවතම MAN බාගත කරයි. පළමුව ජාලයකට සම්බන්ධ වන්න."
 
-#: recovery.rs:388
+#: recovery.rs:417
 msgid "Looking for the newest MAN…"
 msgstr "නවතම MAN සොයමින්…"
 
-#: recovery.rs:394
+#: recovery.rs:423
 msgid "Your files, accounts and settings stay."
 msgstr "ඔබේ ගොනු, ගිණුම් සහ සැකසුම් රැඳේ."
 
-#: recovery.rs:395
+#: recovery.rs:424
 msgid "Apps you installed as Flatpaks stay; other apps you added may need to be installed again."
 msgstr "Flatpak ලෙස ස්ථාපනය කළ යෙදුම් රැඳේ; ඔබ එක් කළ වෙනත් යෙදුම් නැවත ස්ථාපනය කිරීමට සිදුවිය හැක."
 
-#: recovery.rs:396
+#: recovery.rs:425
 msgid "The system as it is now is kept as a snapshot."
 msgstr "දැන් පවතින පද්ධතිය සැණරුවක් ලෙස තබා ගනී."
 
-#: recovery.rs:397
+#: recovery.rs:426
 msgid "Keep the computer plugged in. This takes a while."
 msgstr "පරිගණකය විදුලියට සම්බන්ධ කර තබන්න. මෙයට ටික වේලාවක් ගතවේ."
 
-#: recovery.rs:407
+#: recovery.rs:436
 msgid "_Reinstall MAN"
 msgstr "_MAN නැවත ස්ථාපනය කරන්න"
 
-#: recovery.rs:426
+#: recovery.rs:455
 msgid "MAN {version} ({size}) will be downloaded and installed on this computer."
 msgstr "MAN {version} ({size}) බාගත කර මෙම පරිගණකයේ ස්ථාපනය කෙරේ."
 
-#: recovery.rs:437
+#: recovery.rs:466
 msgid "No MAN for this computer was found."
 msgstr "මෙම පරිගණකය සඳහා MAN හමු නොවීය."
 
-#: recovery.rs:445
+#: recovery.rs:474
 msgid "Reinstalling MAN"
 msgstr "MAN නැවත ස්ථාපනය වෙමින්"
 
-#: recovery.rs:460
+#: recovery.rs:489
 msgid "MAN was installed again. Your files and accounts were kept. Restart to use it."
 msgstr "MAN නැවත ස්ථාපනය විය. ඔබේ ගොනු සහ ගිණුම් තබා ගන්නා ලදී. භාවිත කිරීමට නැවත අරඹන්න."
 
-#: recovery.rs:472
+#: recovery.rs:501
 msgid "Do not turn the computer off."
 msgstr "පරිගණකය අක්‍රිය නොකරන්න."
 
-#: recovery.rs:519
-msgid "That Did Not Work"
-msgstr "එය සාර්ථක නොවීය"
-
-#: recovery.rs:521
+#: recovery.rs:550
 msgid "_Details"
 msgstr "_විස්තර"
 
-#: recovery.rs:529
-msgid "_Restart"
-msgstr "_නැවත අරඹන්න"
-
-#: recovery.rs:533
+#: recovery.rs:562
 msgid "_Back to MAN Recovery"
 msgstr "_MAN ප්‍රතිසාධනයට ආපසු"
 
-#: recovery.rs:575
+#: recovery.rs:604
 msgid "_Shut Down"
 msgstr "_වසා දමන්න"
 
-#: recovery.rs:605
+#: recovery.rs:634
 msgid "Looking at this computer…"
 msgstr "මෙම පරිගණකය පරීක්ෂා කරමින්…"
 
@@ -1678,10 +2552,6 @@ msgstr "ස්නැප්ෂොට් එක මකන්න"
 msgid "{free} free of {size}. System, home and snapshots share this space; snapshots only use space for what changed since they were taken."
 msgstr "{size} න් {free} හිස්. පද්ධතිය, නිවෙස් ෆෝල්ඩර සහ ස්නැප්ෂොට් මෙම ඉඩ බෙදා ගනී; ස්නැප්ෂොට් ගන්නේ සෑදීමෙන් පසු වෙනස් වූ දේට පමණක් ඉඩයි."
 
-#: snapshots.rs:220
-msgid "_OK"
-msgstr "හරි(_O)"
-
 #: snapshots.rs:229
 msgid "Create Snapshot"
 msgstr "ස්නැප්ෂොට් එකක් සාදන්න"
@@ -1694,10 +2564,6 @@ msgstr "පද්ධතියේ වත්මන් තත්ත්වය සු
 msgid "Description, for example “Before installing drivers”"
 msgstr "විස්තරය, උදා. “ධාවක ස්ථාපනයට පෙර”"
 
-#: snapshots.rs:233
-msgid "_Create"
-msgstr "සාදන්න(_C)"
-
 #: snapshots.rs:245
 msgid "Manual snapshot"
 msgstr "අතින් සෑදූ ස්නැප්ෂොට්"
@@ -1709,10 +2575,6 @@ msgstr "ස්නැප්ෂොට් එක මකන්නද?"
 #: snapshots.rs:254
 msgid "“{description}” from {date} will be deleted permanently."
 msgstr "{date} හි “{description}” ස්ථිරවම මකා දමයි."
-
-#: snapshots.rs:257
-msgid "_Delete"
-msgstr "මකන්න(_D)"
 
 #: snapshots.rs:271
 msgid "Restore This Snapshot?"
@@ -2202,11 +3064,11 @@ msgstr "මෙම වැඩසටහන අනිෂ්ට මෘදුකාං
 msgid "Getting the newest package lists…"
 msgstr "නවතම පැකේජ ලැයිස්තු ලබා ගනිමින්…"
 
-#: apphelper.rs:211
+#: apphelper.rs:218
 msgid "Copying the app"
 msgstr "යෙදුම පිටපත් කරමින්"
 
-#: apphelper.rs:215
+#: apphelper.rs:222
 msgid "Adding the app to the menu"
 msgstr "යෙදුම මෙනුවට එක් කරමින්"
 
@@ -2214,13 +3076,249 @@ msgstr "යෙදුම මෙනුවට එක් කරමින්"
 msgid "The file was not found."
 msgstr "ගොනුව හමු නොවීය."
 
-#: apphelper.rs:116
+#: apphelper.rs:120
 msgid "The package could not be installed."
 msgstr "පැකේජය ස්ථාපනය කළ නොහැකි විය."
 
-#: apphelper.rs:201
+#: apphelper.rs:208
 msgid "The app's menu entry is not valid."
 msgstr "යෙදුමේ මෙනු ඇතුළත් කිරීම වලංගු නොවේ."
+
+#: chronos.rs:942
+msgid "Opening the backup disk"
+msgstr "උපස්ථ තැටිය විවෘත කරමින්"
+
+#: chronos.rs:962
+msgid "Checking the space on this computer"
+msgstr "මෙම පරිගණකයේ ඉඩ පරීක්ෂා කරමින්"
+
+#: chronos.rs:970
+msgid "Copying the system and apps"
+msgstr "පද්ධතිය සහ යෙදුම් පිටපත් කරමින්"
+
+#: chronos.rs:972
+msgid "Copying your files"
+msgstr "ඔබේ ගොනු පිටපත් කරමින්"
+
+#: chronos.rs:974
+msgid "Preparing the restored system"
+msgstr "ප්‍රතිසාධිත පද්ධතිය සූදානම් කරමින්"
+
+#: chronos.rs:1006
+msgid "Switching to the restored system"
+msgstr "ප්‍රතිසාධිත පද්ධතියට මාරු වෙමින්"
+
+#: chronos.rs:758
+msgid "Taking a picture of this computer"
+msgstr "මෙම පරිගණකයේ ක්ෂණික ඡායාවක් ගනිමින්"
+
+#: chronos.rs:820
+msgid "Saving start-up files"
+msgstr "ආරම්භක ගොනු සුරකිමින්"
+
+#: chronos.rs:845
+msgid "Cleaning up"
+msgstr "පිළිවෙළ කරමින්"
+
+#: chronos.rs:68
+msgid "This computer has no machine id."
+msgstr "මෙම පරිගණකයට යන්ත්‍ර හැඳුනුම්පතක් නැත."
+
+#: chronos.rs:85
+msgid "Chronos is already busy with a backup."
+msgstr "Chronos දැනටමත් උපස්ථ කරමින් සිටී."
+
+#: chronos.rs:172
+msgid "The password of the backup disk is needed."
+msgstr "උපස්ථ තැටියේ මුරපදය අවශ්‍යයි."
+
+#: chronos.rs:175
+msgid "The password of the backup disk is not correct."
+msgstr "උපස්ථ තැටියේ මුරපදය වැරදියි."
+
+#: chronos.rs:180
+msgid "The backup disk could not be opened."
+msgstr "උපස්ථ තැටිය විවෘත කළ නොහැකි විය."
+
+#: chronos.rs:182
+msgid "This is not a Chronos backup disk."
+msgstr "මෙය Chronos උපස්ථ තැටියක් නොවේ."
+
+#: chronos.rs:215
+msgid "MAN's disk was not found."
+msgstr "MAN හි තැටිය හමු නොවීය."
+
+#: chronos.rs:220
+msgid "The encrypted partition was not found."
+msgstr "සංකේතිත කොටස හමු නොවීය."
+
+#: chronos.rs:258
+msgid "A part of this disk is in use by the system. Choose another disk."
+msgstr "මෙම තැටියේ කොටසක් පද්ධතිය භාවිත කරයි. වෙනත් තැටියක් තෝරන්න."
+
+#: chronos.rs:260
+msgid "A part of this disk is in use. Close the files and apps using it, then try again."
+msgstr "මෙම තැටියේ කොටසක් භාවිතයේ ඇත. එය භාවිත කරන ගොනු සහ යෙදුම් වසා නැවත උත්සාහ කරන්න."
+
+#: chronos.rs:271
+msgid "The disk is no longer there."
+msgstr "තැටිය තවදුරටත් මෙහි නැත."
+
+#: chronos.rs:273
+msgid "The disk changed since you chose it. Nothing was changed; please choose it again."
+msgstr "ඔබ තේරූ පසු තැටිය වෙනස් වී ඇත. කිසිවක් වෙනස් නොකළා; කරුණාකර නැවත තෝරන්න."
+
+#: chronos.rs:276
+msgid "This disk cannot be written to."
+msgstr "මෙම තැටියට ලිවිය නොහැක."
+
+#: chronos.rs:291
+msgid "The new partition is ready after a restart. Restart the computer, then choose it again in Chronos."
+msgstr "නව කොටස නැවත ඇරඹීමෙන් පසු සූදානම් වේ. පරිගණකය නැවත අරඹා, Chronos තුළ එය නැවත තෝරන්න."
+
+#: chronos.rs:298
+msgid "MAN runs from this disk; it cannot be erased."
+msgstr "MAN මෙම තැටියෙන් ධාවනය වේ; එය මැකිය නොහැක."
+
+#: chronos.rs:315
+msgid "This space on the disk is no longer free."
+msgstr "තැටියේ මෙම ඉඩ තවදුරටත් නිදහස් නැත."
+
+#: chronos.rs:318
+msgid "The space is too small for backups."
+msgstr "ඉඩ උපස්ථ සඳහා ඉතා කුඩායි."
+
+#: chronos.rs:333
+msgid "There is not enough free space on this computer's disk for a backup partition of this size."
+msgstr "මෙම පරිගණකයේ තැටියේ මෙතරම් විශාල උපස්ථ කොටසකට ප්‍රමාණවත් නිදහස් ඉඩක් නැත."
+
+#: chronos.rs:372
+msgid "The password is empty."
+msgstr "මුරපදය හිස්ය."
+
+#: chronos.rs:375
+msgid "The new backup disk has no id."
+msgstr "නව උපස්ථ තැටියට හැඳුනුම්පතක් නැත."
+
+#: chronos.rs:590
+msgid "NOSPACE"
+msgstr "NOSPACE"
+
+#: chronos.rs:803
+msgid "The backup disk is full."
+msgstr "උපස්ථ තැටිය පිරී ඇත."
+
+#: chronos.rs:890
+msgid "Chronos has no backup disk yet."
+msgstr "Chronos ට තවම උපස්ථ තැටියක් නැත."
+
+#: chronos.rs:929
+msgid "Invalid backup."
+msgstr "අවලංගු උපස්ථයකි."
+
+#: chronos.rs:939
+msgid "An administrator's password is needed."
+msgstr "පරිපාලකයෙකුගේ මුරපදය අවශ්‍යයි."
+
+#: chronos.rs:946
+msgid "This backup was not found."
+msgstr "මෙම උපස්ථය හමු නොවීය."
+
+#: chronos.rs:948
+msgid "This backup is from a different kind of computer and cannot be restored here."
+msgstr "මෙම උපස්ථය වෙනත් වර්ගයක පරිගණකයකින් වන අතර මෙහි ප්‍රතිසාධනය කළ නොහැක."
+
+#: chronos.rs:997
+msgid "This computer’s disk became full while restoring. Nothing was changed."
+msgstr "ප්‍රතිසාධනය අතරතුර මෙම පරිගණකයේ තැටිය පිරුණි. කිසිවක් වෙනස් නොකළා."
+
+#: chronos.rs:1059
+msgid "The backup has no start-up files for its system."
+msgstr "උපස්ථයේ එහි පද්ධතිය සඳහා ආරම්භක ගොනු නැත."
+
+#: chronos.rs:481
+msgid "Saved."
+msgstr "සුරකින ලදී."
+
+#: chronos.rs:499
+msgid "Chronos is off. Your backups stay on the disk."
+msgstr "Chronos අක්‍රියයි. ඔබේ උපස්ථ තැටියේම පවතී."
+
+#: diskops.rs:37
+msgid "The Mac's own disk is managed by macOS. Use DUHACH! in macOS to change MAN's space."
+msgstr "Mac හි තැටිය macOS කළමනාකරණය කරයි. MAN හි ඉඩ macOS හි DUHACH! මඟින් වෙනස් කරන්න."
+
+#: diskops.rs:54
+msgid "The partition is no longer there."
+msgstr "කොටස තවදුරටත් මෙහි නැත."
+
+#: diskops.rs:63
+msgid "MAN is using this partition, so it cannot be changed."
+msgstr "MAN මෙම කොටස භාවිත කරයි, එබැවින් එය වෙනස් කළ නොහැක."
+
+#: diskops.rs:65
+msgid "The partition is in use. Close the files and apps using it, then try again."
+msgstr "කොටස භාවිතයේ ඇත. එය භාවිත කරන ගොනු සහ යෙදුම් වසා නැවත උත්සාහ කරන්න."
+
+#: diskops.rs:141
+msgid "The partition table is full."
+msgstr "කොටස් වගුව පිරී ඇත."
+
+#: diskops.rs:156
+msgid "The partition was not found."
+msgstr "කොටස හමු නොවීය."
+
+#: diskops.rs:182
+msgid "The new partition did not show up. Restart the computer and try again."
+msgstr "නව කොටස පෙනී සිටියේ නැත. පරිගණකය නැවත අරඹා නැවත උත්සාහ කරන්න."
+
+#: diskops.rs:218
+msgid "This is a MAN Chronos Disk. Turn off backups to it in Chronos first, or delete the partition."
+msgstr "මෙය MAN Chronos Disk එකකි. පළමුව Chronos තුළ එයට උපස්ථ අක්‍රිය කරන්න, නැතහොත් කොටස ඉවත් කරන්න."
+
+#: diskops.rs:221
+msgid "This partition holds a MAN installation or start-up files. It is not erased from here."
+msgstr "මෙම කොටසේ MAN ස්ථාපනයක් හෝ ආරම්භක ගොනු ඇත. මෙතැනින් මකනු නොලැබේ."
+
+#: diskops.rs:231
+msgid "This partition holds a MAN installation or start-up files. It is not deleted from here."
+msgstr "මෙම කොටසේ MAN ස්ථාපනයක් හෝ ආරම්භක ගොනු ඇත. මෙතැනින් ඉවත් කරනු නොලැබේ."
+
+#: diskops.rs:237
+msgid "Chronos is backing up to this partition. Turn off backups in Chronos first."
+msgstr "Chronos මෙම කොටසට උපස්ථ කරමින් සිටී. පළමුව Chronos තුළ උපස්ථ අක්‍රිය කරන්න."
+
+#: diskops.rs:242
+msgid "Partition number not found."
+msgstr "කොටස් අංකය හමු නොවීය."
+
+#: diskops.rs:254
+msgid "Choose a partition to check."
+msgstr "පරීක්ෂා කිරීමට කොටසක් තෝරන්න."
+
+#: diskops.rs:274
+msgid "Unlock the partition in Files first, then check it."
+msgstr "පළමුව «ගොනු» තුළ කොටසේ අගුළු හැර, පසුව පරීක්ෂා කරන්න."
+
+#: diskops.rs:275
+msgid "This kind of partition cannot be checked."
+msgstr "මෙම වර්ගයේ කොටසක් පරීක්ෂා කළ නොහැක."
+
+#: diskops.rs:212
+msgid "The partition was created."
+msgstr "කොටස සාදන ලදී."
+
+#: diskops.rs:225
+msgid "The partition was erased."
+msgstr "කොටස මකන ලදී."
+
+#: diskops.rs:249
+msgid "The partition was deleted."
+msgstr "කොටස ඉවත් කරන ලදී."
+
+#: diskops.rs:278
+msgid "The check is finished. No problems are left."
+msgstr "පරීක්ෂාව අවසන්. ගැටලු ඉතිරි නැත."
 
 #: install.rs:17
 msgid "Checking the installation plan"
@@ -2294,75 +3392,75 @@ msgstr "වත්මන් පද්ධතිය ස්නැප්ෂොට් 
 msgid "Removing the previous system"
 msgstr "පෙර පද්ධතිය ඉවත් කරමින්"
 
-#: install.rs:615
+#: install.rs:640
 msgid "Writing file system table"
 msgstr "ගොනු පද්ධති වගුව ලියමින්"
 
-#: install.rs:639
+#: install.rs:664
 msgid "Setting computer name and identity"
 msgstr "පරිගණක නාමය සහ අනන්‍යතාව සකසමින්"
 
-#: install.rs:654
+#: install.rs:679
 msgid "Removing the live session accounts"
 msgstr "සජීවී සැසි ගිණුම් ඉවත් කරමින්"
 
-#: install.rs:687
+#: install.rs:712
 msgid "Creating your account"
 msgstr "ඔබේ ගිණුම සාදමින්"
 
-#: install.rs:699
+#: install.rs:724
 msgid "Preparing MAN Setup for the first start"
 msgstr "පළමු ආරම්භය සඳහා MAN Setup සූදානම් කරමින්"
 
-#: install.rs:705
+#: install.rs:730
 msgid "Setting time zone and keyboard"
 msgstr "වේලා කලාපය සහ යතුරුපුවරුව සකසමින්"
 
-#: install.rs:730
+#: install.rs:755
 msgid "Removing the installer from the new system"
 msgstr "නව පද්ධතියෙන් ස්ථාපකය ඉවත් කරමින්"
 
-#: install.rs:737
+#: install.rs:762
 msgid "Building the boot image (initramfs)"
 msgstr "ඇරඹුම් රූපය (initramfs) ගොඩනඟමින්"
 
-#: install.rs:767
+#: install.rs:792
 msgid "Configuring GRUB"
 msgstr "GRUB වින්‍යාස කරමින්"
 
-#: install.rs:785
+#: install.rs:810
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI පද්ධති කොටසට GRUB ස්ථාපනය කරමින්"
 
-#: install.rs:802
+#: install.rs:827
 msgid "Installing the fallback boot loader"
 msgstr "උපස්ථ ඇරඹුම් පූරකය ස්ථාපනය කරමින්"
 
-#: install.rs:809
+#: install.rs:834
 msgid "Writing the boot menu"
 msgstr "ඇරඹුම් මෙනුව ලියමින්"
 
-#: install.rs:834
+#: install.rs:859
 msgid "Disk ready"
 msgstr "තැටිය සූදානම්"
 
-#: install.rs:853
+#: install.rs:878
 msgid "Keeping your accounts and settings"
 msgstr "ඔබේ ගිණුම් සහ සැකසුම් තබා ගනිමින්"
 
-#: install.rs:869
+#: install.rs:894
 msgid "Skipped"
 msgstr "මඟ හැරියා"
 
-#: install.rs:873
+#: install.rs:898
 msgid "Creating a snapshot of the fresh system"
 msgstr "නව පද්ධතියේ ස්නැප්ෂොට් එක සාදමින්"
 
-#: install.rs:879
+#: install.rs:904
 msgid "Adding the snapshot to the boot menu"
 msgstr "ස්නැප්ෂොට් එක ඇරඹුම් මෙනුවට එක් කරමින්"
 
-#: install.rs:883
+#: install.rs:908
 msgid "Unmounting"
 msgstr "ගලවමින්"
 
@@ -2426,7 +3524,7 @@ msgstr "තහවුරු කළ තැටියේ තෝරාගත් ස�
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "සංකේතිත ස්ථාපනයේ MAN_BOOT කොටසක් නැත."
 
-#: install.rs:745
+#: install.rs:770
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot හි ගැළපෙන මොඩියුල සහිත කර්නලයක් හමු නොවීය."
 
@@ -2702,6 +3800,14 @@ msgstr "පැකේජ ස්ථාපකය"
 msgid "Install apps from .deb, Flatpak and AppImage files"
 msgstr ".deb, Flatpak සහ AppImage ගොනුවලින් යෙදුම් ස්ථාපනය කරන්න"
 
+#: com.man.Chronos.desktop
+msgid "Back up the whole computer and get it back"
+msgstr "සම්පූර්ණ පරිගණකය උපස්ථ කර එය ආපසු ගන්න"
+
+#: com.man.Disks.desktop
+msgid "See your disks, erase them and make partitions"
+msgstr "ඔබේ තැටි බලන්න, මකන්න සහ කොටස් සාදන්න"
+
 #: com.man.DownloadScan.desktop
 msgid "Check a Windows program for malware and run it"
 msgstr "Windows වැඩසටහනක් අනිෂ්ට මෘදුකාංග සඳහා පරීක්ෂා කර ධාවනය කරන්න"
@@ -2749,6 +3855,10 @@ msgstr "MAN යාවත්කාලීන දැනුම්දීම"
 #: com.man.UpdateNotice.desktop
 msgid "Tells you once after logging in that MAN was updated"
 msgstr "පිවිසීමෙන් පසු MAN යාවත්කාලීන වූ බව එක් වරක් දන්වයි"
+
+#: org.gnome.DiskUtility.desktop
+msgid "GNOME Disks"
+msgstr "GNOME Disks"
 
 #: com.man.Oobe.desktop
 msgid "Set up your new MAN computer"
