@@ -1,4 +1,5 @@
 pub mod appinstaller;
+pub mod avatarui;
 pub mod backend;
 pub mod chronos;
 pub mod chronosui;

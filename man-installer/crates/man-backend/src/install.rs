@@ -577,6 +577,53 @@ pub fn create_user(root: &Path, u: &User) -> Result<()> {
         write_file(&done_marker, "yes", 0o644)?;
         chroot(root, &["chown", "-R", &format!("{0}:{0}", u.username), &format!("/home/{}/.config", u.username)])?;
     }
+    if !u.picture.is_empty() {
+        // Not worth failing the setup over.
+        if let Err(e) = set_picture(root, &u.username, &u.picture) {
+            info(format!("Warning: the profile picture was not saved: {e:#}"));
+        }
+    }
+    Ok(())
+}
+
+/// The account's profile picture (login screen, Settings > Users): through
+/// AccountsService when it runs here, else its files directly.
+fn set_picture(root: &Path, username: &str, png: &[u8]) -> Result<()> {
+    if !png.starts_with(b"\x89PNG\r\n\x1a\n") || png.len() > 4 << 20 {
+        bail!("not a PNG picture");
+    }
+    if root == Path::new("/") {
+        let tmp = format!("/run/man-picture-{username}.png");
+        std::fs::write(&tmp, png)?;
+        let path = query("busctl", &["call", "--json=short", "org.freedesktop.Accounts", "/org/freedesktop/Accounts",
+                                     "org.freedesktop.Accounts", "FindUserByName", "s", username])
+            .and_then(|o| o.split('"').find(|p| p.starts_with("/org/freedesktop/Accounts/User")).map(String::from));
+        let done = path.is_some_and(|p| {
+            query("busctl", &["call", "org.freedesktop.Accounts", &p, "org.freedesktop.Accounts.User", "SetIconFile", "s", &tmp]).is_some()
+        });
+        let _ = std::fs::remove_file(&tmp);
+        if done {
+            return Ok(());
+        }
+    }
+    let base = root.join("var/lib/AccountsService");
+    let icon = base.join("icons").join(username);
+    std::fs::create_dir_all(icon.parent().unwrap())?;
+    std::fs::write(&icon, png)?;
+    std::fs::set_permissions(&icon, std::os::unix::fs::PermissionsExt::from_mode(0o644))?;
+    let keyfile = base.join("users").join(username);
+    std::fs::create_dir_all(keyfile.parent().unwrap())?;
+    let old = std::fs::read_to_string(&keyfile).unwrap_or_default();
+    let line = format!("Icon=/var/lib/AccountsService/icons/{username}");
+    let mut lines: Vec<String> = old.lines().filter(|l| !l.starts_with("Icon=")).map(String::from).collect();
+    match lines.iter().position(|l| l.trim() == "[User]") {
+        Some(i) => lines.insert(i + 1, line),
+        None => {
+            lines.insert(0, "[User]".into());
+            lines.insert(1, line);
+        }
+    }
+    write_file(&keyfile, &(lines.join("\n") + "\n"), 0o600)?;
     Ok(())
 }
 

@@ -290,6 +290,50 @@ msgstr "Аппууд"
 msgid "Choose an App to Install"
 msgstr "Суулгах аппаа сонгоно уу"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Профайл зураг"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Цуцлах"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Хадгалах"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Зургууд"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Эможи"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Эхний үсгүүд"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Зураг"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Дэвсгэр"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Үсэг"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Зураг сонгох…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Компьютер дээрх зургаа ашиглана уу."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Системийн туслахыг эхлүүлж чадсангүй."
@@ -427,10 +471,6 @@ msgstr "Нөөцлөлтийг унтраах уу?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos энэ компьютерийг нөөцлөхөө зогсооно. Диск дээр байгаа нөөцүүд тэндээ үлдэнэ."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Цуцлах"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Файл нэмэх…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Хадгалах"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Үүсгэх"
 
@@ -1916,455 +1952,459 @@ msgstr "Сүлжээний нууц үгийг оруулна уу."
 msgid "C_onnect"
 msgstr "_Холбогдох"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Системийн диск олдсонгүй."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Шифрлэлтэд MAN суулгагчийн үүсгэсэн Btrfs бүтэц хэрэгтэй."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Энэ суулгацад шифрлэлтэд хэрэгтэй тусдаа ачаалах хуваалт алга. Шифрлэлт ашиглахын тулд MAN-г «Дискийг арилгах»-аар дахин суулгана уу."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Та хаана байна вэ?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Таны улс эсвэл бүс нутаг огноо, цаг, тооны форматыг тодорхойлно."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Улс"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU General Public License, 2-р хувилбар"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux цөм болон олон системийн хэрэгсэл"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU General Public License, 3-р хувилбар"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Олон GNU болон GNOME програм"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Lesser General Public License, 2.1 хувилбар"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib болон олон сан"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Lesser General Public License, 3-р хувилбар"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla болон бусдын програм, сангууд"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache лиценз 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Сан болон хэрэгслүүд"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Лицензийн гэрээ"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "MAN-г ямар нөхцөлөөр олгож байгааг уншаад зөвшөөрнө үү."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Лицензүүд"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Лицензийн бичвэр байхгүй ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Би лицензийн нөхцөлийг уншиж, зөвшөөрч байна"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Интернэтэд холбогдох"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Холболттой бол MAN цагийг тохируулж, програм хангамжаа шинэчилж чадна. Үүнийг дараа ч хийж болно."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Холболтыг шалгаж байна…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi сүлжээнүүд"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Дахин хайх"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Алгасах"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Дараа нь Тохиргоонд холбогдож болно."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Холбогдсон"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Холбогдоогүй"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Сүлжээ олдсонгүй"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Интернэт"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Профайл зураг сонгох"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Бүртгэлээ үүсгэнэ үү"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Та энэ компьютерийн администратор болж, sudo-гоор root эрхийг бүрэн эзэмшинэ."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Бүтэн нэр"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Хэрэглэгчийн нэр"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Нууц үгээ баталгаажуулах"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Автоматаар нэвтрэх"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Компьютер асахад нэвтрэх дэлгэцийг алгасах"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Одоо байгаа гэрийн хавтаснууд"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Өмнөх суулгацаас үлдсэн хавтсыг үргэлжлүүлэн ашиглахын тулд ижил хэрэглэгчийн нэр ашиглана уу."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Ашиглах"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Нарийвчилсан"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Компьютерийн нэр"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "root нууц үг тохируулах"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Шууд root-ээр нэвтрэх боломж олгоно. Үгүй бол өөрийн нууц үгээр sudo ашиглана уу."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "root нууц үг"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "root нууц үгээ баталгаажуулах"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Нэрээ оруулна уу."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Хэрэглэгчийн нэр сонгоно уу."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Энэ хэрэглэгчийн нэрийг систем аль хэдийн ашиглаж байна."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Энэ хэрэглэгчийн нэрийг систем нөөцөлсөн."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Хэрэглэгчийн нэр жижиг латин үсэг, цифр, - болон _-аас бүрдэх ба үсгээр эхэлнэ."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Нууц үг сонгоно уу."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Нууц үгнүүд таарахгүй байна."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Компьютерийн нэр үсэг, цифр, зураас агуулж болно."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "root нууц үгийг хоёр удаа оруулна уу."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Зөвлөгөө: 8 буюу түүнээс олон тэмдэгттэй нууц үг хамаагүй найдвартай."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Бүртгэл"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Бараан"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Цайвар"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Өөрийнхөөрөө болго"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Загвар, онцлох өнгө, ханын зургаа сонгоно уу. Өөрчлөлт бүрийг даруй харна."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Загвар"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Онцлох өнгө"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Ханын зураг"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Тохируулах"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Нууцлал"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Ямар боломжууд таны тухай мэдээллийг ашиглаж болохыг сонгоно уу. Үүнийг Тохиргоонд хүссэн үедээ өөрчилж болно."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Байршлын үйлчилгээ"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Газрын зураг, Цаг агаар зэрэг програмд ойролцоох Wi-Fi сүлжээгээр таны ойролцоо байршлыг тодорхойлох боломж олгоно."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Автомат цагийн бүс"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Аялах үед цагийн бүсийг зөв байлгахын тулд таны байршлыг ашиглана."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Энэ компьютерийг тохируулах"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Та MAN-д шинэ үү, эсвэл буцааж авахыг хүссэн Chronos нөөц байна уу?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Шинэ компьютер болгон тохируулах"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Шинээр эхлэх: бүртгэл, харагдах байдал, тохиргоогоо сонгоно уу."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Chronos нөөцөөс сэргээх"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Нөөцийн дискнээс програм, тохиргоо, бүртгэл, файлаа буцааж авна уу."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Нөөцийг сэргээж чадсангүй"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Таныг баталгаажуулах хүртэл юу ч өөрчлөгдөхгүй."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Тохируулга"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Эргэн тавтай морил!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Таны нөөц одоо энэ компьютер дээр байна. Дахин асаагаад өмнөх шигээ нэвтэрнэ үү."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Дахин эхлүүлэх"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos цаг тутам өөрөө таны файл, програм, тохиргооны хуулбарыг нөөцийн диск дээр хадгална. Ямар нэг зүйл буруу болох эсвэл шинэ компьютер авбал бүгдийг буцааж авна."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Нөөцлөлт тохируулагдлаа. Эхнийх нь тохируулгын дараа эхэлнэ."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Өөр нөөцийн диск сонгох…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Нөөцлөлт тохируулах…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Одоо биш"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Нөөцлөлтийг дараа нь Chronos програмд тохируулж болно."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Нөөцүүд"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "Тохируулгыг _дуусгах"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Таны диск шифрлэгдсэн"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Таны өгөгдөл хамгаалагдсан. Компьютер асах бүрт нууц хэллэг асууна."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Дискний шифрлэлт"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Шифрлэлт компьютер алдагдах эсвэл хулгайд алдагдвал таны өгөгдлийг хамгаална."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Энэ суулгацад боломжгүй"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Шифрлэлт компьютер алдагдах эсвэл хулгайд алдагдвал таны файлуудыг хамгаална. Нууц хэллэггүйгээр хэн ч дискийг уншиж чадахгүй."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Дискийг шифрлэх"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Компьютер асах бүрт нууц хэллэг асууна."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Шифрлэлт дараагийн дахин эхлүүлэлтээр эхэлнэ"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Дараа нь таныг компьютер ашиглаж байх хооронд диск арын горимд шифрлэгдэнэ. Нууц хэллэгээ алдвал хэн ч өгөгдлийг сэргээж чадахгүй."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "MAN-г бэлтгэж байна"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Бүгдийг бэлтгэж байна…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Дахин эхлүүлэх"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Буцах"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Бэлтгэж байна"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Тохируулгын бүртгэл"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Бүгд бэлэн боллоо!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Ямар нэг зүйл буруу боллоо"
 
@@ -3392,75 +3432,75 @@ msgstr "Одоогийн системийг агшин зураг болгон �
 msgid "Removing the previous system"
 msgstr "Өмнөх системийг устгаж байна"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Файлын системийн хүснэгтийг бичиж байна"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Компьютерийн нэр, таних тэмдгийг тохируулж байна"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Шууд сессийн бүртгэлүүдийг устгаж байна"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Таны бүртгэлийг үүсгэж байна"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "MAN Setup-г анхны асалтад бэлтгэж байна"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Цагийн бүс ба гарыг тохируулж байна"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Суулгагчийг шинэ системээс устгаж байна"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Ачаалах дүрс (initramfs) бүтээж байна"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "GRUB тохируулж байна"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "GRUB-г EFI системийн хуваалтад суулгаж байна"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Нөөц ачаалагч суулгаж байна"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Ачаалах цэсийг бичиж байна"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Диск бэлэн"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Таны бүртгэл, тохиргоог хадгалж байна"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Алгассан"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Шинэ системийн агшин зураг үүсгэж байна"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Агшин зургийг ачаалах цэсэнд нэмж байна"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Салгаж байна"
 
@@ -3524,7 +3564,7 @@ msgstr "Баталгаажуулсан дискэнд сонгосон суул�
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Шифрлэсэн суулгацад MAN_BOOT хуваалт алга."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot дотор тохирох модультай цөм олдсонгүй."
 
@@ -3672,39 +3712,39 @@ msgstr "Дахин эхлүүлэхийг бэлтгэж байна"
 msgid "Unpacked"
 msgstr "Задалсан"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Бүртгэлүүд"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Хадгалсан аппуудыг дахин суулгаж байна"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Зөвхөн суулгагчид зориулсан програмыг устгаж байна"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Шинэчлэлийн ачаалах дүрсийг бүтээж байна"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Нэг удаагийн ачаалах бичлэг нэмж байна"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Шинэчлэл жинхэнэ байна"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Агшин зураг үүслээ"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Шинэчлэлийн хэсэг бэлэн"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Шинэ системийг бэлтгэж байна"
 
@@ -3716,19 +3756,19 @@ msgstr "Шинэчлэлийн файл гэмтсэн (шалгах нийлб�
 msgid "The update file could not be read completely."
 msgstr "Шинэчлэлийн файлыг бүрэн уншиж чадсангүй."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Шинэчлэлд цөм алга."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Шинэчлэлийг системийн туслах суулгах ёстой."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Сонгосон суулгац олдсонгүй."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Зөвхөн ажиллаж буй MAN суулгацыг шинэчлэх боломжтой."
 

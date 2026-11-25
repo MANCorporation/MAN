@@ -290,6 +290,50 @@ msgstr "Застосунки"
 msgid "Choose an App to Install"
 msgstr "Виберіть застосунок для встановлення"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Зображення профілю"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Скасувати"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Зберегти"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Зображення"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Емодзі"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Ініціали"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Фото"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Тло"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Літери"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Вибрати фото…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Використайте фото з комп’ютера."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Не вдалося запустити системного помічника."
@@ -427,10 +471,6 @@ msgstr "Вимкнути резервне копіювання?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos перестане робити копії цього комп’ютера. Копії, що вже є на диску, там залишаться."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Скасувати"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Додати файли…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Зберегти"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Створити"
 
@@ -1916,455 +1952,459 @@ msgstr "Введіть пароль мережі."
 msgid "C_onnect"
 msgstr "_Під'єднатися"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Системний диск не знайдено."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Для шифрування потрібна структура Btrfs, створена інсталятором MAN."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "У цьому встановленні немає окремого завантажувального розділу, потрібного для шифрування. Перевстановіть MAN із варіантом «Стерти диск», щоб використати шифрування."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Де ви перебуваєте?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Ваша країна чи регіон визначає формат дати, часу і чисел."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Країна"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU General Public License, версія 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Ядро Linux і багато системних інструментів"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU General Public License, версія 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Багато програм GNU і GNOME"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Lesser General Public License, версія 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib і багато бібліотек"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Lesser General Public License, версія 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Програми й бібліотеки від Mozilla та інших"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Ліцензія Apache 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Бібліотеки та інструменти"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Ліцензійна угода"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Прочитайте та прийміть умови, на яких надається MAN."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Ліцензії"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Текст ліцензії недоступний ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Я прочитав(ла) і приймаю умови ліцензії"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Під'єднання до інтернету"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "З під'єднанням MAN зможе налаштувати час і оновлювати програми. Це можна зробити й пізніше."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Перевірка з'єднання…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Мережі Wi-Fi"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Шукати знову"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Пропустити"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Під'єднатися можна пізніше в Налаштуваннях."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Під'єднано"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Не під'єднано"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Мереж не знайдено"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Інтернет"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Вибрати зображення профілю"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Створіть обліковий запис"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Ви будете адміністратором цього комп'ютера з повним доступом root через sudo."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Повне ім'я"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Ім'я користувача"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Підтвердження пароля"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Входити автоматично"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Пропускати екран входу під час запуску комп'ютера"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Наявні домашні теки"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Використайте те саме ім'я користувача, щоб і далі користуватися текою з попереднього встановлення."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Використати"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Додатково"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Назва комп'ютера"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Встановити пароль root"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Дозволяє входити безпосередньо як root. Без нього користуйтеся sudo з власним паролем."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Пароль root"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Підтвердження пароля root"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Введіть своє ім'я."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Виберіть ім'я користувача."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Це ім'я користувача вже використовує система."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Це ім'я користувача зарезервоване системою."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Імена користувачів складаються з малих літер, цифр, - і _ та починаються з літери."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Виберіть пароль."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Назва комп'ютера може містити літери, цифри та дефіси."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Введіть пароль root двічі."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Порада: пароль із 8 і більше символів набагато надійніший."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Обліковий запис"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Темний"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Світлий"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Зробіть його своїм"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Виберіть стиль, колір акценту та шпалери. Кожну зміну видно одразу."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Стиль"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Колір акценту"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Шпалери"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Оформлення"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Приватність"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Виберіть, яким функціям дозволено використовувати відомості про вас. Це можна змінити будь-коли в Налаштуваннях."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Служби геолокації"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Дозволяє програмам, як-от «Карти» та «Погода», визначати ваше приблизне розташування за найближчими мережами Wi-Fi."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Автоматичний часовий пояс"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Використовує ваше розташування, щоб часовий пояс був правильним у подорожах."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Налаштування цього комп’ютера"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Ви вперше в MAN чи маєте копію Chronos, яку хочете повернути?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Налаштувати як новий комп’ютер"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Почати з нуля: виберіть обліковий запис, вигляд і налаштування."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Відновити з копії Chronos"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Поверніть програми, налаштування, облікові записи й файли з диска для копій."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Не вдалося відновити копію"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Нічого не зміниться, доки ви не підтвердите."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Налаштування"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "З поверненням!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Ваша копія тепер на цьому комп’ютері. Перезапустіть його й увійдіть, як раніше."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Перезапустити"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos сам щогодини зберігає копії ваших файлів, програм і налаштувань на диск для копій. Якщо щось піде не так або у вас з’явиться новий комп’ютер, ви все повернете."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Резервне копіювання налаштовано. Перша копія почнеться після налаштування."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Вибрати інший диск для копій…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Налаштувати копіювання…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Не зараз"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Резервне копіювання можна налаштувати пізніше в програмі Chronos."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Копії"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "_Завершити налаштування"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Ваш диск зашифровано"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Ваші дані захищено. Парольну фразу запитують під час кожного запуску комп'ютера."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Шифрування диска"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Шифрування захищає ваші дані в разі втрати чи крадіжки комп'ютера."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Недоступно в цьому встановленні"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Шифрування захищає ваші файли в разі втрати чи крадіжки комп'ютера. Без парольної фрази ніхто не зможе прочитати диск."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Зашифрувати диск"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Парольну фразу запитують під час кожного запуску комп'ютера."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Шифрування почнеться під час наступного перезапуску"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Потім диск шифрується у фоні, поки ви працюєте. Якщо втратити парольну фразу, дані ніхто не зможе відновити."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "Підготовка MAN"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Усе готується…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Перезапустити"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Назад"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Підготовка"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Журнал налаштування"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Готово!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Щось пішло не так"
 
@@ -3392,75 +3432,75 @@ msgstr "Збереження поточної системи як знімка"
 msgid "Removing the previous system"
 msgstr "Вилучення попередньої системи"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Запис таблиці файлових систем"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Налаштування назви та ідентифікації комп'ютера"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Вилучення облікових записів живого сеансу"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Створення вашого облікового запису"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "Підготовка MAN Setup до першого запуску"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Налаштування часового поясу та клавіатури"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Вилучення інсталятора з нової системи"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Створення образу завантаження (initramfs)"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "Налаштування GRUB"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "Встановлення GRUB у системний розділ EFI"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Встановлення резервного завантажувача"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Запис меню завантаження"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Диск готовий"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Збереження облікових записів і налаштувань"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Пропущено"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Створення знімка нової системи"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Додавання знімка до меню завантаження"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Відмонтування"
 
@@ -3524,7 +3564,7 @@ msgstr "Підтверджений диск не містить вибраног
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Зашифроване встановлення не має розділу MAN_BOOT."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "У /boot не знайдено ядра з відповідними модулями."
 
@@ -3672,39 +3712,39 @@ msgstr "Підготовка перезапуску"
 msgid "Unpacked"
 msgstr "Розпаковано"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Облікові записи"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Повторне встановлення збережених застосунків"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Вилучення програм, потрібних лише інсталятору"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Створення образу завантаження оновлення"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Додавання одноразового пункту завантаження"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Оновлення справжнє"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Знімок створено"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Область оновлення готова"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Підготовка нової системи"
 
@@ -3716,19 +3756,19 @@ msgstr "Файл оновлення пошкоджено (контрольна �
 msgid "The update file could not be read completely."
 msgstr "Не вдалося повністю прочитати файл оновлення."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Оновлення не містить ядра."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Оновлення має встановлювати системний помічник."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Вибране встановлення не знайдено."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Оновити можна лише працюючу систему MAN."
 

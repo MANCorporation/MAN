@@ -106,3 +106,22 @@ after `g_settings_sync()` so `man-update-check` reads the new value) and a
 "This is a TEST version" line when the offered version is a TEST build
 (`test=true` from man-update-check). Three new strings
 (`man-settings-po/new-man6.py`).
+
+## 1:51.0-1man11 (TEST 10): Profile Picture, printer drivers
+
+`debian/patches/man-profile-pictures-printers.patch`:
+
+- **Settings → Users → Profile Picture** (click the picture or the pencil): a
+  dialog with a live preview and Pictures (MAN's four first), Emoji, Initials
+  (both on ten colours), Photo (file, crop with the circle) and Camera
+  (only when a V4L2 camera is found; GStreamer `v4l2src ! decodebin !
+  videoconvert ! gtk4paintablesink`, mirrored with CSS because `videoflip`
+  broke the stream; 3-2-1 countdown). What the picture is made of is kept in
+  its PNG (`tEXt man-avatar`), so the dialog opens on it again. The package
+  now depends on GStreamer (base, good, gtk4).
+- **Add Printer**: when CUPS has no exact driver, Settings runs
+  `pkexec /usr/libexec/man/man-printer-driver install …` (man-system-tools)
+  instead of PackageKit's InstallPrinterDrivers (which finds nothing in
+  Debian), shows a notification while it downloads, and uses the `PPD=` the
+  helper prints (system-config-printer remembers the old driver list).
+- New strings: `dev-tools/i18n/new-pictures-printers.py` + `tx-pp-*.txt`.

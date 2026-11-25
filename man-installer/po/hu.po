@@ -290,6 +290,50 @@ msgstr "Alkalmazások"
 msgid "Choose an App to Install"
 msgstr "Válassza ki a telepítendő alkalmazást"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Profilkép"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Mégse"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Mentés"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Képek"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Emoji"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Monogram"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Fénykép"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Háttér"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Betűk"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Fénykép kiválasztása…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Használjon egy fényképet a számítógépéről."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "A rendszersegéd nem indítható el."
@@ -427,10 +471,6 @@ msgstr "Kikapcsolja a biztonsági mentést?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "A Chronos nem készít több mentést erről a számítógépről. A lemezen már meglévő mentések ott maradnak."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Mégse"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Fájlok hozzáadása…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Mentés"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Létrehozás"
 
@@ -1916,455 +1952,459 @@ msgstr "Adja meg a hálózat jelszavát."
 msgid "C_onnect"
 msgstr "_Kapcsolódás"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "A rendszerlemez nem található."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "A titkosításhoz a MAN telepítő által létrehozott Btrfs-elrendezés szükséges."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Ennek a telepítésnek nincs külön rendszerindító partíciója, amely a titkosításhoz kell. A titkosítás használatához telepítse újra a MAN-t a „Lemez törlése” lehetőséggel."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Hol tartózkodik?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Országa vagy régiója határozza meg a dátum, az idő és a számok formátumát."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Ország"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU General Public License, 2. verzió"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "A Linux kernel és sok rendszereszköz"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU General Public License, 3. verzió"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Sok GNU és GNOME program"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Lesser General Public License, 2.1-es verzió"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib és sok függvénykönyvtár"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Lesser General Public License, 3. verzió"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "A Mozilla és mások programjai és könyvtárai"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache licenc 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Függvénykönyvtárak és eszközök"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Licencszerződés"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Olvassa el és fogadja el a feltételeket, amelyek mellett a MAN rendelkezésre áll."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Licencek"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "A licenc szövege nem érhető el ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Elolvastam és elfogadom a licencfeltételeket"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Csatlakozás az internethez"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Kapcsolattal a MAN be tudja állítani az időt, és naprakészen tudja tartani a szoftvereit. Ezt később is megteheti."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "A kapcsolat ellenőrzése…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi hálózatok"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Újrakeresés"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Kihagyás"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Később is csatlakozhat a Beállításokban."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Kapcsolódva"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Nincs kapcsolódva"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Nem található hálózat"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Internet"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Profilkép kiválasztása"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Hozza létre fiókját"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Ön lesz a számítógép rendszergazdája, teljes root hozzáféréssel a sudón keresztül."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Teljes név"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Felhasználónév"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Jelszó megerősítése"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Automatikus bejelentkezés"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "A bejelentkezési képernyő kihagyása a számítógép indulásakor"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Meglévő saját mappák"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Ugyanazt a felhasználónevet használva tovább használhat egy korábbi telepítésből megmaradt mappát."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Használat"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Speciális"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Számítógép neve"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Root jelszó beállítása"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Lehetővé teszi a közvetlen bejelentkezést rootként. Nélküle használja a sudót a saját jelszavával."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Root jelszó"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Root jelszó megerősítése"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Adja meg a nevét."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Válasszon felhasználónevet."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Ezt a felhasználónevet a rendszer már használja."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Ez a felhasználónév a rendszer számára foglalt."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "A felhasználónevek kisbetűkből, számjegyekből, - és _ jelekből állnak, és betűvel kezdődnek."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Válasszon jelszót."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "A számítógép neve betűket, számjegyeket és kötőjeleket tartalmazhat."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Adja meg kétszer a root jelszót."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Tipp: egy legalább 8 karakteres jelszó sokkal biztonságosabb."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Fiók"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Sötét"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Világos"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Tegye a sajátjává"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Válasszon stílust, kiemelőszínt és háttérképet. Minden változást azonnal lát."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Stílus"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Kiemelőszín"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Háttérkép"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Testreszabás"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Adatvédelem"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Válassza ki, mely funkciók használhatnak információkat Önről. Ezt bármikor módosíthatja a Beállításokban."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Helymeghatározás"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Lehetővé teszi, hogy az olyan alkalmazások, mint a Térképek és az Időjárás, a közeli Wi-Fi hálózatok alapján megállapítsák a hozzávetőleges helyzetét."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Automatikus időzóna"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "A helyzete alapján utazás közben is helyesen tartja az időzónát."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "E számítógép beállítása"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Új a MAN-ban, vagy van egy Chronos-mentése, amelyet vissza szeretne kapni?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Beállítás új számítógépként"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Kezdje elölről: válasszon fiókot, megjelenést és beállításokat."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Visszaállítás Chronos-mentésből"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Kapja vissza az alkalmazásokat, beállításokat, fiókokat és fájlokat egy mentőlemezről."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "A mentés nem állítható vissza"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Semmi sem változik, amíg meg nem erősíti."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Beállítás"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Üdv újra!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "A mentése most már ezen a számítógépen van. Indítsa újra, és jelentkezzen be, mint korábban."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Újraindítás"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "A Chronos óránként magától menti a fájljait, alkalmazásait és beállításait egy mentőlemezre. Ha valami elromlik, vagy új számítógépet kap, mindent visszakap."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "A mentés be van állítva. Az első a beállítás után indul."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Másik mentőlemez kiválasztása…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Mentés beállítása…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Most nem"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "A mentést később a Chronos alkalmazásban is beállíthatja."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Mentések"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "A beállítás _befejezése"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "A lemeze titkosítva van"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Adatai védve vannak. A jelmondatot a számítógép minden indításakor meg kell adni."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Lemeztitkosítás"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "A titkosítás védi az adatait, ha a számítógép elveszik vagy ellopják."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Ebben a telepítésben nem érhető el"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "A titkosítás védi a fájljait, ha a számítógép elveszik vagy ellopják. A jelmondat nélkül senki sem tudja olvasni a lemezt."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "A lemez titkosítása"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "A jelmondatot a számítógép minden indításakor meg kell adni."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "A titkosítás a következő újraindításkor kezdődik"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "A lemez ezután a háttérben titkosítódik, miközben a számítógépet használja. Ha a jelmondat elveszik, senki sem tudja visszaállítani az adatokat."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "A MAN előkészítése"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Minden előkészítése…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "Ú_jraindítás"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Vissza"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Előkészítés"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Beállítási napló"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Minden kész!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Valami hiba történt"
 
@@ -3392,75 +3432,75 @@ msgstr "A jelenlegi rendszer mentése pillanatképként"
 msgid "Removing the previous system"
 msgstr "Az előző rendszer eltávolítása"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "A fájlrendszertábla írása"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "A számítógép nevének és azonosítójának beállítása"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Az élő munkamenet fiókjainak eltávolítása"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Az Ön fiókjának létrehozása"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "A MAN Setup előkészítése az első indításra"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Az időzóna és a billentyűzet beállítása"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "A telepítő eltávolítása az új rendszerből"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "A rendszerindító lemezkép (initramfs) összeállítása"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "A GRUB beállítása"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "A GRUB telepítése az EFI rendszerpartícióra"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "A tartalék rendszerbetöltő telepítése"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Az indítómenü írása"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "A lemez kész"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "A fiókok és beállítások megtartása"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Kihagyva"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Pillanatkép készítése az új rendszerről"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "A pillanatkép felvétele az indítómenübe"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Leválasztás"
 
@@ -3524,7 +3564,7 @@ msgstr "A megerősített lemez nem tartalmazza a kiválasztott telepítést."
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "A titkosított telepítésnek nincs MAN_BOOT partíciója."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "A /boot könyvtárban nem található kernel a hozzá tartozó modulokkal."
 
@@ -3672,39 +3712,39 @@ msgstr "Az újraindítás előkészítése"
 msgid "Unpacked"
 msgstr "Kicsomagolva"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Fiókok"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Megtartott alkalmazások újratelepítése"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "A csak a telepítőhöz tartozó szoftverek eltávolítása"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "A frissítés rendszerindító lemezképének összeállítása"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Az egyszeri indítási bejegyzés hozzáadása"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "A frissítés eredeti"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Pillanatkép elkészült"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "A frissítési terület kész"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Az új rendszer előkészítése"
 
@@ -3716,19 +3756,19 @@ msgstr "A frissítési fájl sérült (az ellenőrzőösszeg nem egyezik). Tölt
 msgid "The update file could not be read completely."
 msgstr "A frissítési fájl nem olvasható be teljesen."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "A frissítés nem tartalmaz kernelt."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "A frissítéseket a rendszersegédnek kell telepítenie."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "A kiválasztott telepítés nem található."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Csak a futó MAN telepítés frissíthető."
 

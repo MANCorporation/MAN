@@ -1,0 +1,2 @@
+# MAN: a USB printer was plugged in: set it up (driver download if needed).
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceClass}=="07", ATTR{bInterfaceSubClass}=="01", TAG+="systemd", ENV{SYSTEMD_WANTS}+="man-printer-setup.service"

@@ -8,8 +8,9 @@
                                  and write the panel desktop files (Updates, Cloud Drives) with Name[LANG]/Comment[LANG]
 
 Strings come from MAN's code in gcc-51: _() / N_() in cc-man-tweaks.c and
-cc-man-updates-panel.c, cc_man_gettext() in the Apps and About panels, and
-Name/Comment of the Updates panel desktop file. Pure Python, no gettext tools.
+cc-man-updates-panel.c, cc_man_gettext() in the Apps, About and Printers
+panels, M_() / N_() in the Profile Picture dialog, notify() in
+man-printer-driver, and Name/Comment of the panel desktop files. Pure Python, no gettext tools.
 """
 import json, re, struct, sys
 from pathlib import Path
@@ -23,7 +24,12 @@ SOURCES = [
     ('panels/man-cloud/cc-man-cloud-panel.c', r'\b(?:N_|_)\s*\('),
     ('panels/applications/cc-applications-panel.c', r'\bcc_man_gettext\s*\('),
     ('panels/system/about/cc-about-page.c', r'\bcc_man_gettext\s*\('),
+    ('panels/system/users/cc-avatar-chooser.c', r'\b(?:N_|M_)\s*\('),
+    ('panels/printers/pp-new-printer.c', r'\bcc_man_gettext\s*\('),
 ]
+# The printer driver helper (Python) shows notifications in this domain too:
+# notify('Title', 'Body', …).
+PY_SOURCES = [HERE.parent.parent / 'man-installer/data/printers/man-printer-driver']
 DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop']
 LIT = r'"((?:[^"\\]|\\.)*)"'
 
@@ -39,6 +45,11 @@ def msgs():
         for m in re.finditer(call + r'\s*((?:' + LIT + r'\s*)+)\)', text):
             s = ''.join(c_unescape(x) for x in re.findall(LIT, m.group(1)))
             out.setdefault(s, f'{rel}:{text.count(chr(10), 0, m.start()) + 1}')
+    for path in PY_SOURCES:
+        text = path.read_text(encoding='utf-8')
+        for m in re.finditer(r"\bnotify\(\s*'([^']*)',\s*'([^']*)'", text):
+            for s in m.groups():
+                out.setdefault(s, f'{path.name}:{text.count(chr(10), 0, m.start()) + 1}')
     for desktop in DESKTOPS:
         for line in (GCC / desktop).read_text(encoding='utf-8').splitlines():
             m = re.match(r'(Name|Comment)=(.*)', line)

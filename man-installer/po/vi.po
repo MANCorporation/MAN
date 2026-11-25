@@ -290,6 +290,50 @@ msgstr "Ứng dụng"
 msgid "Choose an App to Install"
 msgstr "Chọn ứng dụng để cài đặt"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Ảnh hồ sơ"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Hủy"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Lưu"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Hình ảnh"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Biểu tượng cảm xúc"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Chữ viết tắt"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Ảnh"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Nền"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Chữ cái"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Chọn ảnh…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Dùng một ảnh trong máy tính của bạn."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Không thể khởi động trình trợ giúp hệ thống."
@@ -427,10 +471,6 @@ msgstr "Tắt sao lưu?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos sẽ ngừng sao lưu máy tính này. Các bản sao lưu đã có trên ổ đĩa vẫn được giữ nguyên."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Hủy"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Thêm tệp…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Lưu"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Tạo"
 
@@ -1916,455 +1952,459 @@ msgstr "Nhập mật khẩu mạng."
 msgid "C_onnect"
 msgstr "_Kết nối"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Không tìm thấy ổ đĩa hệ thống."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Mã hóa cần bố cục Btrfs do trình cài đặt MAN tạo."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Bản cài đặt này không có phân vùng khởi động riêng mà mã hóa cần. Hãy cài lại MAN với “Xóa ổ đĩa” để dùng mã hóa."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Bạn đang ở đâu?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Quốc gia hoặc vùng của bạn quyết định định dạng ngày, giờ và số."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Quốc gia"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "Giấy phép Công cộng GNU, phiên bản 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Nhân Linux và nhiều công cụ hệ thống"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "Giấy phép Công cộng GNU, phiên bản 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Nhiều chương trình GNU và GNOME"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "Giấy phép Công cộng Hạn chế GNU, phiên bản 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib và nhiều thư viện"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "Giấy phép Công cộng Hạn chế GNU, phiên bản 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Giấy phép Công cộng Mozilla 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Chương trình và thư viện của Mozilla và những bên khác"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Giấy phép Apache 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Thư viện và công cụ"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Thỏa thuận giấy phép"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Vui lòng đọc và chấp nhận các điều khoản cung cấp MAN."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Giấy phép"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Không có văn bản giấy phép ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Tôi đã đọc và chấp nhận điều khoản giấy phép"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Kết nối Internet"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Khi có kết nối, MAN có thể chỉnh giờ và giữ phần mềm luôn mới. Bạn cũng có thể làm việc này sau."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Đang kiểm tra kết nối…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Mạng Wi-Fi"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Tìm lại"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Bỏ qua"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Bạn có thể kết nối sau trong Cài đặt."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Đã kết nối"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Chưa kết nối"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Không tìm thấy mạng"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Internet"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Chọn ảnh hồ sơ"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Tạo tài khoản của bạn"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Bạn sẽ là quản trị viên của máy tính này, với toàn quyền root qua sudo."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Họ và tên"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Tên người dùng"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Xác nhận mật khẩu"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Tự động đăng nhập"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Bỏ qua màn hình đăng nhập khi máy khởi động"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Thư mục nhà hiện có"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Dùng cùng tên người dùng để tiếp tục dùng thư mục giữ lại từ bản cài đặt trước."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Dùng"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Nâng cao"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Tên máy tính"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Đặt mật khẩu root"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Cho phép đăng nhập trực tiếp bằng root. Nếu không đặt, hãy dùng sudo với mật khẩu của bạn."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Mật khẩu root"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Xác nhận mật khẩu root"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Nhập tên của bạn."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Chọn tên người dùng."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Tên người dùng này đã được hệ thống dùng."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Tên người dùng này được hệ thống dành riêng."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Tên người dùng gồm chữ thường không dấu, chữ số, - và _, và bắt đầu bằng một chữ cái."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Chọn mật khẩu."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Mật khẩu không khớp."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Tên máy tính có thể chứa chữ cái, chữ số và dấu gạch ngang."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Nhập mật khẩu root hai lần."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Mẹo: mật khẩu từ 8 ký tự trở lên an toàn hơn nhiều."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Tài khoản"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Tối"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Sáng"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Làm theo ý bạn"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Chọn kiểu, màu nhấn và hình nền. Bạn thấy mọi thay đổi ngay lập tức."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Kiểu"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Màu nhấn"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Hình nền"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Tùy biến"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Quyền riêng tư"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Chọn những tính năng được dùng thông tin về bạn. Bạn có thể đổi bất cứ lúc nào trong Cài đặt."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Dịch vụ vị trí"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Cho phép các ứng dụng như Bản đồ và Thời tiết tìm vị trí gần đúng của bạn qua các mạng Wi-Fi gần đó."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Múi giờ tự động"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Dùng vị trí của bạn để giữ múi giờ đúng khi đi du lịch."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Thiết lập máy tính này"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Bạn mới dùng MAN, hay có bản sao lưu Chronos muốn lấy lại?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Thiết lập như máy tính mới"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Bắt đầu lại từ đầu: chọn tài khoản, giao diện và cài đặt."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Khôi phục từ bản sao lưu Chronos"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Lấy lại ứng dụng, cài đặt, tài khoản và tệp từ ổ sao lưu."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Không thể khôi phục bản sao lưu"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Không có gì thay đổi cho đến khi bạn xác nhận."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Thiết lập"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Chào mừng trở lại!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Bản sao lưu của bạn giờ đã ở trên máy tính này. Hãy khởi động lại rồi đăng nhập như trước."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Khởi động lại"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos tự động lưu bản sao các tệp, ứng dụng và cài đặt của bạn vào ổ sao lưu mỗi giờ. Nếu có sự cố hoặc bạn có máy tính mới, bạn sẽ lấy lại được mọi thứ."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Sao lưu đã được thiết lập. Bản đầu tiên bắt đầu sau khi thiết lập xong."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Chọn ổ sao lưu khác…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Thiết lập sao lưu…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Để sau"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Bạn có thể thiết lập sao lưu sau trong ứng dụng Chronos."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Bản sao lưu"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "_Hoàn tất thiết lập"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Ổ đĩa của bạn đã được mã hóa"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Dữ liệu của bạn được bảo vệ. Cụm mật khẩu được hỏi mỗi lần máy khởi động."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Mã hóa ổ đĩa"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Mã hóa bảo vệ dữ liệu nếu máy tính bị mất hoặc bị đánh cắp."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Không có trên bản cài đặt này"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Mã hóa bảo vệ tệp của bạn nếu máy tính bị mất hoặc bị đánh cắp. Không có cụm mật khẩu thì không ai đọc được ổ đĩa."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Mã hóa ổ đĩa"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Cụm mật khẩu được hỏi mỗi lần máy khởi động."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Mã hóa bắt đầu ở lần khởi động lại tiếp theo"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Sau đó ổ đĩa được mã hóa ở chế độ nền trong lúc bạn dùng máy. Nếu mất cụm mật khẩu, không ai khôi phục được dữ liệu."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "Đang chuẩn bị MAN"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Đang chuẩn bị mọi thứ…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Khởi động lại"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Quay lại"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Đang chuẩn bị"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Nhật ký thiết lập"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Xong hết rồi!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Đã xảy ra lỗi"
 
@@ -3392,75 +3432,75 @@ msgstr "Đang lưu hệ thống hiện tại thành ảnh chụp"
 msgid "Removing the previous system"
 msgstr "Đang gỡ hệ thống trước"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Đang ghi bảng hệ thống tệp"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Đang đặt tên và định danh máy tính"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Đang gỡ các tài khoản phiên live"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Đang tạo tài khoản của bạn"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "Đang chuẩn bị MAN Setup cho lần khởi động đầu"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Đang đặt múi giờ và bàn phím"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Đang gỡ trình cài đặt khỏi hệ thống mới"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Đang tạo ảnh khởi động (initramfs)"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "Đang cấu hình GRUB"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "Đang cài GRUB vào phân vùng hệ thống EFI"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Đang cài trình nạp khởi động dự phòng"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Đang ghi trình đơn khởi động"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Ổ đĩa đã sẵn sàng"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Đang giữ tài khoản và cài đặt của bạn"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Đã bỏ qua"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Đang tạo ảnh chụp của hệ thống mới"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Đang thêm ảnh chụp vào trình đơn khởi động"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Đang gỡ gắn"
 
@@ -3524,7 +3564,7 @@ msgstr "Ổ đĩa đã xác nhận không chứa bản cài đặt đã chọn."
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Bản cài đặt đã mã hóa không có phân vùng MAN_BOOT."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "Không tìm thấy nhân có mô-đun phù hợp trong /boot."
 
@@ -3672,39 +3712,39 @@ msgstr "Đang chuẩn bị khởi động lại"
 msgid "Unpacked"
 msgstr "Đã giải nén"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Tài khoản"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Đang cài đặt lại các ứng dụng được giữ"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Đang gỡ phần mềm chỉ dành cho trình cài đặt"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Đang tạo ảnh khởi động của bản cập nhật"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Đang thêm mục khởi động dùng một lần"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Bản cập nhật là chính thức"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Đã tạo ảnh chụp"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Vùng cập nhật đã sẵn sàng"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Đang chuẩn bị hệ thống mới"
 
@@ -3716,19 +3756,19 @@ msgstr "Tệp cập nhật bị hỏng (tổng kiểm không khớp). Hãy tải
 msgid "The update file could not be read completely."
 msgstr "Không thể đọc hết tệp cập nhật."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Bản cập nhật không chứa nhân."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Bản cập nhật phải do trình trợ giúp hệ thống cài."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Không tìm thấy bản cài đặt đã chọn."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Chỉ cập nhật được bản cài MAN đang chạy."
 

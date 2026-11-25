@@ -290,6 +290,50 @@ msgstr "Forrit"
 msgid "Choose an App to Install"
 msgstr "Veldu forrit til að setja upp"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Notandamynd"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Hætta við"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Vista"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Myndir"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Tjáknmyndir"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Upphafsstafir"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Ljósmynd"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Bakgrunnur"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Bókstafir"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Velja mynd…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Notaðu mynd úr tölvunni þinni."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Ekki tókst að ræsa kerfishjálparann."
@@ -427,10 +471,6 @@ msgstr "Slökkva á öryggisafritun?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos hættir að afrita þessa tölvu. Afritin sem eru þegar á disknum verða þar áfram."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Hætta við"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Bæta við skrám…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Vista"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Búa til"
 
@@ -1916,455 +1952,459 @@ msgstr "Sláðu inn lykilorð netsins."
 msgid "C_onnect"
 msgstr "_Tengjast"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Kerfisdiskurinn fannst ekki."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Dulritun krefst Btrfs-uppsetningarinnar sem uppsetningarforrit MAN býr til."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Þessi uppsetning er ekki með sérstaka ræsisneið, sem dulritun þarfnast. Settu MAN upp aftur með „Hreinsa disk“ til að nota dulritun."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Hvar ertu?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Landið eða svæðið þitt ákvarðar snið dagsetninga, tíma og talna."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Land"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU General Public License, útgáfa 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux-kjarninn og mörg kerfistól"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU General Public License, útgáfa 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Mörg GNU- og GNOME-forrit"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Lesser General Public License, útgáfa 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib og mörg aðgerðasöfn"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Lesser General Public License, útgáfa 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Forrit og aðgerðasöfn frá Mozilla og öðrum"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache-leyfi 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Aðgerðasöfn og tól"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Leyfissamningur"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Lestu og samþykktu skilmálana sem MAN er veitt undir."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Leyfi"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Texti leyfisins er ekki tiltækur ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Ég hef lesið leyfisskilmálana og samþykki þá"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Tengjast netinu"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Með tengingu getur MAN stillt klukkuna og haldið hugbúnaðinum uppfærðum. Þú getur líka gert þetta seinna."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Athuga tengingu…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi net"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Leita aftur"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Sleppa"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Þú getur tengst seinna í Stillingum."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Tengt"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Ekki tengt"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Engin net fundust"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Internet"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Velja notandamynd"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Búðu til aðganginn þinn"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Þú verður stjórnandi þessarar tölvu, með fullan root-aðgang í gegnum sudo."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Fullt nafn"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Notandanafn"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Staðfesta lykilorð"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Skrá sjálfkrafa inn"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Sleppa innskráningarskjánum þegar tölvan ræsist"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Fyrirliggjandi heimamöppur"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Notaðu sama notandanafn til að halda áfram að nota möppu úr fyrri uppsetningu."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Nota"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Ítarlegt"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Heiti tölvu"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Setja root-lykilorð"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Leyfir beina innskráningu sem root. Án þess notarðu sudo með eigin lykilorði."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Root-lykilorð"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Staðfesta root-lykilorð"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Sláðu inn nafnið þitt."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Veldu notandanafn."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Kerfið notar þegar þetta notandanafn."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Þetta notandanafn er frátekið af kerfinu."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Notandanöfn nota lágstafi, tölustafi, - og _ og byrja á staf."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Veldu lykilorð."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Lykilorðin stemma ekki."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Heiti tölvunnar má innihalda stafi, tölustafi og bandstrik."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Sláðu root-lykilorðið inn tvisvar."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Ábending: lykilorð með 8 eða fleiri stöfum er miklu öruggara."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Aðgangur"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Dökkt"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Ljóst"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Gerðu það að þínu"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Veldu stíl, áherslulit og bakgrunn. Þú sérð hverja breytingu strax."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Stíll"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Áherslulitur"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Bakgrunnur"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Sérsníða"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Persónuvernd"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Veldu hvaða eiginleikar mega nota upplýsingar um þig. Þú getur breytt þessu hvenær sem er í Stillingum."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Staðsetningarþjónustur"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Leyfir forritum eins og Kortum og Veðri að finna áætlaða staðsetningu þína með nálægum Wi-Fi netum."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Sjálfvirkt tímabelti"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Notar staðsetningu þína til að halda tímabeltinu réttu á ferðalögum."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Setja upp þessa tölvu"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Ertu nýr í MAN, eða áttu Chronos-afrit sem þú vilt fá aftur?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Setja upp sem nýja tölvu"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Byrjaðu upp á nýtt: veldu aðgang, útlit og stillingar."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Endurheimta úr Chronos-afriti"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Fáðu aftur forrit, stillingar, aðganga og skrár af afritunardiski."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Ekki tókst að endurheimta afritið"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Ekkert breytist fyrr en þú staðfestir."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Uppsetning"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Velkomin aftur!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Afritið þitt er nú á þessari tölvu. Endurræstu og skráðu þig inn eins og áður."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Endurræsa"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos geymir afrit af skrám þínum, forritum og stillingum á afritunardiski, sjálfkrafa á hverri klukkustund. Ef eitthvað fer úrskeiðis eða þú færð nýja tölvu færðu allt aftur."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Afritun er uppsett. Fyrsta afritið hefst eftir uppsetninguna."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Velja annan afritunardisk…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Setja upp afritun…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Ekki núna"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Þú getur sett upp afritun síðar í Chronos-forritinu."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Afrit"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "_Ljúka uppsetningu"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Diskurinn þinn er dulritaður"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Gögnin þín eru vernduð. Beðið er um lykilfrasann í hvert sinn sem tölvan ræsist."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Dulritun disks"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Dulritun verndar gögnin þín ef tölvan týnist eða henni er stolið."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Ekki tiltækt í þessari uppsetningu"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Dulritun verndar skrárnar þínar ef tölvan týnist eða henni er stolið. Án lykilfrasans getur enginn lesið diskinn."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Dulrita diskinn"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Beðið er um lykilfrasann í hvert sinn sem tölvan ræsist."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Dulritun hefst við næstu endurræsingu"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Diskurinn er síðan dulritaður í bakgrunni meðan þú notar tölvuna. Ef lykilfrasinn glatast getur enginn endurheimt gögnin."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "Undirbý MAN"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Geri allt tilbúið…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Endurræsa"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Til baka"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Undirbý"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Atvikaskrá uppsetningar"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Allt tilbúið!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Eitthvað fór úrskeiðis"
 
@@ -3392,75 +3432,75 @@ msgstr "Vista núverandi kerfi sem skyndimynd"
 msgid "Removing the previous system"
 msgstr "Fjarlægi fyrra kerfi"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Skrifa töflu skráakerfa"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Stilli heiti og auðkenni tölvunnar"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Fjarlægi aðganga lifandi setunnar"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Bý til aðganginn þinn"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "Undirbý MAN Setup fyrir fyrstu ræsingu"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Stilli tímabelti og lyklaborð"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Fjarlægi uppsetningarforritið úr nýja kerfinu"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Bý til ræsimynd (initramfs)"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "Stilli GRUB"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "Set GRUB upp á EFI-kerfissneiðina"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Set upp vara-ræsiforrit"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Skrifa ræsivalmyndina"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Diskur tilbúinn"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Varðveiti aðganga og stillingar"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Sleppt"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Bý til skyndimynd af nýja kerfinu"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Bæti skyndimyndinni við ræsivalmyndina"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Aftengi"
 
@@ -3524,7 +3564,7 @@ msgstr "Staðfesti diskurinn inniheldur ekki völdu uppsetninguna."
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Dulritaða uppsetningin er ekki með MAN_BOOT-sneið."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "Enginn kjarni með samsvarandi einingum fannst í /boot."
 
@@ -3672,39 +3712,39 @@ msgstr "Undirbý endurræsingu"
 msgid "Unpacked"
 msgstr "Afþjappað"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Aðgangar"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Set upp aftur forrit sem haldið er"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Fjarlægi hugbúnað sem aðeins uppsetningarforritið notar"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Bý til ræsimynd uppfærslunnar"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Bæti við einnota ræsifærslu"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Uppfærslan er ósvikin"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Skyndimynd búin til"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Uppfærslusvæði tilbúið"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Undirbý nýja kerfið"
 
@@ -3716,19 +3756,19 @@ msgstr "Uppfærsluskráin er skemmd (gátsumma stemmir ekki). Sæktu hana aftur.
 msgid "The update file could not be read completely."
 msgstr "Ekki tókst að lesa uppfærsluskrána alla."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Uppfærslan inniheldur engan kjarna."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Kerfishjálparinn verður að setja uppfærslur upp."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Valda uppsetningin fannst ekki."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Aðeins er hægt að uppfæra keyrandi MAN-uppsetningu."
 

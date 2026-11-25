@@ -7,6 +7,8 @@
 // Desktop session: keeps a copy of the user's login screen background where
 // the login screen can read it (/var/lib/man-login, written by
 // /usr/libexec/man/man-login-background through pkexec).
+// Everywhere (login, lock screen, password prompts): an account without a
+// picture shows its initials on a colour, as Settings > Users would make it.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -17,6 +19,7 @@ import * as Layout from 'resource:///org/gnome/shell/ui/layout.js';
 import {UnlockDialog} from 'resource:///org/gnome/shell/ui/unlockDialog.js';
 import {ScreenShield} from 'resource:///org/gnome/shell/ui/screenShield.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Avatar} from 'resource:///org/gnome/shell/ui/userWidget.js';
 
 const STORE = '/var/lib/man-login';
 const HELPER = '/usr/libexec/man/man-login-background';
@@ -91,6 +94,75 @@ function systemDefaultBackground() {
             return path;
     }
     return fileExists(MAN_WALLPAPER) ? MAN_WALLPAPER : null;
+}
+
+// The colours of Settings > Users > Profile Picture (top, bottom), in the
+// same order: an account gets the same one in both places.
+const AVATAR_COLOURS = [
+    ['#7db9ff', '#2a6fdb'], ['#72e6da', '#15998b'], ['#94e48c', '#2e9e3e'],
+    ['#ffe170', '#e5a50a'], ['#ffb36b', '#e66100'], ['#ff8f85', '#d3352f'],
+    ['#ffa3d4', '#d6337f'], ['#c9a5ff', '#7a3fd1'], ['#d2b394', '#7d5a3c'],
+];
+
+/** GLib's g_str_hash (djb2), as Settings uses it to pick a colour. */
+function strHash(text) {
+    let h = 5381;
+    for (const b of new TextEncoder().encode(text))
+        h = (Math.imul(h, 33) + (b << 24 >> 24)) >>> 0;
+    return h;
+}
+
+/** First letters of the first and last words of the name. */
+function initialsOf(name) {
+    const words = (name ?? '').split(/\s+/).filter(w => w.length > 0);
+    if (words.length === 0)
+        return '';
+    const first = [...words[0]][0];
+    const last = words.length > 1 ? [...words[words.length - 1]][0] : '';
+    return GLib.utf8_strup(first + last, -1);
+}
+
+/** The initials an Avatar shows instead of the grey icon, or null. */
+function initialsFor(avatar) {
+    const user = avatar._user;
+    if (!user?.is_loaded)
+        return null;
+    const icon = user.get_icon_file();
+    if (icon && GLib.file_test(icon, GLib.FileTest.EXISTS))
+        return null;
+    const userName = user.get_user_name() ?? '';
+    const text = initialsOf(user.get_real_name() || userName);
+    return text ? {text, userName} : null;
+}
+
+/** Initials on a colour. Only what changed is set: a style change makes the
+ *  Shell call update() again. */
+function showInitials(avatar, {text, userName}) {
+    const [top, bottom] = AVATAR_COLOURS[strHash(userName) % AVATAR_COLOURS.length];
+    const size = avatar._iconSize;
+    const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
+    avatar.set_size(size * scaleFactor, size * scaleFactor);
+    avatar.add_style_class_name('man-initials-avatar');
+    const style = `background-gradient-direction: vertical; background-gradient-start: ${top}; ` +
+        `background-gradient-end: ${bottom}; border-radius: ${size * scaleFactor}px;`;
+    if (avatar.style !== style)
+        avatar.style = style;
+    const labelStyle = `font-size: ${Math.round(size * ([...text].length > 1 ? 0.38 : 0.46))}px; font-weight: 800; color: white;`;
+    let label = avatar.child;
+    if (!(label instanceof St.Label) || !label._manInitials) {
+        label = new St.Label({
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
+            y_expand: true,
+        });
+        label._manInitials = true;
+        avatar.child = label;
+    }
+    if (label.text !== text)
+        label.text = text;
+    if (label.style !== labelStyle)
+        label.style = labelStyle;
 }
 
 /** Settings > Appearance > Blur > Lock Screen is on (MAN Blur then blurs it). */
@@ -393,6 +465,29 @@ export default class ManLoginExtension extends Extension {
         const mode = Main.sessionMode.currentMode;
         this._isGreeter = Main.sessionMode.isGreeter;
 
+        // Initials instead of the grey person icon.
+        const origUpdate = this._origAvatarUpdate = Avatar.prototype.update;
+        Avatar.prototype.update = function (...args) {
+            // Setting a style can make the Shell call update() again at once.
+            if (this._manUpdating)
+                return;
+            this._manUpdating = true;
+            try {
+                const initials = initialsFor(this);
+                if (initials) {
+                    showInitials(this, initials);
+                } else {
+                    this.remove_style_class_name('man-initials-avatar');
+                    origUpdate.apply(this, args);
+                }
+            } catch (e) {
+                logError(e, 'MAN Login: initials');
+                origUpdate.apply(this, args);
+            } finally {
+                this._manUpdating = false;
+            }
+        };
+
         // The login dialog may not exist yet.
         const self = this;
         this._origEnsure = ScreenShield.prototype._ensureUnlockDialog;
@@ -436,6 +531,8 @@ export default class ManLoginExtension extends Extension {
         // Called when the lock screen opens only if this extension did not
         // support it; it does, so this means the extension is really off.
         ScreenShield.prototype._ensureUnlockDialog = this._origEnsure;
+        if (this._origAvatarUpdate)
+            Avatar.prototype.update = this._origAvatarUpdate;
         this._look?.destroy();
         this._look = null;
         this._sync?.destroy();

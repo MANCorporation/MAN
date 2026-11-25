@@ -1,0 +1,10 @@
+// MAN: administrators (and the lpadmin group) at the computer manage
+// printers without typing their password first: no "Some settings are
+// locked" in Settings > Printers, and printer drivers download by themselves.
+polkit.addRule(function (action, subject) {
+    if ((action.id.indexOf("org.opensuse.cupspkhelper.mechanism.") === 0 ||
+         action.id === "com.man.printers.driver") &&
+        subject.local && subject.active &&
+        (subject.isInGroup("sudo") || subject.isInGroup("lpadmin")))
+        return polkit.Result.YES;
+});

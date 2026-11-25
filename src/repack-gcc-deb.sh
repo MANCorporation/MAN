@@ -40,6 +40,9 @@ find "$work/pkg/usr/share/locale" -type d -exec chmod 0755 {} + -o -type f -exec
 sed -i "s/^Version: .*/Version: 1:${upstream}${suffix}/" "$work/pkg/DEBIAN/control"
 # Built against sid's current AccountsService library.
 sed -i -E 's/libaccountsservice0 \([^)]*\)/libaccountsservice1/' "$work/pkg/DEBIAN/control"
+# man11: Profile Picture's camera (GStreamer, shown only with a camera).
+grep -q 'gstreamer1.0-gtk4' "$work/pkg/DEBIAN/control" || \
+    sed -i -E 's/^(Depends: .*)$/\1, libgstreamer1.0-0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-gtk4/' "$work/pkg/DEBIAN/control"
 (cd "$work/pkg" && find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums)
 dpkg-deb --root-owner-group -Zxz -b "$work/pkg" "$out" >/dev/null
 echo "built $out"

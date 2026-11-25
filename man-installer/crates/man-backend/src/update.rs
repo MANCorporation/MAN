@@ -209,6 +209,8 @@ const KEEP: &[&str] = &[
     "etc/ssh/ssh_host_ed25519_key", "etc/ssh/ssh_host_ed25519_key.pub",
     "var/lib/AccountsService", "var/lib/bluetooth", "var/lib/NetworkManager", "var/lib/flatpak", "var/lib/dbus/machine-id",
     "var/lib/clamav",
+    // Printers set up on this computer (and their drivers' settings).
+    "etc/cups/printers.conf", "etc/cups/classes.conf", "etc/cups/ppd", "etc/cups/lpoptions",
     "usr/local", "opt",
 ];
 

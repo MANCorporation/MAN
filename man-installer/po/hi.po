@@ -290,6 +290,50 @@ msgstr "ऐप"
 msgid "Choose an App to Install"
 msgstr "स्थापित करने के लिए ऐप चुनें"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "प्रोफ़ाइल चित्र"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "रद्द करें(_C)"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_सहेजें"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "चित्र"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "इमोजी"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "आद्याक्षर"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "फ़ोटो"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "पृष्ठभूमि"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "अक्षर"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "फ़ोटो चुनें…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "अपने कंप्यूटर की कोई फ़ोटो इस्तेमाल करें।"
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "सिस्टम सहायक शुरू नहीं हो सका।"
@@ -427,10 +471,6 @@ msgstr "बैकअप बंद करें?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos इस कंप्यूटर का बैकअप लेना बंद कर देगा। डिस्क पर पहले से मौजूद बैकअप वहीं रहेंगे।"
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "रद्द करें(_C)"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "फ़ाइलें जोड़ें…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_सहेजें"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_बनाएँ"
 
@@ -1916,455 +1952,459 @@ msgstr "नेटवर्क पासवर्ड दर्ज करें।
 msgid "C_onnect"
 msgstr "कनेक्ट करें(_O)"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "सिस्टम डिस्क नहीं मिली।"
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "एन्क्रिप्शन के लिए MAN इंस्टॉलर का बनाया Btrfs लेआउट चाहिए।"
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "इस स्थापना में एन्क्रिप्शन के लिए ज़रूरी अलग बूट विभाजन नहीं है। एन्क्रिप्शन के लिए “डिस्क मिटाएँ” के साथ MAN फिर से स्थापित करें।"
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "आप कहाँ हैं?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "आपका देश या क्षेत्र तारीख, समय और संख्याओं का प्रारूप तय करता है।"
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "देश"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU जनरल पब्लिक लाइसेंस, संस्करण 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux कर्नेल और कई सिस्टम उपकरण"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU जनरल पब्लिक लाइसेंस, संस्करण 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "कई GNU और GNOME प्रोग्राम"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU लेसर जनरल पब्लिक लाइसेंस, संस्करण 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib और कई लाइब्रेरी"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU लेसर जनरल पब्लिक लाइसेंस, संस्करण 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla पब्लिक लाइसेंस 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla और अन्य के प्रोग्राम और लाइब्रेरी"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache लाइसेंस 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "लाइब्रेरी और उपकरण"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "लाइसेंस अनुबंध"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "कृपया वे शर्तें पढ़ें और स्वीकार करें जिनके अंतर्गत MAN दिया जाता है।"
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "लाइसेंस"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "लाइसेंस का पाठ उपलब्ध नहीं है ({path})।"
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "मैंने लाइसेंस शर्तें पढ़ ली हैं और स्वीकार करता/करती हूँ"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "इंटरनेट से कनेक्ट करें"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "कनेक्शन होने पर MAN समय सेट कर सकता है और आपका सॉफ़्टवेयर अद्यतन रख सकता है। आप यह बाद में भी कर सकते हैं।"
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "कनेक्शन जाँचा जा रहा है…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi नेटवर्क"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "फिर से खोजें"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "छोड़ें(_S)"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "आप बाद में सेटिंग्स में कनेक्ट कर सकते हैं।"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "कनेक्ट है"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "कनेक्ट नहीं है"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "कोई नेटवर्क नहीं मिला"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "इंटरनेट"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "प्रोफ़ाइल चित्र चुनें"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "अपना खाता बनाएँ"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "आप इस कंप्यूटर के व्यवस्थापक होंगे, sudo के माध्यम से पूरी root पहुँच के साथ।"
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "पूरा नाम"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "उपयोगकर्ता नाम"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "पासवर्ड की पुष्टि करें"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "अपने-आप लॉग इन करें"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "कंप्यूटर शुरू होने पर लॉग इन स्क्रीन छोड़ें"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "मौजूदा होम फ़ोल्डर"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "पिछली स्थापना से रखे गए फ़ोल्डर का उपयोग जारी रखने के लिए वही उपयोगकर्ता नाम रखें।"
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "उपयोग करें"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "उन्नत"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "कंप्यूटर का नाम"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "root पासवर्ड सेट करें"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "सीधे root के रूप में लॉग इन करने देता है। इसके बिना, अपने पासवर्ड के साथ sudo का उपयोग करें।"
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "root पासवर्ड"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "root पासवर्ड की पुष्टि करें"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "अपना नाम दर्ज करें।"
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "एक उपयोगकर्ता नाम चुनें।"
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "यह उपयोगकर्ता नाम सिस्टम पहले से उपयोग कर रहा है।"
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "यह उपयोगकर्ता नाम सिस्टम के लिए आरक्षित है।"
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "उपयोगकर्ता नाम में छोटे अंग्रेज़ी अक्षर, अंक, - और _ होते हैं, और यह अक्षर से शुरू होता है।"
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "एक पासवर्ड चुनें।"
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "पासवर्ड मेल नहीं खाते।"
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "कंप्यूटर के नाम में अक्षर, अंक और डैश हो सकते हैं।"
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "root पासवर्ड दो बार दर्ज करें।"
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "सुझाव: 8 या अधिक वर्णों वाला पासवर्ड कहीं अधिक सुरक्षित है।"
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "खाता"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "गहरा"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "हल्का"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "इसे अपना बनाएँ"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "एक शैली, एक्सेंट रंग और वॉलपेपर चुनें। हर बदलाव तुरंत दिखता है।"
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "शैली"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "एक्सेंट रंग"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "वॉलपेपर"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "अनुकूलित करें"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "गोपनीयता"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "चुनें कि कौन-सी सुविधाएँ आपकी जानकारी का उपयोग कर सकती हैं। आप इसे कभी भी सेटिंग्स में बदल सकते हैं।"
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "स्थान सेवाएँ"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Maps और Weather जैसे ऐप को आस-पास के Wi-Fi नेटवर्क से आपका अनुमानित स्थान जानने देती हैं।"
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "स्वचालित समय क्षेत्र"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "यात्रा करते समय आपके स्थान से समय क्षेत्र सही रखता है।"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "इस कंप्यूटर को सेट करें"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "क्या आप MAN में नए हैं, या आपके पास Chronos बैकअप है जिसे वापस चाहते हैं?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "नए कंप्यूटर की तरह सेट करें"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "नए सिरे से शुरू करें: अपना खाता, रूप और सेटिंग्स चुनें।"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Chronos बैकअप से पुनर्स्थापित करें"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "बैकअप डिस्क से ऐप्स, सेटिंग्स, खाते और फ़ाइलें वापस लाएँ।"
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "बैकअप पुनर्स्थापित नहीं हो सका"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "आपके पुष्टि करने तक कुछ नहीं बदलेगा।"
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "सेटअप"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "वापसी पर स्वागत है!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "आपका बैकअप अब इस कंप्यूटर पर है। फिर से चालू करें, फिर पहले की तरह साइन इन करें।"
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_पुनः आरंभ करें"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos हर घंटे अपने आप आपकी फ़ाइलों, ऐप्स और सेटिंग्स की कॉपी बैकअप डिस्क पर रखता है। अगर कुछ गड़बड़ हो या आप नया कंप्यूटर लें, तो आपको सब कुछ वापस मिलता है।"
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "बैकअप सेट हो गए। पहला सेटअप के बाद शुरू होगा।"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_दूसरी बैकअप डिस्क चुनें…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_बैकअप सेट करें…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_अभी नहीं"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "आप बाद में Chronos ऐप में बैकअप सेट कर सकते हैं।"
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "बैकअप"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "सेटअप पूरा करें(_F)"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "आपकी डिस्क एन्क्रिप्टेड है"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "आपका डेटा सुरक्षित है। हर बार कंप्यूटर शुरू होने पर पासफ़्रेज़ पूछा जाता है।"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "डिस्क एन्क्रिप्शन"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "एन्क्रिप्शन कंप्यूटर खो जाने या चोरी होने पर आपके डेटा की रक्षा करता है।"
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "इस स्थापना पर उपलब्ध नहीं"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "एन्क्रिप्शन कंप्यूटर खो जाने या चोरी होने पर आपकी फ़ाइलों की रक्षा करता है। पासफ़्रेज़ के बिना कोई डिस्क नहीं पढ़ सकता।"
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "डिस्क एन्क्रिप्ट करें"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "हर बार कंप्यूटर शुरू होने पर पासफ़्रेज़ पूछा जाता है।"
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "एन्क्रिप्शन अगली बार फिर से शुरू करने पर आरंभ होगा"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "इसके बाद आपकी डिस्क पृष्ठभूमि में एन्क्रिप्ट होती है जब आप कंप्यूटर का उपयोग करते हैं। पासफ़्रेज़ खो जाने पर कोई भी डेटा वापस नहीं ला सकता।"
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "MAN तैयार हो रहा है"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "सब कुछ तैयार किया जा रहा है…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "फिर से शुरू करें(_R)"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "वापस जाएँ(_G)"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "तैयारी"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "सेटअप लॉग"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "सब हो गया!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "कुछ गड़बड़ हो गई"
 
@@ -3392,75 +3432,75 @@ msgstr "मौजूदा सिस्टम स्नैपशॉट के �
 msgid "Removing the previous system"
 msgstr "पिछला सिस्टम हटाया जा रहा है"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "फ़ाइल सिस्टम तालिका लिखी जा रही है"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "कंप्यूटर का नाम और पहचान सेट हो रही है"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "लाइव सत्र के खाते हटाए जा रहे हैं"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "आपका खाता बनाया जा रहा है"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "पहली शुरुआत के लिए MAN Setup तैयार हो रहा है"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "समय क्षेत्र और कीबोर्ड सेट हो रहे हैं"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "नए सिस्टम से इंस्टॉलर हटाया जा रहा है"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "बूट इमेज (initramfs) बनाई जा रही है"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "GRUB कॉन्फ़िगर हो रहा है"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI सिस्टम विभाजन पर GRUB स्थापित हो रहा है"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "बैकअप बूट लोडर स्थापित हो रहा है"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "बूट मेनू लिखा जा रहा है"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "डिस्क तैयार"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "आपके खाते और सेटिंग्स रखे जा रहे हैं"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "छोड़ा गया"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "नए सिस्टम का स्नैपशॉट बनाया जा रहा है"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "स्नैपशॉट बूट मेनू में जोड़ा जा रहा है"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "अनमाउंट हो रहा है"
 
@@ -3524,7 +3564,7 @@ msgstr "पुष्टि की गई डिस्क में चुनी 
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "एन्क्रिप्टेड स्थापना में MAN_BOOT विभाजन नहीं है।"
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot में मेल खाते मॉड्यूल वाला कोई कर्नेल नहीं मिला।"
 
@@ -3672,39 +3712,39 @@ msgstr "फिर से शुरू करने की तैयारी"
 msgid "Unpacked"
 msgstr "खोला गया"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "खाते"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "रखे गए ऐप फिर से स्थापित हो रहे हैं"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "केवल इंस्टॉलर का सॉफ़्टवेयर हटाया जा रहा है"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "अद्यतन की बूट इमेज बनाई जा रही है"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "एक बार की बूट प्रविष्टि जोड़ी जा रही है"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "अद्यतन असली है"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "स्नैपशॉट बनाया गया"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "अद्यतन क्षेत्र तैयार"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "नया सिस्टम तैयार हो रहा है"
 
@@ -3716,19 +3756,19 @@ msgstr "अद्यतन फ़ाइल क्षतिग्रस्त ह
 msgid "The update file could not be read completely."
 msgstr "अद्यतन फ़ाइल पूरी तरह पढ़ी नहीं जा सकी।"
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "अद्यतन में कोई कर्नेल नहीं है।"
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "अद्यतन सिस्टम सहायक द्वारा स्थापित होने चाहिए।"
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "चुनी गई स्थापना नहीं मिली।"
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "केवल चल रही MAN स्थापना अद्यतन की जा सकती है।"
 

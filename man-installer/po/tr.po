@@ -290,6 +290,50 @@ msgstr "Uygulamalar"
 msgid "Choose an App to Install"
 msgstr "Kurulacak Bir Uygulama Seçin"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Profil resmi"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_İptal"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Kaydet"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Resimler"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Emoji"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Baş harfler"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Fotoğraf"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Arka Plan"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Harfler"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Fotoğraf seç…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Bilgisayarınızdaki bir fotoğrafı kullanın."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Sistem yardımcısı başlatılamadı."
@@ -427,10 +471,6 @@ msgstr "Yedekleme Kapatılsın mı?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos bu bilgisayarı yedeklemeyi bırakır. Diskte zaten olan yedekler orada kalır."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_İptal"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Dosya Ekle…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Kaydet"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Oluştur"
 
@@ -1916,455 +1952,459 @@ msgstr "Ağ parolasını girin."
 msgid "C_onnect"
 msgstr "_Bağlan"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Sistem diski bulunamadı."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Şifreleme, MAN kurucusunun oluşturduğu Btrfs düzenini gerektirir."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Bu kurulumda şifrelemenin gerektirdiği ayrı bir önyükleme bölümü yok. Şifreleme kullanmak için MAN'ı “Diski sil” seçeneğiyle yeniden kurun."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Neredesiniz?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Ülkeniz veya bölgeniz tarih, saat ve sayı biçimlerini belirler."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Ülke"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU Genel Kamu Lisansı, sürüm 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux çekirdeği ve birçok sistem aracı"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU Genel Kamu Lisansı, sürüm 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Birçok GNU ve GNOME programı"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Kısıtlı Genel Kamu Lisansı, sürüm 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib ve birçok kütüphane"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Kısıtlı Genel Kamu Lisansı, sürüm 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Kamu Lisansı 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla ve diğerlerinden programlar ve kütüphaneler"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache Lisansı 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Kütüphaneler ve araçlar"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Lisans sözleşmesi"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "MAN'ın sunulduğu koşulları okuyup kabul edin."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Lisanslar"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Lisans metni kullanılamıyor ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Lisans koşullarını okudum ve kabul ediyorum"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "İnternete bağlanın"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Bağlantıyla MAN saati ayarlayabilir ve yazılımlarınızı güncel tutabilir. Bunu daha sonra da yapabilirsiniz."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Bağlantı denetleniyor…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi ağları"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Yeniden ara"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Atla"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Daha sonra Ayarlar'dan bağlanabilirsiniz."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Bağlı"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Bağlı değil"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Ağ bulunamadı"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "İnternet"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Profil resmi seç"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Hesabınızı oluşturun"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Bu bilgisayarın yöneticisi olacaksınız; sudo ile tam root erişiminiz olacak."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Ad soyad"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Kullanıcı adı"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Parolayı onayla"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Otomatik oturum aç"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Bilgisayar açılırken giriş ekranını atla"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Var olan ev klasörleri"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Önceki bir kurulumdan kalan klasörü kullanmaya devam etmek için aynı kullanıcı adını kullanın."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Kullan"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Gelişmiş"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Bilgisayar adı"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Root parolası belirle"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Doğrudan root olarak oturum açmayı sağlar. Olmadan, kendi parolanızla sudo kullanın."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Root parolası"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Root parolasını onayla"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Adınızı girin."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Bir kullanıcı adı seçin."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Bu kullanıcı adı sistem tarafından zaten kullanılıyor."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Bu kullanıcı adı sisteme ayrılmış."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Kullanıcı adları küçük harf, rakam, - ve _ içerir ve bir harfle başlar."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Bir parola seçin."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Parolalar eşleşmiyor."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Bilgisayar adı harf, rakam ve tire içerebilir."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Root parolasını iki kez girin."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "İpucu: 8 veya daha fazla karakterli bir parola çok daha güvenlidir."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Hesap"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Koyu"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Açık"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Kendinize göre ayarlayın"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Bir stil, vurgu rengi ve duvar kâğıdı seçin. Her değişikliği hemen görürsünüz."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Stil"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Vurgu rengi"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Duvar kâğıdı"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Özelleştir"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Gizlilik"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Hangi özelliklerin sizinle ilgili bilgileri kullanabileceğini seçin. Bunu istediğiniz zaman Ayarlar'dan değiştirebilirsiniz."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Konum hizmetleri"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Haritalar ve Hava Durumu gibi uygulamaların yakındaki Wi-Fi ağlarıyla yaklaşık konumunuzu bulmasını sağlar."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Otomatik saat dilimi"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Seyahat ederken saat dilimini doğru tutmak için konumunuzu kullanır."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Bu Bilgisayarı Kur"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "MAN'da yeni misiniz, yoksa geri istediğiniz bir Chronos yedeğiniz mi var?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Yeni Bilgisayar Olarak Kur"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Baştan başlayın: hesabınızı, görünümü ve ayarları seçin."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Bir Chronos Yedeğinden Geri Yükle"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Uygulamaları, ayarları, hesapları ve dosyaları bir yedekleme diskinden geri getirin."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Yedek Geri Yüklenemedi"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Siz onaylayana kadar hiçbir şey değişmez."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Kurulum"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Tekrar Hoş Geldiniz!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Yedeğiniz artık bu bilgisayarda. Yeniden başlatın ve eskisi gibi oturum açın."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Yeniden başlat"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos dosyalarınızın, uygulamalarınızın ve ayarlarınızın kopyalarını kendiliğinden her saat bir yedekleme diskinde saklar. Bir şeyler ters giderse ya da yeni bir bilgisayar alırsanız her şeyi geri alırsınız."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Yedekleme ayarlandı. İlki kurulumdan sonra başlar."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Başka Bir Yedekleme Diski Seç…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Yedeklemeyi Ayarla…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Şimdi Değil"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Yedeklemeyi daha sonra Chronos uygulamasında ayarlayabilirsiniz."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Yedekler"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "Kurulumu _bitir"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Diskiniz şifreli"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Verileriniz korunuyor. Parola bilgisayar her açıldığında sorulur."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Disk şifreleme"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Şifreleme, bilgisayar kaybolur ya da çalınırsa verilerinizi korur."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Bu kurulumda kullanılamaz"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Şifreleme, bilgisayar kaybolur ya da çalınırsa dosyalarınızı korur. Parola olmadan diski kimse okuyamaz."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Diski şifrele"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Parola bilgisayar her açıldığında sorulur."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Şifreleme bir sonraki yeniden başlatmada başlar"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Ardından disk, siz bilgisayarı kullanırken arka planda şifrelenir. Parolayı kaybederseniz verileri kimse kurtaramaz."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "MAN hazırlanıyor"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Her şey hazırlanıyor…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Yeniden başlat"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Geri"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Hazırlanıyor"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Kurulum günlüğü"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Her şey hazır!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Bir şeyler ters gitti"
 
@@ -3392,75 +3432,75 @@ msgstr "Geçerli sistem anlık görüntü olarak kaydediliyor"
 msgid "Removing the previous system"
 msgstr "Önceki sistem kaldırılıyor"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Dosya sistemi tablosu yazılıyor"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Bilgisayar adı ve kimliği ayarlanıyor"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Canlı oturum hesapları kaldırılıyor"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Hesabınız oluşturuluyor"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "MAN Setup ilk açılış için hazırlanıyor"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Saat dilimi ve klavye ayarlanıyor"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Kurucu yeni sistemden kaldırılıyor"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Önyükleme görüntüsü (initramfs) oluşturuluyor"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "GRUB yapılandırılıyor"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "GRUB EFI sistem bölümüne kuruluyor"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Yedek önyükleyici kuruluyor"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Açılış menüsü yazılıyor"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Disk hazır"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Hesaplarınız ve ayarlarınız korunuyor"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Atlandı"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Yeni sistemin anlık görüntüsü oluşturuluyor"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Anlık görüntü açılış menüsüne ekleniyor"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Ayrılıyor"
 
@@ -3524,7 +3564,7 @@ msgstr "Onaylanan disk seçilen kurulumu içermiyor."
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Şifreli kurulumda MAN_BOOT bölümü yok."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot içinde eşleşen modüllere sahip çekirdek bulunamadı."
 
@@ -3672,39 +3712,39 @@ msgstr "Yeniden başlatma hazırlanıyor"
 msgid "Unpacked"
 msgstr "Açıldı"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Hesaplar"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Korunan uygulamalar yeniden kuruluyor"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Yalnızca kurucuya ait yazılımlar kaldırılıyor"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Güncellemenin önyükleme görüntüsü oluşturuluyor"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Tek seferlik açılış girdisi ekleniyor"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Güncelleme özgün"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Anlık görüntü oluşturuldu"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Güncelleme alanı hazır"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Yeni sistem hazırlanıyor"
 
@@ -3716,19 +3756,19 @@ msgstr "Güncelleme dosyası bozuk (sağlama toplamı uyuşmuyor). Yeniden indir
 msgid "The update file could not be read completely."
 msgstr "Güncelleme dosyası tamamen okunamadı."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Güncelleme çekirdek içermiyor."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Güncellemeler sistem yardımcısı tarafından kurulmalı."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Seçilen kurulum bulunamadı."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Yalnızca çalışan MAN kurulumu güncellenebilir."
 

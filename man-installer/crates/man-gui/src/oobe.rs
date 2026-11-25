@@ -101,6 +101,8 @@ struct State {
     finished: bool,
     /// Chronos was set up on the Backups page.
     chronos_ready: bool,
+    /// Profile picture (initials on a colour until one is chosen).
+    picture: Option<crate::avatarui::Choice>,
 }
 
 struct Ctx {
@@ -779,7 +781,21 @@ fn account_page(ctx: &C) -> adw::NavigationPage {
     let prefs = vbox(18);
     let s = ctx.state.borrow();
     let avatar = adw::Avatar::builder().size(96).show_initials(true).text(s.user.full_name.as_str()).build();
-    prefs.append(&avatar);
+    // The picture: click to choose one (Settings > Users can change it later).
+    let avatar_button = gtk::Button::builder().halign(gtk::Align::Center).tooltip_text(tr("Choose a Profile Picture")).build();
+    avatar_button.add_css_class("flat");
+    avatar_button.add_css_class("circular");
+    let avatar_overlay = gtk::Overlay::builder().child(&avatar).build();
+    crate::avatarui::load_css();
+    let badge = gtk::Image::from_icon_name("document-edit-symbolic");
+    badge.add_css_class("man-avatar-badge");
+    badge.set_pixel_size(16);
+    badge.set_size_request(32, 32);
+    badge.set_halign(gtk::Align::End);
+    badge.set_valign(gtk::Align::End);
+    avatar_overlay.add_overlay(&badge);
+    avatar_button.set_child(Some(&avatar_overlay));
+    prefs.append(&avatar_button);
     prefs.append(&heading(None, tr("Create Your Account"), tr("You will be the administrator of this computer, with full root access through sudo.")));
 
     let g = group("", "");
@@ -869,9 +885,47 @@ fn account_page(ctx: &C) -> adw::NavigationPage {
             hint.set_visible(problem.is_some() || weak);
         })
     };
+    // Initials on a colour of their own until a picture is chosen; they
+    // follow the name as it is typed.
+    let refresh_picture: Rc<dyn Fn()> = {
+        let (ctx, avatar) = (ctx.clone(), avatar.clone());
+        Rc::new(move || {
+            let s = ctx.state.borrow();
+            if let Some(c) = &s.picture {
+                let tex = crate::avatarui::render(&avatar, c, &s.user.full_name);
+                avatar.set_custom_image(tex.as_ref());
+            }
+        })
+    };
+    if ctx.state.borrow().picture.is_none() {
+        let seed = glib::real_time().unsigned_abs().to_string();
+        ctx.state.borrow_mut().picture = Some(crate::avatarui::Choice::default_for(&seed));
+    }
+    {
+        let r = refresh_picture.clone();
+        avatar.connect_map(move |_| {
+            let r = r.clone();
+            glib::idle_add_local_once(move || r());
+        });
+    }
+    {
+        let (ctx, avatar, r) = (ctx.clone(), avatar.clone(), refresh_picture.clone());
+        avatar_button.connect_clicked(move |b| {
+            let (name, current) = {
+                let s = ctx.state.borrow();
+                (s.user.full_name.clone(), s.picture.clone().unwrap_or_else(|| crate::avatarui::Choice::default_for(&s.user.username)))
+            };
+            let (ctx, avatar, r) = (ctx.clone(), avatar.clone(), r.clone());
+            crate::avatarui::picker(b, &name, current, move |choice, tex| {
+                ctx.state.borrow_mut().picture = Some(choice);
+                avatar.set_custom_image(Some(&tex));
+                r();
+            });
+        });
+    }
     {
         let ctx = ctx.clone();
-        let (user, avatar, host, v) = (user.clone(), avatar.clone(), host.clone(), validate.clone());
+        let (user, avatar, host, v, r) = (user.clone(), avatar.clone(), host.clone(), validate.clone(), refresh_picture.clone());
         full.connect_changed(move |e| {
             let text = e.text().to_string();
             avatar.set_text(Some(&text));
@@ -880,6 +934,7 @@ fn account_page(ctx: &C) -> adw::NavigationPage {
                 s.user.full_name = text.clone();
                 (s.username_edited, s.hostname_edited)
             };
+            r();
             if !edited {
                 let derived = derive_username(&text);
                 user.set_text(&derived);
@@ -1347,8 +1402,14 @@ fn encryption_page(ctx: &C) -> adw::NavigationPage {
 fn build_config(ctx: &C) -> OobeConfig {
     let s = ctx.state.borrow();
     let w = ctx.wallpapers.get(s.wallpaper);
+    let mut user = s.user.clone();
+    if let Some(c) = &s.picture {
+        if let Some(tex) = crate::avatarui::render(&ctx.window, c, &user.full_name) {
+            user.picture = crate::avatarui::png(&tex, c, &user.full_name);
+        }
+    }
     OobeConfig {
-        user: s.user.clone(),
+        user,
         root_password: s.set_root_password.then(|| s.root_password.clone()),
         hostname: s.hostname.clone(),
         appearance: Appearance {

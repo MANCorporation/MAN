@@ -305,3 +305,25 @@ Restore From a Chronos Backup → restart: the backup's account logs in, Chronos
 keeps backing up to the same disk). Not tested: real hardware.
 Translations: 270 texts in 71 languages (machine-written), dev-tools/i18n/
 tx-chronos-*.txt → `new-chronos.py`; `check-chronos.py` checks them first.
+
+## 3.20.0: profile pictures and printers
+
+- MAN Setup's account page: the picture is a button (`avatarui.rs`):
+  Pictures, Emoji, Initials, Photo, same colours and stored format as
+  Settings. Without a choice the account gets its initials on a colour. The
+  PNG goes in `User.picture`; `create_user` sets it through AccountsService
+  (`SetIconFile`), or writes its files when it is not running.
+- MAN's pictures: `data/faces` (drawn by `dev-tools/faces/draw-faces.py`),
+  installed in `/usr/share/pixmaps/faces`.
+- Printers (`data/printers`): `man-printer-driver` finds the Debian driver
+  package for a printer in `drivers.json.gz` (made by
+  `dev-tools/printers/make-driver-table.py` from Debian's driver packages,
+  ~20,000 models), installs it from Debian 13 (without MAN's pin, apt
+  `--no-remove`; falls back to MAN's own sources) and keeps it in
+  `/var/lib/man/kept-debs` for MAN updates. `auto` (udev → 
+  `man-printer-setup.service`) sets up a plugged-in USB printer by itself and
+  tells the people logged in. The polkit rule lets administrators manage
+  printers without a password. Depends on cups-pk-helper (its absence was the
+  "Some settings cannot be unlocked" error), avahi-daemon, libnss-mdns,
+  ipp-usb, system-config-printer-common.
+- MAN updates keep `/etc/cups` (printers.conf, classes.conf, ppd, lpoptions).

@@ -290,6 +290,50 @@ msgstr "Programos"
 msgid "Choose an App to Install"
 msgstr "Pasirinkite programą diegti"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Profilio paveikslėlis"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Atsisakyti"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Įrašyti"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Paveikslėliai"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Jaustukai"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Inicialai"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Nuotrauka"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Fonas"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Raidės"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Pasirinkti nuotrauką…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Naudokite nuotrauką iš savo kompiuterio."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Nepavyko paleisti sistemos pagelbiklio."
@@ -427,10 +471,6 @@ msgstr "Išjungti atsargines kopijas?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos nustos kurti šio kompiuterio kopijas. Kopijos, kurios jau yra diske, ten liks."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Atsisakyti"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Pridėti failų…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Įrašyti"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Sukurti"
 
@@ -1916,455 +1952,459 @@ msgstr "Įveskite tinklo slaptažodį."
 msgid "C_onnect"
 msgstr "_Prisijungti"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Sistemos diskas nerastas."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Šifravimui reikia MAN diegimo programos sukurto Btrfs išdėstymo."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Šioje įdiegtyje nėra atskiro paleidimo skaidinio, kurio reikia šifravimui. Norėdami šifruoti, įdiekite MAN iš naujo su „Ištrinti diską“."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Kur esate?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Jūsų šalis ar regionas nustato datos, laiko ir skaičių formatą."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Šalis"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU bendroji viešoji licencija, 2 versija"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux branduolys ir daug sistemos įrankių"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU bendroji viešoji licencija, 3 versija"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Daug GNU ir GNOME programų"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU mažesnioji bendroji viešoji licencija, 2.1 versija"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib ir daug bibliotekų"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU mažesnioji bendroji viešoji licencija, 3 versija"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla viešoji licencija 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla ir kitų programos bei bibliotekos"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache licencija 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Bibliotekos ir įrankiai"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Licencinė sutartis"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Perskaitykite ir priimkite sąlygas, kuriomis teikiama MAN."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Licencijos"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Licencijos tekstas neprieinamas ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Perskaičiau ir priimu licencijos sąlygas"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Prisijunkite prie interneto"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Prisijungusi MAN gali nustatyti laiką ir atnaujinti programinę įrangą. Tai galite padaryti ir vėliau."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Tikrinamas ryšys…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi tinklai"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Ieškoti dar kartą"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Praleisti"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Prisijungti galite vėliau Nustatymuose."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Prisijungta"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Neprisijungta"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Tinklų nerasta"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Internetas"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Pasirinkti profilio paveikslėlį"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Susikurkite paskyrą"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Būsite šio kompiuterio administratorius su visa root prieiga per sudo."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Vardas ir pavardė"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Naudotojo vardas"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Patvirtinkite slaptažodį"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Prisijungti automatiškai"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Praleisti prisijungimo ekraną paleidžiant kompiuterį"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Esami namų aplankai"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Naudokite tą patį naudotojo vardą, kad toliau naudotumėte aplanką iš ankstesnės įdiegties."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Naudoti"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Išplėstiniai"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Kompiuterio pavadinimas"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Nustatyti root slaptažodį"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Leidžia prisijungti tiesiogiai kaip root. Be jo naudokite sudo su savo slaptažodžiu."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Root slaptažodis"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Patvirtinkite root slaptažodį"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Įveskite savo vardą."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Pasirinkite naudotojo vardą."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Šį naudotojo vardą jau naudoja sistema."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Šis naudotojo vardas rezervuotas sistemai."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Naudotojų vardus sudaro mažosios raidės, skaitmenys, - ir _, jie prasideda raide."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Pasirinkite slaptažodį."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Slaptažodžiai nesutampa."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Kompiuterio pavadinime gali būti raidžių, skaitmenų ir brūkšnelių."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Įveskite root slaptažodį du kartus."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Patarimas: 8 ar daugiau simbolių slaptažodis yra daug saugesnis."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Paskyra"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Tamsi"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Šviesi"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Pritaikykite sau"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Pasirinkite stilių, akcento spalvą ir darbalaukio foną. Kiekvieną pakeitimą matote iš karto."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Stilius"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Akcento spalva"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Darbalaukio fonas"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Pritaikyti"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Privatumas"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Pasirinkite, kurios funkcijos gali naudoti informaciją apie jus. Tai bet kada galite pakeisti Nustatymuose."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Vietos tarnybos"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Leidžia programoms, pvz., Žemėlapiams ir Orams, nustatyti jūsų apytikslę vietą pagal netoliese esančius Wi-Fi tinklus."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Automatinė laiko juosta"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Naudoja jūsų vietą, kad keliaujant laiko juosta būtų teisinga."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Šio kompiuterio nustatymas"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Ar esate naujas MAN naudotojas, ar turite Chronos kopiją, kurią norite susigrąžinti?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Nustatyti kaip naują kompiuterį"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Pradėkite iš naujo: pasirinkite paskyrą, išvaizdą ir nustatymus."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Atkurti iš Chronos kopijos"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Susigrąžinkite programas, nustatymus, paskyras ir failus iš kopijų disko."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Nepavyko atkurti kopijos"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Niekas nepasikeis, kol nepatvirtinsite."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Nustatymas"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Sveiki sugrįžę!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Jūsų kopija dabar yra šiame kompiuteryje. Paleiskite jį iš naujo ir prisijunkite kaip anksčiau."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Paleisti iš naujo"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos pats kas valandą saugo jūsų failų, programų ir nustatymų kopijas kopijų diske. Jei kas nors nepavyks ar įsigysite naują kompiuterį, viską susigrąžinsite."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Kopijos nustatytos. Pirmoji prasidės po nustatymo."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Pasirinkti kitą kopijų diską…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Nustatyti kopijas…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Ne dabar"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Kopijas galite nustatyti vėliau programoje Chronos."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Kopijos"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "_Baigti sąranką"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Jūsų diskas užšifruotas"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Jūsų duomenys apsaugoti. Slaptafrazės klausiama kaskart paleidžiant kompiuterį."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Disko šifravimas"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Šifravimas apsaugo jūsų duomenis, jei kompiuteris pamestas ar pavogtas."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Šioje įdiegtyje neprieinama"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Šifravimas apsaugo jūsų failus, jei kompiuteris pamestas ar pavogtas. Be slaptafrazės niekas negali skaityti disko."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Šifruoti diską"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Slaptafrazės klausiama kaskart paleidžiant kompiuterį."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Šifravimas prasidės kitą kartą paleidus iš naujo"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Tada diskas šifruojamas fone, kol naudojatės kompiuteriu. Pametus slaptafrazę, niekas negalės atkurti duomenų."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "Ruošiama MAN"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Viskas ruošiama…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Paleisti iš naujo"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Atgal"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Ruošiama"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Sąrankos žurnalas"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Viskas baigta!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Kažkas nepavyko"
 
@@ -3392,75 +3432,75 @@ msgstr "Dabartinė sistema išsaugoma kaip momentinė kopija"
 msgid "Removing the previous system"
 msgstr "Šalinama ankstesnė sistema"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Rašoma failų sistemų lentelė"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Nustatomas kompiuterio pavadinimas ir tapatybė"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Šalinamos gyvosios sesijos paskyros"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Kuriama jūsų paskyra"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "MAN Setup ruošiama pirmam paleidimui"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Nustatoma laiko juosta ir klaviatūra"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Diegimo programa šalinama iš naujosios sistemos"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Kuriamas paleidimo atvaizdas (initramfs)"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "Konfigūruojamas GRUB"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "GRUB diegiama į EFI sistemos skaidinį"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Diegiama atsarginė paleidyklė"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Rašomas paleidimo meniu"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Diskas paruoštas"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Išsaugomos jūsų paskyros ir nustatymai"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Praleista"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Kuriama naujosios sistemos momentinė kopija"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Momentinė kopija pridedama į paleidimo meniu"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Atjungiama"
 
@@ -3524,7 +3564,7 @@ msgstr "Patvirtintame diske nėra pasirinktos įdiegties."
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Šifruota įdiegtis neturi MAN_BOOT skaidinio."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "Kataloge /boot nerastas branduolys su atitinkamais moduliais."
 
@@ -3672,39 +3712,39 @@ msgstr "Ruošiamas paleidimas iš naujo"
 msgid "Unpacked"
 msgstr "Išpakuota"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Paskyros"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Iš naujo diegiamos išlaikytos programos"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Šalinama tik diegimo programai skirta programinė įranga"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Kuriamas atnaujinimo paleidimo atvaizdas"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Pridedamas vienkartinis paleidimo įrašas"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Atnaujinimas tikras"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Momentinė kopija sukurta"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Atnaujinimo sritis paruošta"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Ruošiama naujoji sistema"
 
@@ -3716,19 +3756,19 @@ msgstr "Atnaujinimo failas sugadintas (kontrolinė suma nesutampa). Atsisiųskit
 msgid "The update file could not be read completely."
 msgstr "Nepavyko perskaityti viso atnaujinimo failo."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Atnaujinime nėra branduolio."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Atnaujinimus turi diegti sistemos pagelbiklis."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Pasirinkta įdiegtis nerasta."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Atnaujinti galima tik veikiančią MAN įdiegtį."
 

@@ -1,0 +1,420 @@
+#!/usr/bin/python3 -I
+# man-printer-driver: MAN finds, downloads and installs the driver a printer
+# needs, so printers just work.
+#
+#   man-printer-driver install --device-id ID [--make-model MM] [--uri URI]
+#       (root, through pkexec; Settings > Printers > Add Printer calls it when
+#       CUPS has no exact driver) installs the Debian driver package for the
+#       printer. Exit 0: installed or already there; 2: MAN knows no driver
+#       package for it; 3: the download failed (no internet?); 1: error.
+#       On 0 it prints "PPD=<driver>", CUPS's best driver for the printer now
+#       (system-config-printer, which Settings asks otherwise, remembers the
+#       drivers there were before the download).
+#   man-printer-driver auto
+#       (root, man-printer-setup.service, started when a USB printer is
+#       plugged in) sets up every connected USB printer that has no printer
+#       yet: driver download when needed, printer, default printer; tells
+#       the people logged in with a notification.
+#   man-printer-driver find --device-id ID [--make-model MM]
+#       prints the package it would install (for tests).
+#
+# The table of which package drives which model is made from Debian's driver
+# packages by dev-tools/printers/make-driver-table.py. Packages come from
+# Debian 13 (the base MAN is made from) and only then from MAN's own apt
+# sources; they are kept for MAN updates like App Installer's kept apps.
+import argparse, glob, gzip, json, os, re, shutil, subprocess, sys, time
+
+TABLE = os.environ.get('MAN_PRINTER_TABLE', '/usr/share/man/printers/drivers.json.gz')
+SOURCES = '/usr/share/man/printers/debian-trixie.sources'
+LISTS = '/var/lib/man/printer-apt/lists'
+KEPT_DEBS = '/var/lib/man/kept-debs'
+ARCHIVES = '/var/cache/apt/archives'
+
+# When more than one package has the printer: the maker's own or the lightest first.
+PREFERENCE = [
+    'printer-driver-hpcups', 'printer-driver-brlaser', 'printer-driver-escpr', 'printer-driver-splix',
+    'printer-driver-foo2zjs', 'printer-driver-ptouch', 'printer-driver-c2esp', 'printer-driver-min12xxw',
+    'printer-driver-pnm2ppa', 'printer-driver-pxljr', 'printer-driver-sag-gdi', 'printer-driver-m2300w',
+    'printer-driver-cjet', 'printer-driver-gutenprint', 'printer-driver-postscript-hp', 'printer-driver-hpijs',
+    'openprinting-ppds', 'foomatic-db-compressed-ppds', 'hplip',
+]
+# No model match at all: the maker's usual driver package.
+BY_MAKER = {
+    'hp': 'printer-driver-hpcups', 'brother': 'printer-driver-brlaser', 'epson': 'printer-driver-escpr',
+    'canon': 'printer-driver-gutenprint', 'samsung': 'printer-driver-splix', 'xerox': 'openprinting-ppds',
+    'kyocera': 'openprinting-ppds', 'ricoh': 'openprinting-ppds', 'lexmark': 'openprinting-ppds',
+    'konicaminolta': 'openprinting-ppds', 'minolta': 'printer-driver-foo2zjs', 'oki': 'openprinting-ppds',
+    'sharp': 'openprinting-ppds', 'toshiba': 'openprinting-ppds', 'dell': 'openprinting-ppds',
+    'kodak': 'printer-driver-c2esp', 'dymo': 'printer-driver-dymo',
+}
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def norm(s):
+    s = (s or '').lower()
+    for a, b in (('hewlett-packard', 'hp'), ('hewlett packard', 'hp'), ('konica minolta', 'konicaminolta'),
+                 ('kyocera mita', 'kyocera'), ('fuji xerox', 'xerox'), ('oki data', 'oki'), ('okidata', 'oki')):
+        s = s.replace(a, b)
+    s = re.sub(r'\bseries\b', '', s)
+    return re.sub(r'[^a-z0-9]', '', s)
+
+
+def field(device_id, *keys):
+    for part in (device_id or '').split(';'):
+        if ':' in part:
+            k, v = part.split(':', 1)
+            if k.strip().upper() in keys:
+                return v.strip()
+    return ''
+
+
+def maker_model(device_id, make_model=''):
+    mfg = field(device_id, 'MFG', 'MANUFACTURER')
+    mdl = field(device_id, 'MDL', 'MODEL')
+    if (not mfg or not mdl) and make_model:
+        words = make_model.split(None, 1)
+        mfg = mfg or words[0]
+        mdl = mdl or (words[1] if len(words) > 1 else '')
+    return mfg, mdl
+
+
+def load_table():
+    try:
+        with gzip.open(TABLE, 'rt', encoding='utf-8') as f:
+            return json.load(f)
+    except OSError as e:
+        log(f'No driver table: {e}')
+        return []
+
+
+def find_packages(device_id, make_model=''):
+    """Packages with a driver for the printer, best first."""
+    mfg, mdl = maker_model(device_id, make_model)
+    nm, nd = norm(mfg), norm(mdl)
+    if not nd:
+        return [BY_MAKER[nm]] if nm in BY_MAKER else []
+    # The model name without the maker in front ("HP LaserJet 1020" -> "laserjet1020").
+    if nd.startswith(nm):
+        nd = nd[len(nm):] or nd
+    full = nm + nd
+    score = {}
+    for pkg, mm, tmfg, tmdl in load_table():
+        s = 0
+        tm, tmd = norm(tmfg), norm(tmdl)
+        if tmd.startswith(tm):
+            tmd = tmd[len(tm):] or tmd
+        if tmd and tmd == nd and (not tm or not nm or tm == nm):
+            s = 3                                   # same device ID
+        else:
+            nmm = norm(mm)
+            if nmm.startswith(full) and (len(nmm) == len(full) or not nmm[len(full)].isdigit()):
+                s = 2                               # "HP LaserJet 1020 Foomatic/..." for "LaserJet 1020"
+        if s:
+            # OpenPrinting's "recommended" driver first; HP's closed plugin last.
+            low = mm.lower()
+            if '(recommended)' in low:
+                s += 0.5
+            if 'proprietary plugin' in low:
+                s -= 1.5
+            score[pkg] = max(score.get(pkg, 0), s)
+    rank = {p: i for i, p in enumerate(PREFERENCE)}
+    found = sorted(score, key=lambda p: (-score[p], rank.get(p, len(rank)), p))
+    if not found and nm in BY_MAKER:
+        found = [BY_MAKER[nm]]
+    return found
+
+
+def installed(pkg):
+    r = subprocess.run(['dpkg-query', '-W', '-f=${Status}', pkg], capture_output=True, text=True)
+    return r.stdout.endswith('install ok installed')
+
+
+def archive_debs():
+    return set(glob.glob(os.path.join(ARCHIVES, '*.deb')))
+
+
+def keep(pkg, new_debs):
+    """Install again after MAN updates (like App Installer's kept apps)."""
+    mine = [d for d in new_debs if os.path.basename(d).startswith(pkg + '_')]
+    if not mine:
+        return
+    try:
+        os.makedirs(os.path.join(KEPT_DEBS, 'archives'), exist_ok=True)
+        shutil.copy2(mine[0], os.path.join(KEPT_DEBS, pkg + '.deb'))
+        for d in new_debs:
+            shutil.copy2(d, os.path.join(KEPT_DEBS, 'archives', os.path.basename(d)))
+    except OSError as e:
+        log(f'Could not keep {pkg} for MAN updates: {e}')
+
+
+def apt(args, extra):
+    env = dict(os.environ, DEBIAN_FRONTEND='noninteractive')
+    r = subprocess.run(['apt-get', *extra, *args], env=env, stdin=subprocess.DEVNULL,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for line in r.stdout.splitlines()[-15:]:
+        log(line)
+    return r.returncode == 0
+
+
+def install_package(pkg):
+    """0 installed, 3 download failed, 1 other error."""
+    if installed(pkg):
+        log(f'{pkg} is already installed.')
+        return 0
+    before = archive_debs()
+    os.makedirs(os.path.join(LISTS, 'partial'), exist_ok=True)
+    # Debian 13 only, without MAN's "never from Debian" pin: the driver's
+    # libraries then match the ones MAN has (apt never downgrades), and
+    # --no-remove keeps everything that is installed.
+    debian13 = ['-o', f'Dir::Etc::SourceList={SOURCES}', '-o', 'Dir::Etc::SourceParts=/nonexistent',
+                '-o', f'Dir::State::Lists={LISTS}', '-o', 'Dir::Etc::Preferences=/dev/null',
+                '-o', 'Dir::Etc::PreferencesParts=/nonexistent']
+    online = False
+    for extra in (debian13, []):
+        if not apt(['update', '-q'], extra):
+            continue
+        online = True
+        if apt(['install', '-y', '-q', '--no-install-recommends', '--no-remove', pkg], extra):
+            keep(pkg, sorted(archive_debs() - before))
+            return 0
+    return 1 if online else 3
+
+
+def cmd_find(a):
+    print('\n'.join(find_packages(a.device_id, a.make_model)) or '(none)')
+    return 0
+
+
+def cmd_install(a):
+    pkgs = find_packages(a.device_id, a.make_model)
+    if not pkgs:
+        log(f'No driver package is known for: {a.device_id or a.make_model}')
+        return 2
+    result = 2
+    for pkg in pkgs[:2]:
+        log(f'Driver package: {pkg}')
+        result = install_package(pkg)
+        if result in (0, 3):
+            break
+    if result == 0:
+        print_best_ppd(a.device_id, a.make_model, a.uri)
+    return result
+
+
+def print_best_ppd(device_id, make_model, uri):
+    import cupshelpers
+    # CUPS lists a new driver a few seconds after its package is installed.
+    status, ppd = None, None
+    for attempt in range(7):
+        if attempt:
+            time.sleep(2)
+        try:
+            import cups
+            status, ppd = best_ppd(cups.Connection(), device_id, make_model, uri)
+        except Exception as e:  # CUPS restarting
+            log(f'No best driver yet: {e}')
+            continue
+        if status == cupshelpers.ppds.PPDs.STATUS_SUCCESS:
+            break
+    if ppd and status != cupshelpers.ppds.PPDs.STATUS_NO_DRIVER and not re.search(r'textonly|/raw|^raw$', ppd):
+        print(f'PPD={ppd}', flush=True)
+
+
+# ─────────────────────────── Automatic USB set-up ───────────────────────────
+
+def lang_of(uid):
+    """The account's language, else the computer's."""
+    for path, key in ((f'/var/lib/AccountsService/users/{pwd_name(uid)}', 'Language='),
+                      ('/etc/locale.conf', 'LANG='), ('/etc/default/locale', 'LANG=')):
+        try:
+            with open(path) as f:
+                for line in f:
+                    if line.startswith(key):
+                        value = line.split('=', 1)[1].strip().strip('"')
+                        if value:
+                            return value
+        except OSError:
+            pass
+    return ''
+
+
+def pwd_name(uid):
+    import pwd
+    return pwd.getpwuid(uid).pw_name
+
+
+def sessions():
+    """(uid, name) of everyone with a graphical session."""
+    out = subprocess.run(['loginctl', 'list-sessions', '--no-legend'], capture_output=True, text=True).stdout
+    seen = set()
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[1].isdigit():
+            uid = int(parts[1])
+            if uid >= 1000 and uid not in seen and os.path.exists(f'/run/user/{uid}/bus'):
+                seen.add(uid)
+                yield uid, parts[2]
+
+
+def tr(text, lang):
+    import gettext
+    if not lang:
+        return text
+    t = gettext.translation('man-settings', languages=[lang, lang.split('_')[0]], fallback=True)
+    return t.gettext(text)
+
+
+def notify(title, body, replace_id=0, **fmt):
+    """Desktop notification for everyone logged in; returns the ids by uid."""
+    ids = {}
+    for uid, name in sessions():
+        lang = lang_of(uid)
+        t, b = tr(title, lang).format(**fmt), tr(body, lang).format(**fmt)
+        rid = replace_id.get(uid, 0) if isinstance(replace_id, dict) else 0
+        r = subprocess.run(['runuser', '-u', name, '--', 'env', f'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus',
+                            'gdbus', 'call', '--session', '--dest', 'org.freedesktop.Notifications',
+                            '--object-path', '/org/freedesktop/Notifications', '--method',
+                            'org.freedesktop.Notifications.Notify', 'Printers', str(rid), 'printer', t, b, '[]',
+                            '{"desktop-entry": <"gnome-printers-panel">}', '8000'],
+                           capture_output=True, text=True, timeout=20)
+        m = re.search(r'uint32 (\d+)', r.stdout)
+        if m:
+            ids[uid] = int(m.group(1))
+    return ids
+
+
+def usb_printers():
+    """(uri, device-id, make-and-model) of connected USB printers."""
+    out = subprocess.run(['lpinfo', '-l', '-v', '--include-schemes', 'usb'], capture_output=True, text=True).stdout
+    devs, cur = [], {}
+    for line in out.splitlines() + ['Device:']:
+        if line.startswith('Device:'):
+            if cur.get('uri', '').startswith('usb://'):
+                devs.append((cur['uri'], cur.get('device-id', ''), cur.get('make-and-model', '')))
+            cur = {}
+            m = re.match(r'Device:\s*uri\s*=\s*(\S+)', line)
+            if m:
+                cur['uri'] = m.group(1)
+        elif '=' in line:
+            k, v = line.split('=', 1)
+            cur[k.strip()] = v.strip()
+    return devs
+
+
+def best_ppd(conn, device_id, make_model, uri):
+    import cupshelpers
+    ppds = cupshelpers.ppds.PPDs(conn.getPPDs())
+    mfg, mdl = maker_model(device_id, make_model)
+    cmd = field(device_id, 'CMD', 'COMMAND SET').split(',') if device_id else []
+    des = field(device_id, 'DES', 'DESCRIPTION')
+    status, name = ppds.getPPDNameFromDeviceID(mfg, mdl, des, cmd, uri, make_model)
+    return status, name
+
+
+def queue_name(make_model, conn):
+    base = re.sub(r'[^A-Za-z0-9_-]+', '_', make_model or 'Printer').strip('_')[:100] or 'Printer'
+    names, name, n = set(conn.getPrinters()), base, 2
+    while name in names:
+        name, n = f'{base}_{n}', n + 1
+    return name
+
+
+def set_up(conn, uri, device_id, make_model):
+    import cups, cupshelpers
+    mm = make_model or ' '.join(maker_model(device_id)).strip() or 'Printer'
+    status, ppd = best_ppd(conn, device_id, mm, uri)
+    note = {}
+    if status != cupshelpers.ppds.PPDs.STATUS_SUCCESS:
+        pkgs = find_packages(device_id, mm)
+        if pkgs:
+            note = notify('Setting Up {printer}', 'Downloading and installing the driver…', printer=mm)
+            result = 1
+            for tries in range(20):
+                for pkg in pkgs[:2]:
+                    log(f'{mm}: installing {pkg}')
+                    result = install_package(pkg)
+                    if result == 0:
+                        break
+                if result != 3:
+                    break
+                if tries == 0:
+                    note = notify('Setting Up {printer}', 'Connect to the internet to download the printer driver.',
+                                  note, printer=mm)
+                time.sleep(30)
+            if result == 0:
+                for _ in range(7):
+                    time.sleep(2)
+                    conn = cups.Connection()
+                    status, ppd = best_ppd(conn, device_id, mm, uri)
+                    if status == cupshelpers.ppds.PPDs.STATUS_SUCCESS:
+                        break
+    # A text-only or raw driver would print garbage: no printer then.
+    if not ppd or status == cupshelpers.ppds.PPDs.STATUS_NO_DRIVER or re.search(r'textonly|/raw|^raw$', ppd):
+        log(f'{mm}: no usable driver (best: {ppd})')
+        notify('{printer} Could Not Be Set Up', 'MAN found no driver for this printer.', note, printer=mm)
+        return False
+    name = queue_name(mm, conn)
+    try:
+        conn.addPrinter(name, ppdname=ppd, device=uri, info=mm)
+        conn.enablePrinter(name)
+        conn.acceptJobs(name)
+        conn.setPrinterShared(name, False)
+        if not conn.getDefault():
+            conn.setDefault(name)
+    except Exception as e:  # cups.IPPError
+        log(f'{mm}: could not add the printer: {e}')
+        notify('{printer} Could Not Be Set Up', 'Open Settings > Printers to add it.', note, printer=mm)
+        return False
+    log(f'{mm}: printer {name} with {ppd}')
+    notify('{printer} Is Ready', 'You can print now.', note, printer=mm)
+    return True
+
+
+def cmd_auto(a):
+    import cups
+    # CUPS and the device need a moment after plugging in.
+    for _ in range(30):
+        try:
+            conn = cups.Connection()
+            break
+        except RuntimeError:
+            time.sleep(2)
+    else:
+        log('CUPS is not running.')
+        return 1
+    time.sleep(3)
+    done = set()
+    for _ in range(3):
+        # A driver package's install restarts CUPS: a new connection each round.
+        conn = cups.Connection()
+        have = {p.get('device-uri') for p in conn.getPrinters().values()}
+        todo = [d for d in usb_printers() if d[0] not in have and d[0] not in done]
+        if not todo:
+            break
+        for uri, device_id, make_model in todo:
+            done.add(uri)
+            set_up(conn, uri, device_id, make_model)
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(prog='man-printer-driver')
+    sub = p.add_subparsers(dest='cmd', required=True)
+    for name in ('install', 'find'):
+        s = sub.add_parser(name)
+        s.add_argument('--device-id', default='')
+        s.add_argument('--make-model', default='')
+        s.add_argument('--uri', default='')
+    sub.add_parser('auto')
+    a = p.parse_args()
+    if a.cmd in ('install', 'auto') and os.geteuid() != 0:
+        log('Run as root (pkexec).')
+        return 1
+    return {'install': cmd_install, 'find': cmd_find, 'auto': cmd_auto}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

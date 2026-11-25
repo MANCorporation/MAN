@@ -145,6 +145,18 @@ for s in bell bell-window-system bell-terminal dialog-warning; do
     ln -s dialog-error.wav "$r/usr/share/sounds/man/stereo/$s.wav"
 done
 put "$data/gdm/man-gdm-logo.png" "$r/usr/share/pixmaps/man-gdm-logo.png" 0644
+# Printers: driver downloads, automatic USB set-up, no locked Printers page for admins.
+put "$data/printers/man-printer-driver" "$r/usr/libexec/man/man-printer-driver" 0755
+put "$data/printers/debian-trixie.sources" "$r/usr/share/man/printers/debian-trixie.sources" 0644
+put "$data/printers/drivers.json.gz" "$r/usr/share/man/printers/drivers.json.gz" 0644
+put "$data/printers/com.man.printers.policy" "$r/usr/share/polkit-1/actions/com.man.printers.policy" 0644
+put "$data/printers/49-man-printers.rules" "$r/usr/share/polkit-1/rules.d/49-man-printers.rules" 0644
+put "$data/printers/71-man-printers.rules" "$r/usr/lib/udev/rules.d/71-man-printers.rules" 0644
+put "$data/printers/man-printer-setup.service" "$r/usr/lib/systemd/system/man-printer-setup.service" 0644
+# MAN's own profile pictures (Settings > Users > Profile Picture, MAN Setup).
+for f in "$data"/faces/*.png; do
+    put "$f" "$r/usr/share/pixmaps/faces/$(basename "$f")" 0644
+done
 put "$data/schemas/20_man-desktop.gschema.override" "$r/usr/share/glib-2.0/schemas/20_man-desktop.gschema.override" 0644
 copyright "$r"
 mkdir -p "$r/DEBIAN"
@@ -155,14 +167,15 @@ Architecture: $arch
 Maintainer: MAN Developers <dev@man.local>
 Section: admin
 Priority: optional
-Depends: libc6 (>= 2.34), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), btrfs-progs, rsync, gdisk, parted, dosfstools, e2fsprogs, cryptsetup, cryptsetup-initramfs, initramfs-tools, busybox, $grub_efi, grub2-common, man-grub, pkexec, polkitd, util-linux, mutter, network-manager, dbus-daemon, dconf-cli, zstd, tar, efibootmgr, locales, iso-codes, tzdata, curl, apt, flatpak, libfuse2t64, rclone, fuse3, wine, clamav, clamav-freshclam, zenity, exfatprogs, ntfs-3g, udisks2
+Depends: libc6 (>= 2.34), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), btrfs-progs, rsync, gdisk, parted, dosfstools, e2fsprogs, cryptsetup, cryptsetup-initramfs, initramfs-tools, busybox, $grub_efi, grub2-common, man-grub, pkexec, polkitd, util-linux, mutter, network-manager, dbus-daemon, dconf-cli, zstd, tar, efibootmgr, locales, iso-codes, tzdata, curl, apt, flatpak, libfuse2t64, rclone, fuse3, wine, clamav, clamav-freshclam, zenity, exfatprogs, ntfs-3g, udisks2, cups, cups-pk-helper, avahi-daemon, libnss-mdns, ipp-usb, system-config-printer-common, python3-cups
 Description: MAN system backend, MAN Setup and snapshot manager
  Privileged backend used by the MAN installer, the Snapshots app for
  creating and restoring Btrfs system snapshots, MAN Setup (first-start
  setup with optional disk encryption), daily and pre-update
  automatic snapshots, boot-menu snapshot restore, MAN Update, App
  Installer (.deb, Flatpak and AppImage files), the malware check and
- warnings for Windows programs, Chronos backups and MAN Disks.
+ warnings for Windows programs, Chronos backups, MAN Disks and printer
+ driver downloads.
 EOF
 printf '%s\n' /etc/grub.d/06_man_bootmenu /etc/grub.d/41_man_update /etc/grub.d/42_man_snapshots /etc/grub.d/43_man_windows /etc/grub.d/49_man_bootmenu /etc/apt/apt.conf.d/80man-snapshot /etc/man/snapshots.conf /etc/xdg/gnome-mimeapps.list /etc/apt/sources.list.d/man-debian.sources /etc/apt/preferences.d/man-debian > "$r/DEBIAN/conffiles"
 cat > "$r/DEBIAN/postinst" <<'EOF'

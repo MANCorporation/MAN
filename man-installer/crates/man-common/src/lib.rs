@@ -151,6 +151,9 @@ pub struct User {
     pub username: String,
     pub password: String,
     pub autologin: bool,
+    /// Profile picture (PNG) for the login screen and Settings; empty: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub picture: Vec<u8>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]

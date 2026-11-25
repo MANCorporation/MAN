@@ -1,0 +1,10 @@
+[Unit]
+Description=Set up connected printers (MAN)
+Documentation=man:lpadmin(8)
+After=cups.service network-online.target
+Wants=cups.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/man/man-printer-driver auto
+TimeoutStartSec=20min

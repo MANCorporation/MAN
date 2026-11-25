@@ -1,0 +1,1948 @@
+Description: MAN: Profile Picture dialog (pictures, emoji, initials, photo, camera) in Users;
+ Add Printer downloads missing drivers with man-printer-driver.
+Author: MAN
+
+diff -ruN '--exclude=*.orig' pa2/a/panels/printers/pp-new-printer.c pb/b/panels/printers/pp-new-printer.c
+--- a/panels/printers/pp-new-printer.c
++++ b/panels/printers/pp-new-printer.c
+@@ -22,9 +22,15 @@
+ 
+ #include <glib/gi18n.h>
+ #include <glib/gstdio.h>
++#include <string.h>
+ 
+ #include "pp-maintenance-command.h"
+ #include "pp-utils.h"
++#include "cc-man-i18n.h"
++
++/* MAN: printer drivers come from Debian packages through this helper. */
++#define MAN_PRINTER_DRIVER "/usr/libexec/man/man-printer-driver"
++#define MAN_DRIVER_NOTIFICATION "man-printer-driver"
+ 
+ #define PACKAGE_KIT_BUS "org.freedesktop.PackageKit"
+ #define PACKAGE_KIT_PATH "/org/freedesktop/PackageKit"
+@@ -427,6 +433,27 @@
+     }
+ }
+ 
++/* Try whether CUPS has a driver for the new printer (after installing one). */
++static void
++find_drivers_again (PpNewPrinter *self)
++{
++    g_autoptr(GDBusConnection) bus = NULL;
++    g_autoptr(GError) bus_error = NULL;
++
++    bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &bus_error);
++    if (bus) {
++        g_dbus_connection_call (bus, SCP_BUS, SCP_PATH, SCP_IFACE, "GetBestDrivers",
++                                g_variant_new ("(sss)", self->device_id,
++                                               self->make_and_model ? self->make_and_model : "",
++                                               self->device_uri ? self->device_uri : ""),
++                                G_VARIANT_TYPE ("(a(ss))"), G_DBUS_CALL_FLAGS_NONE, DBUS_TIMEOUT_LONG,
++                                self->cancellable, printer_add_async_scb3, self);
++    } else {
++        g_warning ("Failed to get system bus: %s", bus_error->message);
++        _pp_new_printer_add_async_cb (FALSE, self);
++    }
++}
++
+ static void
+ install_printer_drivers_cb (GObject *source_object, GAsyncResult *res, gpointer user_data)
+ {
+@@ -441,24 +468,93 @@
+             g_warning ("%s", error->message);
+     }
+ 
+-    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+-        g_autoptr(GDBusConnection) bus = NULL;
+-        g_autoptr(GError) bus_error = NULL;
++    if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
++        find_drivers_again (self);
++}
+ 
+-        /* Try whether CUPS has a driver for the new printer */
+-        bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &bus_error);
+-        if (bus) {
+-            g_dbus_connection_call (bus, SCP_BUS, SCP_PATH, SCP_IFACE, "GetBestDrivers",
+-                                    g_variant_new ("(sss)", self->device_id,
+-                                                   self->make_and_model ? self->make_and_model : "",
+-                                                   self->device_uri ? self->device_uri : ""),
+-                                    G_VARIANT_TYPE ("(a(ss))"), G_DBUS_CALL_FLAGS_NONE, DBUS_TIMEOUT_LONG,
+-                                    self->cancellable, printer_add_async_scb3, self);
+-        } else {
+-            g_warning ("Failed to get system bus: %s", bus_error->message);
+-            _pp_new_printer_add_async_cb (FALSE, self);
+-        }
++static void
++man_notify (const char *title, const char *body, gboolean done)
++{
++    GApplication *app = g_application_get_default ();
++    g_autoptr(GNotification) n = NULL;
++    g_autoptr(GIcon) icon = NULL;
++
++    if (app == NULL)
++        return;
++    g_application_withdraw_notification (app, MAN_DRIVER_NOTIFICATION);
++    if (title == NULL)
++        return;
++    n = g_notification_new (title);
++    g_notification_set_body (n, body);
++    icon = g_themed_icon_new ("printer-symbolic");
++    g_notification_set_icon (n, icon);
++    if (!done)
++        g_notification_set_priority (n, G_NOTIFICATION_PRIORITY_LOW);
++    g_application_send_notification (app, MAN_DRIVER_NOTIFICATION, n);
++}
++
++static void
++man_driver_done_cb (GObject *source_object, GAsyncResult *res, gpointer user_data)
++{
++    PpNewPrinter *self = user_data;
++    GSubprocess *proc = G_SUBPROCESS (source_object);
++    g_autoptr(GError) error = NULL;
++    g_autofree char *out = NULL;
++    const char *ppd;
++    int status = -1;
++
++    if (g_subprocess_communicate_utf8_finish (proc, res, &out, NULL, &error) && g_subprocess_get_if_exited (proc))
++        status = g_subprocess_get_exit_status (proc);
++    g_object_unref (proc);
++    if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
++        man_notify (NULL, NULL, TRUE);
++        return;
+     }
++    /* 0: installed, 2: no driver package (a generic driver is used), 3: no internet */
++    if (status == 3)
++        man_notify (cc_man_gettext ("The Printer Driver Could Not Be Downloaded"),
++                    cc_man_gettext ("Check the internet connection, then add the printer again."), TRUE);
++    else if (status != 0 && status != 2)
++        man_notify (cc_man_gettext ("The Printer Driver Could Not Be Installed"),
++                    cc_man_gettext ("A general driver is used instead."), TRUE);
++    else
++        man_notify (NULL, NULL, TRUE);
++    /* The helper names CUPS's best driver now that it is installed. */
++    ppd = status == 0 && out ? strstr (out, "PPD=") : NULL;
++    if (ppd && (ppd == out || ppd[-1] == '\n')) {
++        g_free (self->ppd_name);
++        self->ppd_name = g_strndup (ppd + 4, strcspn (ppd + 4, "\n"));
++        printer_add_real_async (self);
++        return;
++    }
++    find_drivers_again (self);
++}
++
++/* Download and install the driver with MAN's helper; FALSE if MAN has none. */
++static gboolean
++man_install_driver (PpNewPrinter *self)
++{
++    g_autoptr(GError) error = NULL;
++    g_autofree char *body = NULL;
++    GSubprocess *proc;
++
++    if (!g_file_test (MAN_PRINTER_DRIVER, G_FILE_TEST_IS_EXECUTABLE))
++        return FALSE;
++    proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                             "pkexec", MAN_PRINTER_DRIVER, "install",
++                             "--device-id", self->device_id ? self->device_id : "",
++                             "--make-model", self->make_and_model ? self->make_and_model : "",
++                             "--uri", self->device_uri ? self->device_uri : "", NULL);
++    if (proc == NULL) {
++        g_warning ("%s: %s", MAN_PRINTER_DRIVER, error->message);
++        return FALSE;
++    }
++    body = g_strdup_printf (cc_man_gettext ("Downloading the driver for %s…"),
++                            self->make_and_model && *self->make_and_model ? self->make_and_model
++                                                                          : (self->name ? self->name : ""));
++    man_notify (cc_man_gettext ("Installing Printer Driver"), body, FALSE);
++    g_subprocess_communicate_utf8_async (proc, NULL, self->cancellable, man_driver_done_cb, self);
++    return TRUE;
+ }
+ 
+ static void
+@@ -484,7 +580,9 @@
+     }
+ 
+     if (!cancelled) {
+-        if (ppd_item == NULL || ppd_item->ppd_match_level < PPD_EXACT_MATCH) {
++        if ((ppd_item == NULL || ppd_item->ppd_match_level < PPD_EXACT_MATCH) && man_install_driver (self)) {
++            /* MAN: the driver is downloaded, then looked for again. */
++        } else if (ppd_item == NULL || ppd_item->ppd_match_level < PPD_EXACT_MATCH) {
+             g_autoptr(GError) bus_error = NULL;
+ 
+             bus = g_bus_get_sync (G_BUS_TYPE_SESSION, NULL, &bus_error);
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/meson.build pb/b/panels/system/meson.build
+--- a/panels/system/meson.build
++++ b/panels/system/meson.build
+@@ -94,8 +94,12 @@
+ krb_dep = dependency('krb5', required: false)
+ assert(krb_dep.found(), 'kerberos libraries not found in your path')
+ 
++# MAN: the Profile Picture dialog's camera.
++gstreamer_dep = dependency('gstreamer-1.0')
++
+ deps = common_deps + [
+   accounts_dep,
++  gstreamer_dep,
+   gcr_dep,
+   gdk_pixbuf_dep,
+   gnome_desktop_dep,
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/system.gresource.xml pb/b/panels/system/system.gresource.xml
+--- a/panels/system/system.gresource.xml
++++ b/panels/system/system.gresource.xml
+@@ -17,7 +17,6 @@
+     <file preprocess="xml-stripblanks">remote-desktop/cc-desktop-sharing-page.ui</file>
+     <file preprocess="xml-stripblanks">secure-shell/cc-secure-shell-page.ui</file>
+     <file preprocess="xml-stripblanks">users/cc-add-user-dialog.ui</file>
+-    <file preprocess="xml-stripblanks">users/cc-avatar-chooser.ui</file>
+     <file preprocess="xml-stripblanks">users/cc-entry-feedback.ui</file>
+     <file preprocess="xml-stripblanks">users/cc-enterprise-login-dialog.ui</file>
+     <file preprocess="xml-stripblanks">users/cc-fingerprint-dialog.ui</file>
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/cc-avatar-chooser.blp pb/b/panels/system/users/cc-avatar-chooser.blp
+--- a/panels/system/users/cc-avatar-chooser.blp
++++ b/panels/system/users/cc-avatar-chooser.blp
+@@ -1,32 +0,0 @@
+-using Gtk 4.0;
+-
+-template $CcAvatarChooser: Popover {
+-  visible: false;
+-  width-request: 320;
+-
+-  Box {
+-    orientation: vertical;
+-    spacing: 10;
+-
+-    FlowBox flowbox {
+-      selection-mode: none;
+-      homogeneous: true;
+-      max-children-per-line: 3;
+-      column-spacing: 10;
+-      accessible-role: group;
+-      accessibility {
+-        label: _("Stock avatars");
+-      }
+-    }
+-
+-    Box {
+-      halign: center;
+-      spacing: 20;
+-
+-      Button {
+-        label: _("Select a File…");
+-        clicked => $cc_avatar_chooser_select_file(template);
+-      }
+-    }
+-  }
+-}
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/cc-avatar-chooser.c pb/b/panels/system/users/cc-avatar-chooser.c
+--- a/panels/system/users/cc-avatar-chooser.c
++++ b/panels/system/users/cc-avatar-chooser.c
+@@ -1,6 +1,7 @@
+ /* -*- Mode: C; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 8 -*-
+  *
+  * Copyright 2009-2010  Red Hat, Inc,
++ * Copyright 2026  MAN (Profile Picture dialog)
+  *
+  * This program is free software; you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+@@ -16,214 +17,448 @@
+  * along with this program; if not, see <http://www.gnu.org/licenses/>.
+  *
+  * Written by: Matthias Clasen <mclasen@redhat.com>
++ *
++ * MAN: the small picture pop-up became a "Profile Picture" dialog with a
++ * live preview and five ways to make a picture: Pictures (stock faces),
++ * Emoji and Initials (on a choice of colours), Photo (a file, cropped
++ * here) and Camera (shown only when a camera is connected). The choice is
++ * kept in the picture itself ("man-avatar" PNG text), so the dialog opens
++ * on it next time.
+  */
+ 
+ #include "config.h"
+ 
+ #include <stdlib.h>
++#include <fcntl.h>
++#include <unistd.h>
++#include <sys/ioctl.h>
++#include <linux/videodev2.h>
+ 
+ #include <act/act.h>
+ #include <adwaita.h>
+-#include <gio/gunixoutputstream.h>
+ #include <glib.h>
+ #include <glib/gi18n.h>
+ #include <glib/gstdio.h>
+ #include <gtk/gtk.h>
++#include <gst/gst.h>
+ 
+ #include "cc-avatar-chooser.h"
+ #include "cc-crop-area.h"
++#include "cc-man-i18n.h"
+ #include "user-utils.h"
+ 
+-#define ROW_SPAN 5
+-#define AVATAR_CHOOSER_PIXEL_SIZE 80
++#define M_(s) cc_man_gettext (s)
++
++#define PREVIEW_SIZE 128
++#define FACE_SIZE 72
++#define MAN_AVATAR_KEY "tEXt::man-avatar"
++
++typedef enum {
++    KIND_NONE,      /* the current picture, unchanged */
++    KIND_FACE,
++    KIND_EMOJI,
++    KIND_INITIALS,
++    KIND_PHOTO,
++} Kind;
++
++/* Background colours for Emoji and Initials: top and bottom of a gradient. */
++static const char *const colours[][2] = {
++    { "#7db9ff", "#2a6fdb" }, /* blue */
++    { "#72e6da", "#15998b" }, /* teal */
++    { "#94e48c", "#2e9e3e" }, /* green */
++    { "#ffe170", "#e5a50a" }, /* yellow */
++    { "#ffb36b", "#e66100" }, /* orange */
++    { "#ff8f85", "#d3352f" }, /* red */
++    { "#ffa3d4", "#d6337f" }, /* pink */
++    { "#c9a5ff", "#7a3fd1" }, /* purple */
++    { "#d2b394", "#7d5a3c" }, /* brown */
++    { "#bcc2ca", "#5e6670" }, /* graphite */
++};
++#define N_COLOURS G_N_ELEMENTS (colours)
++
++static const char *const emojis[] = {
++    "😀", "😎", "🥳", "😇", "🤓", "🤠", "😺", "👻",
++    "👽", "🤖", "🦊", "🐱", "🐶", "🐼", "🐨", "🦁",
++    "🐯", "🐸", "🐵", "🦄", "🐧", "🐢", "🐙", "🦋",
++    "🐝", "🌸", "🌻", "🌵", "🍀", "🍁", "🌈", "⭐",
++    "🔥", "⚡", "🌙", "🍕", "🍩", "🍓", "🍉", "🥑",
++    "⚽", "🏀", "🎮", "🎸", "🎧", "🚀", "🚗", "💻",
++    "📷", "🎨", "📚", "☕", "🎁", "💎", "❤️", "👑",
++};
+ 
+ struct _CcAvatarChooser {
+-    GtkPopover parent;
++    AdwDialog parent;
+ 
+-    GtkWidget *crop_area;
+-    GtkWidget *flowbox;
++    ActUser *user;
++
++    AdwAvatar *preview;
++    AdwToggleGroup *modes;
++    GtkStack *stack;
++    GtkWidget *save_button;
++    GtkWidget *colour_box;
++    GtkWidget *colour_buttons[N_COLOURS];
+ 
++    GtkFlowBox *faces_box;
+     GListStore *faces;
++    GtkFlowBox *emoji_box;
++    GtkEditable *initials_entry;
+ 
+-    ActUser *user;
++    GtkStack *photo_stack;
++    GtkWidget *crop_area;
++    int photo_frames;
++
++    /* Camera */
++    char *camera_device;
++    GstElement *pipeline;
++    guint bus_watch;
++    GtkPicture *camera_picture;
++    GtkStack *camera_stack;
++    GtkLabel *countdown;
++    GtkWidget *flash;
++    GtkWidget *shutter;
++    guint countdown_id;
++    int countdown_left;
++
++    /* What the picture is made of */
++    Kind kind;
++    char *face_path;
++    char *emoji;
++    char *initials;
++    guint colour;
++    gboolean updating;
++
++    GdkTexture *result;
+ };
+ 
+-G_DEFINE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, GTK_TYPE_POPOVER)
++G_DEFINE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, ADW_TYPE_DIALOG)
+ 
+-static void
+-crop_dialog_response (CcAvatarChooser *self, gint response_id, GtkWidget *dialog)
+-{
+-    g_autoptr(GdkPixbuf) pb = NULL;
+-    g_autoptr(GdkPixbuf) pb2 = NULL;
+-    g_autoptr(GdkTexture) texture = NULL;
++static void camera_stop (CcAvatarChooser *self);
+ 
+-    if (response_id != GTK_RESPONSE_ACCEPT) {
+-        self->crop_area = NULL;
+-        gtk_window_destroy (GTK_WINDOW (dialog));
+-        return;
+-    }
++/* ─────────────────────────── Making the picture ─────────────────────────── */
+ 
+-    pb = cc_crop_area_create_pixbuf (CC_CROP_AREA (self->crop_area));
+-    if (!pb) {
+-        g_warning ("Crop operation failed");
+-        self->crop_area = NULL;
+-        gtk_window_destroy (GTK_WINDOW (dialog));
+-        return;
+-    }
+-    pb2 = gdk_pixbuf_scale_simple (pb, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE, GDK_INTERP_BILINEAR);
+-    texture = gdk_texture_new_for_pixbuf (pb2);
++static GskRenderer *
++renderer_for (CcAvatarChooser *self)
++{
++    GtkNative *native = gtk_widget_get_native (GTK_WIDGET (self));
+ 
+-    set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_CUSTOM);
++    return native ? gtk_native_get_renderer (native) : NULL;
++}
+ 
+-    self->crop_area = NULL;
+-    gtk_window_destroy (GTK_WINDOW (dialog));
++static GdkTexture *
++render (CcAvatarChooser *self, GtkSnapshot *snapshot, int width, int height)
++{
++    g_autoptr(GskRenderNode) node = gtk_snapshot_free_to_node (snapshot);
++    GskRenderer *renderer = renderer_for (self);
++
++    if (node == NULL || renderer == NULL)
++        return NULL;
++    return gsk_renderer_render_texture (renderer, node, &GRAPHENE_RECT_INIT (0, 0, width, height));
+ }
+ 
+ static void
+-cc_avatar_chooser_crop (CcAvatarChooser *self, GdkPixbuf *pixbuf)
++append_background (GtkSnapshot *snapshot, guint colour)
+ {
+-    GtkWidget *dialog;
+-    GtkWidget *select_button;
+-
+-    dialog = gtk_dialog_new_with_buttons ("", GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (self))),
+-                                          GTK_DIALOG_USE_HEADER_BAR,
+-                                          _("_Cancel"), GTK_RESPONSE_CANCEL, _("Select"), GTK_RESPONSE_ACCEPT, NULL);
+-    gtk_window_set_modal (GTK_WINDOW (dialog), TRUE);
++    GskColorStop stops[2];
+ 
+-    select_button = gtk_dialog_get_widget_for_response (GTK_DIALOG (dialog), GTK_RESPONSE_ACCEPT);
++    colour = MIN (colour, N_COLOURS - 1);
++    gdk_rgba_parse (&stops[0].color, colours[colour][0]);
++    gdk_rgba_parse (&stops[1].color, colours[colour][1]);
++    stops[0].offset = 0;
++    stops[1].offset = 1;
++    gtk_snapshot_append_linear_gradient (snapshot, &GRAPHENE_RECT_INIT (0, 0, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE),
++                                         &GRAPHENE_POINT_INIT (0, 0), &GRAPHENE_POINT_INIT (0, AVATAR_PIXEL_SIZE),
++                                         stops, 2);
++}
+ 
+-    gtk_widget_add_css_class (select_button, "suggested-action");
++static void
++append_text (CcAvatarChooser *self, GtkSnapshot *snapshot, const char *text, gboolean emoji)
++{
++    g_autoptr(PangoLayout) layout = gtk_widget_create_pango_layout (GTK_WIDGET (self), text);
++    PangoFontDescription *desc;
++    PangoRectangle ink, logical;
++    GdkRGBA white = { 1, 1, 1, 1 };
++    int len = g_utf8_strlen (text, -1);
++    double size;
++
++    if (emoji) {
++        desc = pango_font_description_from_string ("Noto Color Emoji");
++        size = AVATAR_PIXEL_SIZE * 0.52;
++    } else {
++        desc = pango_font_description_copy (pango_context_get_font_description (pango_layout_get_context (layout)));
++        pango_font_description_set_weight (desc, PANGO_WEIGHT_BOLD);
++        size = AVATAR_PIXEL_SIZE * (len <= 1 ? 0.50 : len == 2 ? 0.40 : 0.31);
++    }
++    pango_font_description_set_absolute_size (desc, size * PANGO_SCALE);
++    pango_layout_set_font_description (layout, desc);
++    pango_font_description_free (desc);
+ 
+-    gtk_window_set_icon_name (GTK_WINDOW (dialog), "system-users");
++    pango_layout_get_pixel_extents (layout, &ink, &logical);
++    if (ink.width <= 0 || ink.height <= 0)
++        return;
++    gtk_snapshot_save (snapshot);
++    gtk_snapshot_translate (snapshot, &GRAPHENE_POINT_INIT ((AVATAR_PIXEL_SIZE - ink.width) / 2.0 - ink.x,
++                                                           (AVATAR_PIXEL_SIZE - ink.height) / 2.0 - ink.y));
++    gtk_snapshot_append_layout (snapshot, layout, &white);
++    gtk_snapshot_restore (snapshot);
++}
+ 
+-    g_signal_connect_object (G_OBJECT (dialog), "response", G_CALLBACK (crop_dialog_response), self, G_CONNECT_SWAPPED);
++/* A picture scaled and cut to a square, filling it. */
++static void
++append_square (GtkSnapshot *snapshot, GdkTexture *texture)
++{
++    double w = gdk_texture_get_width (texture), h = gdk_texture_get_height (texture);
++    double scale = AVATAR_PIXEL_SIZE / MIN (w, h);
+ 
+-    /* Content */
+-    self->crop_area = cc_crop_area_new ();
+-    cc_crop_area_set_min_size (CC_CROP_AREA (self->crop_area), 48, 48);
+-    cc_crop_area_set_paintable (CC_CROP_AREA (self->crop_area), GDK_PAINTABLE (gdk_texture_new_for_pixbuf (pixbuf)));
+-    gtk_box_prepend (GTK_BOX (gtk_dialog_get_content_area (GTK_DIALOG (dialog))), self->crop_area);
+-    gtk_widget_set_hexpand (self->crop_area, TRUE);
+-    gtk_widget_set_vexpand (self->crop_area, TRUE);
++    gtk_snapshot_push_clip (snapshot, &GRAPHENE_RECT_INIT (0, 0, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE));
++    gtk_snapshot_append_scaled_texture (snapshot, texture, GSK_SCALING_FILTER_TRILINEAR,
++                                        &GRAPHENE_RECT_INIT ((AVATAR_PIXEL_SIZE - w * scale) / 2,
++                                                             (AVATAR_PIXEL_SIZE - h * scale) / 2,
++                                                             w * scale, h * scale));
++    gtk_snapshot_pop (snapshot);
++}
+ 
+-    gtk_window_set_default_size (GTK_WINDOW (dialog), 400, 300);
++static GdkTexture *
++compose (CcAvatarChooser *self)
++{
++    GtkSnapshot *snapshot;
+ 
+-    gtk_window_present (GTK_WINDOW (dialog));
++    switch (self->kind) {
++    case KIND_FACE: {
++        g_autoptr(GdkTexture) face = self->face_path ? gdk_texture_new_from_filename (self->face_path, NULL) : NULL;
++        if (face == NULL)
++            return NULL;
++        snapshot = gtk_snapshot_new ();
++        append_square (snapshot, face);
++        return render (self, snapshot, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE);
++    }
++    case KIND_EMOJI:
++    case KIND_INITIALS: {
++        const char *text = self->kind == KIND_EMOJI ? self->emoji : self->initials;
++        snapshot = gtk_snapshot_new ();
++        append_background (snapshot, self->colour);
++        if (text && *text)
++            append_text (self, snapshot, text, self->kind == KIND_EMOJI);
++        return render (self, snapshot, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE);
++    }
++    case KIND_PHOTO: {
++        g_autoptr(GdkPixbuf) pb = NULL;
++        g_autoptr(GdkTexture) photo = NULL;
++        if (self->crop_area == NULL || cc_crop_area_get_paintable (CC_CROP_AREA (self->crop_area)) == NULL)
++            return NULL;
++        pb = cc_crop_area_create_pixbuf (CC_CROP_AREA (self->crop_area));
++        if (pb == NULL)
++            return NULL;
++        G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++        photo = gdk_texture_new_for_pixbuf (pb);
++        G_GNUC_END_IGNORE_DEPRECATIONS
++        snapshot = gtk_snapshot_new ();
++        append_square (snapshot, photo);
++        return render (self, snapshot, AVATAR_PIXEL_SIZE, AVATAR_PIXEL_SIZE);
++    }
++    case KIND_NONE:
++    default:
++        return NULL;
++    }
+ }
+ 
+ static void
+-file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_data)
++update_preview (CcAvatarChooser *self)
+ {
+-    CcAvatarChooser *self = CC_AVATAR_CHOOSER (user_data);
+-    GtkFileDialog *file_dialog = GTK_FILE_DIALOG (source_object);
+-    g_autoptr(GError) error = NULL;
+-    g_autoptr(GdkPixbuf) pixbuf = NULL;
+-    g_autoptr(GdkPixbuf) pixbuf2 = NULL;
+-    g_autoptr(GFile) file = NULL;
+-    g_autoptr(GFileInputStream) stream = NULL;
+-
+-    file = gtk_file_dialog_open_finish (file_dialog, res, &error);
++    g_autoptr(GdkTexture) texture = NULL;
+ 
+-    if (error != NULL) {
+-        g_warning ("Failed to pick avatar image: %s", error->message);
++    if (self->kind == KIND_NONE)
+         return;
+-    }
++    texture = compose (self);
++    g_set_object (&self->result, texture);
++    adw_avatar_set_custom_image (self->preview, texture ? GDK_PAINTABLE (texture) : NULL);
++    gtk_widget_set_sensitive (self->save_button, texture != NULL);
++}
+ 
+-    stream = g_file_read (file, NULL, &error);
+-    pixbuf = gdk_pixbuf_new_from_stream (G_INPUT_STREAM (stream), NULL, &error);
+-    if (pixbuf == NULL) {
+-        g_warning ("Failed to load %s: %s", g_file_get_uri (file), error->message);
+-    }
++static void
++set_kind (CcAvatarChooser *self, Kind kind)
++{
++    self->kind = kind;
++    update_preview (self);
++}
+ 
+-    pixbuf2 = gdk_pixbuf_apply_embedded_orientation (pixbuf);
++/* ─────────────────────────── Remembering the choice ─────────────────────────── */
+ 
+-    cc_avatar_chooser_crop (self, pixbuf2);
++/* Text as hex code points ("1f436-fe0f"): PNG text is Latin-1 only. */
++static char *
++to_hex (const char *text)
++{
++    GString *s = g_string_new (NULL);
++
++    for (const char *p = text; p && *p; p = g_utf8_next_char (p))
++        g_string_append_printf (s, "%s%x", s->len ? "-" : "", g_utf8_get_char (p));
++    return g_string_free (s, FALSE);
+ }
+ 
+-static void
+-cc_avatar_chooser_select_file (CcAvatarChooser *self)
++static char *
++from_hex (const char *hex)
+ {
+-    g_autoptr(GFile) pictures_folder = NULL;
+-    g_autoptr(GtkFileDialog) file_dialog = NULL;
+-    GtkFileFilter *filter;
+-    GListStore *filters;
++    g_auto(GStrv) parts = g_strsplit (hex, "-", 16);
++    GString *s = g_string_new (NULL);
+ 
+-    g_return_if_fail (CC_IS_AVATAR_CHOOSER (self));
+-
+-    file_dialog = gtk_file_dialog_new ();
+-    gtk_file_dialog_set_title (file_dialog, _("Browse for more pictures"));
+-    gtk_file_dialog_set_modal (file_dialog, TRUE);
++    for (guint i = 0; parts[i]; i++) {
++        gunichar c = (gunichar) g_ascii_strtoull (parts[i], NULL, 16);
++        if (c && g_unichar_validate (c))
++            g_string_append_unichar (s, c);
++    }
++    return g_string_free (s, FALSE);
++}
+ 
+-    filter = gtk_file_filter_new ();
+-    gtk_file_filter_add_pixbuf_formats (filter);
++static char *
++choice_spec (CcAvatarChooser *self)
++{
++    g_autofree char *hex = NULL;
+ 
+-    filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
+-    g_list_store_append (filters, filter);
+-    gtk_file_dialog_set_filters (file_dialog, G_LIST_MODEL (filters));
++    switch (self->kind) {
++    case KIND_FACE:
++        return g_strdup_printf ("face:%s", self->face_path);
++    case KIND_EMOJI:
++        hex = to_hex (self->emoji);
++        return g_strdup_printf ("emoji:%u:%s", self->colour, hex);
++    case KIND_INITIALS:
++        hex = to_hex (self->initials);
++        return g_strdup_printf ("initials:%u:%s", self->colour, hex);
++    default:
++        return g_strdup ("photo");
++    }
++}
+ 
+-    pictures_folder = g_file_new_for_path (g_get_user_special_dir (G_USER_DIRECTORY_PICTURES));
+-    gtk_file_dialog_set_initial_folder (file_dialog, pictures_folder);
++/* The initials of a name: first letters of the first and last words. */
++static char *
++initials_of (const char *name)
++{
++    g_auto(GStrv) words = g_strsplit_set (name ? name : "", " \t", -1);
++    GString *s = g_string_new (NULL);
++    const char *first = NULL, *last = NULL;
+ 
+-    gtk_popover_popdown (GTK_POPOVER (self));
+-    gtk_file_dialog_open (file_dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (self))), NULL, file_dialog_open_cb,
+-                          self);
++    for (guint i = 0; words[i]; i++) {
++        if (!*words[i])
++            continue;
++        if (!first)
++            first = words[i];
++        last = words[i];
++    }
++    if (first) {
++        g_autofree char *up = g_utf8_strup (first, g_utf8_next_char (first) - first);
++        g_string_append (s, up);
++    }
++    if (last && last != first) {
++        g_autofree char *up = g_utf8_strup (last, g_utf8_next_char (last) - last);
++        g_string_append (s, up);
++    }
++    return g_string_free (s, FALSE);
+ }
+ 
+ static void
+-face_widget_activated (CcAvatarChooser *self, GtkFlowBoxChild *child)
++select_colour (CcAvatarChooser *self, guint colour)
+ {
+-    const gchar *filename;
+-    GtkWidget *image;
+-    g_autoptr(GdkTexture) texture = NULL;
+-    g_autoptr(GError) error = NULL;
+-
+-    image = gtk_flow_box_child_get_child (child);
+-    filename = g_object_get_data (G_OBJECT (image), "filename");
++    self->colour = MIN (colour, N_COLOURS - 1);
++    gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (self->colour_buttons[self->colour]), TRUE);
++}
+ 
+-    if (filename != NULL) {
+-        texture = gdk_texture_new_from_filename (filename, &error);
++/* Open on what the current picture was made of. */
++static void
++load_current (CcAvatarChooser *self)
++{
++    const char *file = act_user_get_icon_file (self->user);
++    g_autoptr(GdkPixbuf) pb = NULL;
++    const char *spec = NULL;
++    const char *source = NULL;
++    const char *mode = "pictures";
++
++    self->initials = initials_of (get_real_or_user_name (self->user));
++    self->emoji = g_strdup ("😺");
++    /* A colour of its own for every account (not the grey one). */
++    self->colour = g_str_hash (act_user_get_user_name (self->user)) % (N_COLOURS - 1);
++
++    if (file)
++        pb = gdk_pixbuf_new_from_file (file, NULL);
++    if (pb) {
++        spec = gdk_pixbuf_get_option (pb, MAN_AVATAR_KEY);
++        source = gdk_pixbuf_get_option (pb, IMAGE_SOURCE_KEY);
++    }
++    if (pb && g_strcmp0 (source, IMAGE_SOURCE_VALUE_GENERATED) != 0) {
++        g_autoptr(GdkTexture) current = NULL;
++        G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++        current = gdk_texture_new_for_pixbuf (pb);
++        G_GNUC_END_IGNORE_DEPRECATIONS
++        adw_avatar_set_custom_image (self->preview, GDK_PAINTABLE (current));
+     }
+ 
+-    if (error != NULL) {
+-        g_warning ("Failed to load selected avatar image: %s", error->message);
+-    } else {
+-        set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_FACE);
++    if (spec && g_str_has_prefix (spec, "face:")) {
++        self->face_path = g_strdup (spec + 5);
++        mode = "pictures";
++    } else if (spec && (g_str_has_prefix (spec, "emoji:") || g_str_has_prefix (spec, "initials:"))) {
++        g_auto(GStrv) parts = g_strsplit (spec, ":", 3);
++        if (g_strv_length (parts) == 3) {
++            g_autofree char *text = from_hex (parts[2]);
++            self->colour = (guint) g_ascii_strtoull (parts[1], NULL, 10) % N_COLOURS;
++            if (*text) {
++                if (parts[0][0] == 'e')
++                    g_set_str (&self->emoji, text);
++                else
++                    g_set_str (&self->initials, text);
++            }
++            mode = parts[0][0] == 'e' ? "emoji" : "initials";
++        }
++    } else if (pb && g_strcmp0 (source, IMAGE_SOURCE_VALUE_CUSTOM) == 0) {
++        mode = "photo";
++    } else if (!pb || g_strcmp0 (source, IMAGE_SOURCE_VALUE_GENERATED) == 0) {
++        /* No picture yet: start on the initials, ready to save. */
++        mode = "initials";
++        self->kind = KIND_INITIALS;
+     }
+ 
+-    gtk_popover_popdown (GTK_POPOVER (self));
++    self->updating = TRUE;
++    select_colour (self, self->colour);
++    gtk_editable_set_text (self->initials_entry, self->initials);
++    adw_toggle_group_set_active_name (self->modes, mode);
++    gtk_stack_set_visible_child_name (self->stack, mode);
++    gtk_widget_set_visible (self->colour_box, g_str_equal (mode, "emoji") || g_str_equal (mode, "initials"));
++    self->updating = FALSE;
+ }
+ 
++/* ─────────────────────────── Pictures ─────────────────────────── */
++
+ static GtkWidget *
+ create_face_widget (gpointer item, gpointer user_data)
+ {
+-    g_autofree gchar *image_path = NULL;
++    CcAvatarChooser *self = user_data;
++    g_autofree gchar *image_path = g_file_get_path (G_FILE (item));
+     g_autoptr(GdkTexture) source_image = NULL;
+-    GtkWidget *child = NULL;
+-    GtkWidget *avatar = NULL;
++    GtkWidget *child, *avatar;
+ 
+-    image_path = g_file_get_path (G_FILE (item));
+-
+-    avatar = adw_avatar_new (AVATAR_CHOOSER_PIXEL_SIZE, NULL, false);
++    avatar = adw_avatar_new (FACE_SIZE, NULL, FALSE);
+     child = gtk_flow_box_child_new ();
+     gtk_flow_box_child_set_child (GTK_FLOW_BOX_CHILD (child), avatar);
++    gtk_widget_add_css_class (child, "man-face");
+ 
+-    if (image_path) {
++    if (image_path)
+         source_image = gdk_texture_new_from_filename (image_path, NULL);
+-        g_object_set_data_full (G_OBJECT (avatar), "filename", g_steal_pointer (&image_path), g_free);
+-    }
+-    if (source_image == NULL) {
++    if (source_image == NULL)
+         adw_avatar_set_icon_name (ADW_AVATAR (avatar), "image-missing");
+-    } else {
++    else
+         adw_avatar_set_custom_image (ADW_AVATAR (avatar), GDK_PAINTABLE (source_image));
+-    }
++    g_object_set_data_full (G_OBJECT (child), "filename", g_strdup (image_path), g_free);
+ 
+-    g_object_set (child, "accessible-role", GTK_ACCESSIBLE_ROLE_BUTTON, NULL);
+     gtk_accessible_update_property (GTK_ACCESSIBLE (child), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                     g_object_get_data (item, "a11y_label"), -1);
+-
++    if (self->face_path && g_strcmp0 (self->face_path, image_path) == 0)
++        g_object_set_data (G_OBJECT (child), "selected", GINT_TO_POINTER (1));
+     return child;
+ }
+ 
++static void
++face_activated (CcAvatarChooser *self, GtkFlowBoxChild *child)
++{
++    g_set_str (&self->face_path, g_object_get_data (G_OBJECT (child), "filename"));
++    set_kind (self, KIND_FACE);
++}
++
+ static GStrv
+ get_settings_facesdirs (void)
+ {
+@@ -231,166 +466,891 @@
+     g_auto(GStrv) settings_dirs = g_settings_get_strv (settings, "avatar-directories");
+     g_autoptr(GPtrArray) facesdirs = g_ptr_array_new ();
+ 
+-    if (settings_dirs != NULL) {
+-        int i;
+-        for (i = 0; settings_dirs[i] != NULL; i++) {
+-            char *path = settings_dirs[i];
+-            if (g_strcmp0 (path, "") != 0)
+-                g_ptr_array_add (facesdirs, g_strdup (path));
+-        }
+-    }
++    for (guint i = 0; settings_dirs && settings_dirs[i]; i++)
++        if (*settings_dirs[i])
++            g_ptr_array_add (facesdirs, g_strdup (settings_dirs[i]));
+     g_ptr_array_add (facesdirs, NULL);
+-
+     return (GStrv) g_ptr_array_steal (facesdirs, NULL);
+ }
+ 
+ static GStrv
+ get_system_facesdirs (void)
+ {
+-    const char *const *data_dirs;
+-    g_autoptr(GPtrArray) facesdirs = NULL;
+-    int i;
+-
+-    facesdirs = g_ptr_array_new ();
+-
+-    data_dirs = g_get_system_data_dirs ();
+-    for (i = 0; data_dirs[i] != NULL; i++) {
+-        char *path = g_build_filename (data_dirs[i], "pixmaps", "faces", NULL);
+-        g_ptr_array_add (facesdirs, path);
+-    }
++    const char *const *data_dirs = g_get_system_data_dirs ();
++    g_autoptr(GPtrArray) facesdirs = g_ptr_array_new ();
++
++    for (guint i = 0; data_dirs[i] != NULL; i++)
++        g_ptr_array_add (facesdirs, g_build_filename (data_dirs[i], "pixmaps", "faces", NULL));
+     g_ptr_array_add (facesdirs, NULL);
+     return (GStrv) g_ptr_array_steal (facesdirs, NULL);
+ }
+ 
++static int
++compare_files (gconstpointer a, gconstpointer b, gpointer data)
++{
++    g_autofree char *na = g_file_get_basename ((GFile *) a);
++    g_autofree char *nb = g_file_get_basename ((GFile *) b);
++    /* MAN's own pictures first. */
++    gboolean ma = g_str_has_prefix (na, "man-"), mb = g_str_has_prefix (nb, "man-");
++
++    if (ma != mb)
++        return ma ? -1 : 1;
++    return g_strcmp0 (na, nb);
++}
++
+ static gboolean
+ add_faces_from_dirs (GListStore *faces, GStrv facesdirs, gboolean add_all)
+ {
+     gboolean added_faces = FALSE;
+ 
+     for (guint i = 0; facesdirs[i] != NULL; i++) {
+-        g_autoptr(GFile) dir = NULL;
++        g_autoptr(GFile) dir = g_file_new_for_path (facesdirs[i]);
+         g_autoptr(GFileEnumerator) enumerator = NULL;
+ 
+-        dir = g_file_new_for_path (facesdirs[i]);
+-
+         enumerator = g_file_enumerate_children (
+             dir,
+             G_FILE_ATTRIBUTE_STANDARD_NAME "," G_FILE_ATTRIBUTE_STANDARD_TYPE "," G_FILE_ATTRIBUTE_STANDARD_IS_SYMLINK
+                                            "," G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET
+                                            "," G_FILE_ATTRIBUTE_STANDARD_DISPLAY_NAME,
+             G_FILE_QUERY_INFO_NONE, NULL, NULL);
+-        if (enumerator == NULL) {
++        if (enumerator == NULL)
+             continue;
+-        }
+ 
+         while (TRUE) {
+             GFile *file;
+             GFileType type;
+-            const gchar *target;
+-            const gchar *display_name;
+-            const gchar *last_dot;
++            const gchar *target, *display_name, *last_dot;
+             g_autoptr(GFileInfo) info = g_file_enumerator_next_file (enumerator, NULL, NULL);
+-            if (info == NULL) {
++            if (info == NULL)
+                 break;
+-            }
+ 
+             type = g_file_info_get_file_type (info);
+-            if (type != G_FILE_TYPE_REGULAR && type != G_FILE_TYPE_SYMBOLIC_LINK) {
++            if (type != G_FILE_TYPE_REGULAR && type != G_FILE_TYPE_SYMBOLIC_LINK)
+                 continue;
+-            }
+-
+             target = g_file_info_get_attribute_byte_string (info, G_FILE_ATTRIBUTE_STANDARD_SYMLINK_TARGET);
+-            if (target != NULL && g_str_has_prefix (target, "legacy/")) {
++            if (target != NULL && g_str_has_prefix (target, "legacy/"))
+                 continue;
+-            }
+ 
+             file = g_file_get_child (dir, g_file_info_get_name (info));
+-
+             display_name = g_file_info_get_display_name (info);
+             last_dot = g_strrstr (display_name, ".");
+-            if (last_dot) {
+-                g_object_set_data_full (G_OBJECT (file), "a11y_label",
+-                                        g_strndup (display_name, last_dot - display_name), g_free);
+-            } else {
+-                g_object_set_data_full (G_OBJECT (file), "a11y_label", g_strdup (display_name), g_free);
+-            }
+-
+-            g_list_store_append (faces, file);
+-
++            g_object_set_data_full (G_OBJECT (file), "a11y_label",
++                                    last_dot ? g_strndup (display_name, last_dot - display_name) : g_strdup (display_name),
++                                    g_free);
++            g_list_store_insert_sorted (faces, file, compare_files, NULL);
++            g_object_unref (file);
+             added_faces = TRUE;
+         }
+-
+         g_file_enumerator_close (enumerator, NULL, NULL);
+-
+         if (added_faces && !add_all)
+             break;
+     }
+     return added_faces;
+ }
+ 
+-static void
+-setup_photo_popup (CcAvatarChooser *self)
++static GtkWidget *
++pictures_page (CcAvatarChooser *self)
+ {
+-    g_auto(GStrv) settings_facesdirs = NULL;
++    g_auto(GStrv) settings_facesdirs = get_settings_facesdirs ();
++    GtkWidget *box = gtk_flow_box_new ();
+ 
+-    self->faces = g_list_store_new (G_TYPE_FILE);
+-    gtk_flow_box_bind_model (GTK_FLOW_BOX (self->flowbox), G_LIST_MODEL (self->faces), create_face_widget, self, NULL);
+-
+-    g_signal_connect_object (self->flowbox, "child-activated", G_CALLBACK (face_widget_activated), self,
+-                             G_CONNECT_SWAPPED);
+-
+-    settings_facesdirs = get_settings_facesdirs ();
++    self->faces_box = GTK_FLOW_BOX (box);
++    gtk_flow_box_set_selection_mode (self->faces_box, GTK_SELECTION_SINGLE);
++    gtk_flow_box_set_homogeneous (self->faces_box, TRUE);
++    gtk_flow_box_set_max_children_per_line (self->faces_box, 5);
++    gtk_flow_box_set_min_children_per_line (self->faces_box, 3);
++    gtk_flow_box_set_column_spacing (self->faces_box, 12);
++    gtk_flow_box_set_row_spacing (self->faces_box, 12);
++    gtk_widget_set_valign (box, GTK_ALIGN_START);
+ 
++    self->faces = g_list_store_new (G_TYPE_FILE);
+     if (!add_faces_from_dirs (self->faces, settings_facesdirs, TRUE)) {
+         g_auto(GStrv) system_facesdirs = get_system_facesdirs ();
+         add_faces_from_dirs (self->faces, system_facesdirs, FALSE);
+     }
++    gtk_flow_box_bind_model (self->faces_box, G_LIST_MODEL (self->faces), create_face_widget, self, NULL);
++    g_signal_connect_object (box, "child-activated", G_CALLBACK (face_activated), self, G_CONNECT_SWAPPED);
++    return box;
+ }
+ 
+-CcAvatarChooser *
+-cc_avatar_chooser_new (void)
++/* ─────────────────────────── Emoji and Initials ─────────────────────────── */
++
++static void
++emoji_chosen (CcAvatarChooser *self, const char *text)
+ {
+-    return g_object_new (CC_TYPE_AVATAR_CHOOSER, NULL);
++    g_set_str (&self->emoji, text);
++    set_kind (self, KIND_EMOJI);
+ }
+ 
+ static void
+-cc_avatar_chooser_dispose (GObject *object)
++emoji_activated (CcAvatarChooser *self, GtkFlowBoxChild *child)
+ {
+-    CcAvatarChooser *self = CC_AVATAR_CHOOSER (object);
++    emoji_chosen (self, g_object_get_data (G_OBJECT (child), "emoji"));
++}
+ 
+-    g_clear_object (&self->user);
++static void
++emoji_picked (CcAvatarChooser *self, const char *text)
++{
++    gtk_flow_box_unselect_all (self->emoji_box);
++    emoji_chosen (self, text);
++}
+ 
+-    G_OBJECT_CLASS (cc_avatar_chooser_parent_class)->dispose (object);
++static GtkWidget *
++emoji_page (CcAvatarChooser *self)
++{
++    GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
++    GtkWidget *flow = gtk_flow_box_new ();
++    GtkWidget *more = gtk_menu_button_new ();
++    GtkWidget *chooser = gtk_emoji_chooser_new ();
++
++    self->emoji_box = GTK_FLOW_BOX (flow);
++    gtk_flow_box_set_selection_mode (self->emoji_box, GTK_SELECTION_SINGLE);
++    gtk_flow_box_set_homogeneous (self->emoji_box, TRUE);
++    gtk_flow_box_set_min_children_per_line (self->emoji_box, 6);
++    gtk_flow_box_set_max_children_per_line (self->emoji_box, 8);
++    gtk_flow_box_set_column_spacing (self->emoji_box, 4);
++    gtk_flow_box_set_row_spacing (self->emoji_box, 4);
++    for (guint i = 0; i < G_N_ELEMENTS (emojis); i++) {
++        GtkWidget *label = gtk_label_new (emojis[i]);
++        GtkWidget *child = gtk_flow_box_child_new ();
++        gtk_widget_add_css_class (label, "man-emoji");
++        gtk_flow_box_child_set_child (GTK_FLOW_BOX_CHILD (child), label);
++        g_object_set_data (G_OBJECT (child), "emoji", (gpointer) emojis[i]);
++        gtk_flow_box_append (self->emoji_box, child);
++    }
++    g_signal_connect_object (flow, "child-activated", G_CALLBACK (emoji_activated), self, G_CONNECT_SWAPPED);
++
++    gtk_menu_button_set_label (GTK_MENU_BUTTON (more), M_("More Emoji…"));
++    gtk_menu_button_set_popover (GTK_MENU_BUTTON (more), chooser);
++    gtk_widget_set_halign (more, GTK_ALIGN_CENTER);
++    gtk_widget_add_css_class (more, "pill");
++    g_signal_connect_object (chooser, "emoji-picked", G_CALLBACK (emoji_picked), self, G_CONNECT_SWAPPED);
++
++    gtk_box_append (GTK_BOX (box), flow);
++    gtk_box_append (GTK_BOX (box), more);
++    return box;
+ }
+ 
+ static void
+-cc_avatar_chooser_init (CcAvatarChooser *self)
++initials_changed (CcAvatarChooser *self)
+ {
+-    gtk_widget_init_template (GTK_WIDGET (self));
++    const char *text = gtk_editable_get_text (self->initials_entry);
++    g_autofree char *up = NULL;
+ 
+-    setup_photo_popup (self);
++    if (self->updating)
++        return;
++    /* At most three letters, as capitals. */
++    if (g_utf8_strlen (text, -1) > 3) {
++        g_autofree char *cut = g_utf8_substring (text, 0, 3);
++        gtk_editable_set_text (self->initials_entry, cut);
++        return;
++    }
++    up = g_utf8_strup (text, -1);
++    if (g_strcmp0 (up, text) != 0) {
++        gtk_editable_set_text (self->initials_entry, up);
++        gtk_editable_set_position (self->initials_entry, -1);
++        return;
++    }
++    g_set_str (&self->initials, text);
++    set_kind (self, KIND_INITIALS);
++}
++
++static GtkWidget *
++initials_page (CcAvatarChooser *self)
++{
++    GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
++    GtkWidget *entry = gtk_entry_new ();
++    GtkWidget *label = gtk_label_new (M_("Letters"));
++
++    gtk_widget_add_css_class (label, "dim-label");
++    gtk_widget_add_css_class (label, "caption-heading");
++    gtk_entry_set_alignment (GTK_ENTRY (entry), 0.5);
++    gtk_editable_set_width_chars (GTK_EDITABLE (entry), 5);
++    gtk_widget_set_halign (entry, GTK_ALIGN_CENTER);
++    gtk_widget_add_css_class (entry, "man-initials-entry");
++    gtk_accessible_update_property (GTK_ACCESSIBLE (entry), GTK_ACCESSIBLE_PROPERTY_LABEL, M_("Letters"), -1);
++    self->initials_entry = GTK_EDITABLE (entry);
++    g_signal_connect_object (entry, "changed", G_CALLBACK (initials_changed), self, G_CONNECT_SWAPPED);
++
++    gtk_widget_set_valign (box, GTK_ALIGN_START);
++    gtk_widget_set_margin_top (box, 12);
++    gtk_box_append (GTK_BOX (box), label);
++    gtk_box_append (GTK_BOX (box), entry);
++    return box;
+ }
+ 
+ static void
+-cc_avatar_chooser_class_init (CcAvatarChooserClass *klass)
++colour_toggled (CcAvatarChooser *self, GtkToggleButton *button)
+ {
+-    GtkWidgetClass *wclass = GTK_WIDGET_CLASS (klass);
+-    GObjectClass *oclass = G_OBJECT_CLASS (klass);
++    if (!gtk_toggle_button_get_active (button) || self->updating)
++        return;
++    self->colour = GPOINTER_TO_UINT (g_object_get_data (G_OBJECT (button), "colour"));
++    if (self->kind == KIND_EMOJI || self->kind == KIND_INITIALS)
++        update_preview (self);
++    else
++        set_kind (self, g_strcmp0 (adw_toggle_group_get_active_name (self->modes), "emoji") == 0 ? KIND_EMOJI : KIND_INITIALS);
++}
+ 
+-    gtk_widget_class_set_template_from_resource (wclass, "/org/gnome/control-center/system/users/cc-avatar-chooser.ui");
++static GtkWidget *
++colour_strip (CcAvatarChooser *self)
++{
++    GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
++    GtkWidget *label = gtk_label_new (M_("Background"));
++    GtkWidget *wrap = adw_wrap_box_new ();
++    static const char *names[N_COLOURS] = {
++        N_("Blue"), N_("Teal"), N_("Green"), N_("Yellow"), N_("Orange"),
++        N_("Red"), N_("Pink"), N_("Purple"), N_("Brown"), N_("Slate"),
++    };
++
++    gtk_widget_add_css_class (label, "dim-label");
++    gtk_widget_add_css_class (label, "caption-heading");
++    adw_wrap_box_set_child_spacing (ADW_WRAP_BOX (wrap), 10);
++    adw_wrap_box_set_line_spacing (ADW_WRAP_BOX (wrap), 10);
++    adw_wrap_box_set_justify (ADW_WRAP_BOX (wrap), ADW_JUSTIFY_NONE);
++    gtk_widget_set_halign (wrap, GTK_ALIGN_CENTER);
++    for (guint i = 0; i < N_COLOURS; i++) {
++        GtkWidget *b = gtk_toggle_button_new ();
++        g_autofree char *cls = g_strdup_printf ("man-swatch-%u", i);
++        gtk_widget_add_css_class (b, "man-swatch");
++        gtk_widget_add_css_class (b, cls);
++        gtk_widget_set_tooltip_text (b, M_(names[i]));
++        if (i > 0)
++            gtk_toggle_button_set_group (GTK_TOGGLE_BUTTON (b), GTK_TOGGLE_BUTTON (self->colour_buttons[0]));
++        g_object_set_data (G_OBJECT (b), "colour", GUINT_TO_POINTER (i));
++        g_signal_connect_object (b, "toggled", G_CALLBACK (colour_toggled), self, G_CONNECT_SWAPPED);
++        self->colour_buttons[i] = b;
++        adw_wrap_box_append (ADW_WRAP_BOX (wrap), b);
++    }
++    gtk_box_append (GTK_BOX (box), label);
++    gtk_box_append (GTK_BOX (box), wrap);
++    return box;
++}
+ 
+-    gtk_widget_class_bind_template_child (wclass, CcAvatarChooser, flowbox);
++/* ─────────────────────────── Photo ─────────────────────────── */
+ 
+-    gtk_widget_class_bind_template_callback (wclass, cc_avatar_chooser_select_file);
++/* The crop area places its square when it first draws the photo. */
++static gboolean
++photo_drawn (GtkWidget *widget, GdkFrameClock *clock, gpointer user_data)
++{
++    CcAvatarChooser *self = user_data;
+ 
+-    oclass->dispose = cc_avatar_chooser_dispose;
++    if (++self->photo_frames < 2)
++        return G_SOURCE_CONTINUE;
++    set_kind (self, KIND_PHOTO);
++    return G_SOURCE_REMOVE;
+ }
+ 
+-void
+-cc_avatar_chooser_set_user (CcAvatarChooser *self, ActUser *user)
++static void
++show_photo (CcAvatarChooser *self, GdkPaintable *paintable)
+ {
+-    g_return_if_fail (self != NULL);
++    cc_crop_area_set_paintable (CC_CROP_AREA (self->crop_area), paintable);
++    gtk_stack_set_visible_child_name (self->photo_stack, "crop");
++    adw_toggle_group_set_active_name (self->modes, "photo");
++    self->photo_frames = 0;
++    gtk_widget_add_tick_callback (self->crop_area, photo_drawn, g_object_ref (self), g_object_unref);
++}
++
++static void
++file_dialog_open_cb (GObject *source_object, GAsyncResult *res, gpointer user_data)
++{
++    g_autoptr(CcAvatarChooser) self = CC_AVATAR_CHOOSER (user_data);
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GdkPixbuf) pixbuf = NULL;
++    g_autoptr(GdkPixbuf) rotated = NULL;
++    g_autoptr(GdkTexture) texture = NULL;
++    g_autoptr(GFile) file = NULL;
++    g_autoptr(GFileInputStream) stream = NULL;
++
++    file = gtk_file_dialog_open_finish (GTK_FILE_DIALOG (source_object), res, &error);
++    if (file == NULL)
++        return;
++    stream = g_file_read (file, NULL, &error);
++    if (stream)
++        pixbuf = gdk_pixbuf_new_from_stream (G_INPUT_STREAM (stream), NULL, &error);
++    if (pixbuf == NULL) {
++        g_warning ("Failed to load %s: %s", g_file_peek_path (file), error ? error->message : "");
++        return;
++    }
++    rotated = gdk_pixbuf_apply_embedded_orientation (pixbuf);
++    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++    texture = gdk_texture_new_for_pixbuf (rotated);
++    G_GNUC_END_IGNORE_DEPRECATIONS
++    show_photo (self, GDK_PAINTABLE (texture));
++}
++
++static void
++choose_file (CcAvatarChooser *self)
++{
++    g_autoptr(GFile) pictures_folder = NULL;
++    g_autoptr(GtkFileDialog) file_dialog = gtk_file_dialog_new ();
++    g_autoptr(GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
++    g_autoptr(GtkFileFilter) filter = gtk_file_filter_new ();
++    const char *dir = g_get_user_special_dir (G_USER_DIRECTORY_PICTURES);
++
++    gtk_file_dialog_set_title (file_dialog, _("Browse for more pictures"));
++    gtk_file_dialog_set_modal (file_dialog, TRUE);
++    gtk_file_filter_add_pixbuf_formats (filter);
++    g_list_store_append (filters, filter);
++    gtk_file_dialog_set_filters (file_dialog, G_LIST_MODEL (filters));
++    if (dir) {
++        pictures_folder = g_file_new_for_path (dir);
++        gtk_file_dialog_set_initial_folder (file_dialog, pictures_folder);
++    }
++    gtk_file_dialog_open (file_dialog, GTK_WINDOW (gtk_widget_get_root (GTK_WIDGET (self))), NULL, file_dialog_open_cb,
++                          g_object_ref (self));
++}
++
++static GtkWidget *
++pill_button (const char *icon, const char *text, gboolean suggested)
++{
++    GtkWidget *b = gtk_button_new ();
++    GtkWidget *content = adw_button_content_new ();
++
++    adw_button_content_set_icon_name (ADW_BUTTON_CONTENT (content), icon);
++    adw_button_content_set_label (ADW_BUTTON_CONTENT (content), text);
++    gtk_button_set_child (GTK_BUTTON (b), content);
++    gtk_widget_add_css_class (b, "pill");
++    if (suggested)
++        gtk_widget_add_css_class (b, "suggested-action");
++    gtk_widget_set_halign (b, GTK_ALIGN_CENTER);
++    return b;
++}
++
++static GtkWidget *
++photo_page (CcAvatarChooser *self)
++{
++    GtkWidget *stack = gtk_stack_new ();
++    GtkWidget *empty = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
++    GtkWidget *icon = gtk_image_new_from_icon_name ("image-x-generic-symbolic");
++    GtkWidget *hint = gtk_label_new (M_("Use a photo from your computer."));
++    GtkWidget *choose = pill_button ("folder-pictures-symbolic", M_("Choose a Photo…"), TRUE);
++    GtkWidget *crop_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
++    GtkWidget *crop_hint = gtk_label_new (M_("Drag the circle to choose the part of the photo to use. Drag a corner to change its size."));
++    GtkWidget *again = pill_button ("folder-pictures-symbolic", M_("Choose Another Photo…"), FALSE);
++
++    self->photo_stack = GTK_STACK (stack);
++    gtk_stack_set_transition_type (self->photo_stack, GTK_STACK_TRANSITION_TYPE_CROSSFADE);
++
++    gtk_image_set_pixel_size (GTK_IMAGE (icon), 64);
++    gtk_widget_add_css_class (icon, "dim-label");
++    gtk_widget_add_css_class (hint, "dim-label");
++    gtk_widget_set_valign (empty, GTK_ALIGN_CENTER);
++    gtk_box_append (GTK_BOX (empty), icon);
++    gtk_box_append (GTK_BOX (empty), hint);
++    gtk_box_append (GTK_BOX (empty), choose);
++    g_signal_connect_object (choose, "clicked", G_CALLBACK (choose_file), self, G_CONNECT_SWAPPED);
++
++    self->crop_area = cc_crop_area_new ();
++    cc_crop_area_set_min_size (CC_CROP_AREA (self->crop_area), 48, 48);
++    gtk_widget_set_hexpand (self->crop_area, TRUE);
++    gtk_widget_set_vexpand (self->crop_area, TRUE);
++    gtk_widget_set_size_request (self->crop_area, -1, 220);
++    g_signal_connect_object (self->crop_area, "crop-changed", G_CALLBACK (update_preview), self, G_CONNECT_SWAPPED);
++    gtk_label_set_wrap (GTK_LABEL (crop_hint), TRUE);
++    gtk_label_set_justify (GTK_LABEL (crop_hint), GTK_JUSTIFY_CENTER);
++    gtk_widget_add_css_class (crop_hint, "dim-label");
++    gtk_widget_add_css_class (crop_hint, "caption");
++    gtk_box_append (GTK_BOX (crop_box), self->crop_area);
++    gtk_box_append (GTK_BOX (crop_box), crop_hint);
++    gtk_box_append (GTK_BOX (crop_box), again);
++    g_signal_connect_object (again, "clicked", G_CALLBACK (choose_file), self, G_CONNECT_SWAPPED);
++
++    gtk_stack_add_named (self->photo_stack, empty, "empty");
++    gtk_stack_add_named (self->photo_stack, crop_box, "crop");
++    return stack;
++}
++
++/* ─────────────────────────── Camera ─────────────────────────── */
++
++/* The first video capture device, or NULL. */
++static char *
++find_camera (void)
++{
++    g_autoptr(GDir) dir = g_dir_open ("/dev", 0, NULL);
++    g_autoptr(GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
++    const char *name;
++
++    if (dir == NULL)
++        return NULL;
++    while ((name = g_dir_read_name (dir)))
++        if (g_str_has_prefix (name, "video") && g_ascii_isdigit (name[5]))
++            g_ptr_array_add (names, g_strdup (name));
++    g_ptr_array_sort_values (names, (GCompareFunc) g_strcmp0);
++
++    for (guint i = 0; i < names->len; i++) {
++        g_autofree char *path = g_build_filename ("/dev", names->pdata[i], NULL);
++        struct v4l2_capability cap = { 0 };
++        guint32 caps;
++        int fd = open (path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
++
++        if (fd < 0)
++            continue;
++        if (ioctl (fd, VIDIOC_QUERYCAP, &cap) == 0) {
++            caps = (cap.capabilities & V4L2_CAP_DEVICE_CAPS) ? cap.device_caps : cap.capabilities;
++            if ((caps & (V4L2_CAP_VIDEO_CAPTURE | V4L2_CAP_VIDEO_CAPTURE_MPLANE)) && (caps & V4L2_CAP_STREAMING)) {
++                close (fd);
++                return g_steal_pointer (&path);
++            }
++        }
++        close (fd);
++    }
++    return NULL;
++}
++
++static gboolean
++camera_supported (void)
++{
++    static const char *const needed[] = { "v4l2src", "decodebin", "videoconvert", "gtk4paintablesink" };
++
++    if (!gst_init_check (NULL, NULL, NULL))
++        return FALSE;
++    for (guint i = 0; i < G_N_ELEMENTS (needed); i++) {
++        g_autoptr(GstElementFactory) f = gst_element_factory_find (needed[i]);
++        if (f == NULL)
++            return FALSE;
++    }
++    return TRUE;
++}
++
++static void
++camera_failed (CcAvatarChooser *self)
++{
++    camera_stop (self);
++    gtk_stack_set_visible_child_name (self->camera_stack, "error");
++    gtk_widget_set_visible (self->shutter, FALSE);
++}
++
++static gboolean
++on_bus_message (GstBus *bus, GstMessage *message, gpointer user_data)
++{
++    CcAvatarChooser *self = user_data;
++
++    if (GST_MESSAGE_TYPE (message) == GST_MESSAGE_ERROR) {
++        g_autoptr(GError) error = NULL;
++        g_autofree char *debug = NULL;
++        gst_message_parse_error (message, &error, &debug);
++        g_warning ("Camera: %s (%s)", error ? error->message : "", debug ? debug : "");
++        self->bus_watch = 0;
++        camera_failed (self);
++        return G_SOURCE_REMOVE;
++    }
++    return G_SOURCE_CONTINUE;
++}
++
++static void
++camera_start (CcAvatarChooser *self)
++{
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GstElement) sink = NULL;
++    g_autoptr(GdkPaintable) paintable = NULL;
++    g_autoptr(GstBus) bus = NULL;
++    g_autofree char *device = NULL;
++    g_autofree char *desc = NULL;
++
++    if (self->pipeline)
++        return;
++    /* Plugged in or out since the dialog opened? */
++    device = find_camera ();
++    if (device)
++        g_set_str (&self->camera_device, device);
++    else {
++        camera_failed (self);
++        return;
++    }
++    desc = g_strdup_printf ("v4l2src device=\"%s\" ! decodebin ! videoconvert ! gtk4paintablesink name=sink",
++                            self->camera_device);
++    self->pipeline = gst_parse_launch (desc, &error);
++    if (self->pipeline == NULL) {
++        g_warning ("Camera: %s", error ? error->message : "");
++        camera_failed (self);
++        return;
++    }
++    sink = gst_bin_get_by_name (GST_BIN (self->pipeline), "sink");
++    if (sink)
++        g_object_get (sink, "paintable", &paintable, NULL);
++    gtk_picture_set_paintable (self->camera_picture, paintable);
++    bus = gst_element_get_bus (self->pipeline);
++    self->bus_watch = gst_bus_add_watch (bus, on_bus_message, self);
++    gtk_stack_set_visible_child_name (self->camera_stack, "live");
++    gtk_widget_set_visible (self->shutter, TRUE);
++    gtk_widget_set_sensitive (self->shutter, TRUE);
++    if (gst_element_set_state (self->pipeline, GST_STATE_PLAYING) == GST_STATE_CHANGE_FAILURE)
++        camera_failed (self);
++}
++
++static void
++camera_stop (CcAvatarChooser *self)
++{
++    g_clear_handle_id (&self->countdown_id, g_source_remove);
++    gtk_widget_set_visible (GTK_WIDGET (self->countdown), FALSE);
++    g_clear_handle_id (&self->bus_watch, g_source_remove);
++    if (self->pipeline) {
++        gst_element_set_state (self->pipeline, GST_STATE_NULL);
++        gst_clear_object (&self->pipeline);
++    }
++    if (self->camera_picture)
++        gtk_picture_set_paintable (self->camera_picture, NULL);
++}
++
++static void
++take_photo_now (CcAvatarChooser *self)
++{
++    GdkPaintable *live = gtk_picture_get_paintable (self->camera_picture);
++    g_autoptr(GdkPaintable) frame = NULL;
++    g_autoptr(GdkTexture) texture = NULL;
++    AdwAnimationTarget *target;
++    AdwAnimation *flash;
++    GtkSnapshot *snapshot;
++    int w, h;
++
++    if (live == NULL)
++        return;
++    frame = gdk_paintable_get_current_image (live);
++    w = gdk_paintable_get_intrinsic_width (frame);
++    h = gdk_paintable_get_intrinsic_height (frame);
++    if (w <= 0 || h <= 0)
++        return;
++    /* Mirrored, as the preview shows it. */
++    snapshot = gtk_snapshot_new ();
++    gtk_snapshot_translate (snapshot, &GRAPHENE_POINT_INIT (w, 0));
++    gtk_snapshot_scale (snapshot, -1, 1);
++    gdk_paintable_snapshot (frame, snapshot, w, h);
++    texture = render (self, snapshot, w, h);
++    if (texture == NULL)
++        return;
++
++    /* A short white flash, like a camera. */
++    target = adw_property_animation_target_new (G_OBJECT (self->flash), "opacity");
++    flash = adw_timed_animation_new (self->flash, 1.0, 0.0, 450, target);
++    adw_animation_play (flash);
++    g_object_unref (flash);
++
++    camera_stop (self);
++    show_photo (self, GDK_PAINTABLE (texture));
++}
++
++static gboolean
++countdown_tick (gpointer user_data)
++{
++    CcAvatarChooser *self = user_data;
++    g_autofree char *text = NULL;
++
++    self->countdown_left--;
++    if (self->countdown_left <= 0) {
++        self->countdown_id = 0;
++        gtk_widget_set_visible (GTK_WIDGET (self->countdown), FALSE);
++        gtk_widget_set_sensitive (self->shutter, TRUE);
++        take_photo_now (self);
++        return G_SOURCE_REMOVE;
++    }
++    text = g_strdup_printf ("%d", self->countdown_left);
++    gtk_label_set_label (self->countdown, text);
++    return G_SOURCE_CONTINUE;
++}
++
++static void
++shutter_clicked (CcAvatarChooser *self)
++{
++    if (self->countdown_id || self->pipeline == NULL)
++        return;
++    self->countdown_left = 3;
++    gtk_label_set_label (self->countdown, "3");
++    gtk_widget_set_visible (GTK_WIDGET (self->countdown), TRUE);
++    gtk_widget_set_sensitive (self->shutter, FALSE);
++    self->countdown_id = g_timeout_add_seconds (1, countdown_tick, self);
++}
++
++static GtkWidget *
++camera_page (CcAvatarChooser *self)
++{
++    GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
++    GtkWidget *stack = gtk_stack_new ();
++    GtkWidget *overlay = gtk_overlay_new ();
++    GtkWidget *picture = gtk_picture_new ();
++    GtkWidget *countdown = gtk_label_new ("3");
++    GtkWidget *flash = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
++    GtkWidget *error_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
++    GtkWidget *error_icon = gtk_image_new_from_icon_name ("camera-disabled-symbolic");
++    GtkWidget *error_label = gtk_label_new (M_("The camera could not be started."));
++    GtkWidget *retry = pill_button ("view-refresh-symbolic", M_("Try Again"), FALSE);
++
++    self->camera_picture = GTK_PICTURE (picture);
++    gtk_picture_set_content_fit (self->camera_picture, GTK_CONTENT_FIT_COVER);
++    gtk_widget_set_size_request (picture, 300, 225);
++    gtk_widget_set_hexpand (picture, TRUE);
++    gtk_widget_set_vexpand (picture, TRUE);
++    /* Like a mirror, so moving feels natural. */
++    gtk_widget_add_css_class (picture, "man-mirror");
++    gtk_widget_add_css_class (overlay, "man-camera-frame");
++    gtk_widget_set_overflow (overlay, GTK_OVERFLOW_HIDDEN);
++    gtk_overlay_set_child (GTK_OVERLAY (overlay), picture);
++
++    self->countdown = GTK_LABEL (countdown);
++    gtk_widget_add_css_class (countdown, "man-countdown");
++    gtk_widget_set_visible (countdown, FALSE);
++    gtk_widget_set_can_target (countdown, FALSE);
++    gtk_overlay_add_overlay (GTK_OVERLAY (overlay), countdown);
++
++    self->flash = flash;
++    gtk_widget_add_css_class (flash, "man-flash");
++    gtk_widget_set_opacity (flash, 0);
++    gtk_widget_set_can_target (flash, FALSE);
++    gtk_overlay_add_overlay (GTK_OVERLAY (overlay), flash);
++
++    gtk_image_set_pixel_size (GTK_IMAGE (error_icon), 64);
++    gtk_widget_add_css_class (error_icon, "dim-label");
++    gtk_widget_set_valign (error_box, GTK_ALIGN_CENTER);
++    gtk_box_append (GTK_BOX (error_box), error_icon);
++    gtk_box_append (GTK_BOX (error_box), error_label);
++    gtk_box_append (GTK_BOX (error_box), retry);
++    g_signal_connect_object (retry, "clicked", G_CALLBACK (camera_start), self, G_CONNECT_SWAPPED);
++
++    self->camera_stack = GTK_STACK (stack);
++    gtk_stack_add_named (self->camera_stack, overlay, "live");
++    gtk_stack_add_named (self->camera_stack, error_box, "error");
++    gtk_widget_set_vexpand (stack, TRUE);
++
++    self->shutter = pill_button ("camera-photo-symbolic", M_("Take Photo"), TRUE);
++    g_signal_connect_object (self->shutter, "clicked", G_CALLBACK (shutter_clicked), self, G_CONNECT_SWAPPED);
++
++    gtk_box_append (GTK_BOX (box), stack);
++    gtk_box_append (GTK_BOX (box), self->shutter);
++    return box;
++}
++
++/* ─────────────────────────── Dialog ─────────────────────────── */
++
++static void
++mode_changed (CcAvatarChooser *self)
++{
++    const char *mode = adw_toggle_group_get_active_name (self->modes);
++
++    if (mode == NULL)
++        return;
++    gtk_stack_set_visible_child_name (self->stack, mode);
++    gtk_widget_set_visible (self->colour_box, g_str_equal (mode, "emoji") || g_str_equal (mode, "initials"));
++    if (g_str_equal (mode, "camera"))
++        camera_start (self);
++    else
++        camera_stop (self);
++    if (self->updating)
++        return;
++    /* Show what this way makes straight away, when it is ready. */
++    if (g_str_equal (mode, "initials"))
++        set_kind (self, KIND_INITIALS);
++    else if (g_str_equal (mode, "emoji") && self->kind != KIND_EMOJI)
++        set_kind (self, KIND_EMOJI);
++}
++
++static void
++save_clicked (CcAvatarChooser *self)
++{
++    g_autofree char *path = NULL;
++    g_autofree char *spec = NULL;
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GdkPixbuf) pixbuf = NULL;
++    const char *source;
++    int fd;
++
++    if (self->result == NULL) {
++        adw_dialog_close (ADW_DIALOG (self));
++        return;
++    }
++    fd = g_file_open_tmp ("gnome-control-center-user-icon-XXXXXX", &path, &error);
++    if (fd == -1) {
++        g_warning ("Failed to create temporary user icon: %s", error->message);
++        return;
++    }
++    close (fd);
++    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
++    pixbuf = gdk_pixbuf_get_from_texture (self->result);
++    G_GNUC_END_IGNORE_DEPRECATIONS
++    spec = choice_spec (self);
++    source = self->kind == KIND_FACE ? IMAGE_SOURCE_VALUE_FACE : IMAGE_SOURCE_VALUE_CUSTOM;
++    if (gdk_pixbuf_save (pixbuf, path, "png", &error, IMAGE_SOURCE_KEY, source, MAN_AVATAR_KEY, spec, NULL))
++        act_user_set_icon_file (self->user, path);
++    else
++        g_warning ("Failed to save the user icon: %s", error->message);
++    g_remove (path);
++    adw_dialog_close (ADW_DIALOG (self));
++}
++
++static void
++ensure_css (void)
++{
++    static gboolean done = FALSE;
++    g_autoptr(GtkCssProvider) provider = NULL;
++    GString *css;
++
++    if (done)
++        return;
++    done = TRUE;
++    css = g_string_new (
++        ".man-swatch { min-width: 30px; min-height: 30px; padding: 0; border-radius: 9999px;"
++        "  box-shadow: inset 0 0 0 1px alpha(black, 0.12); }"
++        ".man-swatch:checked { outline: 3px solid @accent_color; outline-offset: 2px; }"
++        ".man-emoji { font-family: 'Noto Color Emoji'; font-size: 26px; min-width: 40px; min-height: 40px; }"
++        ".man-face, flowboxchild.man-face { padding: 4px; border-radius: 9999px; }"
++        ".man-initials-entry { font-size: 28px; font-weight: bold; min-height: 52px; }"
++        ".man-camera-frame { border-radius: 18px; background: black; }"
++        ".man-countdown { font-size: 96px; font-weight: 800; color: white;"
++        "  text-shadow: 0 2px 14px alpha(black, 0.6); }"
++        ".man-flash { background: white; }"
++        ".man-mirror { transform: scaleX(-1); }"
++        ".man-avatar-modes { margin-bottom: 4px; }");
++    for (guint i = 0; i < N_COLOURS; i++)
++        g_string_append_printf (css, ".man-swatch-%u { background-image: linear-gradient(to bottom, %s, %s); }", i,
++                                colours[i][0], colours[i][1]);
++    provider = gtk_css_provider_new ();
++    gtk_css_provider_load_from_string (provider, css->str);
++    gtk_style_context_add_provider_for_display (gdk_display_get_default (), GTK_STYLE_PROVIDER (provider),
++                                                GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
++    g_string_free (css, TRUE);
++}
++
++static void
++add_mode (CcAvatarChooser *self, const char *name, const char *icon, const char *label)
++{
++    AdwToggle *t = adw_toggle_new ();
++
++    adw_toggle_set_name (t, name);
++    adw_toggle_set_label (t, label);
++    adw_toggle_set_tooltip (t, label);
++    adw_toggle_group_add (self->modes, t);
++}
++
++static void
++on_map (CcAvatarChooser *self)
++{
++    /* The picture can only be drawn once the dialog has a window. */
++    if (self->kind != KIND_NONE && self->result == NULL)
++        update_preview (self);
++    if (self->kind == KIND_FACE) {
++        for (GtkWidget *c = gtk_widget_get_first_child (GTK_WIDGET (self->faces_box)); c; c = gtk_widget_get_next_sibling (c))
++            if (g_object_get_data (G_OBJECT (c), "selected"))
++                gtk_flow_box_select_child (self->faces_box, GTK_FLOW_BOX_CHILD (c));
++    }
++}
++
++static void
++build (CcAvatarChooser *self)
++{
++    GtkWidget *view = adw_toolbar_view_new ();
++    GtkWidget *header = adw_header_bar_new ();
++    GtkWidget *cancel = gtk_button_new_with_mnemonic (_("_Cancel"));
++    GtkWidget *scroller = gtk_scrolled_window_new ();
++    GtkWidget *clamp = adw_clamp_new ();
++    GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 18);
++    GtkWidget *stack = gtk_stack_new ();
++    GtkWidget *modes = adw_toggle_group_new ();
++    GtkWidget *preview = adw_avatar_new (PREVIEW_SIZE, get_real_or_user_name (self->user), TRUE);
++
++    ensure_css ();
++    adw_dialog_set_title (ADW_DIALOG (self), M_("Profile Picture"));
++    adw_dialog_set_content_width (ADW_DIALOG (self), 560);
++    adw_dialog_set_content_height (ADW_DIALOG (self), 660);
++
++    self->save_button = gtk_button_new_with_mnemonic (M_("_Save"));
++    gtk_widget_add_css_class (self->save_button, "suggested-action");
++    gtk_widget_set_sensitive (self->save_button, FALSE);
++    g_signal_connect_object (self->save_button, "clicked", G_CALLBACK (save_clicked), self, G_CONNECT_SWAPPED);
++    g_signal_connect_object (cancel, "clicked", G_CALLBACK (adw_dialog_close), self, G_CONNECT_SWAPPED);
++    adw_header_bar_set_show_start_title_buttons (ADW_HEADER_BAR (header), FALSE);
++    adw_header_bar_set_show_end_title_buttons (ADW_HEADER_BAR (header), FALSE);
++    adw_header_bar_pack_start (ADW_HEADER_BAR (header), cancel);
++    adw_header_bar_pack_end (ADW_HEADER_BAR (header), self->save_button);
++    adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (view), header);
++
++    self->preview = ADW_AVATAR (preview);
++    gtk_widget_set_halign (preview, GTK_ALIGN_CENTER);
++    gtk_widget_set_margin_top (preview, 6);
++
++    self->modes = ADW_TOGGLE_GROUP (modes);
++    gtk_widget_add_css_class (modes, "round");
++    gtk_widget_add_css_class (modes, "man-avatar-modes");
++    gtk_widget_set_halign (modes, GTK_ALIGN_FILL);
++    adw_toggle_group_set_homogeneous (self->modes, TRUE);
++    add_mode (self, "pictures", "image-x-generic-symbolic", M_("Pictures"));
++    add_mode (self, "emoji", "face-smile-symbolic", M_("Emoji"));
++    add_mode (self, "initials", "format-text-bold-symbolic", M_("Initials"));
++    add_mode (self, "photo", "folder-pictures-symbolic", M_("Photo"));
++
++    self->stack = GTK_STACK (stack);
++    gtk_stack_set_transition_type (self->stack, GTK_STACK_TRANSITION_TYPE_CROSSFADE);
++    gtk_stack_set_vhomogeneous (self->stack, FALSE);
++    gtk_stack_add_named (self->stack, pictures_page (self), "pictures");
++    gtk_stack_add_named (self->stack, emoji_page (self), "emoji");
++    gtk_stack_add_named (self->stack, initials_page (self), "initials");
++    gtk_stack_add_named (self->stack, photo_page (self), "photo");
++
++    /* Camera only when one is connected (and MAN can show it). */
++    self->camera_device = find_camera ();
++    if (self->camera_device && camera_supported ()) {
++        add_mode (self, "camera", "camera-photo-symbolic", M_("Camera"));
++        gtk_stack_add_named (self->stack, camera_page (self), "camera");
++    }
++    self->colour_box = colour_strip (self);
++
++    gtk_widget_set_vexpand (stack, FALSE);
++    gtk_box_append (GTK_BOX (box), preview);
++    gtk_box_append (GTK_BOX (box), modes);
++    gtk_box_append (GTK_BOX (box), self->colour_box);
++    gtk_box_append (GTK_BOX (box), stack);
++    gtk_widget_set_margin_start (box, 18);
++    gtk_widget_set_margin_end (box, 18);
++    gtk_widget_set_margin_top (box, 6);
++    gtk_widget_set_margin_bottom (box, 24);
++    adw_clamp_set_maximum_size (ADW_CLAMP (clamp), 520);
++    adw_clamp_set_child (ADW_CLAMP (clamp), box);
++    gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
++    gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroller), TRUE);
++    gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), clamp);
++    adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (view), scroller);
++    adw_dialog_set_child (ADW_DIALOG (self), view);
++    adw_dialog_set_default_widget (ADW_DIALOG (self), self->save_button);
++
++    load_current (self);
++    g_signal_connect_object (modes, "notify::active-name", G_CALLBACK (mode_changed), self, G_CONNECT_SWAPPED);
++    g_signal_connect_object (self, "map", G_CALLBACK (on_map), self, G_CONNECT_AFTER);
++    g_signal_connect_object (self, "closed", G_CALLBACK (camera_stop), self, G_CONNECT_SWAPPED);
++}
++
++CcAvatarChooser *
++cc_avatar_chooser_new (ActUser *user)
++{
++    CcAvatarChooser *self = g_object_new (CC_TYPE_AVATAR_CHOOSER, NULL);
+ 
+-    g_clear_object (&self->user);
+     self->user = g_object_ref (user);
++    build (self);
++    return self;
++}
++
++static void
++cc_avatar_chooser_dispose (GObject *object)
++{
++    CcAvatarChooser *self = CC_AVATAR_CHOOSER (object);
++
++    camera_stop (self);
++    g_clear_object (&self->user);
++    g_clear_object (&self->faces);
++    g_clear_object (&self->result);
++    g_clear_pointer (&self->camera_device, g_free);
++    g_clear_pointer (&self->face_path, g_free);
++    g_clear_pointer (&self->emoji, g_free);
++    g_clear_pointer (&self->initials, g_free);
++
++    G_OBJECT_CLASS (cc_avatar_chooser_parent_class)->dispose (object);
++}
++
++static void
++cc_avatar_chooser_init (CcAvatarChooser *self)
++{
++}
++
++static void
++cc_avatar_chooser_class_init (CcAvatarChooserClass *klass)
++{
++    GObjectClass *oclass = G_OBJECT_CLASS (klass);
++
++    oclass->dispose = cc_avatar_chooser_dispose;
+ }
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/cc-avatar-chooser.h pb/b/panels/system/users/cc-avatar-chooser.h
+--- a/panels/system/users/cc-avatar-chooser.h
++++ b/panels/system/users/cc-avatar-chooser.h
+@@ -1,6 +1,7 @@
+ /* -*- Mode: C; tab-width: 8; indent-tabs-mode: nil; c-basic-offset: 8 -*-
+  *
+  * Copyright 2009-2010  Red Hat, Inc,
++ * Copyright 2026  MAN (Profile Picture dialog)
+  *
+  * This program is free software; you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+@@ -21,15 +22,14 @@
+ #pragma once
+ 
+ #include <act/act.h>
+-#include <gtk/gtk.h>
++#include <adwaita.h>
+ 
+ G_BEGIN_DECLS
+ 
+ #define CC_TYPE_AVATAR_CHOOSER (cc_avatar_chooser_get_type ())
+-G_DECLARE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, CC, AVATAR_CHOOSER, GtkPopover);
++G_DECLARE_FINAL_TYPE (CcAvatarChooser, cc_avatar_chooser, CC, AVATAR_CHOOSER, AdwDialog);
+ typedef struct _CcAvatarChooser CcAvatarChooser;
+ 
+-CcAvatarChooser *cc_avatar_chooser_new (void);
+-void cc_avatar_chooser_set_user (CcAvatarChooser *self, ActUser *user);
++CcAvatarChooser *cc_avatar_chooser_new (ActUser *user);
+ 
+ G_END_DECLS
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/cc-crop-area.c pb/b/panels/system/users/cc-crop-area.c
+--- a/panels/system/users/cc-crop-area.c
++++ b/panels/system/users/cc-crop-area.c
+@@ -72,6 +72,9 @@
+ 
+ G_DEFINE_FINAL_TYPE (CcCropArea, cc_crop_area, GTK_TYPE_WIDGET);
+ 
++/* MAN: "crop-changed" when a drag ends, so a preview can follow. */
++static guint crop_changed_signal;
++
+ static void
+ update_image_and_crop (CcCropArea *area)
+ {
+@@ -427,6 +430,7 @@
+     area->active_region = OUTSIDE;
+     area->drag_offx = 0.0;
+     area->drag_offy = 0.0;
++    g_signal_emit (area, crop_changed_signal, 0);
+ }
+ 
+ static void
+@@ -525,6 +529,9 @@
+     object_class->finalize = cc_crop_area_finalize;
+ 
+     widget_class->snapshot = cc_crop_area_snapshot;
++
++    crop_changed_signal = g_signal_new ("crop-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0, NULL, NULL,
++                                        NULL, G_TYPE_NONE, 0);
+ }
+ 
+ static void
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/cc-user-page.blp pb/b/panels/system/users/cc-user-page.blp
+--- a/panels/system/users/cc-user-page.blp
++++ b/panels/system/users/cc-user-page.blp
+@@ -1,4 +1,5 @@
+ using Gtk 4.0;
++using Gdk 4.0;
+ using Adw 1;
+ 
+ template $CcUserPage: Adw.NavigationPage {
+@@ -23,6 +24,13 @@
+               show-initials: true;
+               size: 120;
+               halign: center;
++              cursor: Gdk.Cursor {
++                name: "pointer";
++              };
++
++              GestureClick {
++                released => $edit_avatar(template);
++              }
+             }
+ 
+             [overlay]
+@@ -34,9 +42,10 @@
+               halign: end;
+               valign: end;
+ 
+-              MenuButton avatar_edit_button {
++              Button avatar_edit_button {
+                 tooltip-text: _("Change Avatar");
+                 icon-name: "document-edit-symbolic";
++                clicked => $edit_avatar(template);
+ 
+                 styles [
+                   "circular",
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/cc-user-page.c pb/b/panels/system/users/cc-user-page.c
+--- a/panels/system/users/cc-user-page.c
++++ b/panels/system/users/cc-user-page.c
+@@ -60,8 +60,7 @@
+     CcListRow *account_type_row;
+     GtkSwitch *account_type_switch;
+     AdwAvatar *avatar;
+-    CcAvatarChooser *avatar_chooser;
+-    GtkMenuButton *avatar_edit_button;
++    GtkButton *avatar_edit_button;
+     GtkButton *avatar_remove_button;
+     AdwActionRow *auto_login_row;
+     GtkSwitch *auto_login_switch;
+@@ -428,6 +427,15 @@
+     adw_dialog_present (ADW_DIALOG (self->remove_local_user_dialog), GTK_WIDGET (self));
+ }
+ 
++/* MAN: the Profile Picture dialog. */
++static void
++edit_avatar (CcUserPage *self)
++{
++    if (self->user == NULL || !self->avatar_editable)
++        return;
++    adw_dialog_present (ADW_DIALOG (cc_avatar_chooser_new (self->user)), GTK_WIDGET (self));
++}
++
+ static void
+ remove_avatar (CcUserPage *self)
+ {
+@@ -635,6 +643,7 @@
+     gtk_widget_class_bind_template_callback (widget_class, remove_local_user_response);
+     gtk_widget_class_bind_template_callback (widget_class, remove_user);
+     gtk_widget_class_bind_template_callback (widget_class, remove_avatar);
++    gtk_widget_class_bind_template_callback (widget_class, edit_avatar);
+ }
+ 
+ static void
+@@ -644,8 +653,6 @@
+ 
+     gtk_widget_init_template (GTK_WIDGET (self));
+ 
+-    self->avatar_chooser = cc_avatar_chooser_new ();
+-    gtk_menu_button_set_popover (self->avatar_edit_button, GTK_WIDGET (self->avatar_chooser));
+ 
+ #ifdef HAVE_MALCONTENT
+     /* Parental Controls: Unavailable if user is admin or if
+@@ -686,7 +693,6 @@
+         adw_navigation_page_set_title (ADW_NAVIGATION_PAGE (self), get_real_or_user_name (user));
+     adw_navigation_page_set_tag (ADW_NAVIGATION_PAGE (self), act_user_get_user_name (user));
+ 
+-    cc_avatar_chooser_set_user (self->avatar_chooser, self->user);
+     setup_avatar_for_user (self->avatar, self->user);
+     gtk_widget_set_visible (GTK_WIDGET (self->avatar_remove_button),
+                             adw_avatar_get_custom_image (self->avatar) != NULL);
+diff -ruN '--exclude=*.orig' pa2/a/panels/system/users/meson.build pb/b/panels/system/users/meson.build
+--- a/panels/system/users/meson.build
++++ b/panels/system/users/meson.build
+@@ -10,7 +10,6 @@
+ 
+ ui_sources = files(
+   'cc-add-user-dialog.blp',
+-  'cc-avatar-chooser.blp',
+   'cc-enterprise-login-dialog.blp',
+   'cc-entry-feedback.blp',
+   'cc-fingerprint-dialog.blp',

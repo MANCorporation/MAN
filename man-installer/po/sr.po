@@ -290,6 +290,50 @@ msgstr "Програми"
 msgid "Choose an App to Install"
 msgstr "Изаберите програм за инсталацију"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "Слика профила"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "_Откажи"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_Сачувај"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "Слике"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "Емоџи"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "Иницијали"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "Фотографија"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "Позадина"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "Слова"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "Изабери фотографију…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "Користите фотографију са свог рачунара."
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "Системски помоћник не може да се покрене."
@@ -427,10 +471,6 @@ msgstr "Искључити резервне копије?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos престаје да прави копије овог рачунара. Копије које су већ на диску остају тамо."
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "_Откажи"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "Додај датотеке…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_Сачувај"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_Направи"
 
@@ -1916,455 +1952,459 @@ msgstr "Унесите лозинку мреже."
 msgid "C_onnect"
 msgstr "_Повежи"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "Системски диск није пронађен."
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Шифровање захтева Btrfs распоред који прави инсталатор MAN-а."
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Ова инсталација нема засебну партицију за покретање, која је потребна за шифровање. Поново инсталирајте MAN са „Обриши диск“ да бисте користили шифровање."
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "Где се налазите?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Ваша земља или регион одређује формат датума, времена и бројева."
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "Земља"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU општа јавна лиценца, издање 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux језгро и многи системски алати"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU општа јавна лиценца, издање 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "Многи GNU и GNOME програми"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU мања општа јавна лиценца, издање 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib и многе библиотеке"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU мања општа јавна лиценца, издање 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Програми и библиотеке Mozille и других"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache лиценца 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "Библиотеке и алати"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "Уговор о лиценци"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Прочитајте и прихватите услове под којима се MAN пружа."
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "Лиценце"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "Текст лиценце није доступан ({path})."
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "Прочитао/ла сам и прихватам услове лиценце"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "Повежите се на интернет"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Уз везу MAN може да подеси време и одржава софтвер ажурним. То можете урадити и касније."
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "Провера везе…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi мреже"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "Тражи поново"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "_Прескочи"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "Можете се повезати касније у Подешавањима."
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "Повезано"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "Није повезано"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "Нису пронађене мреже"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "Интернет"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "Изабери слику профила"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "Направите свој налог"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Бићете администратор овог рачунара, са пуним root приступом преко sudo."
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "Пуно име"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "Корисничко име"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "Потврди лозинку"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "Аутоматска пријава"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "Прескочи екран за пријаву при покретању рачунара"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "Постојеће личне фасцикле"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Користите исто корисничко име да бисте наставили да користите фасциклу из претходне инсталације."
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "Користи"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "Напредно"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "Име рачунара"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "Постави root лозинку"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Омогућава директну пријаву као root. Без ње користите sudo са својом лозинком."
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "Root лозинка"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "Потврди root лозинку"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "Унесите своје име."
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "Изаберите корисничко име."
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "Ово корисничко име систем већ користи."
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "Ово корисничко име је резервисано за систем."
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Корисничка имена садрже мала слова, цифре, - и _ и почињу словом."
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "Изаберите лозинку."
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "Лозинке се не поклапају."
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Име рачунара може садржати слова, цифре и цртице."
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "Унесите root лозинку два пута."
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Савет: лозинка од 8 или више знакова је много безбеднија."
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "Налог"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "Тамно"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "Светло"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "Прилагодите га себи"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Изаберите стил, боју нагласка и позадину. Сваку промену видите одмах."
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "Стил"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "Боја нагласка"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "Позадина"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "Прилагођавање"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "Приватност"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Изаберите које функције смеју да користе податке о вама. То можете променити било када у Подешавањима."
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "Услуге локације"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Омогућава програмима као што су Мапе и Време да одреде вашу приближну локацију помоћу оближњих Wi-Fi мрежа."
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "Аутоматска временска зона"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Користи вашу локацију да временска зона буде тачна док путујете."
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "Подешавање овог рачунара"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Да ли сте нови у MAN-у или имате Chronos копију коју желите да вратите?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "Подеси као нови рачунар"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Почните из почетка: изаберите налог, изглед и подешавања."
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Врати из Chronos копије"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Вратите програме, подешавања, налоге и датотеке са диска за копије."
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "Копија се не може вратити"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "Ништа се не мења док не потврдите."
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "Подешавање"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "Добро дошли назад!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Ваша копија је сада на овом рачунару. Поново га покрените и пријавите се као раније."
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "_Поново покрени"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos сам сваког сата чува копије ваших датотека, програма и подешавања на диску за копије. Ако нешто пође наопако или набавите нови рачунар, добијате све назад."
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Копије су подешене. Прва почиње после подешавања."
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "_Изабери други диск за копије…"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "_Подеси копије…"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "_Не сада"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "Копије можете подесити касније у програму Chronos."
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "Копије"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "_Заврши подешавање"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "Ваш диск је шифрован"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Ваши подаци су заштићени. Лозинка се тражи при сваком покретању рачунара."
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "Шифровање диска"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Шифровање штити ваше податке ако се рачунар изгуби или украде."
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "Није доступно у овој инсталацији"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Шифровање штити ваше датотеке ако се рачунар изгуби или украде. Без лозинке нико не може да чита диск."
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "Шифруј диск"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Лозинка се тражи при сваком покретању рачунара."
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "Шифровање почиње при следећем поновном покретању"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Диск се затим шифрује у позадини док користите рачунар. Ако изгубите лозинку, нико неће моћи да врати податке."
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "Припрема MAN-а"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "Све се припрема…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "_Поново покрени"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "_Назад"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "Припрема"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "Дневник подешавања"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "Све је спремно!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "Нешто је пошло наопако"
 
@@ -3392,75 +3432,75 @@ msgstr "Чување тренутног система као снимка"
 msgid "Removing the previous system"
 msgstr "Уклањање претходног система"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "Уписивање табеле система датотека"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "Подешавање имена и идентитета рачунара"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "Уклањање налога живе сесије"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "Прављење вашег налога"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "Припрема MAN Setup-а за прво покретање"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "Подешавање временске зоне и тастатуре"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "Уклањање инсталатора из новог система"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "Прављење слике за покретање (initramfs)"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "Подешавање GRUB-а"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "Инсталирање GRUB-а на EFI системску партицију"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "Инсталирање резервног покретача"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "Уписивање менија за покретање"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "Диск је спреман"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "Чување ваших налога и подешавања"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "Прескочено"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "Прављење снимка новог система"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "Додавање снимка у мени за покретање"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "Демонтирање"
 
@@ -3524,7 +3564,7 @@ msgstr "Потврђени диск не садржи изабрану инст�
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "Шифрована инсталација нема партицију MAN_BOOT."
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "У /boot није пронађено језгро са одговарајућим модулима."
 
@@ -3672,39 +3712,39 @@ msgstr "Припрема поновног покретања"
 msgid "Unpacked"
 msgstr "Распаковано"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "Налози"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "Поновно инсталирање задржаних програма"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "Уклањање софтвера који користи само инсталатор"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "Прављење слике за покретање ажурирања"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "Додавање једнократне ставке покретања"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "Ажурирање је изворно"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "Снимак је направљен"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "Област за ажурирање је спремна"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "Припрема новог система"
 
@@ -3716,19 +3756,19 @@ msgstr "Датотека ажурирања је оштећена (контро�
 msgid "The update file could not be read completely."
 msgstr "Датотека ажурирања није могла да се прочита у целости."
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "Ажурирање не садржи језгро."
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "Ажурирања мора да инсталира системски помоћник."
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "Изабрана инсталација није пронађена."
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "Може да се ажурира само покренута инсталација MAN-а."
 

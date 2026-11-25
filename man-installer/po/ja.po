@@ -290,6 +290,50 @@ msgstr "アプリ"
 msgid "Choose an App to Install"
 msgstr "インストールするアプリを選択"
 
+#: avatarui.rs:236
+msgid "Profile Picture"
+msgstr "プロフィール写真"
+
+#: avatarui.rs:238
+msgid "_Cancel"
+msgstr "キャンセル(_C)"
+
+#: avatarui.rs:239
+msgid "_Save"
+msgstr "_保存"
+
+#: avatarui.rs:262
+msgid "Pictures"
+msgstr "画像"
+
+#: avatarui.rs:262
+msgid "Emoji"
+msgstr "絵文字"
+
+#: avatarui.rs:262
+msgid "Initials"
+msgstr "イニシャル"
+
+#: avatarui.rs:262
+msgid "Photo"
+msgstr "写真"
+
+#: avatarui.rs:275
+msgid "Background"
+msgstr "背景"
+
+#: avatarui.rs:368
+msgid "Letters"
+msgstr "文字"
+
+#: avatarui.rs:377
+msgid "Choose a Photo…"
+msgstr "写真を選択…"
+
+#: avatarui.rs:379
+msgid "Use a photo from your computer."
+msgstr "コンピューターにある写真を使います。"
+
 #: backend.rs:53
 msgid "Could not start the system helper."
 msgstr "システムヘルパーを起動できませんでした。"
@@ -427,10 +471,6 @@ msgstr "バックアップをオフにしますか?"
 #: chronos.rs:202
 msgid "Chronos stops backing up this computer. The backups already on the disk stay there."
 msgstr "Chronos はこのコンピューターのバックアップをやめます。ディスクにあるバックアップはそのまま残ります。"
-
-#: chronos.rs:203
-msgid "_Cancel"
-msgstr "キャンセル(_C)"
 
 #: chronos.rs:204
 msgid "_Turn Off"
@@ -1825,10 +1865,6 @@ msgid "Add Files…"
 msgstr "ファイルを追加…"
 
 #: marquee.rs:286
-msgid "_Save"
-msgstr "_保存"
-
-#: marquee.rs:286
 msgid "C_reate"
 msgstr "_作成"
 
@@ -1916,455 +1952,459 @@ msgstr "ネットワークのパスワードを入力してください。"
 msgid "C_onnect"
 msgstr "接続(_O)"
 
-#: oobe.rs:171
+#: oobe.rs:173
 msgid "The system disk was not found."
 msgstr "システムディスクが見つかりません。"
 
-#: oobe.rs:179
+#: oobe.rs:181
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "暗号化には MAN インストーラーが作成した Btrfs 構成が必要です。"
 
-#: oobe.rs:191
+#: oobe.rs:193
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "このインストールには暗号化に必要な別のブートパーティションがありません。暗号化を使うには「ディスクを消去」で MAN を再インストールしてください。"
 
-#: oobe.rs:516
+#: oobe.rs:518
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Where Are You?"
 msgstr "どこにお住まいですか?"
 
-#: oobe.rs:569
+#: oobe.rs:571
 msgid "Your country or region sets the date, time and number formats."
 msgstr "国や地域によって日付、時刻、数値の形式が決まります。"
 
-#: oobe.rs:587
+#: oobe.rs:589
 msgid "Country"
 msgstr "国"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "GNU General Public License, version 2"
 msgstr "GNU 一般公衆利用許諾書 バージョン 2"
 
-#: oobe.rs:602
+#: oobe.rs:604
 msgid "The Linux kernel and many system tools"
 msgstr "Linux カーネルと多くのシステムツール"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "GNU General Public License, version 3"
 msgstr "GNU 一般公衆利用許諾書 バージョン 3"
 
-#: oobe.rs:603
+#: oobe.rs:605
 msgid "Many GNU and GNOME programs"
 msgstr "多くの GNU と GNOME のプログラム"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU 劣等一般公衆利用許諾書 バージョン 2.1"
 
-#: oobe.rs:604
+#: oobe.rs:606
 msgid "GTK, GLib and many libraries"
 msgstr "GTK、GLib と多くのライブラリ"
 
-#: oobe.rs:605
+#: oobe.rs:607
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU 劣等一般公衆利用許諾書 バージョン 3"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:606
+#: oobe.rs:608
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Mozilla などのプログラムとライブラリ"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Apache License 2.0"
 msgstr "Apache License 2.0"
 
-#: oobe.rs:607
+#: oobe.rs:609
 msgid "Libraries and tools"
 msgstr "ライブラリとツール"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "License Agreement"
 msgstr "使用許諾契約"
 
-#: oobe.rs:612
+#: oobe.rs:614
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "MAN が提供される条件を読んで同意してください。"
 
-#: oobe.rs:623
+#: oobe.rs:625
 msgid "Licenses"
 msgstr "ライセンス"
 
-#: oobe.rs:631
+#: oobe.rs:633
 msgid "The license text is not available ({path})."
 msgstr "ライセンスの本文を表示できません ({path})。"
 
-#: oobe.rs:637
+#: oobe.rs:639
 msgid "I have read and accept the license terms"
 msgstr "ライセンス条項を読み、同意します"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connect to the Internet"
 msgstr "インターネットに接続"
 
-#: oobe.rs:664
+#: oobe.rs:666
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "接続すると、MAN が時刻を合わせ、ソフトウェアを最新に保てます。あとで設定することもできます。"
 
-#: oobe.rs:666
+#: oobe.rs:668
 msgid "Checking the connection…"
 msgstr "接続を確認しています…"
 
-#: oobe.rs:672
+#: oobe.rs:674
 msgid "Wi-Fi Networks"
 msgstr "Wi-Fi ネットワーク"
 
-#: oobe.rs:674
+#: oobe.rs:676
 msgid "Search Again"
 msgstr "再検索"
 
-#: oobe.rs:685
+#: oobe.rs:687
 msgid "_Skip"
 msgstr "スキップ(_S)"
 
-#: oobe.rs:686
+#: oobe.rs:688
 msgid "You can connect later in Settings."
 msgstr "あとで「設定」から接続できます。"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Connected"
 msgstr "接続済み"
 
-#: oobe.rs:695
+#: oobe.rs:697
 msgid "Not Connected"
 msgstr "未接続"
 
-#: oobe.rs:723
+#: oobe.rs:725
 msgid "No networks found"
 msgstr "ネットワークが見つかりません"
 
-#: oobe.rs:752
+#: oobe.rs:754
 msgid "Internet"
 msgstr "インターネット"
 
-#: oobe.rs:783
+#: oobe.rs:785
+msgid "Choose a Profile Picture"
+msgstr "プロフィール写真を選択"
+
+#: oobe.rs:799
 msgid "Create Your Account"
 msgstr "アカウントを作成"
 
-#: oobe.rs:783
+#: oobe.rs:799
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "あなたはこのコンピューターの管理者になり、sudo で root の全権限を使えます。"
 
-#: oobe.rs:786
+#: oobe.rs:802
 msgid "Full Name"
 msgstr "氏名"
 
-#: oobe.rs:787
+#: oobe.rs:803
 msgid "Username"
 msgstr "ユーザー名"
 
-#: oobe.rs:789
+#: oobe.rs:805
 msgid "Confirm Password"
 msgstr "パスワードの確認"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Log In Automatically"
 msgstr "自動ログイン"
 
-#: oobe.rs:790
+#: oobe.rs:806
 msgid "Skip the login screen when the computer starts"
 msgstr "コンピューター起動時にログイン画面を省略"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Existing Home Folders"
 msgstr "既存のホームフォルダー"
 
-#: oobe.rs:797
+#: oobe.rs:813
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "以前のインストールから残したフォルダーを使い続けるには、同じユーザー名を使ってください。"
 
-#: oobe.rs:801
+#: oobe.rs:817
 msgid "Use"
 msgstr "使用"
 
-#: oobe.rs:811
+#: oobe.rs:827
 msgid "Advanced"
 msgstr "詳細設定"
 
-#: oobe.rs:812
+#: oobe.rs:828
 msgid "Computer Name"
 msgstr "コンピューター名"
 
-#: oobe.rs:814
+#: oobe.rs:830
 msgid "Set a Root Password"
 msgstr "root パスワードを設定"
 
-#: oobe.rs:815
+#: oobe.rs:831
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "root として直接ログインできるようにします。設定しない場合は、自分のパスワードで sudo を使います。"
 
-#: oobe.rs:819
+#: oobe.rs:835
 msgid "Root Password"
 msgstr "root パスワード"
 
-#: oobe.rs:820
+#: oobe.rs:836
 msgid "Confirm Root Password"
 msgstr "root パスワードの確認"
 
-#: oobe.rs:844
+#: oobe.rs:860
 msgid "Enter your name."
 msgstr "名前を入力してください。"
 
-#: oobe.rs:846
+#: oobe.rs:862
 msgid "Choose a username."
 msgstr "ユーザー名を選んでください。"
 
-#: oobe.rs:848
+#: oobe.rs:864
 msgid "This username is already used by the system."
 msgstr "このユーザー名はすでにシステムで使われています。"
 
-#: oobe.rs:851
+#: oobe.rs:867
 msgid "This username is reserved by the system."
 msgstr "このユーザー名はシステムで予約されています。"
 
-#: oobe.rs:853
+#: oobe.rs:869
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "ユーザー名には英小文字、数字、- と _ を使い、英字で始めます。"
 
-#: oobe.rs:856
+#: oobe.rs:872
 msgid "Choose a password."
 msgstr "パスワードを選んでください。"
 
-#: oobe.rs:858
+#: oobe.rs:874
 msgid "The passwords do not match."
 msgstr "パスワードが一致しません。"
 
-#: oobe.rs:860
+#: oobe.rs:876
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "コンピューター名には英字、数字、ハイフンを使えます。"
 
-#: oobe.rs:862
+#: oobe.rs:878
 msgid "Enter the root password twice."
 msgstr "root パスワードを 2 回入力してください。"
 
-#: oobe.rs:868
+#: oobe.rs:884
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "ヒント: 8 文字以上のパスワードのほうがずっと安全です。"
 
-#: oobe.rs:948
+#: oobe.rs:1003
 msgid "Account"
 msgstr "アカウント"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Dark"
 msgstr "ダーク"
 
-#: oobe.rs:966
+#: oobe.rs:1021
 msgid "Light"
 msgstr "ライト"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Make It Yours"
 msgstr "自分好みに"
 
-#: oobe.rs:974
+#: oobe.rs:1029
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "スタイル、アクセントカラー、壁紙を選んでください。変更はすぐに反映されます。"
 
-#: oobe.rs:977
+#: oobe.rs:1032
 msgid "Style"
 msgstr "スタイル"
 
-#: oobe.rs:997
+#: oobe.rs:1052
 msgid "Accent Color"
 msgstr "アクセントカラー"
 
-#: oobe.rs:1040
+#: oobe.rs:1095
 msgid "Wallpaper"
 msgstr "壁紙"
 
-#: oobe.rs:1084
+#: oobe.rs:1139
 msgid "Customize"
 msgstr "カスタマイズ"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Privacy"
 msgstr "プライバシー"
 
-#: oobe.rs:1091
+#: oobe.rs:1146
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "あなたに関する情報を使える機能を選んでください。「設定」でいつでも変更できます。"
 
-#: oobe.rs:1094
+#: oobe.rs:1149
 msgid "Location Services"
 msgstr "位置情報サービス"
 
-#: oobe.rs:1095
+#: oobe.rs:1150
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "マップや天気などのアプリが、近くの Wi-Fi ネットワークからおおよその現在地を調べられるようにします。"
 
-#: oobe.rs:1099
+#: oobe.rs:1154
 msgid "Automatic Time Zone"
 msgstr "タイムゾーンを自動設定"
 
-#: oobe.rs:1100
+#: oobe.rs:1155
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "旅行中も現在地を使ってタイムゾーンを正しく保ちます。"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Set Up This Computer"
 msgstr "このコンピューターを設定"
 
-#: oobe.rs:1158
+#: oobe.rs:1213
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "MAN は初めてですか? それとも戻したい Chronos バックアップがありますか?"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Set Up as a New Computer"
 msgstr "新しいコンピューターとして設定"
 
-#: oobe.rs:1160
+#: oobe.rs:1215
 msgid "Start fresh: choose your account, look and settings."
 msgstr "最初から: アカウント、見た目、設定を選びます。"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Restore From a Chronos Backup"
 msgstr "Chronos バックアップから復元"
 
-#: oobe.rs:1161
+#: oobe.rs:1216
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "バックアップディスクからアプリ、設定、アカウント、ファイルを戻します。"
 
-#: oobe.rs:1181
+#: oobe.rs:1236
 msgid "The Backup Could Not Be Restored"
 msgstr "バックアップを復元できませんでした"
 
-#: oobe.rs:1190
+#: oobe.rs:1245
 msgid "Nothing changes until you confirm."
 msgstr "確認するまで何も変わりません。"
 
-#: oobe.rs:1191
+#: oobe.rs:1246
 msgid "Set Up"
 msgstr "設定"
 
-#: oobe.rs:1199
+#: oobe.rs:1254
 msgid "Welcome Back!"
 msgstr "おかえりなさい!"
 
-#: oobe.rs:1200
+#: oobe.rs:1255
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "バックアップはこのコンピューターに入りました。再起動して、以前と同じようにログインしてください。"
 
-#: oobe.rs:1201
+#: oobe.rs:1256
 msgid "_Restart"
 msgstr "再起動(_R)"
 
-#: oobe.rs:1220
+#: oobe.rs:1275
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos はファイル、アプリ、設定のコピーを 1 時間ごとに自動でバックアップディスクに保存します。何か問題が起きたときや新しいコンピューターにしたときも、すべて元に戻ります。"
 
-#: oobe.rs:1224
+#: oobe.rs:1279
 msgid "Backups are set up. The first one starts after setup."
 msgstr "バックアップを設定しました。最初のバックアップは設定のあとに始まります。"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Choose Another Backup Disk…"
 msgstr "別のバックアップディスクを選択…(_C)"
 
-#: oobe.rs:1226
+#: oobe.rs:1281
 msgid "_Set Up Backups…"
 msgstr "バックアップを設定…(_S)"
 
-#: oobe.rs:1228
+#: oobe.rs:1283
 msgid "_Not Now"
 msgstr "今はしない(_N)"
 
-#: oobe.rs:1247
+#: oobe.rs:1302
 msgid "You can set up backups later in the Chronos app."
 msgstr "バックアップはあとで Chronos アプリで設定できます。"
 
-#: oobe.rs:1248
+#: oobe.rs:1303
 msgid "Backups"
 msgstr "バックアップ"
 
-#: oobe.rs:1255
+#: oobe.rs:1310
 msgid "_Finish Setup"
 msgstr "セットアップを完了(_F)"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your Disk Is Encrypted"
 msgstr "ディスクは暗号化されています"
 
-#: oobe.rs:1260
+#: oobe.rs:1315
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "データは保護されています。コンピューターを起動するたびにパスフレーズを尋ねます。"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Disk Encryption"
 msgstr "ディスクの暗号化"
 
-#: oobe.rs:1263
+#: oobe.rs:1318
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "暗号化は、コンピューターを紛失したり盗まれたりしてもデータを守ります。"
 
-#: oobe.rs:1265
+#: oobe.rs:1320
 msgid "Not available on this installation"
 msgstr "このインストールでは利用できません"
 
-#: oobe.rs:1271
+#: oobe.rs:1326
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "暗号化は、コンピューターを紛失したり盗まれたりしてもファイルを守ります。パスフレーズがなければ誰もディスクを読めません。"
 
-#: oobe.rs:1274
+#: oobe.rs:1329
 msgid "Encrypt the Disk"
 msgstr "ディスクを暗号化"
 
-#: oobe.rs:1275
+#: oobe.rs:1330
 msgid "The passphrase is asked every time the computer starts."
 msgstr "コンピューターを起動するたびにパスフレーズを尋ねます。"
 
-#: oobe.rs:1283
+#: oobe.rs:1338
 msgid "Encryption starts at the next restart"
 msgstr "暗号化は次回の再起動時に始まります"
 
-#: oobe.rs:1284
+#: oobe.rs:1339
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "その後、コンピューターを使っている間にバックグラウンドでディスクが暗号化されます。パスフレーズを失くすと、誰もデータを復元できません。"
 
-#: oobe.rs:1381
+#: oobe.rs:1442
 msgid "Preparing MAN"
 msgstr "MAN を準備しています"
 
-#: oobe.rs:1382
+#: oobe.rs:1443
 msgid "Getting everything ready…"
 msgstr "準備しています…"
 
-#: oobe.rs:1387
+#: oobe.rs:1448
 msgid "_Reboot"
 msgstr "再起動(_R)"
 
-#: oobe.rs:1389
+#: oobe.rs:1450
 msgid "_Go Back"
 msgstr "戻る(_G)"
 
-#: oobe.rs:1403
+#: oobe.rs:1464
 msgid "Preparing"
 msgstr "準備中"
 
-#: oobe.rs:1416
+#: oobe.rs:1477
 msgid "Setup Log"
 msgstr "セットアップログ"
 
-#: oobe.rs:1448
+#: oobe.rs:1509
 msgid "All Done!"
 msgstr "完了しました!"
 
-#: oobe.rs:1458
+#: oobe.rs:1519
 msgid "Something Went Wrong"
 msgstr "問題が発生しました"
 
@@ -3392,75 +3432,75 @@ msgstr "現在のシステムをスナップショットとして保存してい
 msgid "Removing the previous system"
 msgstr "以前のシステムを削除しています"
 
-#: install.rs:640
+#: install.rs:687
 msgid "Writing file system table"
 msgstr "ファイルシステムテーブルを書き込んでいます"
 
-#: install.rs:664
+#: install.rs:711
 msgid "Setting computer name and identity"
 msgstr "コンピューター名と識別情報を設定しています"
 
-#: install.rs:679
+#: install.rs:726
 msgid "Removing the live session accounts"
 msgstr "ライブセッションのアカウントを削除しています"
 
-#: install.rs:712
+#: install.rs:759
 msgid "Creating your account"
 msgstr "アカウントを作成しています"
 
-#: install.rs:724
+#: install.rs:771
 msgid "Preparing MAN Setup for the first start"
 msgstr "初回起動用に MAN Setup を準備しています"
 
-#: install.rs:730
+#: install.rs:777
 msgid "Setting time zone and keyboard"
 msgstr "タイムゾーンとキーボードを設定しています"
 
-#: install.rs:755
+#: install.rs:802
 msgid "Removing the installer from the new system"
 msgstr "新しいシステムからインストーラーを削除しています"
 
-#: install.rs:762
+#: install.rs:809
 msgid "Building the boot image (initramfs)"
 msgstr "起動イメージ (initramfs) を作成しています"
 
-#: install.rs:792
+#: install.rs:839
 msgid "Configuring GRUB"
 msgstr "GRUB を設定しています"
 
-#: install.rs:810
+#: install.rs:857
 msgid "Installing GRUB to the EFI system partition"
 msgstr "EFI システムパーティションに GRUB をインストールしています"
 
-#: install.rs:827
+#: install.rs:874
 msgid "Installing the fallback boot loader"
 msgstr "予備のブートローダーをインストールしています"
 
-#: install.rs:834
+#: install.rs:881
 msgid "Writing the boot menu"
 msgstr "起動メニューを書き込んでいます"
 
-#: install.rs:859
+#: install.rs:906
 msgid "Disk ready"
 msgstr "ディスクの準備完了"
 
-#: install.rs:878
+#: install.rs:925
 msgid "Keeping your accounts and settings"
 msgstr "アカウントと設定を引き継いでいます"
 
-#: install.rs:894
+#: install.rs:941
 msgid "Skipped"
 msgstr "スキップしました"
 
-#: install.rs:898
+#: install.rs:945
 msgid "Creating a snapshot of the fresh system"
 msgstr "新しいシステムのスナップショットを作成しています"
 
-#: install.rs:904
+#: install.rs:951
 msgid "Adding the snapshot to the boot menu"
 msgstr "スナップショットを起動メニューに追加しています"
 
-#: install.rs:908
+#: install.rs:955
 msgid "Unmounting"
 msgstr "アンマウントしています"
 
@@ -3524,7 +3564,7 @@ msgstr "確定したディスクに、選んだインストールがありませ
 msgid "The encrypted installation has no MAN_BOOT partition."
 msgstr "暗号化されたインストールに MAN_BOOT パーティションがありません。"
 
-#: install.rs:770
+#: install.rs:817
 msgid "No kernel with matching modules was found in /boot."
 msgstr "/boot に対応するモジュールのあるカーネルが見つかりません。"
 
@@ -3672,39 +3712,39 @@ msgstr "再起動を準備しています"
 msgid "Unpacked"
 msgstr "展開しました"
 
-#: update.rs:285
+#: update.rs:287
 msgid "Accounts"
 msgstr "アカウント"
 
-#: update.rs:338
+#: update.rs:340
 msgid "Reinstalling kept apps"
 msgstr "保持したアプリを再インストールしています"
 
-#: update.rs:404
+#: update.rs:406
 msgid "Removing installer-only software"
 msgstr "インストーラー専用のソフトウェアを削除しています"
 
-#: update.rs:450
+#: update.rs:452
 msgid "Building the update boot image"
 msgstr "アップデートの起動イメージを作成しています"
 
-#: update.rs:453
+#: update.rs:455
 msgid "Adding the one-time boot entry"
 msgstr "1 回限りの起動エントリーを追加しています"
 
-#: update.rs:488
+#: update.rs:490
 msgid "The update is genuine"
 msgstr "アップデートは正規のものです"
 
-#: update.rs:494
+#: update.rs:496
 msgid "Snapshot created"
 msgstr "スナップショットを作成しました"
 
-#: update.rs:505
+#: update.rs:507
 msgid "Update area ready"
 msgstr "アップデート領域の準備完了"
 
-#: update.rs:528
+#: update.rs:530
 msgid "Preparing the new system"
 msgstr "新しいシステムを準備しています"
 
@@ -3716,19 +3756,19 @@ msgstr "アップデートファイルが壊れています (チェックサム�
 msgid "The update file could not be read completely."
 msgstr "アップデートファイルをすべて読み込めませんでした。"
 
-#: update.rs:416
+#: update.rs:418
 msgid "The update contains no kernel."
 msgstr "アップデートにカーネルが含まれていません。"
 
-#: update.rs:470
+#: update.rs:472
 msgid "Updates must be installed by the system helper."
 msgstr "アップデートはシステムヘルパーがインストールする必要があります。"
 
-#: update.rs:480
+#: update.rs:482
 msgid "The chosen installation was not found."
 msgstr "選んだインストールが見つかりません。"
 
-#: update.rs:482
+#: update.rs:484
 msgid "Only the running MAN installation can be updated."
 msgstr "アップデートできるのは実行中の MAN インストールだけです。"
 
