@@ -153,6 +153,9 @@ put "$data/printers/com.man.printers.policy" "$r/usr/share/polkit-1/actions/com.
 put "$data/printers/49-man-printers.rules" "$r/usr/share/polkit-1/rules.d/49-man-printers.rules" 0644
 put "$data/printers/71-man-printers.rules" "$r/usr/lib/udev/rules.d/71-man-printers.rules" 0644
 put "$data/printers/man-printer-setup.service" "$r/usr/lib/systemd/system/man-printer-setup.service" 0644
+put "$data/printers/man-printer-stack.service" "$r/usr/lib/systemd/system/man-printer-stack.service" 0644
+case $arch in amd64) multiarch=x86_64-linux-gnu ;; arm64) multiarch=aarch64-linux-gnu ;; esac
+sed -i "s|@MULTIARCH@|$multiarch|" "$r/usr/lib/systemd/system/man-printer-stack.service"
 # MAN's own profile pictures (Settings > Users > Profile Picture, MAN Setup).
 for f in "$data"/faces/*.png; do
     put "$f" "$r/usr/share/pixmaps/faces/$(basename "$f")" 0644
@@ -160,6 +163,9 @@ done
 put "$data/schemas/20_man-desktop.gschema.override" "$r/usr/share/glib-2.0/schemas/20_man-desktop.gschema.override" 0644
 copyright "$r"
 mkdir -p "$r/DEBIAN"
+# The printing pieces are only recommended: they are in the MAN image, and
+# this package installed alone (not with a whole image) must never be left
+# half installed. man-printer-stack.service then installs what is missing.
 cat > "$r/DEBIAN/control" <<EOF
 Package: man-system-tools
 Version: $version
@@ -167,7 +173,8 @@ Architecture: $arch
 Maintainer: MAN Developers <dev@man.local>
 Section: admin
 Priority: optional
-Depends: libc6 (>= 2.34), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), btrfs-progs, rsync, gdisk, parted, dosfstools, e2fsprogs, cryptsetup, cryptsetup-initramfs, initramfs-tools, busybox, $grub_efi, grub2-common, man-grub, pkexec, polkitd, util-linux, mutter, network-manager, dbus-daemon, dconf-cli, zstd, tar, efibootmgr, locales, iso-codes, tzdata, curl, apt, flatpak, libfuse2t64, rclone, fuse3, wine, clamav, clamav-freshclam, zenity, exfatprogs, ntfs-3g, udisks2, cups, cups-pk-helper, avahi-daemon, libnss-mdns, ipp-usb, system-config-printer-common, python3-cups
+Depends: libc6 (>= 2.34), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), btrfs-progs, rsync, gdisk, parted, dosfstools, e2fsprogs, cryptsetup, cryptsetup-initramfs, initramfs-tools, busybox, $grub_efi, grub2-common, man-grub, pkexec, polkitd, util-linux, mutter, network-manager, dbus-daemon, dconf-cli, zstd, tar, efibootmgr, locales, iso-codes, tzdata, curl, apt, flatpak, libfuse2t64, rclone, fuse3, wine, clamav, clamav-freshclam, zenity, exfatprogs, ntfs-3g, udisks2, cups
+Recommends: cups-pk-helper, avahi-daemon, libnss-mdns, ipp-usb, system-config-printer-common, python3-cups
 Description: MAN system backend, MAN Setup and snapshot manager
  Privileged backend used by the MAN installer, the Snapshots app for
  creating and restoring Btrfs system snapshots, MAN Setup (first-start
@@ -187,7 +194,7 @@ if [ "$1" = configure ]; then
     systemctl --global enable man-download-scan.service >/dev/null 2>&1 || true
     # Per-user tmpfiles (Flatpak export folders exist before GNOME starts).
     systemctl --global enable systemd-tmpfiles-setup.service >/dev/null 2>&1 || true
-    systemctl enable man-snapshot-daily.timer man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service >/dev/null 2>&1 || true
+    systemctl enable man-snapshot-daily.timer man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-printer-stack.service >/dev/null 2>&1 || true
     # The malware database for Windows programs stays up to date by itself.
     systemctl enable clamav-freshclam.service >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then

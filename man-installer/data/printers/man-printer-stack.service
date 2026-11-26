@@ -1,0 +1,21 @@
+[Unit]
+Description=Install missing printing pieces (MAN)
+# Only on systems that got man-system-tools without a whole MAN image
+# (python3-cupshelpers comes with system-config-printer-common and needs python3-cups).
+ConditionPathExists=|!/usr/share/dbus-1/system-services/org.opensuse.CupsPkHelper.Mechanism.service
+ConditionPathExists=|!/usr/sbin/avahi-daemon
+ConditionPathExists=|!/usr/sbin/ipp-usb
+ConditionPathExists=|!/usr/lib/@MULTIARCH@/libnss_mdns4_minimal.so.2
+ConditionPathExists=|!/usr/share/system-config-printer
+ConditionPathExists=|!/usr/lib/python3/dist-packages/cupshelpers
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/man/man-printer-driver stack
+TimeoutStartSec=20min
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

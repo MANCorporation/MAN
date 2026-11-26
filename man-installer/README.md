@@ -323,7 +323,13 @@ tx-chronos-*.txt → `new-chronos.py`; `check-chronos.py` checks them first.
   `/var/lib/man/kept-debs` for MAN updates. `auto` (udev → 
   `man-printer-setup.service`) sets up a plugged-in USB printer by itself and
   tells the people logged in. The polkit rule lets administrators manage
-  printers without a password. Depends on cups-pk-helper (its absence was the
+  printers without a password. Needs cups-pk-helper (its absence was the
   "Some settings cannot be unlocked" error), avahi-daemon, libnss-mdns,
-  ipp-usb, system-config-printer-common.
+  ipp-usb, system-config-printer-common, python3-cups. These go into the MAN
+  image; the package only *recommends* them, because MAN's apt sources (sid,
+  pinned) cannot install them on a TEST 9 system and a hard Depends left the
+  package half installed. `man-printer-stack.service` (enabled, runs only
+  while one is missing) calls `man-printer-driver stack`, which installs each
+  missing one from Debian 13 first and then from MAN's sources (python3-cups
+  needs MAN's Python 3.14). Tested: TEST 9 image + `dpkg -i` + restart.
 - MAN updates keep `/etc/cups` (printers.conf, classes.conf, ppd, lpoptions).

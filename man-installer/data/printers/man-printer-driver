@@ -15,6 +15,11 @@
 #       plugged in) sets up every connected USB printer that has no printer
 #       yet: driver download when needed, printer, default printer; tells
 #       the people logged in with a notification.
+#   man-printer-driver stack
+#       (root, man-printer-stack.service, at start-up) installs the printing
+#       pieces MAN needs (STACK) when some are missing: a system that got
+#       man-system-tools as a single package, not with a whole MAN image.
+#       Exit 0: all there; 3: download failed (tried again next start).
 #   man-printer-driver find --device-id ID [--make-model MM]
 #       prints the package it would install (for tests).
 #
@@ -29,6 +34,11 @@ SOURCES = '/usr/share/man/printers/debian-trixie.sources'
 LISTS = '/var/lib/man/printer-apt/lists'
 KEPT_DEBS = '/var/lib/man/kept-debs'
 ARCHIVES = '/var/cache/apt/archives'
+# What Settings > Printers and this helper need besides CUPS. In the MAN image;
+# man-system-tools only recommends them so that installing it alone never
+# leaves it half installed. Order matters: each one's dependencies come first.
+STACK = ['avahi-daemon', 'libnss-mdns', 'ipp-usb', 'cups-pk-helper',
+         'python3-cups', 'system-config-printer-common']
 
 # When more than one package has the printer: the maker's own or the lightest first.
 PREFERENCE = [
@@ -159,16 +169,18 @@ def apt(args, extra):
     return r.returncode == 0
 
 
-def install_package(pkg):
+def install_package(pkg, keep_debs=True):
     """0 installed, 3 download failed, 1 other error."""
     if installed(pkg):
         log(f'{pkg} is already installed.')
         return 0
     before = archive_debs()
     os.makedirs(os.path.join(LISTS, 'partial'), exist_ok=True)
-    # Debian 13 only, without MAN's "never from Debian" pin: the driver's
+    # Debian 13 first, without MAN's "never from Debian" pin: the package's
     # libraries then match the ones MAN has (apt never downgrades), and
-    # --no-remove keeps everything that is installed.
+    # --no-remove keeps everything that is installed. Then MAN's own
+    # sources, for packages that need MAN's newer ones (python3-cups needs
+    # the Python MAN has).
     debian13 = ['-o', f'Dir::Etc::SourceList={SOURCES}', '-o', 'Dir::Etc::SourceParts=/nonexistent',
                 '-o', f'Dir::State::Lists={LISTS}', '-o', 'Dir::Etc::Preferences=/dev/null',
                 '-o', 'Dir::Etc::PreferencesParts=/nonexistent']
@@ -178,9 +190,29 @@ def install_package(pkg):
             continue
         online = True
         if apt(['install', '-y', '-q', '--no-install-recommends', '--no-remove', pkg], extra):
-            keep(pkg, sorted(archive_debs() - before))
+            if keep_debs:
+                keep(pkg, sorted(archive_debs() - before))
             return 0
     return 1 if online else 3
+
+
+def cmd_stack(a):
+    missing = [p for p in STACK if not installed(p)]
+    if not missing:
+        return 0
+    log('Installing the printing pieces MAN needs: ' + ' '.join(missing))
+    result = 0
+    for pkg in missing:
+        r = install_package(pkg, keep_debs=False)
+        if r:
+            log(f'Could not install {pkg}.')
+            result = max(result, r)
+    if result == 0:
+        # New D-Bus services (cups-pk-helper) and daemons are used at once.
+        subprocess.run(['systemctl', 'reload', 'dbus'], capture_output=True)
+        subprocess.run(['systemctl', 'enable', '--now', 'avahi-daemon.service'], capture_output=True)
+        subprocess.run(['systemctl', 'restart', 'cups.service'], capture_output=True)
+    return result
 
 
 def cmd_find(a):
@@ -409,11 +441,12 @@ def main():
         s.add_argument('--make-model', default='')
         s.add_argument('--uri', default='')
     sub.add_parser('auto')
+    sub.add_parser('stack')
     a = p.parse_args()
-    if a.cmd in ('install', 'auto') and os.geteuid() != 0:
+    if a.cmd in ('install', 'auto', 'stack') and os.geteuid() != 0:
         log('Run as root (pkexec).')
         return 1
-    return {'install': cmd_install, 'find': cmd_find, 'auto': cmd_auto}[a.cmd](a)
+    return {'install': cmd_install, 'find': cmd_find, 'auto': cmd_auto, 'stack': cmd_stack}[a.cmd](a)
 
 
 if __name__ == '__main__':
