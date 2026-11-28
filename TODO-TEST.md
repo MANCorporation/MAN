@@ -50,7 +50,9 @@ man-installer / man-system-tools / marquee 3.20.0 (Chronos backups, MAN Disks, p
 automatic printer drivers), Settings 1:51.0-1man11, man-desktop-shell 1.6, and the printing pieces
 (cups-pk-helper, avahi-daemon, libnss-mdns, ipp-usb, python3-cups, system-config-printer-common).
 Checked: dpkg clean, e2fsck clean, live session starts, no failed units.
-NOT done yet: x86 ISO, `.upd`, ARM + Apple images (ARM Settings man11 not built), website, publishing.
+Built: release/MAN-10-TEST-10-amd64.iso (UEFI boot to the welcome window checked), lfs/updates/MAN-10-TEST-10.upd
+(1.86 GB, base 10.10, signature verified in MAN).
+NOT done yet: ARM + Apple images (ARM Settings man11 not built), website, publishing.
 Real printer and camera hardware untested.
 
 ## TEST 9 (built 2026-11-21/22)
