@@ -44,6 +44,15 @@ DUHACH! for Windows ARM64 is not uploaded: never run on real Windows ARM.
 ARM in the emulator: GNOME needs >2 min to start, so GDM gives up the automatic login
 ("Session never registered") and shows the login screen; one click logs in. Real ARM is fast.
 
+## TEST 10 (PC image built 2026-11-28)
+PC image `lfs/.vmtest/test4.img` = "10 TEST 10" (base 10.10; backup test4-before-test10.img):
+man-installer / man-system-tools / marquee 3.20.0 (Chronos backups, MAN Disks, profile pictures,
+automatic printer drivers), Settings 1:51.0-1man11, man-desktop-shell 1.6, and the printing pieces
+(cups-pk-helper, avahi-daemon, libnss-mdns, ipp-usb, python3-cups, system-config-printer-common).
+Checked: dpkg clean, e2fsck clean, live session starts, no failed units.
+NOT done yet: x86 ISO, `.upd`, ARM + Apple images (ARM Settings man11 not built), website, publishing.
+Real printer and camera hardware untested.
+
 ## TEST 9 (built 2026-11-21/22)
 man-installer 3.18.0 + man-grub man6 in PC, ARM, Apple images ("10 TEST 9", base 10.10; PC backup
 test4-before-test9.img); Apple image also got dev-tools/apple/root (DUHACH! top-bar menu, More Options,
