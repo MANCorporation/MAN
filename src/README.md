@@ -125,3 +125,13 @@ after `g_settings_sync()` so `man-update-check` reads the new value) and a
   Debian), shows a notification while it downloads, and uses the `PPD=` the
   helper prints (system-config-printer remembers the old driver list).
 - New strings: `dev-tools/i18n/new-pictures-printers.py` + `tx-pp-*.txt`.
+
+## 1:51.0-1man12 (TEST 10): initials on MAN's colours
+
+`debian/patches/man-initials-colours.patch`: Settings → Users (the page, the
+user list and the picture it generates) shows initials on the account's MAN
+colour — the same palette and choice (`g_str_hash(user name) % 9`) as Profile
+Picture, MAN Setup and the MAN Login screen. Before, the page used
+libadwaita's colours, so the login screen and Settings differed. Shared code
+in `user-utils.c` (`man_avatar_colours`, `man_initials_of`,
+`man_avatar_show_initials`). ARM: 1:51.1-1+b1man12.

@@ -1,0 +1,245 @@
+Description: MAN: initials on MAN colours everywhere in Settings > Users
+ The Users page, the user list and the generated picture show initials on the
+ account's MAN colour, the same as Profile Picture, MAN Setup and the login
+ screen (libadwaita's own colours differed).
+Author: MAN Developers
+
+--- a/panels/system/users/user-utils.h
++++ b/panels/system/users/user-utils.h
+@@ -49,4 +49,13 @@
+ void setup_avatar_for_user (AdwAvatar *avatar, ActUser *user);
+ GSettings *settings_or_null (const gchar *schema);
+ 
++/* MAN: initials on MAN's colours, the same as Profile Picture and the login
++ * screen show for an account without a picture. */
++#define MAN_AVATAR_N_COLOURS 10
++extern const char *const man_avatar_colours[MAN_AVATAR_N_COLOURS][2];
++char *man_initials_of (const char *name);
++guint man_avatar_default_colour (ActUser *user);
++void man_avatar_show_initials (AdwAvatar *avatar, ActUser *user, const char *name);
++gboolean man_avatar_has_picture (AdwAvatar *avatar);
++
+ G_END_DECLS
+--- a/panels/system/users/user-utils.c
++++ b/panels/system/users/user-utils.c
+@@ -381,8 +381,114 @@
+ 
+             texture = gdk_texture_new_for_pixbuf (pixbuf);
+             adw_avatar_set_custom_image (avatar, GDK_PAINTABLE (texture));
++            g_object_set_data (G_OBJECT (avatar), "man-initials", NULL);
++            return;
+         }
+     }
++    man_avatar_show_initials (avatar, user, NULL);
++}
++
++/* MAN: top and bottom of each colour's gradient (Profile Picture's order;
++ * the MAN Login extension has the same list). */
++const char *const man_avatar_colours[MAN_AVATAR_N_COLOURS][2] = {
++    { "#7db9ff", "#2a6fdb" }, /* blue */
++    { "#72e6da", "#15998b" }, /* teal */
++    { "#94e48c", "#2e9e3e" }, /* green */
++    { "#ffe170", "#e5a50a" }, /* yellow */
++    { "#ffb36b", "#e66100" }, /* orange */
++    { "#ff8f85", "#d3352f" }, /* red */
++    { "#ffa3d4", "#d6337f" }, /* pink */
++    { "#c9a5ff", "#7a3fd1" }, /* purple */
++    { "#d2b394", "#7d5a3c" }, /* brown */
++    { "#bcc2ca", "#5e6670" }, /* graphite */
++};
++
++/* The initials of a name: first letters of the first and last words. */
++char *
++man_initials_of (const char *name)
++{
++    g_auto(GStrv) words = g_strsplit_set (name ? name : "", " \t", -1);
++    GString *s = g_string_new (NULL);
++    const char *first = NULL, *last = NULL;
++
++    for (guint i = 0; words[i]; i++) {
++        if (!*words[i])
++            continue;
++        if (!first)
++            first = words[i];
++        last = words[i];
++    }
++    if (first) {
++        g_autofree char *up = g_utf8_strup (first, g_utf8_next_char (first) - first);
++        g_string_append (s, up);
++    }
++    if (last && last != first) {
++        g_autofree char *up = g_utf8_strup (last, g_utf8_next_char (last) - last);
++        g_string_append (s, up);
++    }
++    return g_string_free (s, FALSE);
++}
++
++/* A colour of its own for every account (not the grey one). */
++guint
++man_avatar_default_colour (ActUser *user)
++{
++    const char *user_name = act_user_get_user_name (user);
++
++    return g_str_hash (user_name ? user_name : "") % (MAN_AVATAR_N_COLOURS - 1);
++}
++
++/* The avatar shows the initials of NAME (or the account's name) on the
++ * account's MAN colour, drawn as its custom image. */
++void
++man_avatar_show_initials (AdwAvatar *avatar, ActUser *user, const char *name)
++{
++    g_autofree char *text = man_initials_of (name ? name : get_real_or_user_name (user));
++    g_autoptr(GdkPaintable) paintable = NULL;
++    GtkSnapshot *snapshot = gtk_snapshot_new ();
++    guint colour = man_avatar_default_colour (user);
++    GskColorStop stops[2];
++    const double size = AVATAR_PIXEL_SIZE;
++
++    gdk_rgba_parse (&stops[0].color, man_avatar_colours[colour][0]);
++    gdk_rgba_parse (&stops[1].color, man_avatar_colours[colour][1]);
++    stops[0].offset = 0;
++    stops[1].offset = 1;
++    gtk_snapshot_append_linear_gradient (snapshot, &GRAPHENE_RECT_INIT (0, 0, size, size),
++                                         &GRAPHENE_POINT_INIT (0, 0), &GRAPHENE_POINT_INIT (0, size),
++                                         stops, 2);
++    if (*text) {
++        g_autoptr(PangoLayout) layout = gtk_widget_create_pango_layout (GTK_WIDGET (avatar), text);
++        PangoFontDescription *desc;
++        PangoRectangle ink, logical;
++        GdkRGBA white = { 1, 1, 1, 1 };
++        int len = g_utf8_strlen (text, -1);
++
++        desc = pango_font_description_copy (pango_context_get_font_description (pango_layout_get_context (layout)));
++        pango_font_description_set_weight (desc, PANGO_WEIGHT_BOLD);
++        pango_font_description_set_absolute_size (desc, size * (len <= 1 ? 0.50 : len == 2 ? 0.40 : 0.31) * PANGO_SCALE);
++        pango_layout_set_font_description (layout, desc);
++        pango_font_description_free (desc);
++        pango_layout_get_pixel_extents (layout, &ink, &logical);
++        if (ink.width > 0 && ink.height > 0) {
++            gtk_snapshot_save (snapshot);
++            gtk_snapshot_translate (snapshot, &GRAPHENE_POINT_INIT ((size - ink.width) / 2.0 - ink.x,
++                                                                   (size - ink.height) / 2.0 - ink.y));
++            gtk_snapshot_append_layout (snapshot, layout, &white);
++            gtk_snapshot_restore (snapshot);
++        }
++    }
++    paintable = gtk_snapshot_free_to_paintable (snapshot, &GRAPHENE_SIZE_INIT (size, size));
++    adw_avatar_set_custom_image (avatar, paintable);
++    g_object_set_data (G_OBJECT (avatar), "man-initials", GINT_TO_POINTER (TRUE));
++}
++
++/* A real picture (not MAN's initials) is shown. */
++gboolean
++man_avatar_has_picture (AdwAvatar *avatar)
++{
++    return adw_avatar_get_custom_image (avatar) != NULL &&
++           g_object_get_data (G_OBJECT (avatar), "man-initials") == NULL;
+ }
+ 
+ GSettings *
+--- a/panels/system/users/cc-user-page.c
++++ b/panels/system/users/cc-user-page.c
+@@ -242,7 +242,7 @@
+ {
+     g_autoptr(GdkTexture) texture = NULL;
+ 
+-    adw_avatar_set_custom_image (self->avatar, NULL);
++    man_avatar_show_initials (self->avatar, self->user, gtk_editable_get_text (GTK_EDITABLE (self->fullname_row)));
+ 
+     texture = draw_avatar_to_texture (self->avatar, AVATAR_PIXEL_SIZE);
+     set_user_icon_data (self->user, texture, IMAGE_SOURCE_VALUE_GENERATED);
+@@ -259,7 +259,7 @@
+ 
+         act_user_set_real_name (self->user, text);
+ 
+-        if (adw_avatar_get_custom_image (self->avatar) == NULL) {
++        if (!man_avatar_has_picture (self->avatar)) {
+             update_generated_avatar (self);
+         }
+ 
+@@ -695,7 +695,7 @@
+ 
+     setup_avatar_for_user (self->avatar, self->user);
+     gtk_widget_set_visible (GTK_WIDGET (self->avatar_remove_button),
+-                            adw_avatar_get_custom_image (self->avatar) != NULL);
++                            man_avatar_has_picture (self->avatar));
+ 
+     gtk_editable_set_text (GTK_EDITABLE (self->fullname_row), act_user_get_real_name (user));
+ 
+@@ -756,7 +756,7 @@
+     g_assert (CC_IS_USER_PAGE (self));
+     g_assert (ACT_IS_USER (user));
+ 
+-    if (adw_avatar_get_custom_image (self->avatar) != NULL)
++    if (man_avatar_has_picture (self->avatar))
+         custom_image = g_object_ref (adw_avatar_get_custom_image (self->avatar));
+ 
+     adw_avatar_set_custom_image (self->avatar, NULL);
+--- a/panels/system/users/cc-avatar-chooser.c
++++ b/panels/system/users/cc-avatar-chooser.c
+@@ -61,20 +61,9 @@
+     KIND_PHOTO,
+ } Kind;
+ 
+-/* Background colours for Emoji and Initials: top and bottom of a gradient. */
+-static const char *const colours[][2] = {
+-    { "#7db9ff", "#2a6fdb" }, /* blue */
+-    { "#72e6da", "#15998b" }, /* teal */
+-    { "#94e48c", "#2e9e3e" }, /* green */
+-    { "#ffe170", "#e5a50a" }, /* yellow */
+-    { "#ffb36b", "#e66100" }, /* orange */
+-    { "#ff8f85", "#d3352f" }, /* red */
+-    { "#ffa3d4", "#d6337f" }, /* pink */
+-    { "#c9a5ff", "#7a3fd1" }, /* purple */
+-    { "#d2b394", "#7d5a3c" }, /* brown */
+-    { "#bcc2ca", "#5e6670" }, /* graphite */
+-};
+-#define N_COLOURS G_N_ELEMENTS (colours)
++/* Background colours for Emoji and Initials: MAN's (user-utils.c). */
++#define colours man_avatar_colours
++#define N_COLOURS MAN_AVATAR_N_COLOURS
+ 
+ static const char *const emojis[] = {
+     "😀", "😎", "🥳", "😇", "🤓", "🤠", "😺", "👻",
+@@ -327,31 +316,7 @@
+     }
+ }
+ 
+-/* The initials of a name: first letters of the first and last words. */
+-static char *
+-initials_of (const char *name)
+-{
+-    g_auto(GStrv) words = g_strsplit_set (name ? name : "", " \t", -1);
+-    GString *s = g_string_new (NULL);
+-    const char *first = NULL, *last = NULL;
+-
+-    for (guint i = 0; words[i]; i++) {
+-        if (!*words[i])
+-            continue;
+-        if (!first)
+-            first = words[i];
+-        last = words[i];
+-    }
+-    if (first) {
+-        g_autofree char *up = g_utf8_strup (first, g_utf8_next_char (first) - first);
+-        g_string_append (s, up);
+-    }
+-    if (last && last != first) {
+-        g_autofree char *up = g_utf8_strup (last, g_utf8_next_char (last) - last);
+-        g_string_append (s, up);
+-    }
+-    return g_string_free (s, FALSE);
+-}
++#define initials_of man_initials_of
+ 
+ static void
+ select_colour (CcAvatarChooser *self, guint colour)
+@@ -373,7 +338,7 @@
+     self->initials = initials_of (get_real_or_user_name (self->user));
+     self->emoji = g_strdup ("😺");
+     /* A colour of its own for every account (not the grey one). */
+-    self->colour = g_str_hash (act_user_get_user_name (self->user)) % (N_COLOURS - 1);
++    self->colour = man_avatar_default_colour (self->user);
+ 
+     if (file)
+         pb = gdk_pixbuf_new_from_file (file, NULL);

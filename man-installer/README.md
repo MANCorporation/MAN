@@ -331,5 +331,8 @@ tx-chronos-*.txt → `new-chronos.py`; `check-chronos.py` checks them first.
   package half installed. `man-printer-stack.service` (enabled, runs only
   while one is missing) calls `man-printer-driver stack`, which installs each
   missing one from Debian 13 first and then from MAN's sources (python3-cups
-  needs MAN's Python 3.14). Tested: TEST 9 image + `dpkg -i` + restart.
+  needs MAN's Python 3.14). If neither fits, it tries MAN's sources once more,
+  allowing newer versions of the libraries the piece needs (ARM: libavahi 0.8-18 →
+  0.8-20 for avahi-daemon). Tested: TEST 9 image + `dpkg -i` + restart (PC), TEST 9
+  ARM system from its ISO + the stack (ARM).
 - MAN updates keep `/etc/cups` (printers.conf, classes.conf, ppd, lpoptions).

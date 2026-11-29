@@ -169,8 +169,11 @@ def apt(args, extra):
     return r.returncode == 0
 
 
-def install_package(pkg, keep_debs=True):
-    """0 installed, 3 download failed, 1 other error."""
+def install_package(pkg, keep_debs=True, may_upgrade=False):
+    """0 installed, 3 download failed, 1 other error. MAY_UPGRADE: as a last
+    try, MAN's sources may also bring newer versions of installed libraries
+    the package needs (avahi-daemon needs exactly its own libavahi version,
+    which neither source may have for the one installed)."""
     if installed(pkg):
         log(f'{pkg} is already installed.')
         return 0
@@ -184,9 +187,14 @@ def install_package(pkg, keep_debs=True):
     debian13 = ['-o', f'Dir::Etc::SourceList={SOURCES}', '-o', 'Dir::Etc::SourceParts=/nonexistent',
                 '-o', f'Dir::State::Lists={LISTS}', '-o', 'Dir::Etc::Preferences=/dev/null',
                 '-o', 'Dir::Etc::PreferencesParts=/nonexistent']
+    no_pin = ['-o', 'Dir::Etc::Preferences=/dev/null', '-o', 'Dir::Etc::PreferencesParts=/nonexistent']
+    tries = [debian13, []] + ([no_pin] if may_upgrade else [])
     online = False
-    for extra in (debian13, []):
-        if not apt(['update', '-q'], extra):
+    for extra in tries:
+        if extra is no_pin:
+            if not online:  # MAN's lists were not updated: nothing to try
+                break
+        elif not apt(['update', '-q'], extra):
             continue
         online = True
         if apt(['install', '-y', '-q', '--no-install-recommends', '--no-remove', pkg], extra):
@@ -203,7 +211,7 @@ def cmd_stack(a):
     log('Installing the printing pieces MAN needs: ' + ' '.join(missing))
     result = 0
     for pkg in missing:
-        r = install_package(pkg, keep_debs=False)
+        r = install_package(pkg, keep_debs=False, may_upgrade=True)
         if r:
             log(f'Could not install {pkg}.')
             result = max(result, r)
