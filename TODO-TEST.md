@@ -52,7 +52,12 @@ automatic printer drivers), Settings 1:51.0-1man11, man-desktop-shell 1.6, and t
 Checked: dpkg clean, e2fsck clean, live session starts, no failed units.
 Built: release/MAN-10-TEST-10-amd64.iso (UEFI boot to the welcome window checked), lfs/updates/MAN-10-TEST-10.upd
 (1.86 GB, base 10.10, signature verified in MAN).
-NOT done yet: ARM + Apple images (ARM Settings man11 not built), website, publishing.
+ARM + Apple images (2026-11-29): same 3.20.0 packages (arm64), Settings 1:51.1-1+b1man11 (built in
+the ARM builder), desktop 1.6, printing pieces (avahi libraries moved 0.8-18 -> sid 0.8-20 for
+avahi-daemon). ISOs release/MAN-10-TEST-10-{arm64,apple}.iso. ARM image booted in emulation:
+login screen with initials, live session, Settings Users with the new picture.
+Small thing for later: initials circle is purple on the login screen, green in Settings.
+NOT done yet: website, publishing.
 Real printer and camera hardware untested.
 
 ## TEST 9 (built 2026-11-21/22)
