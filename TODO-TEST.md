@@ -56,7 +56,10 @@ ARM + Apple images (2026-11-29): same 3.20.0 packages (arm64), Settings 1:51.1-1
 the ARM builder), desktop 1.6, printing pieces (avahi libraries moved 0.8-18 -> sid 0.8-20 for
 avahi-daemon). ISOs release/MAN-10-TEST-10-{arm64,apple}.iso. ARM image booted in emulation:
 login screen with initials, live session, Settings Users with the new picture.
-Small thing for later: initials circle is purple on the login screen, green in Settings.
+Fixed the same day (Settings man12 on all three, man-system-tools rebuilt): initials are on MAN's
+colours everywhere in Settings → Users (was green there, purple on the login screen); the printer
+stack can move libraries up when nothing else fits (tested on the ARM TEST 9 system). All 3 ISOs and
+the .upd rebuilt after the fix; .upd verified in MAN.
 NOT done yet: website, publishing.
 Real printer and camera hardware untested.
 
