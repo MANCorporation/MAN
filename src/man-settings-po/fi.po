@@ -802,27 +802,27 @@ msgstr "Ei vielä pilviasemia"
 msgid "_Add Cloud Drive…"
 msgstr "_Lisää pilviasema…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "Ei hiekkalaatikossa"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "Hiekkalaatikossa"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "Sovelluksella on täysi pääsy tiedostoihisi, laitteisiisi ja järjestelmään"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "Sovellus voi käyttää vain sille annettuja oikeuksia"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "Poistetaanko ”%s” hiekkalaatikosta?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "Voit palauttaa hiekkalaatikon tästä milloin tahansa. Sovellus on käynnistettävä uudelleen, jotta muutos tulee voimaan."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "_Jatka"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "Tunnistautuminen epäonnistui. Mitään ei muutettu."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "Hiekkalaatikkoa ei voitu muuttaa."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "”%s” on hiekkalaatikon ulkopuolella. Käynnistä se uudelleen, jotta muutos tulee voimaan."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "Sovelluksen ”%s” hiekkalaatikko palautettiin."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "Tarkistetaan…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · vain sinulle"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · kaikille käyttäjille"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb-paketti · %s · osa MANia, joten sitä ei voi poistaa"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb-paketti · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "MAN ei tiedä, miten tämä sovellus asennettiin, joten sitä ei voi poistaa täältä"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "Poistetaanko ”%s”?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "”%s” poistetaan tililtäsi."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "”%s” poistetaan tämän tietokoneen kaikilta käyttäjiltä."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "Sen mukana poistetaan nämä paketit: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "Sovelluksella tekemäsi tiedostot säilyvät."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_Poista"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "Sovelluksen ”%s” poistaminen epäonnistui."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "”%s” poistettiin."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "Hiekkalaatikko"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak-sovellukset toimivat erillään muusta järjestelmästä."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "_Poista hiekkalaatikosta…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "_Palauta hiekkalaatikko"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "Poista asennus"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "Asennettu muodossa"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_Poista…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb-paketti"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "vain sinulle"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "kaikille käyttäjille"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "Käyttää: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "Lisäosa, jota muut ajoympäristöt ja sovellukset käyttävät"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "Mikään sovellus ei käytä"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "Ajoympäristöjen poistamista ei suositella. Flatpak-sovellukset tarvitsevat niitä toimiakseen."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "Nämä sovellukset lakkaavat toimimasta: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "Mikään sovellus ei käytä sitä suoraan, mutta muut ajoympäristöt tai sovellukset voivat yhä tarvita sitä ja lakata toimimasta."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "Poista se vain, jos tiedät, ettei sitä tarvita."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "Kohteen ”%s” poistaminen epäonnistui."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "Ajoympäristöjen päivittäminen epäonnistui. Tarkista internetyhteys."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "”%s” poistettiin."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "”%s” päivitettiin."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "Kaikki ajoympäristöt ovat ajan tasalla."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "Ajoympäristöjen muuttaminen epäonnistui."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "Ajoympäristöjä ei ole asennettu"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "Päivityksiä ei voitu tarkistaa"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "Kaikki ajoympäristöt ovat ajan tasalla"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "Päivityksiä saatavilla: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_Päivitä"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "Tarkistetaan päivityksiä…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "Ladataan…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "Sovellusten ajoympäristöt"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "Ajoympäristöt ovat yhteisiä osia, joita Flatpak-sovellukset tarvitsevat toimiakseen, kuten GNOME-alusta, näytönohjaimen ajurit ja videokoodekit. Pidä ne ajan tasalla, jotta sovelluksesi pysyvät turvallisina ja toimivat hyvin."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_Päivitä kaikki"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak-ajoympäristöt"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN on ilmainen, mutta sen ylläpito ei ole."
 msgid "D_onate"
 msgstr "_Lahjoita"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "Lisää emojeita…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "Kirjaimet"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "Sininen"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "Sinivihreä"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "Vihreä"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "Keltainen"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "Oranssi"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "Punainen"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "Vaaleanpunainen"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "Violetti"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "Ruskea"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "Liuskeenharmaa"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "Käytä kuvaa tietokoneeltasi."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "Valitse kuva…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "Vedä ympyrä sille kuvan osalle, jota haluat käyttää. Muuta kokoa vetämällä kulmasta."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "Valitse toinen kuva…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "Kameraa ei voitu käynnistää."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "Yritä uudelleen"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "Ota kuva"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "Profiilikuva"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_Tallenna"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "Kuvat"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "Emoji"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "Nimikirjaimet"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "Kuva"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "Kamera"
 
@@ -1012,35 +1200,35 @@ msgstr "Ladataan ajuria laitteelle %s…"
 msgid "Installing Printer Driver"
 msgstr "Asennetaan tulostinajuria"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "Määritetään {printer}"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "Ladataan ja asennetaan ajuria…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "Muodosta internetyhteys, jotta tulostinajuri voidaan ladata."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "Laitetta {printer} ei voitu määrittää"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "MAN ei löytänyt ajuria tälle tulostimelle."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "Lisää se kohdassa Asetukset > Tulostimet."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} on valmis"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "Voit nyt tulostaa."
 
@@ -1051,3 +1239,7 @@ msgstr "Etsi ja asenna MANin uusia versioita"
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Näytä Google Drive, OneDrive, Dropbox ja muut pilvitallennustilat Tiedostoissa"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Päivitä tai poista yhteiset osat, joita Flatpak-sovellukset tarvitsevat"

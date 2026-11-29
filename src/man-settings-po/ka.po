@@ -802,27 +802,27 @@ msgstr "ღრუბლოვანი დისკები ჯერ არ �
 msgid "_Add Cloud Drive…"
 msgstr "_ღრუბლოვანი დისკის დამატება…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "ქვიშის ყუთის გარეთ"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "ქვიშის ყუთში"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "აპს აქვს სრული წვდომა თქვენს ფაილებზე, მოწყობილობებზე და სისტემაზე"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "აპს შეუძლია მხოლოდ მისთვის მიცემული ნებართვების გამოყენება"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "გამოვიყვანოთ „%s“ ქვიშის ყუთიდან?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "ქვიშის ყუთის აღდგენა აქ ნებისმიერ დროს შეგიძლიათ. ცვლილების ძალაში შესასვლელად აპი უნდა გადაიტვირთოს."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "_გაგრძელება"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "ავთენტიფიკაცია ვერ მოხერხდა. არაფერი შეცვლილა."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "ქვიშის ყუთის შეცვლა ვერ მოხერხდა."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "„%s“ ქვიშის ყუთის გარეთაა. გამოსაყენებლად გადატვირთეთ."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "„%s“-ის ქვიშის ყუთი აღდგა."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "მოწმდება…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · მხოლოდ თქვენთვის"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · ყველა მომხმარებლისთვის"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb პაკეტი · %s · MAN-ის ნაწილია, ამიტომ მისი წაშლა შეუძლებელია"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb პაკეტი · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "MAN-მა არ იცის, როგორ დაყენდა ეს აპი, ამიტომ აქ მისი წაშლა შეუძლებელია"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "წაიშალოს „%s“?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "„%s“ წაიშლება თქვენი ანგარიშიდან."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "„%s“ წაიშლება ამ კომპიუტერის ყველა მომხმარებლისთვის."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "მასთან ერთად წაიშლება ეს პაკეტებიც: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "აპით შექმნილი ფაილები დარჩება."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_წაშლა"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "„%s“-ის წაშლა ვერ მოხერხდა."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "„%s“ წაიშალა."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "ქვიშის ყუთი"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak აპები სისტემის დანარჩენი ნაწილისგან იზოლირებულად მუშაობს."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "ქვიშის ყუთიდან _გამოყვანა…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "ქვიშის ყუთის _აღდგენა"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "წაშლა"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "დაყენებულია როგორც"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_წაშლა…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb პაკეტი"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "მხოლოდ თქვენთვის"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "ყველა მომხმარებლისთვის"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "იყენებს: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "დამატება, რომელსაც სხვა გარემოები და აპები იყენებენ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "არცერთი აპი არ იყენებს"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "გაშვების გარემოების წაშლა რეკომენდებული არ არის. Flatpak აპებს ისინი სჭირდებათ სამუშაოდ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "ეს აპები შეწყვეტენ მუშაობას: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "მას პირდაპირ არცერთი აპი არ იყენებს, მაგრამ სხვა გარემოებს ან აპებს შეიძლება ჯერ კიდევ სჭირდებოდეთ და მუშაობა შეწყვიტონ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "წაშალეთ მხოლოდ მაშინ, თუ იცით, რომ საჭირო არ არის."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "„%s“-ის წაშლა ვერ მოხერხდა."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "გაშვების გარემოების განახლება ვერ მოხერხდა. შეამოწმეთ ინტერნეტკავშირი."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "„%s“ წაიშალა."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "„%s“ განახლდა."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "ყველა გაშვების გარემო განახლებულია."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "გაშვების გარემოების შეცვლა ვერ მოხერხდა."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "გაშვების გარემო არ არის დაყენებული"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "განახლებების შემოწმება ვერ მოხერხდა"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "ყველა გაშვების გარემო განახლებულია"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "ხელმისაწვდომი განახლებები: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_განახლება"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "მოწმდება განახლებები…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "იტვირთება…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "აპების გაშვების გარემოები"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "გაშვების გარემოები საერთო ნაწილებია, რომლებიც Flatpak აპებს სამუშაოდ სჭირდებათ, მაგალითად GNOME პლატფორმა, გრაფიკის დრაივერები და ვიდეოკოდეკები. განაახლეთ ისინი, რომ თქვენი აპები უსაფრთხო დარჩეს და კარგად იმუშაოს."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_ყველას განახლება"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak-ის გაშვების გარემოები"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN უფასოა, მაგრამ მისი მოვლა 
 msgid "D_onate"
 msgstr "_შეწირვა"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "მეტი ემოჯი…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "ასოები"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "ლურჯი"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "ზღვისფერი"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "მწვანე"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "ყვითელი"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "ნარინჯისფერი"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "წითელი"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "ვარდისფერი"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "იისფერი"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "ყავისფერი"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "ფიქალისფერი"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "გამოიყენეთ ფოტო თქვენი კომპიუტერიდან."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "ფოტოს არჩევა…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "გადაიტანეთ წრე ფოტოს იმ ნაწილზე, რომელიც უნდა გამოიყენოთ. ზომის შესაცვლელად გადაათრიეთ კუთხე."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "სხვა ფოტოს არჩევა…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "კამერის ჩართვა ვერ მოხერხდა."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "თავიდან ცდა"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "სურათის გადაღება"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "პროფილის სურათი"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_შენახვა"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "სურათები"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "ემოჯი"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "ინიციალები"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "ფოტო"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "კამერა"
 
@@ -1012,35 +1200,35 @@ msgstr "იტვირთება დრაივერი %s-სთვის�
 msgid "Installing Printer Driver"
 msgstr "პრინტერის დრაივერის დაყენება"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "{printer}-ის მორგება"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "დრაივერის ჩამოტვირთვა და დაყენება…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "დაუკავშირდით ინტერნეტს პრინტერის დრაივერის ჩამოსატვირთად."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer}-ის მორგება ვერ მოხერხდა"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "MAN-მა ამ პრინტერისთვის დრაივერი ვერ იპოვა."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "დაამატეთ ის პარამეტრები > პრინტერები განყოფილებაში."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} მზადაა"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "ახლა შეგიძლიათ ბეჭდვა."
 
@@ -1051,3 +1239,7 @@ msgstr "MAN-ის ახალი ვერსიების ძებნა �
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Google Drive-ის, OneDrive-ის, Dropbox-ისა და სხვა ღრუბლოვანი საცავების ჩვენება ფაილებში"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Flatpak აპებისთვის საჭირო საერთო ნაწილების განახლება ან წაშლა"

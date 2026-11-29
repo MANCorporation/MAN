@@ -802,27 +802,27 @@ msgstr "अद्याप कोणतेही क्लाउड ड्रा
 msgid "_Add Cloud Drive…"
 msgstr "_क्लाउड ड्राइव्ह जोडा…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "सँडबॉक्सबाहेर"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "सँडबॉक्समध्ये"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "अॅपला तुमच्या फायली, उपकरणे आणि प्रणालीवर पूर्ण प्रवेश आहे"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "अॅप फक्त त्याला दिलेल्या परवानग्या वापरू शकते"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "“%s” सँडबॉक्समधून बाहेर काढायचे?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "तुम्ही येथे कधीही सँडबॉक्स पुनर्संचयित करू शकता. बदल लागू होण्यासाठी अॅप पुन्हा सुरू करावे लागेल."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "पुढे जा(_P)"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "प्रमाणीकरण अयशस्वी. काहीही बदलले नाही."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "सँडबॉक्स बदलता आला नाही."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "“%s” सँडबॉक्सबाहेर आहे. लागू करण्यासाठी ते पुन्हा सुरू करा."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "“%s” चा सँडबॉक्स पुनर्संचयित केला."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "तपासत आहे…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · फक्त तुमच्यासाठी"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · सर्व वापरकर्त्यांसाठी"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb पॅकेज · %s · MAN चा भाग आहे, त्यामुळे अनइंस्टॉल करता येत नाही"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb पॅकेज · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "हे ॲप कसे इंस्टॉल झाले हे MAN ला कळत नाही, त्यामुळे ते इथे अनइंस्टॉल करता येत नाही"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "“%s” अनइंस्टॉल करायचे?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "“%s” तुमच्या खात्यातून काढले जाईल."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "“%s” या संगणकाच्या सर्व वापरकर्त्यांसाठी काढले जाईल."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "याच्यासोबत ही पॅकेजेसही काढली जातील: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "ॲपने तुम्ही बनवलेल्या फाइल्स राहतील."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_अनइंस्टॉल करा"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "“%s” अनइंस्टॉल करता आले नाही."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "“%s” अनइंस्टॉल झाले."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "सँडबॉक्स"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak अॅप्स उर्वरित प्रणालीपासून वेगळी चालतात."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "सँडबॉक्समधून बाहेर काढा(_U)…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "सँडबॉक्स पुनर्संचयित करा(_R)"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "अनइंस्टॉल"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "यानुसार इंस्टॉल"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_अनइंस्टॉल करा…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb पॅकेज"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "फक्त तुमच्यासाठी"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "सर्व वापरकर्त्यांसाठी"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "वापरणारे: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "इतर रनटाइम आणि ॲप्स वापरतात ते ॲड-ऑन"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "कोणतेही ॲप वापरत नाही"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "रनटाइम काढण्याची शिफारस केली जात नाही. Flatpak ॲप्सना चालण्यासाठी त्यांची गरज असते."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "ही ॲप्स काम करणे थांबवतील: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "कोणतेही ॲप ते थेट वापरत नाही, पण इतर रनटाइम किंवा ॲप्सना अजूनही त्याची गरज असू शकते, आणि ती काम करणे थांबवू शकतात."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "त्याची गरज नाही हे माहीत असेल तरच काढा."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "“%s” काढता आले नाही."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "रनटाइम अपडेट करता आले नाहीत. तुमचे इंटरनेट कनेक्शन तपासा."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "“%s” काढले."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "“%s” अपडेट झाले."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "सर्व रनटाइम अद्ययावत आहेत."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "रनटाइम बदलता आले नाहीत."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "कोणतेही रनटाइम इंस्टॉल नाहीत"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "अपडेट तपासता आले नाहीत"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "सर्व रनटाइम अद्ययावत आहेत"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "उपलब्ध अपडेट: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_अपडेट करा"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "अपडेट तपासत आहे…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "लोड होत आहे…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "ॲप रनटाइम"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "रनटाइम हे Flatpak ॲप्सना चालण्यासाठी लागणारे सामायिक भाग आहेत, जसे GNOME प्लॅटफॉर्म, ग्राफिक्स ड्रायव्हर आणि व्हिडिओ कोडेक. तुमची ॲप्स सुरक्षित राहावीत आणि चांगली चालावीत म्हणून ते अद्ययावत ठेवा."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_सर्व अपडेट करा"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak रनटाइम"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN मोफत आहे, पण त्याची देखभाल
 msgid "D_onate"
 msgstr "देणगी द्या(_O)"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "आणखी इमोजी…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "अक्षरे"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "निळा"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "हिरवट निळा"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "हिरवा"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "पिवळा"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "नारिंगी"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "लाल"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "गुलाबी"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "जांभळा"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "तपकिरी"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "स्लेट"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "तुमच्या संगणकातील फोटो वापरा."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "फोटो निवडा…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "वर्तुळ फोटोच्या वापरायच्या भागावर ओढा. आकार बदलण्यासाठी कोपरा ओढा."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "दुसरा फोटो निवडा…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "कॅमेरा सुरू होऊ शकला नाही."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "पुन्हा प्रयत्न करा"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "फोटो काढा"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "प्रोफाइल चित्र"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_जतन करा"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "चित्रे"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "इमोजी"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "आद्याक्षरे"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "फोटो"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "कॅमेरा"
 
@@ -1012,35 +1200,35 @@ msgstr "%s साठी ड्रायव्हर डाउनलोड हो
 msgid "Installing Printer Driver"
 msgstr "प्रिंटर ड्रायव्हर इन्स्टॉल होत आहे"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "{printer} सेट अप होत आहे"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "ड्रायव्हर डाउनलोड आणि इन्स्टॉल होत आहे…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "प्रिंटर ड्रायव्हर डाउनलोड करण्यासाठी इंटरनेटशी जोडा."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer} सेट अप होऊ शकला नाही"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "MAN ला या प्रिंटरसाठी ड्रायव्हर सापडला नाही."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "तो सेटिंग्ज > प्रिंटर मध्ये जोडा."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} तयार आहे"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "आता तुम्ही प्रिंट करू शकता."
 
@@ -1051,3 +1239,7 @@ msgstr "MAN च्या नवीन आवृत्त्या शोधा �
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Google Drive, OneDrive, Dropbox आणि इतर क्लाउड स्टोरेज फायलींमध्ये दाखवा"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Flatpak ॲप्सना लागणारे सामायिक भाग अपडेट करा किंवा काढा"

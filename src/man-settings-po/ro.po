@@ -802,27 +802,27 @@ msgstr "Încă nu există unități în cloud"
 msgid "_Add Cloud Drive…"
 msgstr "_Adaugă unitate în cloud…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "Fără sandbox"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "În sandbox"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "Aplicația are acces complet la fișierele, dispozitivele și sistemul dumneavoastră"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "Aplicația poate folosi doar permisiunile pe care le-a primit"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "Scoateți „%s” din sandbox?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "Puteți restaura sandboxul aici oricând. Aplicația trebuie repornită pentru ca schimbarea să aibă efect."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "_Continuă"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "Autentificarea a eșuat. Nu s-a schimbat nimic."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "Sandboxul nu a putut fi schimbat."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "„%s” rulează fără sandbox. Reporniți-o pentru a aplica."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "Sandboxul pentru „%s” a fost restaurat."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "Se verifică…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · doar pentru tine"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · pentru toți utilizatorii"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr "Pachet .deb · %s · face parte din MAN, deci nu poate fi dezinstalat"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr "Pachet .deb · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "MAN nu știe cum a fost instalată această aplicație, deci nu poate fi dezinstalată aici"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "Dezinstalezi „%s”?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "„%s” va fi eliminată din contul tău."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "„%s” va fi eliminată pentru toți utilizatorii acestui calculator."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "Aceste pachete sunt eliminate odată cu ea: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "Fișierele create cu aplicația sunt păstrate."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_Dezinstalează"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "„%s” nu a putut fi dezinstalată."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "„%s” a fost dezinstalată."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "Sandbox"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Aplicațiile Flatpak rulează izolat de restul sistemului."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "_Scoate din sandbox…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "_Restaurează sandboxul"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "Dezinstalare"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "Instalată ca"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_Dezinstalează…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr "Pachet .deb"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "doar pentru tine"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "pentru toți utilizatorii"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "Folosit de: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "Supliment folosit de alte medii și aplicații"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "Nu este folosit de nicio aplicație"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "Eliminarea mediilor de rulare nu este recomandată. Aplicațiile Flatpak au nevoie de ele ca să funcționeze."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "Aceste aplicații nu vor mai funcționa: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "Nicio aplicație nu îl folosește direct, dar alte medii sau aplicații ar putea avea încă nevoie de el și ar putea înceta să funcționeze."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "Elimină-l doar dacă știi că nu este necesar."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "„%s” nu a putut fi eliminat."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "Mediile de rulare nu au putut fi actualizate. Verifică conexiunea la internet."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "„%s” a fost eliminat."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "„%s” a fost actualizat."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "Toate mediile de rulare sunt la zi."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "Mediile de rulare nu au putut fi modificate."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "Nu este instalat niciun mediu de rulare"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "Nu s-au putut căuta actualizări"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "Toate mediile de rulare sunt la zi"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "Actualizări disponibile: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_Actualizează"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "Se caută actualizări…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "Se încarcă…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "Medii de rulare pentru aplicații"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "Mediile de rulare sunt părți comune de care aplicațiile Flatpak au nevoie ca să funcționeze, cum ar fi platforma GNOME, driverele grafice și codecurile video. Ține-le la zi ca aplicațiile tale să rămână sigure și să funcționeze bine."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_Actualizează tot"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Medii de rulare Flatpak"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN e gratuit, dar întreținerea lui nu e."
 msgid "D_onate"
 msgstr "_Donează"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "Mai multe emoji…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "Litere"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "Albastru"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "Turcoaz"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "Verde"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "Galben"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "Portocaliu"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "Roșu"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "Roz"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "Mov"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "Maro"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "Ardezie"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "Folosiți o fotografie de pe calculator."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "Alegeți o fotografie…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "Trageți cercul pe partea fotografiei care va fi folosită. Trageți de un colț pentru a-i schimba dimensiunea."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "Alegeți altă fotografie…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "Camera nu a putut fi pornită."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "Încercați din nou"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "Faceți o fotografie"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "Imagine de profil"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_Salvează"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "Imagini"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "Emoji"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "Inițiale"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "Fotografie"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "Cameră"
 
@@ -1012,35 +1200,35 @@ msgstr "Se descarcă driverul pentru %s…"
 msgid "Installing Printer Driver"
 msgstr "Se instalează driverul imprimantei"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "Se configurează {printer}"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "Se descarcă și se instalează driverul…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "Conectați-vă la internet pentru a descărca driverul imprimantei."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer} nu a putut fi configurată"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "MAN nu a găsit un driver pentru această imprimantă."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "Adăugați-o în Configurări > Imprimante."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} este gata"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "Acum puteți imprima."
 
@@ -1051,3 +1239,7 @@ msgstr "Caută și instalează versiuni noi ale MAN"
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Afișează Google Drive, OneDrive, Dropbox și alte stocări în cloud în Fișiere"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Actualizează sau elimină părțile comune de care au nevoie aplicațiile Flatpak"

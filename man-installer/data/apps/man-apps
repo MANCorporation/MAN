@@ -1,0 +1,360 @@
+#!/usr/bin/python3
+# MAN: uninstall apps and manage Flatpak runtimes for GNOME Settings
+# (Apps and App Runtimes). Run as the user for questions and for things in
+# the user's own folders; run through pkexec (polkit action com.man.apps.remove)
+# for everything installed for all users.
+#
+#   man-apps auth                    only checks the administrator password
+#   man-apps info DESKTOP-FILE       how the app was installed (key=value lines)
+#   man-apps remove DESKTOP-FILE     uninstall the app
+#   man-apps runtimes                Flatpak runtimes, one per line (tab separated)
+#   man-apps runtime-updates         refs of runtimes that have an update
+#   man-apps remove-runtime REF [--user]
+#   man-apps update-runtime REF|all [--user]
+#
+# What MAN itself needs (the desktop, Settings, Files, MAN's own apps, the
+# login screen…) is never removed: `info` says protected=1 and `remove`
+# refuses. A removed .deb is written to /var/lib/man/removed-debs, so a MAN
+# update removes it again from the new system.
+import configparser
+import fnmatch
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+REMOVED_DEBS = '/var/lib/man/removed-debs'
+KEPT_DEBS = '/var/lib/man/kept-debs'
+APPIMAGE_DIR = '/opt/AppImages'
+SYSTEM_APP_DIRS = ['/usr/share/applications', '/usr/local/share/applications',
+                   '/var/lib/flatpak/exports/share/applications']
+
+# Packages MAN cannot work without. Removing an app that would take one of
+# these with it is refused.
+PROTECTED = [
+    'man-*', 'marquee*', 'duhach*',
+    'gnome-shell', 'gnome-shell-common', 'gnome-session*', 'gdm3', 'mutter*', 'libmutter-*',
+    'gnome-control-center*', 'gnome-settings-daemon*', 'nautilus*', 'libnautilus*',
+    'xdg-desktop-portal*', 'gnome-keyring', 'accountsservice', 'polkitd', 'pkexec',
+    'systemd*', 'udev', 'dbus*', 'network-manager*', 'pipewire*', 'wireplumber',
+    'flatpak', 'apt', 'dpkg', 'sudo', 'grub*', 'linux-image*', 'plymouth*',
+    'udisks2', 'gvfs*', 'cups', 'cups-daemon', 'bubblewrap', 'python3', 'bash',
+    'libgtk-4-*', 'libadwaita-*', 'gjs', 'gnome-console', 'gnome-text-editor',
+    'epiphany-browser*',
+]
+
+
+def die(msg, code=1):
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                          env=dict(os.environ, DEBIAN_FRONTEND='noninteractive', LC_ALL='C.UTF-8'), **kw)
+
+
+def is_root():
+    return os.geteuid() == 0
+
+
+def home_of_caller():
+    # Under pkexec $HOME is root's; user-scope work is done without pkexec.
+    return os.path.expanduser('~')
+
+
+# ---------------------------------------------------------------- apps ----
+
+def read_desktop(path):
+    cp = configparser.RawConfigParser(interpolation=None, strict=False)
+    cp.optionxform = str
+    try:
+        with open(path, encoding='utf-8', errors='replace') as f:
+            cp.read_file(f)
+        return dict(cp['Desktop Entry'])
+    except (OSError, KeyError, configparser.Error):
+        return None
+
+
+def exec_path(entry):
+    try:
+        args = shlex.split(entry.get('Exec', ''))
+    except ValueError:
+        return None
+    # env VAR=x prog …
+    while args and (args[0] == 'env' or '=' in args[0]):
+        args.pop(0)
+    return args[0] if args else None
+
+
+def check_desktop_file(path):
+    if not path.endswith('.desktop') or not os.path.isabs(path):
+        die('Not an app menu entry: %s' % path, 2)
+    real = os.path.realpath(path)
+    if not os.path.isfile(real):
+        die('The app was not found: %s' % path, 2)
+    return real
+
+
+def scope_of(path, real):
+    """'system' for menu entries every user has, 'user' for one's own."""
+    for p in (path, real):
+        if any(p.startswith(d + '/') for d in SYSTEM_APP_DIRS + ['/var/lib/flatpak', '/opt', '/usr/share', '/usr/local/share']):
+            return 'system'
+    return 'user'
+
+
+def deb_owner(paths):
+    for p in paths:
+        r = run(['dpkg-query', '-S', p])
+        if r.returncode == 0:
+            # "pkg[:arch]: /path" (or "pkg1, pkg2: /path" for shared files)
+            first = r.stdout.splitlines()[0].split(': ', 1)[0].split(', ')[0]
+            return first.split(':')[0]
+    return None
+
+
+def removal_set(pkg):
+    """Packages apt would remove together with pkg."""
+    r = run(['apt-get', '-s', '-q', 'remove', pkg])
+    if r.returncode != 0:
+        return None, (r.stderr.strip().splitlines() or ['apt-get failed'])[-1]
+    names = [m.group(1).split(':')[0] for m in re.finditer(r'^Remv (\S+)', r.stdout, re.M)]
+    return names, None
+
+
+def protected_among(names):
+    for n in names:
+        if any(fnmatch.fnmatchcase(n, pat) for pat in PROTECTED):
+            return n
+        r = run(['dpkg-query', '-W', '-f=${Essential} ${Priority}', n])
+        if r.returncode == 0 and (r.stdout.startswith('yes') or r.stdout.split()[-1:] in (['required'], ['important'])):
+            return n
+    return None
+
+
+def describe(path):
+    """dict: kind, scope, id, protected, reason, removes, file"""
+    real = check_desktop_file(path)
+    entry = read_desktop(real) or {}
+    info = {'kind': 'other', 'scope': 'system', 'id': '', 'protected': '0', 'reason': '', 'removes': '', 'file': ''}
+    fp = entry.get('X-Flatpak')
+    if fp or '/flatpak/exports/' in real:
+        info.update(kind='flatpak', id=fp or os.path.basename(real)[:-8], scope=scope_of(path, real))
+        return info
+    exe = exec_path(entry)
+    exe_real = os.path.realpath(exe) if exe and os.path.isabs(exe) else ''
+    name = os.path.basename(real)
+    if (exe_real.lower().endswith('.appimage') or entry.get('X-AppImage-Version') is not None
+            or (real.startswith('/usr/local/share/applications/') and name.startswith('appimage-'))):
+        info.update(kind='appimage', file=exe_real, id=name[:-8], scope=scope_of(path, real))
+        return info
+    pkg = deb_owner([real, path] + ([exe_real] if exe_real else []))
+    if pkg:
+        info.update(kind='deb', id=pkg)
+        names, err = removal_set(pkg)
+        if names is None:
+            info.update(protected='1', reason='apt: ' + err)
+            return info
+        info['removes'] = ' '.join(n for n in names if n != pkg)
+        blocker = protected_among(names)
+        if blocker:
+            info.update(protected='1', reason=blocker)
+        return info
+    info.update(protected='1', reason='unknown')
+    return info
+
+
+def cmd_info(path):
+    for k, v in describe(path).items():
+        print('%s=%s' % (k, v.replace('\n', ' ')))
+
+
+def keep_meta_dependencies(names, pkg):
+    """A metapackage leaving with the app must not let `apt autoremove`
+    take everything it pulled in later: mark those as installed on purpose."""
+    keep = []
+    for n in names:
+        if n == pkg:
+            continue
+        r = run(['dpkg-query', '-W', '-f=${Section}\n${Depends}\n${Recommends}', n])
+        if r.returncode != 0 or not r.stdout.startswith('metapackages'):
+            continue
+        for dep in re.split(r'[,|]', ' '.join(r.stdout.splitlines()[1:])):
+            d = dep.strip().split(' ')[0].split(':')[0]
+            if d and d not in names and run(['dpkg-query', '-W', '-f=${Status}', d]).stdout.endswith('installed'):
+                keep.append(d)
+    if keep:
+        run(['apt-mark', 'manual'] + sorted(set(keep)))
+
+
+def remove_deb(pkg):
+    if not is_root():
+        die('needs root', 3)
+    names, err = removal_set(pkg)
+    if names is None:
+        die(err)
+    blocker = protected_among(names)
+    if blocker:
+        die('%s is part of MAN and cannot be removed' % blocker, 4)
+    keep_meta_dependencies(names, pkg)
+    r = run(['apt-get', 'remove', '-y', '-q', pkg])
+    sys.stdout.write(r.stdout)
+    sys.stderr.write(r.stderr)
+    if r.returncode != 0:
+        die('apt-get remove failed', 1)
+    os.makedirs(os.path.dirname(REMOVED_DEBS), exist_ok=True)
+    try:
+        with open(REMOVED_DEBS, encoding='utf-8') as f:
+            have = set(f.read().split())
+    except OSError:
+        have = set()
+    with open(REMOVED_DEBS, 'w', encoding='utf-8') as f:
+        f.write(''.join(n + '\n' for n in sorted(have | set(names))))
+    for n in names:
+        try:
+            os.remove(os.path.join(KEPT_DEBS, n + '.deb'))
+        except OSError:
+            pass
+
+
+def remove_appimage(info, real):
+    exe = info['file']
+    if info['scope'] == 'system':
+        if not is_root():
+            die('needs root', 3)
+        if not (real.startswith('/usr/local/share/applications/') or real.startswith('/usr/share/applications/')):
+            die('This AppImage was not installed by MAN.', 1)
+        if exe and not os.path.realpath(exe).startswith(APPIMAGE_DIR + '/'):
+            exe = ''
+        icons = os.path.join(APPIMAGE_DIR, '.icons')
+        app_id = info['id'][len('appimage-'):] if info['id'].startswith('appimage-') else info['id']
+        for ext in ('png', 'svg', 'xpm'):
+            try:
+                os.remove(os.path.join(icons, '%s.%s' % (app_id, ext)))
+            except OSError:
+                pass
+    else:
+        if is_root():
+            die('run as the user', 3)
+        if exe and not os.path.realpath(exe).startswith(home_of_caller() + '/'):
+            exe = ''
+    if exe and os.path.isfile(exe):
+        os.remove(exe)
+    os.remove(real)
+    d = os.path.dirname(real)
+    run(['update-desktop-database', '-q', d])
+
+
+def flatpak_args(scope):
+    return ['--system'] if scope == 'system' else ['--user']
+
+
+def cmd_remove(path):
+    real = os.path.realpath(path)
+    if is_root() and scope_of(path, real) != 'system':
+        die('Only apps installed for all users are removed as administrator.', 3)
+    info = describe(path)
+    if info['protected'] == '1' and info['kind'] == 'deb':
+        die('%s is part of MAN and cannot be removed' % info['reason'], 4)
+    if info['kind'] == 'flatpak':
+        if (info['scope'] == 'system') != is_root():
+            die('wrong scope', 3)
+        r = run(['flatpak', 'uninstall', '-y', '--noninteractive'] + flatpak_args(info['scope']) + [info['id']])
+        sys.stderr.write(r.stdout + r.stderr)
+        if r.returncode != 0:
+            die('flatpak uninstall failed')
+    elif info['kind'] == 'appimage':
+        remove_appimage(info, real)
+    elif info['kind'] == 'deb':
+        remove_deb(info['id'])
+    else:
+        die('MAN does not know how this app was installed.', 4)
+
+
+# ------------------------------------------------------------ runtimes ----
+
+REF_RE = re.compile(r'^(runtime/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_]+/[A-Za-z0-9_.-]+$')
+
+
+def cmd_runtimes():
+    """ref, name, version, size, installation, used-by apps (comma list), origin"""
+    used = {}
+    apps = run(['flatpak', 'list', '--app', '--columns=name,runtime,installation'])
+    for line in apps.stdout.splitlines():
+        parts = line.split('\t')
+        if len(parts) >= 3:
+            used.setdefault((parts[1], parts[2]), []).append(parts[0])
+    r = run(['flatpak', 'list', '--runtime', '--columns=ref,name,version,size,installation,origin'])
+    for line in r.stdout.splitlines():
+        p = (line.split('\t') + [''] * 6)[:6]
+        ref, name, version, size, inst, origin = p
+        if not ref:
+            continue
+        users = used.get((ref, inst), [])
+        print('\t'.join([ref, name, version, size, inst, ', '.join(sorted(set(users))), origin]))
+
+
+def cmd_runtime_updates():
+    for scope in ('--system', '--user'):
+        r = run(['flatpak', 'remote-ls', '--updates', '--runtime', '--columns=ref', scope], timeout=120)
+        for ref in r.stdout.split():
+            print('%s\t%s' % (ref, scope[2:]))
+
+
+def scope_from(args):
+    user = '--user' in args
+    if user == is_root():
+        die('wrong scope', 3)
+    return ['--user'] if user else ['--system']
+
+
+def cmd_remove_runtime(ref, rest):
+    if not REF_RE.match(ref):
+        die('invalid ref', 2)
+    ref = ref if ref.startswith('runtime/') else 'runtime/' + ref
+    r = run(['flatpak', 'uninstall', '-y', '--noninteractive', '--force-remove'] + scope_from(rest) + [ref])
+    sys.stderr.write(r.stdout + r.stderr)
+    if r.returncode != 0:
+        die('flatpak uninstall failed')
+
+
+def cmd_update_runtime(ref, rest):
+    scope = scope_from(rest)
+    if ref == 'all':
+        target = []
+    elif REF_RE.match(ref):
+        target = [ref if ref.startswith('runtime/') else 'runtime/' + ref]
+    else:
+        die('invalid ref', 2)
+    r = run(['flatpak', 'update', '-y', '--noninteractive'] + scope + target, timeout=3600)
+    sys.stderr.write(r.stdout + r.stderr)
+    if r.returncode != 0:
+        die('flatpak update failed')
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        die(__doc__ or 'usage: man-apps auth|info|remove|runtimes|runtime-updates|remove-runtime|update-runtime', 2)
+    cmd = a[0]
+    if cmd == 'auth':
+        return
+    if cmd == 'info' and len(a) == 2:
+        return cmd_info(a[1])
+    if cmd == 'remove' and len(a) == 2:
+        return cmd_remove(a[1])
+    if cmd == 'runtimes':
+        return cmd_runtimes()
+    if cmd == 'runtime-updates':
+        return cmd_runtime_updates()
+    if cmd == 'remove-runtime' and len(a) >= 2:
+        return cmd_remove_runtime(a[1], a[2:])
+    if cmd == 'update-runtime' and len(a) >= 2:
+        return cmd_update_runtime(a[1], a[2:])
+    die('usage: man-apps auth|info FILE|remove FILE|runtimes|runtime-updates|remove-runtime REF|update-runtime REF', 2)
+
+
+if __name__ == '__main__':
+    main()

@@ -29,6 +29,10 @@ const EXCLUDES: &[&str] = &[
     "./etc/machine-id", "./var/lib/dbus/machine-id",
     // Each computer downloads and keeps its own malware database.
     "./var/lib/clamav/*",
+    // Updates keep each computer's own Flatpak apps and runtimes (KEEP in
+    // update.rs); apps that come with MAN arrive through
+    // man-preinstalled-flatpaks.service instead.
+    "./var/lib/flatpak/*",
 ];
 
 fn keygen(private: &str, public: &str) -> Result<()> {

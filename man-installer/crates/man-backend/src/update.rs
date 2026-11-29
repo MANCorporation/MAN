@@ -374,6 +374,50 @@ fn reinstall_kept(new: &Path) {
     }
 }
 
+/// .deb apps the user uninstalled in Settings → Apps (man-apps writes them to
+/// /var/lib/man/removed-debs): remove them from the new system too, so they
+/// do not come back with the update. Not fatal.
+fn remove_uninstalled(new: &Path) {
+    const LIST: &str = "var/lib/man/removed-debs";
+    let names: Vec<String> = read_db(&Path::new("/").join(LIST))
+        .into_iter()
+        .filter(|n| n.chars().all(|c| c.is_ascii_alphanumeric() || "+-.".contains(c)))
+        .collect();
+    if names.is_empty() || copy_over(Path::new("/"), new, LIST).is_err() {
+        return;
+    }
+    let installed: Vec<String> = names
+        .into_iter()
+        .filter(|n| {
+            query("chroot", &[new.to_str().unwrap(), "dpkg-query", "-W", "-f=${Status}", n])
+                .is_some_and(|s| s.ends_with("install ok installed"))
+        })
+        .collect();
+    if installed.is_empty() {
+        return;
+    }
+    progress(0.25, "Removing apps you uninstalled");
+    let conf = new.join("etc/apt/apt.conf.d/99man-update-staging");
+    let policy = new.join("usr/sbin/policy-rc.d");
+    let _ = std::fs::write(&conf, "#clear DPkg::Pre-Invoke;\n");
+    let had_policy = policy.exists();
+    if !had_policy {
+        let _ = write_file(policy.clone(), "#!/bin/sh\nexit 101\n", 0o755);
+    }
+    let mut args = vec![new.to_str().unwrap(), "apt-get", "remove", "-y", "-q"];
+    args.extend(installed.iter().map(String::as_str));
+    let out = Command::new("chroot").args(&args).env("DEBIAN_FRONTEND", "noninteractive").stdin(Stdio::null()).output();
+    if let Ok(o) = &out {
+        for l in String::from_utf8_lossy(&o.stdout).lines().chain(String::from_utf8_lossy(&o.stderr).lines()) {
+            info(l);
+        }
+    }
+    let _ = std::fs::remove_file(&conf);
+    if !had_policy {
+        let _ = std::fs::remove_file(&policy);
+    }
+}
+
 /// Inside the new system: purge installer-only packages, build initramfs
 /// images and the boot menu it will use after the swap.
 fn prepare_new_system(dev: &str, new: &Path, mounts: &mut Mounts) -> Result<()> {
@@ -408,6 +452,7 @@ fn prepare_new_system(dev: &str, new: &Path, mounts: &mut Mounts) -> Result<()> 
         let _ = chroot(new, &["dpkg", "--purge", "man-installer"]);
     }
     reinstall_kept(new);
+    remove_uninstalled(new);
     progress(0.3, "Building the boot image (initramfs)");
     let kernels: Vec<String> = std::fs::read_dir(new.join("usr/lib/modules"))?
         .filter_map(|e| e.ok())

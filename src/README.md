@@ -135,3 +135,25 @@ Picture, MAN Setup and the MAN Login screen. Before, the page used
 libadwaita's colours, so the login screen and Settings differed. Shared code
 in `user-utils.c` (`man_avatar_colours`, `man_initials_of`,
 `man_avatar_show_initials`). ARM: 1:51.1-1+b1man12.
+
+## 1:51.0-1man13: Uninstall in Apps, App Runtimes page
+
+`debian/patches/man-apps-runtimes.patch`:
+
+- **Settings → Apps**: every app in the list says how it was installed
+  (Flatpak, AppImage, .deb package; .deb is read once from dpkg's file
+  lists). The app's page has an **Uninstall** group: "Installed As" (type,
+  id/package/file, for all users or only for you) and **Uninstall…** →
+  "Uninstall “App”?" (for a .deb it lists the
+  packages removed with it) → administrator password (every time) →
+  removed, back to the list. Parts of MAN (the
+  desktop, Settings, Files, MAN's apps…) say "part of MAN, so it can’t be
+  uninstalled" and the button is off.
+- **Settings → App Runtimes** (`panels/man-runtimes/`, sidebar after Apps):
+  the Flatpak runtimes (name, id, branch, version, size, all users / only
+  you, which apps use it), looks online for updates (**Update** per runtime,
+  **Update All**), **Remove** (trash button) → warning that removing runtimes is
+  not recommended and which apps stop working → password.
+- Both run `/usr/libexec/man/man-apps` (man-system-tools 3.21.0): through
+  pkexec (polkit `com.man.apps.remove`, password every time) for anything
+  installed for all users, directly for the user's own Flatpaks/AppImages.

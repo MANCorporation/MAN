@@ -1,0 +1,1181 @@
+--- a/panels/applications/cc-applications-panel.c
++++ b/panels/applications/cc-applications-panel.c
+@@ -28,6 +28,7 @@
+ #endif
+ 
+ #include <gio/gdesktopappinfo.h>
++#include <string.h>
+ 
+ #include "cc-application-shortcut-dialog.h"
+ #include "cc-applications-panel.h"
+@@ -99,6 +100,13 @@
+     AdwButtonRow *man_unsandbox_row;
+     AdwButtonRow *man_restore_sandbox_row;
+     gchar *man_flatpak_id;
++    AdwPreferencesGroup *man_uninstall_group;
++    AdwActionRow *man_install_kind_row;
++    GtkImage *man_install_kind_icon;
++    AdwButtonRow *man_uninstall_row;
++    gchar *man_desktop_file;
++    GHashTable *man_app_info;
++    GCancellable *man_info_cancellable;
+     /* MAN: parental controls are switched off for the whole system. */
+     gboolean app_filter_disabled;
+     GtkWidget *sandbox_info_button;
+@@ -1622,6 +1630,279 @@
+         man_run_helper (self, "restore", self->man_flatpak_id, man_current_app_name (self));
+ }
+ 
++/* --- MAN: uninstall apps (Flatpak, AppImage, .deb) --- */
++
++#define MAN_APPS_HELPER "/usr/libexec/man/man-apps"
++
++typedef struct {
++    CcApplicationsPanel *self;
++    gchar *step;          /* "auth" or "remove" */
++    gchar *desktop_file;
++    gchar *app_name;
++    gchar *scope;
++    gchar *kind;
++    gchar *removes;
++} ManUninstallOp;
++
++static void
++man_uninstall_op_free (ManUninstallOp *op)
++{
++    g_object_unref (op->self);
++    g_free (op->step);
++    g_free (op->desktop_file);
++    g_free (op->app_name);
++    g_free (op->scope);
++    g_free (op->kind);
++    g_free (op->removes);
++    g_free (op);
++}
++
++static const gchar *
++man_info_get (CcApplicationsPanel *self, const gchar *key)
++{
++    const gchar *v = self->man_app_info ? g_hash_table_lookup (self->man_app_info, key) : NULL;
++    return v ? v : "";
++}
++
++static void
++man_update_uninstall_group (CcApplicationsPanel *self)
++{
++    const gchar *kind = man_info_get (self, "kind");
++    const gchar *id = man_info_get (self, "id");
++    const gchar *scope = man_info_get (self, "scope");
++    gboolean protected = g_str_equal (man_info_get (self, "protected"), "1");
++    g_autofree gchar *subtitle = NULL;
++    const gchar *icon = "package-x-generic-symbolic";
++    gboolean can_remove = FALSE;
++
++    gtk_widget_set_visible (GTK_WIDGET (self->man_uninstall_group), self->man_desktop_file != NULL);
++    if (self->man_app_info == NULL) {
++        adw_action_row_set_subtitle (self->man_install_kind_row, cc_man_gettext ("Checking…"));
++        gtk_widget_set_sensitive (GTK_WIDGET (self->man_uninstall_row), FALSE);
++        return;
++    }
++
++    if (g_str_equal (kind, "flatpak")) {
++        subtitle = g_strdup_printf (g_str_equal (scope, "user") ? cc_man_gettext ("Flatpak · %s · only for you")
++                                                                : cc_man_gettext ("Flatpak · %s · for all users"), id);
++        can_remove = TRUE;
++    } else if (g_str_equal (kind, "appimage")) {
++        const gchar *file = man_info_get (self, "file");
++        subtitle = g_strdup_printf (cc_man_gettext ("AppImage · %s"), *file ? file : id);
++        icon = "application-x-executable-symbolic";
++        can_remove = TRUE;
++    } else if (g_str_equal (kind, "deb")) {
++        if (protected)
++            subtitle = g_strdup_printf (cc_man_gettext (".deb package · %s · part of MAN, so it can’t be uninstalled"), id);
++        else
++            subtitle = g_strdup_printf (cc_man_gettext (".deb package · %s"), id);
++        can_remove = !protected;
++    } else {
++        subtitle = g_strdup (cc_man_gettext ("MAN can’t tell how this app was installed, so it can’t be uninstalled here"));
++        icon = "dialog-question-symbolic";
++    }
++    adw_action_row_set_subtitle (self->man_install_kind_row, subtitle);
++    gtk_image_set_from_icon_name (self->man_install_kind_icon, icon);
++    gtk_widget_set_sensitive (GTK_WIDGET (self->man_uninstall_row), can_remove);
++}
++
++static void
++man_info_done_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++    CcApplicationsPanel *self = user_data;
++    g_autofree gchar *out = NULL;
++    g_autoptr(GError) error = NULL;
++    g_auto(GStrv) lines = NULL;
++    GHashTable *info;
++
++    if (!g_subprocess_communicate_utf8_finish (G_SUBPROCESS (source), result, &out, NULL, &error)) {
++        if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
++            g_warning ("man-apps info failed: %s", error->message);
++            g_clear_pointer (&self->man_app_info, g_hash_table_unref);
++            self->man_app_info = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
++            man_update_uninstall_group (self);
++        }
++        g_object_unref (self);
++        return;
++    }
++
++    info = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
++    lines = g_strsplit (out ? out : "", "\n", -1);
++    for (gchar **l = lines; *l; l++) {
++        gchar *eq = strchr (*l, '=');
++        if (eq != NULL)
++            g_hash_table_insert (info, g_strndup (*l, eq - *l), g_strdup (eq + 1));
++    }
++    g_clear_pointer (&self->man_app_info, g_hash_table_unref);
++    self->man_app_info = info;
++    man_update_uninstall_group (self);
++    g_object_unref (self);
++}
++
++static void
++man_load_uninstall_info (CcApplicationsPanel *self, GAppInfo *info)
++{
++    g_autoptr(GSubprocess) proc = NULL;
++    g_autoptr(GError) error = NULL;
++    const gchar *file = G_IS_DESKTOP_APP_INFO (info) ? g_desktop_app_info_get_filename (G_DESKTOP_APP_INFO (info)) : NULL;
++
++    g_cancellable_cancel (self->man_info_cancellable);
++    g_clear_object (&self->man_info_cancellable);
++    g_clear_pointer (&self->man_app_info, g_hash_table_unref);
++    g_clear_pointer (&self->man_desktop_file, g_free);
++    self->man_desktop_file = g_strdup (file);
++    man_update_uninstall_group (self);
++    if (file == NULL || g_strcmp0 (g_app_info_get_id (info), APPLICATION_ID ".desktop") == 0) {
++        gtk_widget_set_visible (GTK_WIDGET (self->man_uninstall_group), FALSE);
++        return;
++    }
++
++    proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                             MAN_APPS_HELPER, "info", file, NULL);
++    if (proc == NULL) {
++        g_warning ("Failed to run %s: %s", MAN_APPS_HELPER, error->message);
++        self->man_app_info = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);
++        man_update_uninstall_group (self);
++        return;
++    }
++    self->man_info_cancellable = g_cancellable_new ();
++    g_subprocess_communicate_utf8_async (proc, NULL, self->man_info_cancellable, man_info_done_cb, g_object_ref (self));
++}
++
++static void man_uninstall_run (ManUninstallOp *op, const gchar *step);
++static void populate_applications (CcApplicationsPanel *self);
++
++static void
++man_uninstall_confirm_cb (AdwAlertDialog *dialog, GAsyncResult *result, ManUninstallOp *op)
++{
++    const gchar *response = adw_alert_dialog_choose_finish (dialog, result);
++
++    /* Then the password (every time): as administrator for apps of all
++     * users; for the user's own apps the password is checked first. */
++    if (g_strcmp0 (response, "uninstall") == 0)
++        man_uninstall_run (op, g_str_equal (op->scope, "user") ? "auth" : "remove");
++    else
++        man_uninstall_op_free (op);
++}
++
++static void
++man_uninstall_ask (ManUninstallOp *op)
++{
++    AdwDialog *dialog;
++    g_autofree gchar *heading = g_strdup_printf (cc_man_gettext ("Uninstall “%s”?"), op->app_name);
++    g_autoptr(GString) body = g_string_new (NULL);
++
++    if (g_str_equal (op->scope, "user"))
++        g_string_printf (body, cc_man_gettext ("“%s” will be removed from your account."), op->app_name);
++    else
++        g_string_printf (body, cc_man_gettext ("“%s” will be removed for all users of this computer."), op->app_name);
++    if (op->removes != NULL && *op->removes) {
++        g_string_append (body, "\n\n");
++        g_string_append_printf (body, cc_man_gettext ("These packages are removed with it: %s"), op->removes);
++    }
++    g_string_append (body, "\n\n");
++    g_string_append (body, cc_man_gettext ("Files you made with the app are kept."));
++
++    dialog = adw_alert_dialog_new (heading, body->str);
++    adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
++                                    "cancel", _("_Cancel"),
++                                    "uninstall", cc_man_gettext ("_Uninstall"),
++                                    NULL);
++    adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "uninstall", ADW_RESPONSE_DESTRUCTIVE);
++    adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "cancel");
++    adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
++    GtkWidget *parent = GTK_WIDGET (op->self);
++    adw_alert_dialog_choose (ADW_ALERT_DIALOG (dialog), parent, NULL,
++                             (GAsyncReadyCallback) man_uninstall_confirm_cb, op);
++}
++
++static void
++man_uninstall_done_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++    ManUninstallOp *op = user_data;
++    CcApplicationsPanel *self = op->self;
++    GSubprocess *proc = G_SUBPROCESS (source);
++    g_autoptr(GError) error = NULL;
++    gint status;
++
++    g_subprocess_wait_finish (proc, result, &error);
++    status = g_subprocess_get_if_exited (proc) ? g_subprocess_get_exit_status (proc) : -1;
++    gtk_widget_set_sensitive (GTK_WIDGET (self->man_uninstall_group), TRUE);
++
++    if (error != NULL || status != 0) {
++        if (status == 126 || status == 127) {
++            man_toast (self, cc_man_gettext ("Authentication failed. Nothing was changed."));
++        } else {
++            g_autofree gchar *text = g_strdup_printf (cc_man_gettext ("“%s” could not be uninstalled."), op->app_name);
++            man_toast (self, text);
++        }
++        man_uninstall_op_free (op);
++        return;
++    }
++
++    if (g_str_equal (op->step, "auth")) {
++        man_uninstall_run (op, "remove");
++        return;
++    }
++
++    {
++        g_autofree gchar *text = g_strdup_printf (cc_man_gettext ("“%s” was uninstalled."), op->app_name);
++        man_toast (self, text);
++    }
++    /* Back to the list, which the app monitor refreshes. */
++    if (g_strcmp0 (op->desktop_file, self->man_desktop_file) == 0)
++        gtk_widget_activate_action (GTK_WIDGET (self->app_settings_page), "navigation.pop", NULL);
++    populate_applications (self);
++    man_uninstall_op_free (op);
++}
++
++static void
++man_uninstall_run (ManUninstallOp *op, const gchar *step)
++{
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GSubprocess) proc = NULL;
++    gboolean as_admin = !g_str_equal (op->scope, "user");
++
++    g_free (op->step);
++    op->step = g_strdup (step);
++    if (g_str_equal (step, "auth"))
++        proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                                 "pkexec", MAN_APPS_HELPER, "auth", NULL);
++    else if (as_admin)
++        proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                                 "pkexec", MAN_APPS_HELPER, "remove", op->desktop_file, NULL);
++    else
++        proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                                 MAN_APPS_HELPER, "remove", op->desktop_file, NULL);
++    if (proc == NULL) {
++        g_autofree gchar *text = g_strdup_printf (cc_man_gettext ("“%s” could not be uninstalled."), op->app_name);
++        g_warning ("Failed to run %s: %s", MAN_APPS_HELPER, error->message);
++        man_toast (op->self, text);
++        man_uninstall_op_free (op);
++        return;
++    }
++    gtk_widget_set_sensitive (GTK_WIDGET (op->self->man_uninstall_group), FALSE);
++    g_subprocess_wait_async (proc, NULL, man_uninstall_done_cb, op);
++}
++
++static void
++man_uninstall_cb (CcApplicationsPanel *self)
++{
++    ManUninstallOp *op;
++
++    if (self->man_desktop_file == NULL || self->man_app_info == NULL)
++        return;
++    op = g_new0 (ManUninstallOp, 1);
++    op->self = g_object_ref (self);
++    op->desktop_file = g_strdup (self->man_desktop_file);
++    op->app_name = g_strdup (self->current_app_info ? g_app_info_get_display_name (self->current_app_info) : self->man_desktop_file);
++    op->scope = g_strdup (man_info_get (self, "scope"));
++    op->kind = g_strdup (man_info_get (self, "kind"));
++    op->removes = g_strdup (man_info_get (self, "removes"));
++    /* The question first, then the password. */
++    man_uninstall_ask (op);
++}
++
+ /* --- panel setup --- */
+ 
+ static void
+@@ -1662,6 +1943,7 @@
+     if (G_IS_DESKTOP_APP_INFO (info))
+         self->man_flatpak_id = g_desktop_app_info_get_string (G_DESKTOP_APP_INFO (info), "X-Flatpak");
+     man_update_sandbox_group (self);
++    man_load_uninstall_info (self, info);
+ 
+     /* Don't show the "Open" button for Settings itself. */
+     gtk_widget_set_visible (GTK_WIDGET (self->launch_button), g_strcmp0 (self->current_app_id, APPLICATION_ID) != 0);
+@@ -1905,6 +2187,10 @@
+ 
+     g_clear_object (&self->current_app_info);
+     g_clear_pointer (&self->man_flatpak_id, g_free);
++    g_cancellable_cancel (self->man_info_cancellable);
++    g_clear_object (&self->man_info_cancellable);
++    g_clear_pointer (&self->man_app_info, g_hash_table_unref);
++    g_clear_pointer (&self->man_desktop_file, g_free);
+     g_clear_pointer (&self->current_app_id, g_free);
+     g_clear_pointer (&self->current_portal_app_id, g_free);
+     g_clear_pointer (&self->globs, g_hash_table_unref);
+@@ -2007,6 +2293,10 @@
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, wallpaper_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, sandbox_banner);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_sandbox_group);
++    gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_uninstall_group);
++    gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_install_kind_row);
++    gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_install_kind_icon);
++    gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_uninstall_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_sandbox_status_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_sandbox_status_icon);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_unsandbox_row);
+@@ -2025,6 +2315,7 @@
+ 
+     gtk_widget_class_bind_template_callback (widget_class, man_unsandbox_cb);
+     gtk_widget_class_bind_template_callback (widget_class, man_restore_sandbox_cb);
++    gtk_widget_class_bind_template_callback (widget_class, man_uninstall_cb);
+     gtk_widget_class_bind_template_callback (widget_class, camera_cb);
+     gtk_widget_class_bind_template_callback (widget_class, location_cb);
+     gtk_widget_class_bind_template_callback (widget_class, microphone_cb);
+@@ -2070,6 +2361,9 @@
+     adw_preferences_group_set_description (self->man_sandbox_group, cc_man_gettext ("Flatpak apps run isolated from the rest of the system."));
+     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->man_unsandbox_row), cc_man_gettext ("_Unsandbox App…"));
+     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->man_restore_sandbox_row), cc_man_gettext ("_Restore Sandbox"));
++    adw_preferences_group_set_title (self->man_uninstall_group, cc_man_gettext ("Uninstall"));
++    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->man_install_kind_row), cc_man_gettext ("Installed As"));
++    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->man_uninstall_row), cc_man_gettext ("_Uninstall…"));
+     cc_man_tweaks_add_startup_apps (self->default_apps_group);
+ 
+     gtk_widget_set_visible (GTK_WIDGET (self->install_button), gnome_software_is_installed ());
+--- a/panels/applications/cc-applications-panel.blp
++++ b/panels/applications/cc-applications-panel.blp
+@@ -333,6 +333,32 @@
+             }
+           }
+ 
++          Adw.PreferencesGroup man_uninstall_group {
++            title: _("Uninstall");
++
++            Adw.ActionRow man_install_kind_row {
++              title: _("Installed As");
++              subtitle-selectable: true;
++
++              [prefix]
++              Image man_install_kind_icon {
++                icon-name: "package-x-generic-symbolic";
++              }
++            }
++
++            Adw.ButtonRow man_uninstall_row {
++              title: _("_Uninstall…");
++              use-underline: true;
++              start-icon-name: "user-trash-symbolic";
++              sensitive: false;
++              activated => $man_uninstall_cb(template);
++
++              styles [
++                "destructive-action",
++              ]
++            }
++          }
++
+           Adw.PreferencesGroup required_permissions_group {
+             $CcListRow builtin_row {
+               title: _("Re_quired Permissions");
+--- a/panels/applications/cc-applications-row.c
++++ b/panels/applications/cc-applications-row.c
+@@ -21,8 +21,12 @@
+ #include <config.h>
+ #include <glib/gi18n.h>
+ 
++#include <gio/gdesktopappinfo.h>
++#include <string.h>
++
+ #include "cc-applications-resources.h"
+ #include "cc-applications-row.h"
++#include "cc-man-i18n.h"
+ 
+ struct _CcApplicationsRow {
+     AdwActionRow parent;
+@@ -60,6 +64,70 @@
+     gtk_widget_init_template (GTK_WIDGET (self));
+ }
+ 
++/* MAN: menu entries that came with a .deb package (read once from dpkg's
++ * file lists, so the list does not have to ask dpkg for every app). */
++static GHashTable *
++man_deb_desktop_files (void)
++{
++    static GHashTable *files = NULL;
++    g_autoptr(GDir) dir = NULL;
++    const gchar *name;
++
++    if (files != NULL)
++        return files;
++    files = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
++    dir = g_dir_open ("/var/lib/dpkg/info", 0, NULL);
++    if (dir == NULL)
++        return files;
++    while ((name = g_dir_read_name (dir)) != NULL) {
++        g_autofree gchar *path = NULL;
++        g_autofree gchar *text = NULL;
++        g_auto(GStrv) lines = NULL;
++
++        if (!g_str_has_suffix (name, ".list"))
++            continue;
++        path = g_build_filename ("/var/lib/dpkg/info", name, NULL);
++        if (!g_file_get_contents (path, &text, NULL, NULL) || strstr (text, ".desktop") == NULL)
++            continue;
++        lines = g_strsplit (text, "\n", -1);
++        for (gchar **l = lines; *l; l++)
++            if (g_str_has_suffix (*l, ".desktop") && strstr (*l, "/applications/") != NULL)
++                g_hash_table_add (files, g_strdup (*l));
++    }
++    return files;
++}
++
++/* "Flatpak", "AppImage", ".deb package" (translated) or NULL. */
++static const gchar *
++man_app_kind (GAppInfo *info)
++{
++    GDesktopAppInfo *dinfo;
++    const gchar *file;
++    g_autofree gchar *flatpak = NULL;
++    g_autofree gchar *exec = NULL;
++    g_autofree gchar *base = NULL;
++
++    if (!G_IS_DESKTOP_APP_INFO (info))
++        return NULL;
++    dinfo = G_DESKTOP_APP_INFO (info);
++    file = g_desktop_app_info_get_filename (dinfo);
++    flatpak = g_desktop_app_info_get_string (dinfo, "X-Flatpak");
++    if (flatpak != NULL || (file != NULL && strstr (file, "/flatpak/exports/") != NULL))
++        return cc_man_gettext ("Flatpak");
++    exec = g_desktop_app_info_get_string (dinfo, "Exec");
++    base = file ? g_path_get_basename (file) : NULL;
++    if ((base != NULL && g_str_has_prefix (base, "appimage-")) ||
++        (exec != NULL && (strstr (exec, ".AppImage") != NULL || strstr (exec, ".appimage") != NULL)))
++        return cc_man_gettext ("AppImage");
++    if (file != NULL) {
++        g_autofree gchar *real = g_canonicalize_filename (file, NULL);
++        if (g_hash_table_contains (man_deb_desktop_files (), file) ||
++            g_hash_table_contains (man_deb_desktop_files (), real))
++            return cc_man_gettext (".deb package");
++    }
++    return NULL;
++}
++
+ CcApplicationsRow *
+ cc_applications_row_new (GAppInfo *info)
+ {
+@@ -73,6 +141,11 @@
+ 
+     gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (self), TRUE);
+     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self), g_app_info_get_display_name (info));
++    {
++        const gchar *kind = man_app_kind (info);
++        if (kind != NULL)
++            adw_action_row_set_subtitle (ADW_ACTION_ROW (self), kind);
++    }
+ 
+     icon = g_app_info_get_icon (info);
+     if (icon != NULL)
+--- a/shell/cc-panel-list.c
++++ b/shell/cc-panel-list.c
+@@ -352,6 +352,7 @@
+     "separator",
+ 
+     "applications",
++    "man-runtimes",
+     "notifications",
+     "search",
+     "online-accounts",
+--- a/shell/cc-panel-loader.c
++++ b/shell/cc-panel-loader.c
+@@ -57,6 +57,7 @@
+ extern GType cc_system_panel_get_type (void);
+ extern GType cc_man_updates_panel_get_type (void);
+ extern GType cc_man_cloud_panel_get_type (void);
++extern GType cc_man_runtimes_panel_get_type (void);
+ extern GType cc_ua_panel_get_type (void);
+ #ifdef BUILD_WACOM
+ extern GType cc_wacom_panel_get_type (void);
+@@ -112,6 +113,7 @@
+     PANEL_TYPE ("system", cc_system_panel_get_type, NULL),
+     PANEL_TYPE ("man-updates", cc_man_updates_panel_get_type, NULL),
+     PANEL_TYPE ("man-cloud", cc_man_cloud_panel_get_type, NULL),
++    PANEL_TYPE ("man-runtimes", cc_man_runtimes_panel_get_type, NULL),
+     PANEL_TYPE ("universal-access", cc_ua_panel_get_type, NULL),
+ #ifdef BUILD_WACOM
+     PANEL_TYPE ("wacom", cc_wacom_panel_get_type, cc_wacom_panel_static_init_func),
+--- a/panels/meson.build
++++ b/panels/meson.build
+@@ -22,6 +22,7 @@
+   'system',
+   'man-updates',
+   'man-cloud',
++  'man-runtimes',
+   'universal-access',
+   'wellbeing',
+   'wwan',
+--- a/panels/man-runtimes/cc-man-runtimes-panel.c
++++ b/panels/man-runtimes/cc-man-runtimes-panel.c
+@@ -0,0 +1,606 @@
++/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*-
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * MAN: Settings → App Runtimes. The Flatpak runtimes on this computer (the
++ * shared platforms, graphics drivers, codecs and translations that Flatpak
++ * apps run on), which apps use each one, and buttons to update or remove
++ * them. The work is done by /usr/libexec/man/man-apps: through pkexec for
++ * runtimes installed for all users, directly for the user's own.
++ *
++ * Removing warns that apps using the runtime will stop working, then asks
++ * for the administrator password (every time: polkit auth_admin).
++ */
++
++#include <config.h>
++#include <string.h>
++
++#include "cc-man-runtimes-panel.h"
++#include "cc-man-i18n.h"
++
++#undef _
++#define _(s) cc_man_gettext (s)
++
++#define MAN_APPS_HELPER "/usr/libexec/man/man-apps"
++
++typedef struct {
++  gchar *ref;           /* org.gnome.Platform/x86_64/50 */
++  gchar *name;
++  gchar *version;
++  gchar *size;
++  gchar *installation;  /* system | user */
++  gchar *used_by;       /* comma separated app names */
++  gboolean update;
++  GtkWidget *row;
++  GtkWidget *update_button;
++  GtkWidget *remove_button;
++  GtkWidget *spinner;
++} Runtime;
++
++struct _CcManRuntimesPanel
++{
++  CcPanel     parent_instance;
++
++  AdwToastOverlay *toasts;
++  GtkWidget  *group;
++  GtkWidget  *status_row;
++  GtkWidget  *status_spinner;
++  GtkWidget  *update_all_button;
++  GPtrArray  *runtimes;       /* Runtime* */
++  gboolean    busy;
++  gboolean    checked_updates;
++  GCancellable *cancellable;
++};
++
++G_DEFINE_TYPE (CcManRuntimesPanel, cc_man_runtimes_panel, CC_TYPE_PANEL)
++
++static void refresh (CcManRuntimesPanel *self);
++
++static void
++runtime_free (Runtime *r)
++{
++  g_free (r->ref);
++  g_free (r->name);
++  g_free (r->version);
++  g_free (r->size);
++  g_free (r->installation);
++  g_free (r->used_by);
++  g_free (r);
++}
++
++static void
++toast (CcManRuntimesPanel *self, const char *text)
++{
++  adw_toast_overlay_add_toast (self->toasts, adw_toast_new (text));
++}
++
++static const char *
++display_name (Runtime *r)
++{
++  return r->name && *r->name ? r->name : r->ref;
++}
++
++/* "org.freedesktop.Platform.GL.default" for "org.freedesktop.Platform.GL.default/x86_64/25.08" */
++static char *
++ref_id (const char *ref)
++{
++  const char *slash = strchr (ref, '/');
++  return slash ? g_strndup (ref, slash - ref) : g_strdup (ref);
++}
++
++static const char *
++ref_branch (const char *ref)
++{
++  const char *last = strrchr (ref, '/');
++  return last ? last + 1 : "";
++}
++
++/* An add-on (GL drivers, codecs, translations…) of another runtime. */
++static gboolean
++is_extension (const char *ref)
++{
++  g_autofree char *id = ref_id (ref);
++  return g_str_has_suffix (id, ".Locale") || g_str_has_suffix (id, ".Debug") ||
++         strstr (id, ".GL.") != NULL || strstr (id, ".GL32.") != NULL || strstr (id, ".codecs") != NULL ||
++         strstr (id, ".openh264") != NULL || strstr (id, ".Extension.") != NULL || strstr (id, ".VAAPI.") != NULL ||
++         strstr (id, ".ffmpeg") != NULL || g_str_has_prefix (id, "org.gtk.Gtk3theme.");
++}
++
++static char *
++subtitle_for (Runtime *r)
++{
++  g_autofree char *id = ref_id (r->ref);
++  g_autoptr(GString) s = g_string_new (id);
++
++  g_string_append_printf (s, " · %s", ref_branch (r->ref));
++  if (r->version && *r->version)
++    g_string_append_printf (s, " · %s", r->version);
++  if (r->size && *r->size)
++    g_string_append_printf (s, " · %s", r->size);
++  g_string_append (s, " · ");
++  g_string_append (s, g_str_equal (r->installation, "user") ? _("only for you") : _("for all users"));
++  g_string_append (s, "\n");
++  if (r->used_by && *r->used_by)
++    g_string_append_printf (s, _("Used by: %s"), r->used_by);
++  else if (is_extension (r->ref))
++    g_string_append (s, _("Add-on that other runtimes and apps use"));
++  else
++    g_string_append (s, _("Not used by any app"));
++  return g_string_free (g_steal_pointer (&s), FALSE);
++}
++
++/* ───────────────────────── running the helper ───────────────────────── */
++
++typedef struct {
++  CcManRuntimesPanel *self;
++  char *step;     /* auth | remove | update | update-all-system | update-all-user */
++  Runtime *runtime; /* NULL for update all; owned by self->runtimes */
++  char *ref;
++  char *name;
++  char *installation;
++  char *used_by;
++} Op;
++
++static void
++op_free (Op *op)
++{
++  g_object_unref (op->self);
++  g_free (op->step);
++  g_free (op->ref);
++  g_free (op->name);
++  g_free (op->installation);
++  g_free (op->used_by);
++  g_free (op);
++}
++
++static void set_busy (CcManRuntimesPanel *self, gboolean busy);
++static void run_op (Op *op, const char *step);
++
++static void
++confirm_cb (AdwAlertDialog *dialog, GAsyncResult *result, Op *op)
++{
++  const char *response = adw_alert_dialog_choose_finish (dialog, result);
++
++  /* Then the password (every time); the user's own runtimes are removed
++   * without pkexec, so the password is checked first. */
++  if (g_strcmp0 (response, "remove") == 0)
++    run_op (op, g_strcmp0 (op->installation, "user") == 0 ? "auth" : "remove");
++  else
++    {
++      set_busy (op->self, FALSE);
++      op_free (op);
++    }
++}
++
++static void
++ask_remove (Op *op)
++{
++  g_autofree char *heading = g_strdup_printf (_("Remove “%s”?"), op->name);
++  g_autoptr(GString) body = g_string_new (_("Removing runtimes is not recommended. Flatpak apps need them to run."));
++  AdwDialog *dialog;
++
++  g_string_append (body, "\n\n");
++  if (op->used_by && *op->used_by)
++    g_string_append_printf (body, _("These apps will stop working: %s."), op->used_by);
++  else
++    g_string_append (body, _("No app uses it directly, but other runtimes or apps may still need it, and they can stop working."));
++  g_string_append (body, "\n\n");
++  g_string_append (body, _("Only remove it if you know it is not needed."));
++
++  dialog = adw_alert_dialog_new (heading, body->str);
++  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog), "cancel", _("_Cancel"), "remove", _("_Remove"), NULL);
++  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "remove", ADW_RESPONSE_DESTRUCTIVE);
++  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "cancel");
++  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
++  GtkWidget *parent = GTK_WIDGET (op->self);
++  adw_alert_dialog_choose (ADW_ALERT_DIALOG (dialog), parent, NULL, (GAsyncReadyCallback) confirm_cb, op);
++}
++
++static void
++op_done_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++  Op *op = user_data;
++  CcManRuntimesPanel *self = op->self;
++  GSubprocess *proc = G_SUBPROCESS (source);
++  g_autoptr(GError) error = NULL;
++  int status;
++
++  g_subprocess_wait_finish (proc, result, &error);
++  status = g_subprocess_get_if_exited (proc) ? g_subprocess_get_exit_status (proc) : -1;
++
++  if (error != NULL || status != 0)
++    {
++      g_autofree char *text = NULL;
++      if (status == 126 || status == 127)
++        text = g_strdup (_("Authentication failed. Nothing was changed."));
++      else if (g_str_equal (op->step, "remove"))
++        text = g_strdup_printf (_("“%s” could not be removed."), op->name);
++      else
++        text = g_strdup (_("The runtimes could not be updated. Check your internet connection."));
++      toast (self, text);
++      set_busy (self, FALSE);
++      op_free (op);
++      return;
++    }
++
++  if (g_str_equal (op->step, "auth"))
++    {
++      run_op (op, "remove");
++      return;
++    }
++  if (g_str_equal (op->step, "update-all-system"))
++    {
++      /* Then the user's own runtimes (no password needed for those). */
++      run_op (op, "update-all-user");
++      return;
++    }
++
++  {
++    g_autofree char *text = NULL;
++    if (g_str_equal (op->step, "remove"))
++      text = g_strdup_printf (_("“%s” was removed."), op->name);
++    else if (g_str_equal (op->step, "update"))
++      text = g_strdup_printf (_("“%s” was updated."), op->name);
++    else
++      text = g_strdup (_("All runtimes are up to date."));
++    toast (self, text);
++  }
++  set_busy (self, FALSE);
++  refresh (self);
++  op_free (op);
++}
++
++static void
++run_op (Op *op, const char *step)
++{
++  g_autoptr(GError) error = NULL;
++  g_autoptr(GSubprocess) proc = NULL;
++  gboolean user = g_strcmp0 (op->installation, "user") == 0;
++  GSubprocessFlags flags = G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE;
++
++  g_free (op->step);
++  op->step = g_strdup (step);
++  if (g_str_equal (step, "auth"))
++    proc = g_subprocess_new (flags, &error, "pkexec", MAN_APPS_HELPER, "auth", NULL);
++  else if (g_str_equal (step, "remove"))
++    proc = user ? g_subprocess_new (flags, &error, MAN_APPS_HELPER, "remove-runtime", op->ref, "--user", NULL)
++                : g_subprocess_new (flags, &error, "pkexec", MAN_APPS_HELPER, "remove-runtime", op->ref, NULL);
++  else if (g_str_equal (step, "update"))
++    proc = user ? g_subprocess_new (flags, &error, MAN_APPS_HELPER, "update-runtime", op->ref, "--user", NULL)
++                : g_subprocess_new (flags, &error, "pkexec", MAN_APPS_HELPER, "update-runtime", op->ref, NULL);
++  else if (g_str_equal (step, "update-all-system"))
++    proc = g_subprocess_new (flags, &error, "pkexec", MAN_APPS_HELPER, "update-runtime", "all", NULL);
++  else
++    proc = g_subprocess_new (flags, &error, MAN_APPS_HELPER, "update-runtime", "all", "--user", NULL);
++
++  if (proc == NULL)
++    {
++      g_warning ("Failed to run %s: %s", MAN_APPS_HELPER, error->message);
++      toast (op->self, _("The runtimes could not be changed."));
++      set_busy (op->self, FALSE);
++      op_free (op);
++      return;
++    }
++  set_busy (op->self, TRUE);
++  if (op->runtime != NULL && op->runtime->spinner != NULL)
++    gtk_widget_set_visible (op->runtime->spinner, TRUE);
++  g_subprocess_wait_async (proc, NULL, op_done_cb, op);
++}
++
++static Op *
++op_new (CcManRuntimesPanel *self, Runtime *r)
++{
++  Op *op = g_new0 (Op, 1);
++  op->self = g_object_ref (self);
++  op->runtime = r;
++  if (r != NULL)
++    {
++      op->ref = g_strdup (r->ref);
++      op->name = g_strdup (display_name (r));
++      op->installation = g_strdup (r->installation);
++      op->used_by = g_strdup (r->used_by);
++    }
++  return op;
++}
++
++static void
++remove_clicked (GtkButton *button, CcManRuntimesPanel *self)
++{
++  Runtime *r = g_object_get_data (G_OBJECT (button), "runtime");
++  if (r == NULL || self->busy)
++    return;
++  /* The warning first, then the password. */
++  set_busy (self, TRUE);
++  ask_remove (op_new (self, r));
++}
++
++static void
++update_clicked (GtkButton *button, CcManRuntimesPanel *self)
++{
++  Runtime *r = g_object_get_data (G_OBJECT (button), "runtime");
++  if (r == NULL || self->busy)
++    return;
++  run_op (op_new (self, r), "update");
++}
++
++static void
++update_all_clicked (CcManRuntimesPanel *self)
++{
++  gboolean system = FALSE;
++
++  if (self->busy)
++    return;
++  for (guint i = 0; i < self->runtimes->len; i++)
++    {
++      Runtime *r = g_ptr_array_index (self->runtimes, i);
++      if (r->update && !g_str_equal (r->installation, "user"))
++        system = TRUE;
++    }
++  run_op (op_new (self, NULL), system ? "update-all-system" : "update-all-user");
++}
++
++static void
++set_busy (CcManRuntimesPanel *self, gboolean busy)
++{
++  self->busy = busy;
++  if (self->update_all_button)
++    gtk_widget_set_sensitive (self->update_all_button, !busy);
++  for (guint i = 0; self->runtimes && i < self->runtimes->len; i++)
++    {
++      Runtime *r = g_ptr_array_index (self->runtimes, i);
++      if (r->update_button)
++        gtk_widget_set_sensitive (r->update_button, !busy);
++      if (r->remove_button)
++        gtk_widget_set_sensitive (r->remove_button, !busy);
++      if (!busy && r->spinner)
++        gtk_widget_set_visible (r->spinner, FALSE);
++    }
++}
++
++/* ───────────────────────────── the list ───────────────────────────── */
++
++static void
++show_updates (CcManRuntimesPanel *self)
++{
++  guint n = 0;
++
++  for (guint i = 0; i < self->runtimes->len; i++)
++    {
++      Runtime *r = g_ptr_array_index (self->runtimes, i);
++      gtk_widget_set_visible (r->update_button, r->update);
++      n += r->update;
++    }
++  gtk_widget_set_visible (self->update_all_button, n > 0);
++  gtk_widget_set_visible (self->status_spinner, FALSE);
++  if (self->runtimes->len == 0)
++    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("No runtimes are installed"));
++  else if (!self->checked_updates)
++    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("Could not check for updates"));
++  else if (n == 0)
++    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("All runtimes are up to date"));
++  else
++    {
++      g_autofree char *t = g_strdup_printf (_("Updates available: %u"), n);
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), t);
++    }
++}
++
++static void
++updates_done_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++  CcManRuntimesPanel *self = user_data;
++  g_autofree char *out = NULL;
++  g_autoptr(GError) error = NULL;
++  g_auto(GStrv) lines = NULL;
++  gboolean ok = g_subprocess_communicate_utf8_finish (G_SUBPROCESS (source), result, &out, NULL, &error);
++
++  if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
++    {
++      g_object_unref (self);
++      return;
++    }
++  self->checked_updates = ok && g_subprocess_get_if_exited (G_SUBPROCESS (source)) &&
++                          g_subprocess_get_exit_status (G_SUBPROCESS (source)) == 0;
++  lines = g_strsplit (out ? out : "", "\n", -1);
++  for (char **l = lines; *l; l++)
++    {
++      g_auto(GStrv) f = g_strsplit (*l, "\t", 2);
++      if (f[0] == NULL || f[1] == NULL)
++        continue;
++      for (guint i = 0; i < self->runtimes->len; i++)
++        {
++          Runtime *r = g_ptr_array_index (self->runtimes, i);
++          const char *ref = g_str_has_prefix (f[0], "runtime/") ? f[0] + 8 : f[0];
++          if (g_str_equal (r->ref, ref) && g_str_equal (r->installation, f[1]))
++            r->update = TRUE;
++        }
++    }
++  show_updates (self);
++  g_object_unref (self);
++}
++
++static GtkWidget *
++icon_button (const char *icon, const char *tooltip)
++{
++  GtkWidget *b = gtk_button_new_from_icon_name (icon);
++  gtk_widget_set_tooltip_text (b, tooltip);
++  gtk_widget_set_valign (b, GTK_ALIGN_CENTER);
++  gtk_widget_add_css_class (b, "flat");
++  gtk_accessible_update_property (GTK_ACCESSIBLE (b), GTK_ACCESSIBLE_PROPERTY_LABEL, tooltip, -1);
++  return b;
++}
++
++static void
++list_done_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++  CcManRuntimesPanel *self = user_data;
++  g_autofree char *out = NULL;
++  g_autoptr(GError) error = NULL;
++  g_auto(GStrv) lines = NULL;
++  g_autoptr(GSubprocess) proc = NULL;
++
++  if (!g_subprocess_communicate_utf8_finish (G_SUBPROCESS (source), result, &out, NULL, &error) &&
++      g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
++    {
++      g_object_unref (self);
++      return;
++    }
++
++  for (guint i = 0; i < self->runtimes->len; i++)
++    {
++      Runtime *r = g_ptr_array_index (self->runtimes, i);
++      adw_preferences_group_remove (ADW_PREFERENCES_GROUP (self->group), r->row);
++    }
++  g_ptr_array_set_size (self->runtimes, 0);
++
++  lines = g_strsplit (out ? out : "", "\n", -1);
++  for (char **l = lines; *l; l++)
++    {
++      g_auto(GStrv) f = g_strsplit (*l, "\t", 7);
++      g_autofree char *subtitle = NULL;
++      Runtime *r;
++      GtkWidget *box;
++
++      if (g_strv_length (f) < 6 || !*f[0])
++        continue;
++      r = g_new0 (Runtime, 1);
++      r->ref = g_strdup (f[0]);
++      r->name = g_strdup (f[1]);
++      r->version = g_strdup (f[2]);
++      r->size = g_strdup (f[3]);
++      r->installation = g_strdup (f[4]);
++      r->used_by = g_strdup (f[5]);
++      g_ptr_array_add (self->runtimes, r);
++
++      r->row = adw_action_row_new ();
++      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (r->row), FALSE);
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (r->row), display_name (r));
++      subtitle = subtitle_for (r);
++      adw_action_row_set_subtitle (ADW_ACTION_ROW (r->row), subtitle);
++      adw_action_row_set_subtitle_lines (ADW_ACTION_ROW (r->row), 3);
++      adw_action_row_add_prefix (ADW_ACTION_ROW (r->row), gtk_image_new_from_icon_name (
++        is_extension (r->ref) ? "application-x-addon-symbolic" : "package-x-generic-symbolic"));
++
++      box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
++      r->spinner = adw_spinner_new ();
++      gtk_widget_set_visible (r->spinner, FALSE);
++      gtk_box_append (GTK_BOX (box), r->spinner);
++
++      r->update_button = gtk_button_new_with_mnemonic (_("_Update"));
++      gtk_widget_set_valign (r->update_button, GTK_ALIGN_CENTER);
++      gtk_widget_add_css_class (r->update_button, "suggested-action");
++      gtk_widget_set_visible (r->update_button, FALSE);
++      g_object_set_data (G_OBJECT (r->update_button), "runtime", r);
++      g_signal_connect (r->update_button, "clicked", G_CALLBACK (update_clicked), self);
++      gtk_box_append (GTK_BOX (box), r->update_button);
++
++      r->remove_button = icon_button ("user-trash-symbolic", _("Remove"));
++      gtk_widget_add_css_class (r->remove_button, "error");
++      g_object_set_data (G_OBJECT (r->remove_button), "runtime", r);
++      g_signal_connect (r->remove_button, "clicked", G_CALLBACK (remove_clicked), self);
++      gtk_box_append (GTK_BOX (box), r->remove_button);
++
++      adw_action_row_add_suffix (ADW_ACTION_ROW (r->row), box);
++      adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->group), r->row);
++    }
++
++  /* Then look online for updates (this can take a while). */
++  self->checked_updates = FALSE;
++  show_updates (self);
++  if (self->runtimes->len == 0)
++    {
++      g_object_unref (self);
++      return;
++    }
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("Checking for updates…"));
++  gtk_widget_set_visible (self->status_spinner, TRUE);
++  proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                           MAN_APPS_HELPER, "runtime-updates", NULL);
++  if (proc == NULL)
++    {
++      show_updates (self);
++      g_object_unref (self);
++      return;
++    }
++  g_subprocess_communicate_utf8_async (proc, NULL, self->cancellable, updates_done_cb, self);
++}
++
++static void
++refresh (CcManRuntimesPanel *self)
++{
++  g_autoptr(GSubprocess) proc = NULL;
++  g_autoptr(GError) error = NULL;
++
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("Loading…"));
++  gtk_widget_set_visible (self->status_spinner, TRUE);
++  gtk_widget_set_visible (self->update_all_button, FALSE);
++  proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                           MAN_APPS_HELPER, "runtimes", NULL);
++  if (proc == NULL)
++    {
++      g_warning ("Failed to run %s: %s", MAN_APPS_HELPER, error->message);
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("No runtimes are installed"));
++      gtk_widget_set_visible (self->status_spinner, FALSE);
++      return;
++    }
++  g_subprocess_communicate_utf8_async (proc, NULL, self->cancellable, list_done_cb, g_object_ref (self));
++}
++
++/* ─────────────────────────── the panel ─────────────────────────── */
++
++static void
++cc_man_runtimes_panel_dispose (GObject *object)
++{
++  CcManRuntimesPanel *self = CC_MAN_RUNTIMES_PANEL (object);
++
++  g_cancellable_cancel (self->cancellable);
++  g_clear_object (&self->cancellable);
++  g_clear_pointer (&self->runtimes, g_ptr_array_unref);
++  G_OBJECT_CLASS (cc_man_runtimes_panel_parent_class)->dispose (object);
++}
++
++static void
++cc_man_runtimes_panel_class_init (CcManRuntimesPanelClass *klass)
++{
++  G_OBJECT_CLASS (klass)->dispose = cc_man_runtimes_panel_dispose;
++}
++
++static void
++cc_man_runtimes_panel_init (CcManRuntimesPanel *self)
++{
++  GtkWidget *toolbar = adw_toolbar_view_new ();
++  GtkWidget *page = adw_preferences_page_new ();
++  GtkWidget *status_group = adw_preferences_group_new ();
++
++  cc_man_i18n_init ();
++  self->cancellable = g_cancellable_new ();
++  self->runtimes = g_ptr_array_new_with_free_func ((GDestroyNotify) runtime_free);
++  adw_navigation_page_set_title (ADW_NAVIGATION_PAGE (self), _("App Runtimes"));
++  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
++
++  adw_preferences_group_set_description (ADW_PREFERENCES_GROUP (status_group),
++    _("Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers "
++      "and video codecs. Keep them up to date so your apps stay safe and work well."));
++  self->status_row = adw_action_row_new ();
++  self->status_spinner = adw_spinner_new ();
++  adw_action_row_add_prefix (ADW_ACTION_ROW (self->status_row), self->status_spinner);
++  self->update_all_button = gtk_button_new_with_mnemonic (_("Update _All"));
++  gtk_widget_set_valign (self->update_all_button, GTK_ALIGN_CENTER);
++  gtk_widget_add_css_class (self->update_all_button, "suggested-action");
++  gtk_widget_set_visible (self->update_all_button, FALSE);
++  g_signal_connect_swapped (self->update_all_button, "clicked", G_CALLBACK (update_all_clicked), self);
++  adw_action_row_add_suffix (ADW_ACTION_ROW (self->status_row), self->update_all_button);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (status_group), self->status_row);
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (status_group));
++
++  self->group = adw_preferences_group_new ();
++  adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (self->group), _("Flatpak Runtimes"));
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (self->group));
++
++  self->toasts = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
++  adw_toast_overlay_set_child (self->toasts, page);
++  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (self->toasts));
++  adw_navigation_page_set_child (ADW_NAVIGATION_PAGE (self), toolbar);
++
++  refresh (self);
++}
+--- a/panels/man-runtimes/cc-man-runtimes-panel.h
++++ b/panels/man-runtimes/cc-man-runtimes-panel.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include <shell/cc-panel.h>
++
++G_BEGIN_DECLS
++
++#define CC_TYPE_MAN_RUNTIMES_PANEL (cc_man_runtimes_panel_get_type ())
++G_DECLARE_FINAL_TYPE (CcManRuntimesPanel, cc_man_runtimes_panel, CC, MAN_RUNTIMES_PANEL, CcPanel)
++
++G_END_DECLS
+--- a/panels/man-runtimes/gnome-man-runtimes-panel.desktop
++++ b/panels/man-runtimes/gnome-man-runtimes-panel.desktop
+@@ -0,0 +1,12 @@
++[Desktop Entry]
++Name=App Runtimes
++Comment=Update or remove the shared parts that Flatpak apps need
++Exec=gnome-control-center man-runtimes
++Icon=application-x-addon-symbolic
++Terminal=false
++Type=Application
++NoDisplay=true
++StartupNotify=true
++Categories=GNOME;GTK;Settings;X-GNOME-Settings-Panel;X-GNOME-AccountSettings;
++OnlyShowIn=GNOME;Unity;
++Keywords=Flatpak;Runtime;Platform;Extension;GNOME;KDE;Freedesktop;Mesa;Update;Remove;
+--- a/panels/man-runtimes/meson.build
++++ b/panels/man-runtimes/meson.build
+@@ -0,0 +1,17 @@
++# SPDX-License-Identifier: GPL-2.0-or-later
++# MAN: Settings → App Runtimes (Flatpak runtimes).
++
++panels_list += cappletname
++
++install_data(
++  'gnome-man-runtimes-panel.desktop',
++  install_dir: control_center_desktopdir,
++)
++
++panels_libs += static_library(
++  cappletname,
++  sources: files('cc-man-runtimes-panel.c'),
++  include_directories: [ top_inc, common_inc ],
++  dependencies: common_deps,
++  c_args: cflags,
++)

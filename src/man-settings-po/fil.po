@@ -802,27 +802,27 @@ msgstr "Wala pang cloud drive"
 msgid "_Add Cloud Drive…"
 msgstr "_Magdagdag ng Cloud Drive…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "Wala sa Sandbox"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "Naka-sandbox"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "May buong access ang app sa iyong mga file, device at sa system"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "Magagamit lang ng app ang mga pahintulot na ibinigay rito"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "Alisin ang sandbox ng “%s”?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "Maibabalik mo ang sandbox dito anumang oras. Kailangang i-restart ang app para mailapat ang pagbabago."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "_Magpatuloy"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "Nabigo ang pagpapatunay. Walang nabago."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "Hindi mabago ang sandbox."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "Wala nang sandbox ang “%s”. I-restart ito para mailapat."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "Naibalik ang sandbox ng “%s”."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "Sinusuri…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · para sa iyo lang"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · para sa lahat ng user"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb package · %s · bahagi ng MAN, kaya hindi ito maa-uninstall"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb package · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "Hindi alam ng MAN kung paano na-install ang app na ito, kaya hindi ito maa-uninstall dito"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "I-uninstall ang “%s”?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "Aalisin ang “%s” sa iyong account."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "Aalisin ang “%s” para sa lahat ng user ng computer na ito."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "Aalisin din kasama nito ang mga package na ito: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "Mananatili ang mga file na ginawa mo gamit ang app."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_I-uninstall"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "Hindi ma-uninstall ang “%s”."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "Na-uninstall ang “%s”."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "Sandbox"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Tumatakbo nang hiwalay sa ibang bahagi ng system ang mga Flatpak app."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "_Alisin ang Sandbox…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "_Ibalik ang Sandbox"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "I-uninstall"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "Naka-install bilang"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_I-uninstall…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb package"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "para sa iyo lang"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "para sa lahat ng user"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "Ginagamit ng: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "Add-on na ginagamit ng ibang runtime at app"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "Walang app na gumagamit"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "Hindi inirerekomendang alisin ang mga runtime. Kailangan ito ng mga Flatpak app para tumakbo."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "Titigil sa paggana ang mga app na ito: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "Walang app na direktang gumagamit nito, pero maaaring kailangan pa ito ng ibang runtime o app, at maaari silang tumigil sa paggana."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "Alisin lang ito kung alam mong hindi ito kailangan."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "Hindi maalis ang “%s”."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "Hindi ma-update ang mga runtime. Tingnan ang iyong koneksyon sa internet."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "Naalis ang “%s”."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "Na-update ang “%s”."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "Updated ang lahat ng runtime."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "Hindi mabago ang mga runtime."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "Walang naka-install na runtime"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "Hindi masuri ang mga update"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "Updated ang lahat ng runtime"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "Mga available na update: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_I-update"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "Sinusuri ang mga update…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "Naglo-load…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "Mga App Runtime"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "Ang mga runtime ay mga pinagsasaluhang bahagi na kailangan ng mga Flatpak app para tumakbo, gaya ng GNOME platform, mga graphics driver at mga video codec. Panatilihin silang updated para manatiling ligtas at maayos ang iyong mga app."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_I-update lahat"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Mga Flatpak Runtime"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "Libre ang MAN, pero hindi libre ang pagpapanatili nito."
 msgid "D_onate"
 msgstr "Mag-_donate"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "Higit pang emoji…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "Mga titik"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "Asul"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "Teal"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "Berde"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "Dilaw"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "Kahel"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "Pula"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "Rosas"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "Lila"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "Kayumanggi"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "Slate"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "Gumamit ng larawan mula sa iyong computer."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "Pumili ng larawan…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "I-drag ang bilog sa bahagi ng larawang gagamitin. I-drag ang isang sulok para baguhin ang laki nito."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "Pumili ng ibang larawan…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "Hindi masimulan ang camera."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "Subukang muli"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "Kumuha ng larawan"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "Larawan sa profile"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_I-save"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "Mga larawan"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "Emoji"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "Inisyal"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "Larawan"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "Camera"
 
@@ -1012,35 +1200,35 @@ msgstr "Dina-download ang driver para sa %s…"
 msgid "Installing Printer Driver"
 msgstr "Ini-install ang driver ng printer"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "Sine-set up ang {printer}"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "Dina-download at ini-install ang driver…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "Kumonekta sa internet para ma-download ang driver ng printer."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "Hindi ma-set up ang {printer}"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "Walang nakitang driver ang MAN para sa printer na ito."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "Idagdag ito sa Mga Setting > Mga Printer."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "Handa na ang {printer}"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "Maaari ka nang mag-print."
 
@@ -1051,3 +1239,7 @@ msgstr "Maghanap at mag-install ng mga bagong bersyon ng MAN"
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Ipakita ang Google Drive, OneDrive, Dropbox at iba pang cloud storage sa Files"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "I-update o alisin ang mga pinagsasaluhang bahagi na kailangan ng mga Flatpak app"

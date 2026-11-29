@@ -336,3 +336,30 @@ tx-chronos-*.txt → `new-chronos.py`; `check-chronos.py` checks them first.
   0.8-20 for avahi-daemon). Tested: TEST 9 image + `dpkg -i` + restart (PC), TEST 9
   ARM system from its ISO + the stack (ARM).
 - MAN updates keep `/etc/cups` (printers.conf, classes.conf, ppd, lpoptions).
+
+## 3.21.0: uninstalling apps, App Runtimes, Chess comes with MAN
+
+- `/usr/libexec/man/man-apps` (data/apps): `info DESKTOP-FILE` says how an app
+  was installed (`kind=flatpak|appimage|deb|other`, scope, id, `protected`,
+  the packages apt would remove with it); `remove DESKTOP-FILE` uninstalls it
+  (Flatpak: `flatpak uninstall`; AppImage installed by App Installer: the file
+  in /opt/AppImages, its icon and menu entry; .deb: `apt-get remove`, after
+  checking with `apt-get -s` that nothing on the PROTECTED list or Essential /
+  required / important goes with it, and marking a removed metapackage's
+  dependencies as manually installed). `runtimes`, `runtime-updates`,
+  `remove-runtime REF [--user]`, `update-runtime REF|all [--user]` for
+  Settings → App Runtimes. As root (pkexec, polkit `com.man.apps.remove`) it
+  only touches things installed for all users.
+- A removed .deb is listed in /var/lib/man/removed-debs (and its kept copy in
+  kept-debs is deleted); a MAN update removes those packages from the new
+  system as well (`remove_uninstalled` in update.rs).
+- Flatpak apps that come with MAN: bundles in data/flatpak/preinstalled/ARCH
+  (x86_64 for amd64, aarch64 for arm64), installed to
+  /usr/share/man/flatpak-apps. `man-preinstalled-flatpaks.service` installs
+  each one once for all users (runtime from Flathub), marking it in
+  /var/lib/flatpak/.man-preinstalled, so an app the user uninstalled stays
+  gone; offline it tries again next boot. Image builds run it with network
+  (or `FLATPAK_SYSTEM_DIR=… MAN_FLATPAK_BUNDLES=… man-preinstalled-flatpaks --arch aarch64`).
+  First app: Chess (com.mancorporation.Chess, GNOME 50 runtime).
+- Update files no longer carry /var/lib/flatpak: updates keep each computer's
+  own (KEEP), so it was only dead weight (the runtimes are over 1 GB).

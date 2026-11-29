@@ -67,6 +67,16 @@ put "$data/schemas/com.man.Updates.gschema.xml" "$r/usr/share/glib-2.0/schemas/c
 put "$data/flatpak/man-flatpak-sandbox" "$r/usr/libexec/man/man-flatpak-sandbox" 0755
 put "$data/flatpak/man-flatpak-catalog-repair" "$r/usr/libexec/man/man-flatpak-catalog-repair" 0755
 put "$data/polkit/com.man.flatpak.policy" "$r/usr/share/polkit-1/actions/com.man.flatpak.policy" 0644
+# Settings → Apps (Uninstall) and Settings → App Runtimes.
+put "$data/apps/man-apps" "$r/usr/libexec/man/man-apps" 0755
+# Flatpak apps that come with MAN (Chess), for this CPU, installed once by
+# man-preinstalled-flatpaks.service (image builds run it with network).
+put "$data/flatpak/man-preinstalled-flatpaks" "$r/usr/libexec/man/man-preinstalled-flatpaks" 0755
+put "$data/flatpak/man-preinstalled-flatpaks.service" "$r/usr/lib/systemd/system/man-preinstalled-flatpaks.service" 0644
+case $arch in amd64) fp_arch=x86_64 ;; arm64) fp_arch=aarch64 ;; esac
+for f in "$data/flatpak/preinstalled/$fp_arch"/*.flatpak; do
+    put "$f" "$r/usr/share/man/flatpak-apps/$(basename "$f")" 0644
+done
 put "$bin/man-mkupd" "$r/usr/bin/man-mkupd" 0755
 put "$data/version/man-set-version" "$r/usr/bin/man-set-version" 0755
 put "$bin/man-app-installer" "$r/usr/bin/man-app-installer" 0755
@@ -194,7 +204,7 @@ if [ "$1" = configure ]; then
     systemctl --global enable man-download-scan.service >/dev/null 2>&1 || true
     # Per-user tmpfiles (Flatpak export folders exist before GNOME starts).
     systemctl --global enable systemd-tmpfiles-setup.service >/dev/null 2>&1 || true
-    systemctl enable man-snapshot-daily.timer man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-printer-stack.service >/dev/null 2>&1 || true
+    systemctl enable man-snapshot-daily.timer man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-printer-stack.service man-preinstalled-flatpaks.service >/dev/null 2>&1 || true
     # The malware database for Windows programs stays up to date by itself.
     systemctl enable clamav-freshclam.service >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then

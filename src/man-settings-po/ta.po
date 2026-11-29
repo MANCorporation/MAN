@@ -802,27 +802,27 @@ msgstr "இன்னும் கிளவுட் இயக்ககங்க�
 msgid "_Add Cloud Drive…"
 msgstr "_கிளவுட் இயக்ககத்தைச் சேர்…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "சாண்ட்பாக்ஸுக்கு வெளியே"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "சாண்ட்பாக்ஸில்"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "செயலிக்கு உங்கள் கோப்புகள், சாதனங்கள் மற்றும் அமைப்புக்கு முழு அணுகல் உள்ளது"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "செயலி தனக்கு வழங்கப்பட்ட அனுமதிகளை மட்டுமே பயன்படுத்த முடியும்"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "“%s”-ஐ சாண்ட்பாக்ஸிலிருந்து வெளியே எடுக்கவா?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "சாண்ட்பாக்ஸை இங்கே எப்போது வேண்டுமானாலும் மீட்டமைக்கலாம். மாற்றம் நடைமுறைக்கு வர செயலியை மறுதொடக்கம் செய்ய வேண்டும்."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "தொடர்(_P)"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "அங்கீகாரம் தோல்வியடைந்தது. எதுவும் மாற்றப்படவில்லை."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "சாண்ட்பாக்ஸை மாற்ற முடியவில்லை."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "“%s” சாண்ட்பாக்ஸுக்கு வெளியே உள்ளது. செயல்படுத்த அதை மறுதொடக்கம் செய்யவும்."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "“%s”-இன் சாண்ட்பாக்ஸ் மீட்டமைக்கப்பட்டது."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "சரிபார்க்கிறது…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · உங்களுக்கு மட்டும்"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · எல்லாப் பயனர்களுக்கும்"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb தொகுப்பு · %s · MAN இன் பகுதி, எனவே நிறுவல் நீக்க முடியாது"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb தொகுப்பு · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "இந்தப் பயன்பாடு எப்படி நிறுவப்பட்டது என்று MAN க்குத் தெரியாது, எனவே இங்கே நிறுவல் நீக்க முடியாது"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "“%s” ஐ நிறுவல் நீக்கவா?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "“%s” உங்கள் கணக்கிலிருந்து அகற்றப்படும்."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "“%s” இந்தக் கணினியின் எல்லாப் பயனர்களுக்கும் அகற்றப்படும்."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "இதனுடன் இந்தத் தொகுப்புகளும் அகற்றப்படும்: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "பயன்பாட்டில் நீங்கள் உருவாக்கிய கோப்புகள் இருக்கும்."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_நிறுவல் நீக்கு"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "“%s” ஐ நிறுவல் நீக்க முடியவில்லை."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "“%s” நிறுவல் நீக்கப்பட்டது."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "சாண்ட்பாக்ஸ்"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak செயலிகள் அமைப்பின் மற்ற பகுதிகளிலிருந்து தனித்து இயங்கும்."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "சாண்ட்பாக்ஸிலிருந்து வெளியே எடு(_U)…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "சாண்ட்பாக்ஸை மீட்டமை(_R)"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "நிறுவல் நீக்கம்"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "நிறுவப்பட்ட வகை"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_நிறுவல் நீக்கு…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb தொகுப்பு"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "உங்களுக்கு மட்டும்"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "எல்லாப் பயனர்களுக்கும்"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "பயன்படுத்துபவை: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "பிற இயக்கச்சூழல்களும் பயன்பாடுகளும் பயன்படுத்தும் துணைநிரல்"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "எந்தப் பயன்பாடும் பயன்படுத்தவில்லை"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "இயக்கச்சூழல்களை அகற்றப் பரிந்துரைக்கப்படவில்லை. Flatpak பயன்பாடுகள் இயங்க அவை தேவை."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "இந்தப் பயன்பாடுகள் வேலை செய்வதை நிறுத்தும்: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "எந்தப் பயன்பாடும் இதை நேரடியாகப் பயன்படுத்தவில்லை, ஆனால் பிற இயக்கச்சூழல்களுக்கோ பயன்பாடுகளுக்கோ இன்னும் இது தேவைப்படலாம், அவை வேலை செய்வதை நிறுத்தலாம்."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "தேவையில்லை என்று உறுதியாகத் தெரிந்தால் மட்டும் அகற்றுங்கள்."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "“%s” ஐ அகற்ற முடியவில்லை."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "இயக்கச்சூழல்களைப் புதுப்பிக்க முடியவில்லை. இணைய இணைப்பைச் சரிபாருங்கள்."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "“%s” அகற்றப்பட்டது."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "“%s” புதுப்பிக்கப்பட்டது."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "எல்லா இயக்கச்சூழல்களும் புதியவை."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "இயக்கச்சூழல்களை மாற்ற முடியவில்லை."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "இயக்கச்சூழல் எதுவும் நிறுவப்படவில்லை"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "புதுப்பிப்புகளைச் சரிபார்க்க முடியவில்லை"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "எல்லா இயக்கச்சூழல்களும் புதியவை"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "கிடைக்கும் புதுப்பிப்புகள்: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_புதுப்பி"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "புதுப்பிப்புகளைச் சரிபார்க்கிறது…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "ஏற்றுகிறது…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "பயன்பாட்டு இயக்கச்சூழல்கள்"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "இயக்கச்சூழல்கள் என்பவை GNOME தளம், கிராஃபிக்ஸ் இயக்கிகள், வீடியோ கோடெக்குகள் போன்ற Flatpak பயன்பாடுகள் இயங்கத் தேவையான பகிரப்பட்ட பகுதிகள். உங்கள் பயன்பாடுகள் பாதுகாப்பாகவும் நன்றாகவும் இயங்க அவற்றைப் புதியதாக வைத்திருங்கள்."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_அனைத்தையும் புதுப்பி"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak இயக்கச்சூழல்கள்"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN இலவசம், ஆனால் அதைப் பராமர�
 msgid "D_onate"
 msgstr "நன்கொடை(_O)"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "மேலும் எமோஜிகள்…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "எழுத்துகள்"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "நீலம்"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "நீலப்பச்சை"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "பச்சை"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "மஞ்சள்"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "ஆரஞ்சு"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "சிவப்பு"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "இளஞ்சிவப்பு"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "ஊதா"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "பழுப்பு"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "சாம்பல்"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "உங்கள் கணினியில் உள்ள ஒரு புகைப்படத்தைப் பயன்படுத்தவும்."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "புகைப்படத்தைத் தேர்வுசெய்…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "பயன்படுத்த வேண்டிய புகைப்படப் பகுதிக்கு வட்டத்தை இழுக்கவும். அளவை மாற்ற ஒரு மூலையை இழுக்கவும்."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "வேறு புகைப்படத்தைத் தேர்வுசெய்…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "கேமராவைத் தொடங்க முடியவில்லை."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "மீண்டும் முயல்க"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "புகைப்படம் எடு"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "சுயவிவரப் படம்"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_சேமி"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "படங்கள்"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "எமோஜி"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "முதலெழுத்துகள்"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "புகைப்படம்"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "கேமரா"
 
@@ -1012,35 +1200,35 @@ msgstr "%s க்கான இயக்கி பதிவிறக்கப்�
 msgid "Installing Printer Driver"
 msgstr "அச்சுப்பொறி இயக்கி நிறுவப்படுகிறது"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "{printer} அமைக்கப்படுகிறது"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "இயக்கி பதிவிறக்கி நிறுவப்படுகிறது…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "அச்சுப்பொறி இயக்கியைப் பதிவிறக்க இணையத்துடன் இணைக்கவும்."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer} ஐ அமைக்க முடியவில்லை"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "இந்த அச்சுப்பொறிக்கான இயக்கியை MAN கண்டறியவில்லை."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "அமைப்புகள் > அச்சுப்பொறிகள் என்பதில் சேர்க்கவும்."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} தயார்"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "இப்போது அச்சிடலாம்."
 
@@ -1051,3 +1239,7 @@ msgstr "MAN-இன் புதிய பதிப்புகளைத் த�
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Google Drive, OneDrive, Dropbox மற்றும் பிற கிளவுட் சேமிப்பகங்களைக் கோப்புகளில் காட்டு"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Flatpak பயன்பாடுகளுக்குத் தேவையான பகிரப்பட்ட பகுதிகளைப் புதுப்பிக்கவும் அல்லது அகற்றவும்"

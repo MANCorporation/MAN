@@ -802,27 +802,27 @@ msgstr "තවම වලාකුළු ධාවක නැත"
 msgid "_Add Cloud Drive…"
 msgstr "_වලාකුළු ධාවකයක් එක් කරන්න…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "වැලි පෙට්ටියෙන් පිටත"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "වැලි පෙට්ටියේ"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "යෙදුමට ඔබේ ගොනු, උපාංග සහ පද්ධතියට පූර්ණ ප්‍රවේශය ඇත"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "යෙදුමට ලබා දුන් අවසර පමණක් භාවිත කළ හැක"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "“%s” වැලි පෙට්ටියෙන් ඉවත් කරන්නද?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "ඔබට ඕනෑම වේලාවක මෙහි වැලි පෙට්ටිය ප්‍රතිසාධනය කළ හැක. වෙනස බලපැවැත්වීමට යෙදුම යළි ආරම්භ කළ යුතුය."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "ඉදිරියට(_P)"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "සත්‍යාපනය අසාර්ථකයි. කිසිවක් වෙනස් නොවීය."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "වැලි පෙට්ටිය වෙනස් කළ නොහැකි විය."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "“%s” වැලි පෙට්ටියෙන් පිටතයි. යෙදීමට එය යළි ආරම්භ කරන්න."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "“%s” හි වැලි පෙට්ටිය ප්‍රතිසාධනය කළා."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "පරීක්ෂා කරමින්…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · ඔබට පමණි"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · සියලු පරිශීලකයන්ට"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb පැකේජය · %s · MAN හි කොටසක් නිසා අස්ථාපනය කළ නොහැක"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb පැකේජය · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "මෙම යෙදුම ස්ථාපනය කළේ කෙසේදැයි MAN දන්නේ නැති නිසා මෙහිදී අස්ථාපනය කළ නොහැක"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "“%s” අස්ථාපනය කරන්නද?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "“%s” ඔබගේ ගිණුමෙන් ඉවත් කෙරේ."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "“%s” මෙම පරිගණකයේ සියලු පරිශීලකයන් සඳහා ඉවත් කෙරේ."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "මෙය සමඟ මෙම පැකේජද ඉවත් කෙරේ: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "යෙදුමෙන් ඔබ සෑදූ ගොනු රැඳේ."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_අස්ථාපනය කරන්න"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "“%s” අස්ථාපනය කළ නොහැකි විය."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "“%s” අස්ථාපනය විය."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "වැලි පෙට්ටිය"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak යෙදුම් පද්ධතියේ ඉතිරි කොටසින් වෙන්ව ධාවනය වේ."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "වැලි පෙට්ටියෙන් ඉවත් කරන්න(_U)…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "වැලි පෙට්ටිය ප්‍රතිසාධනය කරන්න(_R)"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "අස්ථාපනය"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "ස්ථාපනය වී ඇත්තේ"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_අස්ථාපනය කරන්න…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb පැකේජය"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "ඔබට පමණි"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "සියලු පරිශීලකයන්ට"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "භාවිත කරන්නේ: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "වෙනත් ධාවන පරිසර සහ යෙදුම් භාවිත කරන ඇඩෝනයක්"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "කිසිදු යෙදුමක් භාවිත නොකරයි"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "ධාවන පරිසර ඉවත් කිරීම නිර්දේශ නොකෙරේ. Flatpak යෙදුම්වලට ක්‍රියා කිරීමට ඒවා අවශ්‍යයි."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "මෙම යෙදුම් ක්‍රියා කිරීම නවතී: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "කිසිදු යෙදුමක් මෙය සෘජුව භාවිත නොකරයි, නමුත් වෙනත් ධාවන පරිසර හෝ යෙදුම්වලට තවමත් එය අවශ්‍ය විය හැකි අතර ඒවා ක්‍රියා කිරීම නැවතිය හැක."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "අවශ්‍ය නැති බව ඔබ දන්නේ නම් පමණක් ඉවත් කරන්න."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "“%s” ඉවත් කළ නොහැකි විය."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "ධාවන පරිසර යාවත්කාලීන කළ නොහැකි විය. ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "“%s” ඉවත් කෙරිණි."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "“%s” යාවත්කාලීන විය."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "සියලු ධාවන පරිසර යාවත්කාලීනයි."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "ධාවන පරිසර වෙනස් කළ නොහැකි විය."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "ධාවන පරිසර කිසිවක් ස්ථාපනය කර නැත"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "යාවත්කාලීන පරීක්ෂා කළ නොහැකි විය"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "සියලු ධාවන පරිසර යාවත්කාලීනයි"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "ලබා ගත හැකි යාවත්කාලීන: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_යාවත්කාලීන කරන්න"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "යාවත්කාලීන පරීක්ෂා කරමින්…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "පූරණය වෙමින්…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "යෙදුම් ධාවන පරිසර"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "ධාවන පරිසර යනු GNOME වේදිකාව, ග්‍රැෆික් ධාවක සහ වීඩියෝ කෝඩෙක් වැනි Flatpak යෙදුම්වලට ක්‍රියා කිරීමට අවශ්‍ය හවුල් කොටස් වේ. ඔබගේ යෙදුම් ආරක්ෂිතව හොඳින් ක්‍රියා කිරීමට ඒවා යාවත්කාලීනව තබා ගන්න."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_සියල්ල යාවත්කාලීන කරන්න"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak ධාවන පරිසර"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN නොමිලේ, නමුත් එය නඩත්තු කි
 msgid "D_onate"
 msgstr "පරිත්‍යාග කරන්න(_O)"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "තවත් ඉමොජි…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "අකුරු"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "නිල්"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "නිල්-කොළ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "කොළ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "කහ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "තැඹිලි"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "රතු"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "රෝස"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "දම්"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "දුඹුරු"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "ස්ලේට්"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "ඔබගේ පරිගණකයේ ඡායාරූපයක් භාවිත කරන්න."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "ඡායාරූපයක් තෝරන්න…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "භාවිත කළ යුතු ඡායාරූප කොටසට කවය අදින්න. ප්‍රමාණය වෙනස් කිරීමට කොනක් අදින්න."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "වෙනත් ඡායාරූපයක් තෝරන්න…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "කැමරාව ආරම්භ කළ නොහැකි විය."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "නැවත උත්සාහ කරන්න"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "ඡායාරූපයක් ගන්න"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "පැතිකඩ පින්තූරය"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_සුරකින්න"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "පින්තූර"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "ඉමොජි"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "මුලකුරු"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "ඡායාරූපය"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "කැමරාව"
 
@@ -1012,35 +1200,35 @@ msgstr "%s සඳහා ධාවකය බාගත වෙමින්…"
 msgid "Installing Printer Driver"
 msgstr "මුද්‍රක ධාවකය ස්ථාපනය වෙමින්"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "{printer} සකසමින්"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "ධාවකය බාගත කර ස්ථාපනය කරමින්…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "මුද්‍රක ධාවකය බාගත කිරීමට අන්තර්ජාලයට සම්බන්ධ වන්න."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer} සැකසිය නොහැකි විය"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "මෙම මුද්‍රකය සඳහා MAN හට ධාවකයක් හමු නොවීය."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "එය සැකසුම් > මුද්‍රක තුළ එක් කරන්න."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} සූදානම්"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "දැන් ඔබට මුද්‍රණය කළ හැක."
 
@@ -1051,3 +1239,7 @@ msgstr "MAN හි නව අනුවාද සොයා ස්ථාපනය 
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Google Drive, OneDrive, Dropbox සහ වෙනත් වලාකුළු ගබඩා ගොනු තුළ පෙන්වන්න"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Flatpak යෙදුම්වලට අවශ්‍ය හවුල් කොටස් යාවත්කාලීන කරන්න හෝ ඉවත් කරන්න"

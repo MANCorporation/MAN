@@ -802,27 +802,27 @@ msgstr "ಇನ್ನೂ ಯಾವುದೇ ಕ್ಲೌಡ್ ಡ್ರೈವ್
 msgid "_Add Cloud Drive…"
 msgstr "_ಕ್ಲೌಡ್ ಡ್ರೈವ್ ಸೇರಿಸಿ…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್‌ನ ಹೊರಗೆ"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿ"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "ಆ್ಯಪ್‌ಗೆ ನಿಮ್ಮ ಫೈಲ್‌ಗಳು, ಸಾಧನಗಳು ಮತ್ತು ವ್ಯವಸ್ಥೆಗೆ ಪೂರ್ಣ ಪ್ರವೇಶವಿದೆ"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "ಆ್ಯಪ್ ತನಗೆ ನೀಡಿದ ಅನುಮತಿಗಳನ್ನು ಮಾತ್ರ ಬಳಸಬಹುದು"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "“%s” ಅನ್ನು ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್‌ನಿಂದ ಹೊರತೆಗೆಯಬೇಕೇ?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "ನೀವು ಇಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಮರುಸ್ಥಾಪಿಸಬಹುದು. ಬದಲಾವಣೆ ಜಾರಿಗೆ ಬರಲು ಆ್ಯಪ್ ಅನ್ನು ಮರುಪ್ರಾರಂಭಿಸಬೇಕು."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "ಮುಂದುವರಿಸು(_P)"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "ದೃಢೀಕರಣ ವಿಫಲವಾಯಿತು. ಏನೂ ಬದಲಾಗಿಲ್ಲ."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಬದಲಿಸಲಾಗಲಿಲ್ಲ."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "“%s” ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್‌ನ ಹೊರಗಿದೆ. ಅನ್ವಯಿಸಲು ಅದನ್ನು ಮರುಪ್ರಾರಂಭಿಸಿ."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "“%s” ನ ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · ನಿಮಗೆ ಮಾತ್ರ"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · ಎಲ್ಲಾ ಬಳಕೆದಾರರಿಗೆ"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb ಪ್ಯಾಕೇಜ್ · %s · MAN ನ ಭಾಗ, ಹಾಗಾಗಿ ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲಾಗದು"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb ಪ್ಯಾಕೇಜ್ · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "ಈ ಆ್ಯಪ್ ಹೇಗೆ ಇನ್‌ಸ್ಟಾಲ್ ಆಯಿತು ಎಂದು MAN ಗೆ ತಿಳಿಯದು, ಹಾಗಾಗಿ ಇಲ್ಲಿ ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲಾಗದು"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "“%s” ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬೇಕೆ?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "“%s” ನಿಮ್ಮ ಖಾತೆಯಿಂದ ತೆಗೆಯಲಾಗುತ್ತದೆ."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "“%s” ಈ ಕಂಪ್ಯೂಟರ್‌ನ ಎಲ್ಲಾ ಬಳಕೆದಾರರಿಗೆ ತೆಗೆಯಲಾಗುತ್ತದೆ."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "ಇದರ ಜೊತೆಗೆ ಈ ಪ್ಯಾಕೇಜ್‌ಗಳೂ ತೆಗೆಯಲ್ಪಡುತ್ತವೆ: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "ಆ್ಯಪ್‌ನಿಂದ ನೀವು ಮಾಡಿದ ಫೈಲ್‌ಗಳು ಉಳಿಯುತ್ತವೆ."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "“%s” ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲಾಗಲಿಲ್ಲ."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "“%s” ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಆಯಿತು."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak ಆ್ಯಪ್‌ಗಳು ವ್ಯವಸ್ಥೆಯ ಉಳಿದ ಭಾಗದಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿ ಚಾಲನೆಯಾಗುತ್ತವೆ."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್‌ನಿಂದ ಹೊರತೆಗೆ(_U)…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಮರುಸ್ಥಾಪಿಸು(_R)"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿರುವುದು"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb ಪ್ಯಾಕೇಜ್"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "ನಿಮಗೆ ಮಾತ್ರ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "ಎಲ್ಲಾ ಬಳಕೆದಾರರಿಗೆ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "ಬಳಸುವವು: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "ಇತರ ರನ್‌ಟೈಮ್‌ಗಳು ಮತ್ತು ಆ್ಯಪ್‌ಗಳು ಬಳಸುವ ಆಡ್-ಆನ್"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "ಯಾವ ಆ್ಯಪ್ ಕೂಡ ಬಳಸುವುದಿಲ್ಲ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "ರನ್‌ಟೈಮ್‌ಗಳನ್ನು ತೆಗೆಯುವುದನ್ನು ಶಿಫಾರಸು ಮಾಡುವುದಿಲ್ಲ. Flatpak ಆ್ಯಪ್‌ಗಳು ಚಲಿಸಲು ಅವು ಬೇಕು."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "ಈ ಆ್ಯಪ್‌ಗಳು ಕೆಲಸ ನಿಲ್ಲಿಸುತ್ತವೆ: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "ಯಾವ ಆ್ಯಪ್ ಕೂಡ ಇದನ್ನು ನೇರವಾಗಿ ಬಳಸುವುದಿಲ್ಲ, ಆದರೆ ಇತರ ರನ್‌ಟೈಮ್‌ಗಳು ಅಥವಾ ಆ್ಯಪ್‌ಗಳಿಗೆ ಇನ್ನೂ ಬೇಕಾಗಬಹುದು, ಮತ್ತು ಅವು ಕೆಲಸ ನಿಲ್ಲಿಸಬಹುದು."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "ಬೇಕಿಲ್ಲ ಎಂದು ಖಚಿತವಾಗಿದ್ದರೆ ಮಾತ್ರ ತೆಗೆಯಿರಿ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "“%s” ತೆಗೆಯಲಾಗಲಿಲ್ಲ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "ರನ್‌ಟೈಮ್‌ಗಳನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "“%s” ತೆಗೆಯಲಾಯಿತು."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "“%s” ಅಪ್‌ಡೇಟ್ ಆಯಿತು."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "ಎಲ್ಲಾ ರನ್‌ಟೈಮ್‌ಗಳು ಇತ್ತೀಚಿನವು."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "ರನ್‌ಟೈಮ್‌ಗಳನ್ನು ಬದಲಿಸಲಾಗಲಿಲ್ಲ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "ಯಾವ ರನ್‌ಟೈಮ್ ಕೂಡ ಇನ್‌ಸ್ಟಾಲ್ ಆಗಿಲ್ಲ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಲಿಲ್ಲ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "ಎಲ್ಲಾ ರನ್‌ಟೈಮ್‌ಗಳು ಇತ್ತೀಚಿನವು"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "ಲಭ್ಯವಿರುವ ಅಪ್‌ಡೇಟ್‌ಗಳು: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_ಅಪ್‌ಡೇಟ್"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "ಲೋಡ್ ಆಗುತ್ತಿದೆ…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "ಆ್ಯಪ್ ರನ್‌ಟೈಮ್‌ಗಳು"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "ರನ್‌ಟೈಮ್‌ಗಳು Flatpak ಆ್ಯಪ್‌ಗಳು ಚಲಿಸಲು ಬೇಕಾದ ಹಂಚಿಕೆಯ ಭಾಗಗಳು, ಉದಾಹರಣೆಗೆ GNOME ಪ್ಲಾಟ್‌ಫಾರ್ಮ್, ಗ್ರಾಫಿಕ್ಸ್ ಡ್ರೈವರ್‌ಗಳು ಮತ್ತು ವಿಡಿಯೋ ಕೋಡೆಕ್‌ಗಳು. ನಿಮ್ಮ ಆ್ಯಪ್‌ಗಳು ಸುರಕ್ಷಿತವಾಗಿ ಮತ್ತು ಚೆನ್ನಾಗಿ ಕೆಲಸ ಮಾಡಲು ಅವುಗಳನ್ನು ಇತ್ತೀಚಿನದಾಗಿ ಇಡಿ."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_ಎಲ್ಲವನ್ನೂ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak ರನ್‌ಟೈಮ್‌ಗಳು"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN ಉಚಿತ, ಆದರೆ ಅದರ ನಿರ್ವಹಣೆ ಉಚ
 msgid "D_onate"
 msgstr "ದೇಣಿಗೆ ನೀಡು(_O)"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "ಇನ್ನಷ್ಟು ಎಮೋಜಿ…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "ಅಕ್ಷರಗಳು"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "ನೀಲಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "ಹಸಿರು ನೀಲಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "ಹಸಿರು"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "ಹಳದಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "ಕಿತ್ತಳೆ"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "ಕೆಂಪು"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "ಗುಲಾಬಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "ನೇರಳೆ"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "ಕಂದು"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "ಸ್ಲೇಟ್"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿರುವ ಫೋಟೋ ಬಳಸಿ."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "ಬಳಸಬೇಕಾದ ಫೋಟೋದ ಭಾಗಕ್ಕೆ ವೃತ್ತವನ್ನು ಎಳೆಯಿರಿ. ಗಾತ್ರ ಬದಲಿಸಲು ಮೂಲೆಯನ್ನು ಎಳೆಯಿರಿ."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "ಬೇರೆ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "ಕ್ಯಾಮೆರಾವನ್ನು ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "ಫೋಟೋ ತೆಗೆಯಿರಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "ಪ್ರೊಫೈಲ್ ಚಿತ್ರ"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_ಉಳಿಸಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "ಚಿತ್ರಗಳು"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "ಎಮೋಜಿ"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "ಮೊದಲಕ್ಷರಗಳು"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "ಫೋಟೋ"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "ಕ್ಯಾಮೆರಾ"
 
@@ -1012,35 +1200,35 @@ msgstr "%s ಗಾಗಿ ಡ್ರೈವರ್ ಡೌನ್‌ಲೋಡ್ ಆಗ
 msgid "Installing Printer Driver"
 msgstr "ಪ್ರಿಂಟರ್ ಡ್ರೈವರ್ ಸ್ಥಾಪನೆಯಾಗುತ್ತಿದೆ"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "{printer} ಹೊಂದಿಸಲಾಗುತ್ತಿದೆ"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "ಡ್ರೈವರ್ ಡೌನ್‌ಲೋಡ್ ಮತ್ತು ಸ್ಥಾಪನೆಯಾಗುತ್ತಿದೆ…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "ಪ್ರಿಂಟರ್ ಡ್ರೈವರ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಇಂಟರ್ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಿ."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer} ಹೊಂದಿಸಲಾಗಲಿಲ್ಲ"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "ಈ ಪ್ರಿಂಟರ್‌ಗಾಗಿ MAN ಡ್ರೈವರ್ ಕಂಡುಹಿಡಿಯಲಿಲ್ಲ."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "ಅದನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಪ್ರಿಂಟರ್‌ಗಳಲ್ಲಿ ಸೇರಿಸಿ."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} ಸಿದ್ಧವಾಗಿದೆ"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "ಈಗ ನೀವು ಮುದ್ರಿಸಬಹುದು."
 
@@ -1051,3 +1239,7 @@ msgstr "MAN ನ ಹೊಸ ಆವೃತ್ತಿಗಳನ್ನು ಹುಡು�
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Google Drive, OneDrive, Dropbox ಮತ್ತು ಇತರ ಕ್ಲೌಡ್ ಸಂಗ್ರಹಣೆಯನ್ನು ಫೈಲ್‌ಗಳಲ್ಲಿ ತೋರಿಸಿ"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Flatpak ಆ್ಯಪ್‌ಗಳಿಗೆ ಬೇಕಾದ ಹಂಚಿಕೆಯ ಭಾಗಗಳನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಿ ಅಥವಾ ತೆಗೆಯಿರಿ"

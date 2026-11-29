@@ -1,0 +1,15 @@
+[Unit]
+Description=Install the Flatpak apps that come with MAN
+Documentation=file:///usr/libexec/man/man-preinstalled-flatpaks
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/man/man-preinstalled-flatpaks
+# Without internet the runtime cannot be downloaded: try again next boot.
+SuccessExitStatus=0 1
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

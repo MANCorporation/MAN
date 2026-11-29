@@ -1,0 +1,29 @@
+#!/bin/bash
+# MAN: install the Flatpak apps that come with MAN, for all users, once.
+# The bundles are in /usr/share/man/flatpak-apps (APP-ID.flatpak); what they
+# need (the runtime, e.g. GNOME 50) comes from Flathub. An app is installed
+# only once: a mark in /var/lib/flatpak/.man-preinstalled (kept by MAN updates)
+# means it was done, so an app the user uninstalled does not come back.
+#   man-preinstalled-flatpaks [--arch ARCH]
+# Image builds may set FLATPAK_SYSTEM_DIR and MAN_FLATPAK_BUNDLES to install
+# into another system (also for another CPU: --arch aarch64).
+set -u
+bundles=${MAN_FLATPAK_BUNDLES:-/usr/share/man/flatpak-apps}
+marks=${FLATPAK_SYSTEM_DIR:-/var/lib/flatpak}/.man-preinstalled
+arch=()
+[[ ${1:-} == --arch && -n ${2:-} ]] && arch=(--arch "$2")
+failed=0
+shopt -s nullglob
+for b in "$bundles"/*.flatpak; do
+    id=$(basename "$b" .flatpak)
+    [[ -e $marks/$id ]] && continue
+    if ! flatpak info --system "${arch[@]}" "$id" >/dev/null 2>&1; then
+        echo "Installing $id"
+        if ! flatpak install --system --noninteractive -y "${arch[@]}" --bundle "$b"; then
+            failed=1
+            continue
+        fi
+    fi
+    mkdir -p "$marks" && : > "$marks/$id"
+done
+exit $failed

@@ -802,27 +802,27 @@ msgstr "ఇంకా క్లౌడ్ డ్రైవ్‌లు లేవు
 msgid "_Add Cloud Drive…"
 msgstr "_క్లౌడ్ డ్రైవ్ జోడించు…"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Unsandboxed"
 msgstr "శాండ్‌బాక్స్ బయట"
 
-#: panels/applications/cc-applications-panel.c:1476
+#: panels/applications/cc-applications-panel.c:1484
 msgid "Sandboxed"
 msgstr "శాండ్‌బాక్స్‌లో"
 
-#: panels/applications/cc-applications-panel.c:1478
+#: panels/applications/cc-applications-panel.c:1486
 msgid "The app has full access to your files, devices and the system"
 msgstr "యాప్‌కు మీ ఫైళ్లు, పరికరాలు మరియు వ్యవస్థకు పూర్తి ప్రాప్యత ఉంది"
 
-#: panels/applications/cc-applications-panel.c:1479
+#: panels/applications/cc-applications-panel.c:1487
 msgid "The app can only use the permissions it was given"
 msgstr "యాప్ తనకు ఇచ్చిన అనుమతులను మాత్రమే వాడగలదు"
 
-#: panels/applications/cc-applications-panel.c:1512
+#: panels/applications/cc-applications-panel.c:1520
 msgid "Unsandbox “%s”?"
 msgstr "“%s”ను శాండ్‌బాక్స్ నుండి తీసివేయాలా?"
 
-#: panels/applications/cc-applications-panel.c:1515
+#: panels/applications/cc-applications-panel.c:1523
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -836,41 +836,229 @@ msgstr ""
 "\n"
 "మీరు ఇక్కడ ఎప్పుడైనా శాండ్‌బాక్స్‌ను పునరుద్ధరించవచ్చు. మార్పు అమలు కావడానికి యాప్‌ను పునఃప్రారంభించాలి."
 
-#: panels/applications/cc-applications-panel.c:1524
+#: panels/applications/cc-applications-panel.c:1532
 msgid "_Proceed"
 msgstr "కొనసాగించు(_P)"
 
-#: panels/applications/cc-applications-panel.c:1551
+#: panels/applications/cc-applications-panel.c:1559
 msgid "Authentication failed. Nothing was changed."
 msgstr "ప్రామాణీకరణ విఫలమైంది. ఏమీ మారలేదు."
 
-#: panels/applications/cc-applications-panel.c:1553
+#: panels/applications/cc-applications-panel.c:1561
 msgid "The sandbox could not be changed."
 msgstr "శాండ్‌బాక్స్‌ను మార్చలేకపోయాం."
 
-#: panels/applications/cc-applications-panel.c:1568
+#: panels/applications/cc-applications-panel.c:1576
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "“%s” శాండ్‌బాక్స్ బయట ఉంది. వర్తింపజేయడానికి దాన్ని పునఃప్రారంభించండి."
 
-#: panels/applications/cc-applications-panel.c:1571
+#: panels/applications/cc-applications-panel.c:1579
 msgid "The sandbox of “%s” was restored."
 msgstr "“%s” శాండ్‌బాక్స్ పునరుద్ధరించబడింది."
 
-#: panels/applications/cc-applications-panel.c:2069
+#: panels/applications/cc-applications-panel.c:1680
+msgid "Checking…"
+msgstr "తనిఖీ చేస్తోంది…"
+
+#: panels/applications/cc-applications-panel.c:1686
+msgid "Flatpak · %s · only for you"
+msgstr "Flatpak · %s · మీకు మాత్రమే"
+
+#: panels/applications/cc-applications-panel.c:1687
+msgid "Flatpak · %s · for all users"
+msgstr "Flatpak · %s · అందరు వాడుకరులకు"
+
+#: panels/applications/cc-applications-panel.c:1691
+msgid "AppImage · %s"
+msgstr "AppImage · %s"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
+msgstr ".deb ప్యాకేజీ · %s · MAN లో భాగం, కాబట్టి అన్‌ఇన్‌స్టాల్ చేయలేరు"
+
+#: panels/applications/cc-applications-panel.c:1698
+msgid ".deb package · %s"
+msgstr ".deb ప్యాకేజీ · %s"
+
+#: panels/applications/cc-applications-panel.c:1701
+msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
+msgstr "ఈ యాప్ ఎలా ఇన్‌స్టాల్ అయిందో MAN కు తెలియదు, కాబట్టి ఇక్కడ అన్‌ఇన్‌స్టాల్ చేయలేరు"
+
+#: panels/applications/cc-applications-panel.c:1792
+msgid "Uninstall “%s”?"
+msgstr "“%s” ను అన్‌ఇన్‌స్టాల్ చేయాలా?"
+
+#: panels/applications/cc-applications-panel.c:1796
+msgid "“%s” will be removed from your account."
+msgstr "“%s” మీ ఖాతా నుండి తీసివేయబడుతుంది."
+
+#: panels/applications/cc-applications-panel.c:1798
+msgid "“%s” will be removed for all users of this computer."
+msgstr "“%s” ఈ కంప్యూటర్‌లోని అందరు వాడుకరులకు తీసివేయబడుతుంది."
+
+#: panels/applications/cc-applications-panel.c:1801
+msgid "These packages are removed with it: %s"
+msgstr "దీనితో పాటు ఈ ప్యాకేజీలు కూడా తీసివేయబడతాయి: %s"
+
+#: panels/applications/cc-applications-panel.c:1804
+msgid "Files you made with the app are kept."
+msgstr "యాప్‌తో మీరు చేసిన ఫైళ్లు ఉంటాయి."
+
+#: panels/applications/cc-applications-panel.c:1809
+msgid "_Uninstall"
+msgstr "_అన్‌ఇన్‌స్టాల్ చేయి"
+
+#: panels/applications/cc-applications-panel.c:1836
+msgid "“%s” could not be uninstalled."
+msgstr "“%s” ను అన్‌ఇన్‌స్టాల్ చేయలేకపోయాం."
+
+#: panels/applications/cc-applications-panel.c:1849
+msgid "“%s” was uninstalled."
+msgstr "“%s” అన్‌ఇన్‌స్టాల్ అయింది."
+
+#: panels/applications/cc-applications-panel.c:2360
 msgid "Sandbox"
 msgstr "శాండ్‌బాక్స్"
 
-#: panels/applications/cc-applications-panel.c:2070
+#: panels/applications/cc-applications-panel.c:2361
 msgid "Flatpak apps run isolated from the rest of the system."
 msgstr "Flatpak యాప్‌లు వ్యవస్థలోని మిగతా భాగం నుండి వేరుగా నడుస్తాయి."
 
-#: panels/applications/cc-applications-panel.c:2071
+#: panels/applications/cc-applications-panel.c:2362
 msgid "_Unsandbox App…"
 msgstr "శాండ్‌బాక్స్ నుండి తీసివేయి(_U)…"
 
-#: panels/applications/cc-applications-panel.c:2072
+#: panels/applications/cc-applications-panel.c:2363
 msgid "_Restore Sandbox"
 msgstr "శాండ్‌బాక్స్‌ను పునరుద్ధరించు(_R)"
+
+#: panels/applications/cc-applications-panel.c:2364
+msgid "Uninstall"
+msgstr "అన్‌ఇన్‌స్టాల్"
+
+#: panels/applications/cc-applications-panel.c:2365
+msgid "Installed As"
+msgstr "ఇలా ఇన్‌స్టాల్ అయింది"
+
+#: panels/applications/cc-applications-panel.c:2366
+msgid "_Uninstall…"
+msgstr "_అన్‌ఇన్‌స్టాల్ చేయి…"
+
+#: panels/applications/cc-applications-row.c:116
+msgid "Flatpak"
+msgstr "Flatpak"
+
+#: panels/applications/cc-applications-row.c:121
+msgid "AppImage"
+msgstr "AppImage"
+
+#: panels/applications/cc-applications-row.c:126
+msgid ".deb package"
+msgstr ".deb ప్యాకేజీ"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "only for you"
+msgstr "మీకు మాత్రమే"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:121
+msgid "for all users"
+msgstr "అందరు వాడుకరులకు"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:124
+msgid "Used by: %s"
+msgstr "వాడుతున్నవి: %s"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:126
+msgid "Add-on that other runtimes and apps use"
+msgstr "ఇతర రన్‌టైమ్‌లు, యాప్‌లు వాడే యాడ్-ఆన్"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:128
+msgid "Not used by any app"
+msgstr "ఏ యాప్ కూడా వాడటం లేదు"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:179
+msgid "Removing runtimes is not recommended. Flatpak apps need them to run."
+msgstr "రన్‌టైమ్‌లను తీసివేయడం సిఫార్సు చేయబడదు. Flatpak యాప్‌లు పనిచేయడానికి అవి అవసరం."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:184
+msgid "These apps will stop working: %s."
+msgstr "ఈ యాప్‌లు పనిచేయడం ఆగిపోతాయి: %s."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:186
+msgid "No app uses it directly, but other runtimes or apps may still need it, and they can stop working."
+msgstr "ఏ యాప్ దీన్ని నేరుగా వాడటం లేదు, కానీ ఇతర రన్‌టైమ్‌లకు లేదా యాప్‌లకు ఇంకా ఇది అవసరం కావచ్చు, అవి పనిచేయడం ఆగిపోవచ్చు."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:188
+msgid "Only remove it if you know it is not needed."
+msgstr "అవసరం లేదని మీకు తెలిస్తేనే తీసివేయండి."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:217
+msgid "“%s” could not be removed."
+msgstr "“%s” ను తీసివేయలేకపోయాం."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:219
+msgid "The runtimes could not be updated. Check your internet connection."
+msgstr "రన్‌టైమ్‌లను అప్‌డేట్ చేయలేకపోయాం. మీ ఇంటర్నెట్ కనెక్షన్‌ను తనిఖీ చేయండి."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:241
+msgid "“%s” was removed."
+msgstr "“%s” తీసివేయబడింది."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:243
+msgid "“%s” was updated."
+msgstr "“%s” అప్‌డేట్ అయింది."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:245
+msgid "All runtimes are up to date."
+msgstr "అన్ని రన్‌టైమ్‌లు తాజాగా ఉన్నాయి."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:279
+msgid "The runtimes could not be changed."
+msgstr "రన్‌టైమ్‌లను మార్చలేకపోయాం."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:376
+msgid "No runtimes are installed"
+msgstr "రన్‌టైమ్‌లు ఏవీ ఇన్‌స్టాల్ కాలేదు"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:378
+msgid "Could not check for updates"
+msgstr "అప్‌డేట్‌లను తనిఖీ చేయలేకపోయాం"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:380
+msgid "All runtimes are up to date"
+msgstr "అన్ని రన్‌టైమ్‌లు తాజాగా ఉన్నాయి"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:383
+msgid "Updates available: %u"
+msgstr "అందుబాటులో ఉన్న అప్‌డేట్‌లు: %u"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:489
+msgid "_Update"
+msgstr "_అప్‌డేట్ చేయి"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:515
+msgid "Checking for updates…"
+msgstr "అప్‌డేట్‌లను తనిఖీ చేస్తోంది…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:534
+msgid "Loading…"
+msgstr "లోడ్ అవుతోంది…"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:578
+msgid "App Runtimes"
+msgstr "యాప్ రన్‌టైమ్‌లు"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:582
+msgid "Runtimes are shared parts that Flatpak apps need to run, like the GNOME platform, graphics drivers and video codecs. Keep them up to date so your apps stay safe and work well."
+msgstr "రన్‌టైమ్‌లు అంటే GNOME ప్లాట్‌ఫారమ్, గ్రాఫిక్స్ డ్రైవర్లు, వీడియో కోడెక్‌ల వంటి Flatpak యాప్‌లు పనిచేయడానికి అవసరమైన పంచుకునే భాగాలు. మీ యాప్‌లు సురక్షితంగా, బాగా పనిచేయడానికి వాటిని తాజాగా ఉంచండి."
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:587
+msgid "Update _All"
+msgstr "_అన్నీ అప్‌డేట్ చేయి"
+
+#: panels/man-runtimes/cc-man-runtimes-panel.c:597
+msgid "Flatpak Runtimes"
+msgstr "Flatpak రన్‌టైమ్‌లు"
 
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
@@ -884,107 +1072,107 @@ msgstr "MAN ఉచితం, కానీ దాని నిర్వహణ ఉ
 msgid "D_onate"
 msgstr "విరాళం ఇవ్వు(_O)"
 
-#: panels/system/users/cc-avatar-chooser.c:623
+#: panels/system/users/cc-avatar-chooser.c:588
 msgid "More Emoji…"
 msgstr "మరిన్ని ఎమోజీలు…"
 
-#: panels/system/users/cc-avatar-chooser.c:663
+#: panels/system/users/cc-avatar-chooser.c:628
 msgid "Letters"
 msgstr "అక్షరాలు"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Blue"
 msgstr "నీలం"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Teal"
 msgstr "నీలి ఆకుపచ్చ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Green"
 msgstr "ఆకుపచ్చ"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Yellow"
 msgstr "పసుపు"
 
-#: panels/system/users/cc-avatar-chooser.c:701
+#: panels/system/users/cc-avatar-chooser.c:666
 msgid "Orange"
 msgstr "నారింజ"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Red"
 msgstr "ఎరుపు"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Pink"
 msgstr "గులాబీ"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Purple"
 msgstr "ఊదా"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Brown"
 msgstr "గోధుమ"
 
-#: panels/system/users/cc-avatar-chooser.c:702
+#: panels/system/users/cc-avatar-chooser.c:667
 msgid "Slate"
 msgstr "స్లేట్"
 
-#: panels/system/users/cc-avatar-chooser.c:825
+#: panels/system/users/cc-avatar-chooser.c:790
 msgid "Use a photo from your computer."
 msgstr "మీ కంప్యూటర్‌లోని ఫోటోను ఉపయోగించండి."
 
-#: panels/system/users/cc-avatar-chooser.c:826
+#: panels/system/users/cc-avatar-chooser.c:791
 msgid "Choose a Photo…"
 msgstr "ఫోటోను ఎంచుకోండి…"
 
-#: panels/system/users/cc-avatar-chooser.c:828
+#: panels/system/users/cc-avatar-chooser.c:793
 msgid "Drag the circle to choose the part of the photo to use. Drag a corner to change its size."
 msgstr "ఉపయోగించాల్సిన ఫోటో భాగానికి వృత్తాన్ని లాగండి. పరిమాణం మార్చడానికి మూలను లాగండి."
 
-#: panels/system/users/cc-avatar-chooser.c:829
+#: panels/system/users/cc-avatar-chooser.c:794
 msgid "Choose Another Photo…"
 msgstr "మరో ఫోటోను ఎంచుకోండి…"
 
-#: panels/system/users/cc-avatar-chooser.c:1074
+#: panels/system/users/cc-avatar-chooser.c:1039
 msgid "The camera could not be started."
 msgstr "కెమెరాను ప్రారంభించలేకపోయింది."
 
-#: panels/system/users/cc-avatar-chooser.c:1075
+#: panels/system/users/cc-avatar-chooser.c:1040
 msgid "Try Again"
 msgstr "మళ్లీ ప్రయత్నించండి"
 
-#: panels/system/users/cc-avatar-chooser.c:1113
+#: panels/system/users/cc-avatar-chooser.c:1078
 msgid "Take Photo"
 msgstr "ఫోటో తీయండి"
 
-#: panels/system/users/cc-avatar-chooser.c:1249
+#: panels/system/users/cc-avatar-chooser.c:1214
 msgid "Profile Picture"
 msgstr "ప్రొఫైల్ చిత్రం"
 
-#: panels/system/users/cc-avatar-chooser.c:1253
+#: panels/system/users/cc-avatar-chooser.c:1218
 msgid "_Save"
 msgstr "_భద్రపరచు"
 
-#: panels/system/users/cc-avatar-chooser.c:1273
+#: panels/system/users/cc-avatar-chooser.c:1238
 msgid "Pictures"
 msgstr "చిత్రాలు"
 
-#: panels/system/users/cc-avatar-chooser.c:1274
+#: panels/system/users/cc-avatar-chooser.c:1239
 msgid "Emoji"
 msgstr "ఎమోజీ"
 
-#: panels/system/users/cc-avatar-chooser.c:1275
+#: panels/system/users/cc-avatar-chooser.c:1240
 msgid "Initials"
 msgstr "మొదటి అక్షరాలు"
 
-#: panels/system/users/cc-avatar-chooser.c:1276
+#: panels/system/users/cc-avatar-chooser.c:1241
 msgid "Photo"
 msgstr "ఫోటో"
 
-#: panels/system/users/cc-avatar-chooser.c:1289
+#: panels/system/users/cc-avatar-chooser.c:1254
 msgid "Camera"
 msgstr "కెమెరా"
 
@@ -1012,35 +1200,35 @@ msgstr "%s కోసం డ్రైవర్ డౌన్‌లోడ్ అవ
 msgid "Installing Printer Driver"
 msgstr "ప్రింటర్ డ్రైవర్ ఇన్‌స్టాల్ అవుతోంది"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Setting Up {printer}"
 msgstr "{printer} సెటప్ అవుతోంది"
 
-#: man-printer-driver:328
+#: man-printer-driver:373
 msgid "Downloading and installing the driver…"
 msgstr "డ్రైవర్ డౌన్‌లోడ్ మరియు ఇన్‌స్టాల్ అవుతోంది…"
 
-#: man-printer-driver:339
+#: man-printer-driver:384
 msgid "Connect to the internet to download the printer driver."
 msgstr "ప్రింటర్ డ్రైవర్‌ను డౌన్‌లోడ్ చేయడానికి ఇంటర్నెట్‌కు కనెక్ట్ అవ్వండి."
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "{printer} Could Not Be Set Up"
 msgstr "{printer} ను సెటప్ చేయలేకపోయింది"
 
-#: man-printer-driver:352
+#: man-printer-driver:397
 msgid "MAN found no driver for this printer."
 msgstr "ఈ ప్రింటర్ కోసం MAN డ్రైవర్‌ను కనుగొనలేదు."
 
-#: man-printer-driver:364
+#: man-printer-driver:409
 msgid "Open Settings > Printers to add it."
 msgstr "దాన్ని సెట్టింగ్‌లు > ప్రింటర్‌లలో జోడించండి."
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "{printer} Is Ready"
 msgstr "{printer} సిద్ధంగా ఉంది"
 
-#: man-printer-driver:367
+#: man-printer-driver:412
 msgid "You can print now."
 msgstr "ఇప్పుడు మీరు ప్రింట్ చేయవచ్చు."
 
@@ -1051,3 +1239,7 @@ msgstr "MAN కొత్త వెర్షన్‌లను వెతికి
 #: panels/man-cloud/gnome-man-cloud-panel.desktop
 msgid "Show Google Drive, OneDrive, Dropbox and other cloud storage in Files"
 msgstr "Google Drive, OneDrive, Dropbox మరియు ఇతర క్లౌడ్ నిల్వను ఫైళ్లలో చూపించు"
+
+#: panels/man-runtimes/gnome-man-runtimes-panel.desktop
+msgid "Update or remove the shared parts that Flatpak apps need"
+msgstr "Flatpak యాప్‌లకు అవసరమైన పంచుకునే భాగాలను అప్‌డేట్ చేయండి లేదా తీసివేయండి"

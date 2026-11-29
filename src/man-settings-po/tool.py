@@ -23,6 +23,8 @@ SOURCES = [
     ('panels/man-updates/cc-man-updates-panel.c', r'\b(?:N_|_)\s*\('),
     ('panels/man-cloud/cc-man-cloud-panel.c', r'\b(?:N_|_)\s*\('),
     ('panels/applications/cc-applications-panel.c', r'\bcc_man_gettext\s*\('),
+    ('panels/applications/cc-applications-row.c', r'\bcc_man_gettext\s*\('),
+    ('panels/man-runtimes/cc-man-runtimes-panel.c', r'\b(?:N_|_)\s*\('),
     ('panels/system/about/cc-about-page.c', r'\bcc_man_gettext\s*\('),
     ('panels/system/users/cc-avatar-chooser.c', r'\b(?:N_|M_)\s*\('),
     ('panels/printers/pp-new-printer.c', r'\bcc_man_gettext\s*\('),
@@ -30,7 +32,8 @@ SOURCES = [
 # The printer driver helper (Python) shows notifications in this domain too:
 # notify('Title', 'Body', …).
 PY_SOURCES = [HERE.parent.parent / 'man-installer/data/printers/man-printer-driver']
-DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop']
+DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop',
+            'panels/man-runtimes/gnome-man-runtimes-panel.desktop']
 LIT = r'"((?:[^"\\]|\\.)*)"'
 
 
