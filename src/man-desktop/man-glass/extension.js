@@ -6,17 +6,17 @@
 //  - the desktop's surfaces (top bar, menus, Quick Settings, notifications, calendar,
 //    volume pop-ups, switchers, dialogs, app folders, the dock) are tinted glass with a
 //    light rim and the live blur of MAN Blur behind them (stylesheet.css, .man-glass);
-//  - windows of libadwaita apps are see-through with the blur behind them: their colours
-//    get transparency in ~/.config/gtk-4.0/gtk.css (a block marked as MAN's, the rest of
-//    the file is left alone). MAN Blur blurs behind every window except programs known
-//    to draw solid ones (/var/lib/man/glass-opaque-apps), so no see-through window is
-//    ever left without its blur;
+//  - in libadwaita apps, buttons, title-bar buttons and switches are Liquid Glass
+//    controls (a block in ~/.config/gtk-4.0/gtk.css marked as MAN's; the rest of the
+//    file is left alone). Windows stay solid. As an option (see-through-windows, off by
+//    default) the windows' colours get transparency too, and MAN Blur blurs behind
+//    every window except programs known to draw solid ones
+//    (/var/lib/man/glass-opaque-apps), so no see-through window is left without blur;
 //  - windows open and close with a softer, longer motion.
 // With glass off, MAN Blur is switched off too: nothing is blurred, nothing costs time.
-// Apps read gtk.css only when they start: a window opened while glass was on stays
-// see-through until it closes, so MAN Blur keeps running until the last such window is
+// Apps read gtk.css only when they start: a window opened while see-through windows were
+// on stays see-through until it closes, so MAN Blur keeps running until the last such window is
 // gone (or the next login).
-// The Activities view and its dash are never restyled: they stay exactly as GNOME's.
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -32,98 +32,127 @@ const CSS_BEGIN = '/* MAN Glass: begin. Made by MAN (Settings → Appearance →
 const CSS_END = '/* MAN Glass: end */';
 
 // The see-through colours for libadwaita apps (their own colours, with transparency).
-const WINDOW_CSS = `${CSS_BEGIN}
-/* Glass everywhere in libadwaita apps: windows, title bars, sidebars, cards, buttons,
-   entries, pop-ups and dialogs are see-through with a light rim; text stays solid. */
+// Inside apps (libadwaita): Liquid Glass controls — buttons, title-bar buttons and
+// switches are glossy glass capsules with a bright rim and a shine; windows stay solid.
+const CONTROLS_CSS = `
 :root {
-  --window-bg-color: rgb(250 250 252 / 52%);
-  --view-bg-color: rgb(255 255 255 / 40%);
-  --headerbar-bg-color: rgb(255 255 255 / 22%);
-  --headerbar-backdrop-color: rgb(250 250 252 / 28%);
-  --headerbar-shade-color: rgb(0 0 0 / 0%);
-  --sidebar-bg-color: rgb(255 255 255 / 30%);
-  --sidebar-backdrop-color: rgb(250 250 252 / 34%);
-  --sidebar-shade-color: rgb(0 0 0 / 0%);
-  --secondary-sidebar-bg-color: rgb(255 255 255 / 26%);
-  --card-bg-color: rgb(255 255 255 / 42%);
-  --thumbnail-bg-color: rgb(255 255 255 / 50%);
-  --dialog-bg-color: rgb(250 250 252 / 72%);
-  --popover-bg-color: rgb(252 252 254 / 62%);
-  --man-glass-rim: rgb(255 255 255 / 75%);
-  --man-glass-edge: rgb(255 255 255 / 40%);
-  --man-glass-button: rgb(255 255 255 / 38%);
-  --man-glass-button-hover: rgb(255 255 255 / 55%);
+  --man-glass-fill: rgb(255 255 255 / 50%);
+  --man-glass-hover: rgb(255 255 255 / 72%);
+  --man-glass-active: rgb(235 235 240 / 70%);
+  --man-glass-shine-top: rgb(255 255 255 / 80%);
+  --man-glass-shine-bottom: rgb(255 255 255 / 10%);
+  --man-glass-edge: rgb(0 0 0 / 9%);
+  --man-glass-rim: rgb(255 255 255 / 100%);
+  --man-glass-inner: rgb(255 255 255 / 85%);
+  --man-glass-drop: rgb(0 0 0 / 12%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(26 26 30 / 50%);
-    --view-bg-color: rgb(22 22 26 / 40%);
-    --headerbar-bg-color: rgb(40 40 46 / 22%);
-    --headerbar-backdrop-color: rgb(30 30 34 / 30%);
-    --sidebar-bg-color: rgb(52 52 60 / 28%);
-    --sidebar-backdrop-color: rgb(40 40 46 / 34%);
-    --secondary-sidebar-bg-color: rgb(46 46 52 / 26%);
-    --card-bg-color: rgb(255 255 255 / 7%);
-    --thumbnail-bg-color: rgb(60 60 66 / 50%);
-    --dialog-bg-color: rgb(34 34 40 / 72%);
-    --popover-bg-color: rgb(38 38 44 / 62%);
-    --man-glass-rim: rgb(255 255 255 / 22%);
-    --man-glass-edge: rgb(255 255 255 / 10%);
-    --man-glass-button: rgb(255 255 255 / 9%);
-    --man-glass-button-hover: rgb(255 255 255 / 16%);
+    --man-glass-fill: rgb(255 255 255 / 9%);
+    --man-glass-hover: rgb(255 255 255 / 15%);
+    --man-glass-active: rgb(255 255 255 / 6%);
+    --man-glass-shine-top: rgb(255 255 255 / 17%);
+    --man-glass-shine-bottom: rgb(255 255 255 / 2%);
+    --man-glass-edge: rgb(255 255 255 / 9%);
+    --man-glass-rim: rgb(255 255 255 / 30%);
+    --man-glass-inner: rgb(255 255 255 / 20%);
+    --man-glass-drop: rgb(0 0 0 / 35%);
   }
 }
-/* Cards and lists of settings: glass panes with a shine on the top edge. */
-.card, .boxed-list, list.boxed-list, .boxed-list-separate > row {
+/* Buttons with text or an icon (also the flat ones in title bars and toolbars: macOS 26
+   puts them in glass capsules). Not the window controls, not colour or picture buttons. */
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link),
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link),
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link),
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton),
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton),
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton),
+.toolbar button.text-button:not(.suggested-action):not(.destructive-action),
+.toolbar button.image-button:not(.suggested-action):not(.destructive-action),
+.toolbar button.image-text-button:not(.suggested-action):not(.destructive-action),
+splitbutton > button,
+splitbutton > menubutton > button,
+menubutton:not(.flat) > button,
+dropdown > button,
+combobox > box > button {
+  background-color: var(--man-glass-fill);
+  background-image: linear-gradient(to bottom, var(--man-glass-shine-top), var(--man-glass-shine-bottom) 55%, transparent);
   border: 1px solid var(--man-glass-edge);
   border-top-color: var(--man-glass-rim);
+  box-shadow: inset 0 1px 0 var(--man-glass-inner), 0 1px 3px var(--man-glass-drop);
+}
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):hover,
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):hover,
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):hover,
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):hover,
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):hover,
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):hover,
+.toolbar button.text-button:not(.suggested-action):not(.destructive-action):hover,
+.toolbar button.image-button:not(.suggested-action):not(.destructive-action):hover,
+.toolbar button.image-text-button:not(.suggested-action):not(.destructive-action):hover,
+splitbutton > button:hover,
+menubutton:not(.flat) > button:hover,
+dropdown > button:hover {
+  background-color: var(--man-glass-hover);
+}
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):checked,
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):checked,
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):checked,
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):checked,
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):checked,
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):checked {
+  background-color: var(--man-glass-active);
+  background-image: none;
+  box-shadow: inset 0 1px 2px var(--man-glass-drop);
+}
+windowcontrols button, list button, row button.flat, entry button, searchbar button.close {
+  background-image: none;
   box-shadow: none;
 }
-/* Buttons: glass pills. */
-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.circular):not(.osd),
-splitbutton:not(.flat) > button, splitbutton:not(.flat) > menubutton > button,
-menubutton:not(.flat) > button {
-  background-color: var(--man-glass-button);
-  border: 1px solid var(--man-glass-edge);
-  border-top-color: var(--man-glass-rim);
-  box-shadow: none;
-}
-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.circular):not(.osd):hover {
-  background-color: var(--man-glass-button-hover);
-}
+/* Coloured buttons keep their colour, under a glass shine. */
 button.suggested-action, button.destructive-action {
-  border: 1px solid rgb(255 255 255 / 25%);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 34%), rgb(255 255 255 / 6%) 55%, transparent);
+  border: 1px solid rgb(0 0 0 / 10%);
   border-top-color: rgb(255 255 255 / 45%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 2px 6px rgb(0 0 0 / 18%);
 }
-/* Text fields. */
-entry, spinbutton, searchbar > revealer > box entry {
-  background-color: var(--man-glass-button);
+/* Switches: a glass knob. */
+switch > slider {
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 100%), rgb(240 240 244 / 100%));
+  border: 1px solid rgb(255 255 255 / 90%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 100%), 0 1px 4px rgb(0 0 0 / 28%);
+}
+/* Text fields: a glass rim. */
+entry, spinbutton {
   border: 1px solid var(--man-glass-edge);
+  box-shadow: inset 0 1px 1px var(--man-glass-drop);
 }
-/* Text editors (GtkSourceView paints its own page): the same see-through page. */
-window textview, window textview > text, window textview > border {
-  background-color: transparent;
+`;
+
+// See-through windows (an option, off unless chosen in Settings): the app's own
+// colours get transparency and MAN Blur blurs behind the window.
+const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
+const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
+:root {
+  --window-bg-color: rgb(250 250 252 / 78%);
+  --view-bg-color: rgb(255 255 255 / 70%);
+  --headerbar-bg-color: rgb(255 255 255 / 55%);
+  --sidebar-bg-color: rgb(245 245 248 / 60%);
 }
-window scrolledwindow > textview, window .view > textview {
-  background-color: var(--view-bg-color);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --window-bg-color: rgb(26 26 30 / 78%);
+    --view-bg-color: rgb(22 22 26 / 70%);
+    --headerbar-bg-color: rgb(40 40 46 / 55%);
+    --sidebar-bg-color: rgb(46 46 52 / 60%);
+  }
 }
-/* Title bars and sidebars: no hard lines, the glass shows. */
-headerbar, .top-bar, .bottom-bar, toolbarview > .top-bar headerbar {
-  box-shadow: none;
-}
-.sidebar-pane, .navigation-sidebar {
-  border-right: 1px solid var(--man-glass-edge);
-}
-/* Pop-up menus and dialogs: glass sheets with a rim. */
-popover > contents, popover.menu > contents {
-  border: 1px solid var(--man-glass-edge);
-  border-top-color: var(--man-glass-rim);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
-}
-dialog-host > dialog > sheet, dialog.floating > sheet, window.dialog-window, messagedialog .dialog-contents {
-  border: 1px solid var(--man-glass-edge);
-}
-${CSS_END}
 `;
 
 function readLines(path) {
@@ -194,7 +223,7 @@ export default class ManGlass extends Extension {
     _apply() {
         const on = this._active();
         const see = on && this._settings.get_boolean('see-through-windows');
-        this._setWindows(see);
+        this._setWindows(on, see);
         // Off, but see-through windows still open: their blur stays until they close.
         this._lingering = !on && this._glassWindows.size > 0;
         this._setBlur(on || this._lingering);
@@ -292,8 +321,7 @@ export default class ManGlass extends Extension {
         set('static-blur', new GLib.Variant('b', false));
         set('blur-on-overview', new GLib.Variant('b', false));
         set('unblur-when-fullscreen', new GLib.Variant('b', true));
-        // Pop-up menus of apps are glass too.
-        set('blur-menus', new GLib.Variant('b', see));
+        set('blur-menus', new GLib.Variant('b', false));
     }
 
     // ── app windows ──
@@ -305,14 +333,14 @@ export default class ManGlass extends Extension {
     _cssPresent() {
         try {
             const [ok, bytes] = GLib.file_get_contents(this._cssPath());
-            return ok && new TextDecoder().decode(bytes).includes(CSS_BEGIN);
+            return ok && new TextDecoder().decode(bytes).includes(SEE_THROUGH_MARK);
         } catch {
             return false;
         }
     }
 
-    _setWindows(on) {
-        this._cssOn = on;
+    _setWindows(glass, see) {
+        this._cssOn = glass && see;
         const dir = GLib.build_filenamev([GLib.get_user_config_dir(), 'gtk-4.0']);
         const path = GLib.build_filenamev([dir, 'gtk.css']);
         let text = '';
@@ -327,7 +355,8 @@ export default class ManGlass extends Extension {
         let rest = text;
         if (begin >= 0 && end > begin)
             rest = text.slice(0, begin) + text.slice(end + CSS_END.length).replace(/^\n/, '');
-        const wanted = on ? WINDOW_CSS + rest : rest;
+        const block = glass ? `${CSS_BEGIN}${CONTROLS_CSS}${see ? SEE_THROUGH_CSS : ''}${CSS_END}\n` : '';
+        const wanted = block + rest;
         if (wanted === text)
             return;
         try {

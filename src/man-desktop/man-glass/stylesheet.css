@@ -4,7 +4,7 @@
    shadow would show as a blurred box.
    Only while Main.uiGroup has .man-glass (glass on). "#uiGroup.man-glass" outranks
    MAN Blur's own surface colours, which are !important too.
-   Never the Activities view or its dash: those stay exactly as GNOME's. */
+   The Activities view too: its dash, search field and workspace previews. */
 
 /* ── Top bar: nearly clear, like a menu bar of glass ── */
 #uiGroup.man-glass #panel {
@@ -158,4 +158,46 @@
 }
 #uiGroup.man-glass-light .quick-toggle:checked {
     color: #ffffff;
+}
+
+/* ── Activities view ── */
+#uiGroup.man-glass #overviewGroup #dash .dash-background,
+#uiGroup.man-glass .overview-controls #dash .dash-background {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-top-color: rgba(255, 255, 255, 0.48) !important;
+    box-shadow: none !important;
+}
+#uiGroup.man-glass #overviewGroup #dash .overview-tile .overview-icon,
+#uiGroup.man-glass #overviewGroup #dash .show-apps .overview-icon {
+    background-color: transparent !important;
+}
+#uiGroup.man-glass #overviewGroup #dash .overview-tile:hover .overview-icon,
+#uiGroup.man-glass #overviewGroup #dash .show-apps:hover .overview-icon {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+}
+#uiGroup.man-glass .search-entry {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-top-color: rgba(255, 255, 255, 0.45) !important;
+    box-shadow: none !important;
+}
+#uiGroup.man-glass .search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+}
+#uiGroup.man-glass .workspace-thumbnail {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-top-color: rgba(255, 255, 255, 0.5);
+}
+#uiGroup.man-glass .app-folder .overview-icon,
+#uiGroup.man-glass .app-well-app.app-folder .overview-icon {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.40);
+}
+#uiGroup.man-glass .search-section-content,
+#uiGroup.man-glass .list-search-result:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top-color: rgba(255, 255, 255, 0.30);
 }
