@@ -135,6 +135,59 @@ def build_blur(stage, schemas):
     for pipeline in ('pipeline_default', 'pipeline_default_light'):
         text, n = re.subn(r"('%s': \{.*?'unscaled_radius': <)30(>)" % pipeline, r'\g<1>%d\2' % BLUR_RADIUS, text, count=1, flags=re.S)
         assert n == 1, pipeline
+    # MAN Glass: its two looks (used only while glass is on). Surfaces of the desktop:
+    # liquid glass (a light frost, edge refraction, shine). App windows: a bright,
+    # slightly more colourful frost.
+    man_pipelines = '''
+                    'pipeline_man_glass': {
+                        'name': <'MAN Glass'>,
+                        'effects': <[
+                            <{
+                                'type': <'luminosity'>,
+                                'id': <'effect_man_glass_luminosity'>,
+                                'params': <{
+                                    'saturation_multiplicator': <1.25>
+                                }>
+                            }>,
+                            <{
+                                'type': <'refraction'>,
+                                'id': <'effect_man_glass_refraction'>,
+                                'params': <{
+                                    'blur_radius': <14.0>,
+                                    'tint': <0.0>
+                                }>
+                            }>,
+                            <{
+                                'type': <'noise'>,
+                                'id': <'effect_man_glass_noise'>,
+                                'params': <{
+                                    'noise': <0.06>
+                                }>
+                            }>
+                        ]>
+                    },
+                    'pipeline_man_windows': {
+                        'name': <'MAN Glass Windows'>,
+                        'effects': <[
+                            <{
+                                'type': <'dual_kawase_blur'>,
+                                'id': <'effect_man_windows_blur'>,
+                                'params': <{
+                                    'unscaled_radius': <40>,
+                                    'brightness': <0.9>
+                                }>
+                            }>,
+                            <{
+                                'type': <'luminosity'>,
+                                'id': <'effect_man_windows_luminosity'>,
+                                'params': <{
+                                    'saturation_multiplicator': <1.3>
+                                }>
+                            }>
+                        ]>
+                    },'''
+    text, n = re.subn(r"(\n                    'pipeline_default': \{)", man_pipelines + r"\1", text, count=1)
+    assert n == 1, 'pipelines'
     x.write_text(text)
 
 

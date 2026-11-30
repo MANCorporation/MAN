@@ -1,19 +1,38 @@
-/* MAN Glass: the desktop's surfaces as tinted glass over MAN Blur's live blur, with a light
-   rim along the top edge (where light would catch it). No shadows on blurred surfaces:
-   MAN Blur blurs the whole painted area, so a shadow would show as a blurred box.
+/* MAN Glass: the desktop's surfaces as clear glass over MAN Blur's live blur: a light
+   tint, a bright rim along the top edge (where light catches it) and a softer rim
+   around. No shadows on blurred surfaces: MAN Blur blurs the whole painted area, so a
+   shadow would show as a blurred box.
    Only while Main.uiGroup has .man-glass (glass on). "#uiGroup.man-glass" outranks
    MAN Blur's own surface colours, which are !important too.
    Never the Activities view or its dash: those stay exactly as GNOME's. */
 
-/* ── Top bar ── */
+/* ── Top bar: nearly clear, like a menu bar of glass ── */
 #uiGroup.man-glass #panel {
-    background-color: rgba(16, 16, 20, 0.30) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    background-color: rgba(10, 10, 14, 0.14) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.10);
     box-shadow: none !important;
 }
+/* In light style too: a clear bar with white text and a faint shade, so the clock
+   and icons read on any wallpaper (as a glass menu bar does over a dark picture). */
 #uiGroup.man-glass-light #panel {
-    background-color: rgba(250, 250, 252, 0.35) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    background-color: rgba(10, 10, 14, 0.16) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+#uiGroup.man-glass #panel .panel-button,
+#uiGroup.man-glass #panel .panel-button StLabel,
+#uiGroup.man-glass #panel .panel-button StIcon,
+#uiGroup.man-glass #panel .clock {
+    color: #ffffff !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+#uiGroup.man-glass #panel .workspace-dot {
+    background-color: #ffffff !important;
+}
+#uiGroup.man-glass #panel .panel-button:hover,
+#uiGroup.man-glass #panel .panel-button:active,
+#uiGroup.man-glass #panel .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 /* ── Menus, Quick Settings, calendar, pop-ups, switchers, dialogs ── */
@@ -29,9 +48,9 @@
 #uiGroup.man-glass .screenshot-ui-panel,
 #uiGroup.man-glass .notification-banner,
 #uiGroup.man-glass .app-folder-dialog {
-    background-color: rgba(36, 36, 42, 0.40) !important;
-    border: 1px solid rgba(255, 255, 255, 0.10) !important;
-    border-top-color: rgba(255, 255, 255, 0.28) !important;
+    background-color: rgba(30, 30, 36, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top-color: rgba(255, 255, 255, 0.42) !important;
     box-shadow: none !important;
 }
 #uiGroup.man-glass-light .popup-menu-content,
@@ -46,9 +65,9 @@
 #uiGroup.man-glass-light .screenshot-ui-panel,
 #uiGroup.man-glass-light .notification-banner,
 #uiGroup.man-glass-light .app-folder-dialog {
-    background-color: rgba(250, 250, 252, 0.58) !important;
-    border: 1px solid rgba(255, 255, 255, 0.55) !important;
-    border-top-color: rgba(255, 255, 255, 0.95) !important;
+    background-color: rgba(255, 255, 255, 0.34) !important;
+    border: 1px solid rgba(255, 255, 255, 0.60) !important;
+    border-top-color: rgba(255, 255, 255, 1) !important;
     box-shadow: none !important;
 }
 
@@ -56,23 +75,31 @@
 #uiGroup.man-glass .popup-sub-menu,
 #uiGroup.man-glass .quick-toggle-menu {
     background-color: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-top-color: rgba(255, 255, 255, 0.24) !important;
     box-shadow: none !important;
 }
 #uiGroup.man-glass-light .popup-sub-menu,
 #uiGroup.man-glass-light .quick-toggle-menu {
-    background-color: rgba(255, 255, 255, 0.45) !important;
+    background-color: rgba(255, 255, 255, 0.30) !important;
     border: 1px solid rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Menu items: a glass highlight. */
+#uiGroup.man-glass .popup-menu-item:hover,
+#uiGroup.man-glass .popup-menu-item:focus,
+#uiGroup.man-glass .popup-menu-item:active {
+    background-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 /* Notifications in the calendar: glass cards on the glass. */
 #uiGroup.man-glass .message {
     background-color: rgba(255, 255, 255, 0.07) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-top-color: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-top-color: rgba(255, 255, 255, 0.26);
 }
 #uiGroup.man-glass-light .message {
-    background-color: rgba(255, 255, 255, 0.55) !important;
+    background-color: rgba(255, 255, 255, 0.40) !important;
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-top-color: rgba(255, 255, 255, 1);
 }
@@ -82,28 +109,53 @@
     border-width: 0;
 }
 
-/* Buttons and toggles: a touch of shine. */
+/* Quick Settings toggles and round buttons: glass pills with a rim; switched on
+   they keep their accent colour, with the same shine. */
 #uiGroup.man-glass .quick-toggle,
 #uiGroup.man-glass .quick-settings .icon-button,
-#uiGroup.man-glass .modal-dialog .modal-dialog-button {
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-top-color: rgba(255, 255, 255, 0.16);
+#uiGroup.man-glass .modal-dialog .modal-dialog-button,
+#uiGroup.man-glass .message .button {
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-top-color: rgba(255, 255, 255, 0.30);
+}
+#uiGroup.man-glass .quick-toggle:hover,
+#uiGroup.man-glass .quick-settings .icon-button:hover,
+#uiGroup.man-glass .modal-dialog .modal-dialog-button:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+#uiGroup.man-glass .quick-toggle:checked {
+    background-color: -st-accent-color;
+    border-top-color: rgba(255, 255, 255, 0.45);
+}
+#uiGroup.man-glass-light .quick-toggle,
+#uiGroup.man-glass-light .quick-settings .icon-button,
+#uiGroup.man-glass-light .modal-dialog .modal-dialog-button {
+    color: #1c1c20;
+    background-color: rgba(255, 255, 255, 0.40);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-top-color: rgba(255, 255, 255, 1);
 }
 
 /* ── The dock on the desktop (MAN's own; the Activities view's dash is untouched) ── */
 #uiGroup.man-glass #dash.man-dock .dash-background {
-    background-color: rgba(64, 64, 72, 0.26) !important;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    border-top-color: rgba(255, 255, 255, 0.30);
-    box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.30);
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.45);
 }
 #uiGroup.man-glass-light #dash.man-dock .dash-background {
-    background-color: rgba(250, 250, 252, 0.42) !important;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    border-top-color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(255, 255, 255, 0.30) !important;
+    border: 1px solid rgba(255, 255, 255, 0.60);
+    border-top-color: rgba(255, 255, 255, 1);
 }
 
 /* ── Glass off: the dock is solid, as the Shell's own dash (nothing blurs behind it). ── */
 #uiGroup.man-glass-off #dash.man-dock .dash-background {
     background-color: #38383b !important;
+}
+#uiGroup.man-glass .quick-toggle:checked:hover {
+    background-color: -st-accent-color;
+}
+#uiGroup.man-glass-light .quick-toggle:checked {
+    color: #ffffff;
 }

@@ -32,31 +32,96 @@ const CSS_BEGIN = '/* MAN Glass: begin. Made by MAN (Settings → Appearance →
 const CSS_END = '/* MAN Glass: end */';
 
 // The see-through colours for libadwaita apps (their own colours, with transparency).
-// Content stays mostly solid so text reads well; title bars and sidebars are clearer.
 const WINDOW_CSS = `${CSS_BEGIN}
+/* Glass everywhere in libadwaita apps: windows, title bars, sidebars, cards, buttons,
+   entries, pop-ups and dialogs are see-through with a light rim; text stays solid. */
 :root {
-  --window-bg-color: rgb(250 250 251 / 84%);
-  --view-bg-color: rgb(255 255 255 / 78%);
-  --headerbar-bg-color: rgb(255 255 255 / 50%);
-  --headerbar-backdrop-color: rgb(250 250 251 / 55%);
-  --sidebar-bg-color: rgb(240 240 243 / 45%);
-  --sidebar-backdrop-color: rgb(242 242 244 / 50%);
-  --secondary-sidebar-bg-color: rgb(243 243 245 / 45%);
-  --card-bg-color: rgb(255 255 255 / 62%);
-  --thumbnail-bg-color: rgb(255 255 255 / 70%);
+  --window-bg-color: rgb(250 250 252 / 52%);
+  --view-bg-color: rgb(255 255 255 / 40%);
+  --headerbar-bg-color: rgb(255 255 255 / 22%);
+  --headerbar-backdrop-color: rgb(250 250 252 / 28%);
+  --headerbar-shade-color: rgb(0 0 0 / 0%);
+  --sidebar-bg-color: rgb(255 255 255 / 30%);
+  --sidebar-backdrop-color: rgb(250 250 252 / 34%);
+  --sidebar-shade-color: rgb(0 0 0 / 0%);
+  --secondary-sidebar-bg-color: rgb(255 255 255 / 26%);
+  --card-bg-color: rgb(255 255 255 / 42%);
+  --thumbnail-bg-color: rgb(255 255 255 / 50%);
+  --dialog-bg-color: rgb(250 250 252 / 72%);
+  --popover-bg-color: rgb(252 252 254 / 62%);
+  --man-glass-rim: rgb(255 255 255 / 75%);
+  --man-glass-edge: rgb(255 255 255 / 40%);
+  --man-glass-button: rgb(255 255 255 / 38%);
+  --man-glass-button-hover: rgb(255 255 255 / 55%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(34 34 38 / 72%);
-    --view-bg-color: rgb(29 29 32 / 66%);
-    --headerbar-bg-color: rgb(46 46 50 / 45%);
-    --headerbar-backdrop-color: rgb(34 34 38 / 55%);
-    --sidebar-bg-color: rgb(46 46 50 / 40%);
-    --sidebar-backdrop-color: rgb(40 40 44 / 50%);
-    --secondary-sidebar-bg-color: rgb(40 40 44 / 45%);
+    --window-bg-color: rgb(26 26 30 / 50%);
+    --view-bg-color: rgb(22 22 26 / 40%);
+    --headerbar-bg-color: rgb(40 40 46 / 22%);
+    --headerbar-backdrop-color: rgb(30 30 34 / 30%);
+    --sidebar-bg-color: rgb(52 52 60 / 28%);
+    --sidebar-backdrop-color: rgb(40 40 46 / 34%);
+    --secondary-sidebar-bg-color: rgb(46 46 52 / 26%);
     --card-bg-color: rgb(255 255 255 / 7%);
-    --thumbnail-bg-color: rgb(56 56 60 / 70%);
+    --thumbnail-bg-color: rgb(60 60 66 / 50%);
+    --dialog-bg-color: rgb(34 34 40 / 72%);
+    --popover-bg-color: rgb(38 38 44 / 62%);
+    --man-glass-rim: rgb(255 255 255 / 22%);
+    --man-glass-edge: rgb(255 255 255 / 10%);
+    --man-glass-button: rgb(255 255 255 / 9%);
+    --man-glass-button-hover: rgb(255 255 255 / 16%);
   }
+}
+/* Cards and lists of settings: glass panes with a shine on the top edge. */
+.card, .boxed-list, list.boxed-list, .boxed-list-separate > row {
+  border: 1px solid var(--man-glass-edge);
+  border-top-color: var(--man-glass-rim);
+  box-shadow: none;
+}
+/* Buttons: glass pills. */
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.circular):not(.osd),
+splitbutton:not(.flat) > button, splitbutton:not(.flat) > menubutton > button,
+menubutton:not(.flat) > button {
+  background-color: var(--man-glass-button);
+  border: 1px solid var(--man-glass-edge);
+  border-top-color: var(--man-glass-rim);
+  box-shadow: none;
+}
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.circular):not(.osd):hover {
+  background-color: var(--man-glass-button-hover);
+}
+button.suggested-action, button.destructive-action {
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-top-color: rgb(255 255 255 / 45%);
+}
+/* Text fields. */
+entry, spinbutton, searchbar > revealer > box entry {
+  background-color: var(--man-glass-button);
+  border: 1px solid var(--man-glass-edge);
+}
+/* Text editors (GtkSourceView paints its own page): the same see-through page. */
+window textview, window textview > text, window textview > border {
+  background-color: transparent;
+}
+window scrolledwindow > textview, window .view > textview {
+  background-color: var(--view-bg-color);
+}
+/* Title bars and sidebars: no hard lines, the glass shows. */
+headerbar, .top-bar, .bottom-bar, toolbarview > .top-bar headerbar {
+  box-shadow: none;
+}
+.sidebar-pane, .navigation-sidebar {
+  border-right: 1px solid var(--man-glass-edge);
+}
+/* Pop-up menus and dialogs: glass sheets with a rim. */
+popover > contents, popover.menu > contents {
+  border: 1px solid var(--man-glass-edge);
+  border-top-color: var(--man-glass-rim);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+dialog-host > dialog > sheet, dialog.floating > sheet, window.dialog-window, messagedialog .dialog-contents {
+  border: 1px solid var(--man-glass-edge);
 }
 ${CSS_END}
 `;
@@ -169,11 +234,40 @@ export default class ManGlass extends Extension {
         const manager = Main.extensionManager;
         const enabled = global.settings.get_strv('enabled-extensions').includes(BLUR_UUID);
         if (on) {
+            this._configureSurfaces();
             this._configureApplicationBlur();
             if (!enabled)
                 manager.enableExtension(BLUR_UUID);
         } else if (enabled) {
             manager.disableExtension(BLUR_UUID);
+        }
+    }
+
+    /// The desktop's surfaces in liquid glass (MAN Blur's pipeline_man_glass: frost,
+    /// edge refraction, shine) with MAN's own tint from stylesheet.css instead of
+    /// MAN Blur's dark one.
+    _configureSurfaces() {
+        const want = {
+            'com.man.desktop.blur.popup': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false], 'style-popup': ['i', 0]},
+            'com.man.desktop.blur.panel': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false], 'override-background': ['b', false], 'static-blur': ['b', false]},
+            'com.man.desktop.blur.man-dock': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false]},
+            'com.man.desktop.blur.appfolder': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false]},
+            'com.man.desktop.blur.applications': {'pipeline': ['s', 'pipeline_man_windows'], 'pipeline-auto-mode': ['b', false]},
+        };
+        for (const [schema, keys] of Object.entries(want)) {
+            let settings;
+            try {
+                settings = new Gio.Settings({schema_id: schema});
+            } catch {
+                continue;
+            }
+            for (const [key, [type, value]] of Object.entries(keys)) {
+                if (!settings.settings_schema.has_key(key))
+                    continue;
+                const v = new GLib.Variant(type, value);
+                if (!settings.get_value(key).equal(v))
+                    settings.set_value(key, v);
+            }
         }
     }
 
@@ -198,6 +292,8 @@ export default class ManGlass extends Extension {
         set('static-blur', new GLib.Variant('b', false));
         set('blur-on-overview', new GLib.Variant('b', false));
         set('unblur-when-fullscreen', new GLib.Variant('b', true));
+        // Pop-up menus of apps are glass too.
+        set('blur-menus', new GLib.Variant('b', see));
     }
 
     // ── app windows ──
