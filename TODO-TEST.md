@@ -137,3 +137,13 @@ Done for TEST 5 (in both images, not in an ISO yet):
 - Not tested: real hardware, real graphics card, sound in Marquee, real ARM.
 - Disk: root-owned leftovers in `~/Documents/MAN3` and `MAN/work` can only go with sudo.
   `~/Documents/MAN` has no git commits, so its scripts and sources are not backed up.
+
+## TEST 11 (2026-11-30)
+
+Built: all three images stamped "10 TEST 11" (base 10.10) with Settings man13,
+man-system-tools 3.21.0 and Chess (+ GNOME 50 runtime). ISOs release/MAN-10-TEST-11-*,
+signed update lfs/updates/MAN-10-TEST-11.upd (verified in MAN; no /var/lib/flatpak in it).
+Tested on PC in QEMU: Chess, uninstalling Chess (Flatpak) and Calculator (.deb), protected
+core apps, App Runtimes page, runtime update check. User tried it too ("works").
+Not tried: the new Settings pages on ARM/Apple on screen; uninstalling an AppImage; the
+update from TEST 10 to TEST 11 (Chess arriving through man-preinstalled-flatpaks).

@@ -35,7 +35,7 @@ def icon(name, cls=""):
 
 
 # {SZ:file}: the size of a download, looked up in release/ and lfs/updates/.
-SIZE_DIRS = [os.path.join(here, "..", "..", d) for d in ("release", "release/test10", "release/test9", "lfs/updates")]
+SIZE_DIRS = [os.path.join(here, "..", "..", d) for d in ("release", "release/test11", "release/test10", "release/test9", "lfs/updates")]
 
 
 def size_of(name):
