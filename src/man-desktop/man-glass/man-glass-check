@@ -1,0 +1,179 @@
+#!/usr/bin/python3
+# MAN: is this computer fast enough for the glass look (blur, see-through
+# windows, smooth animations)? Like Aero on Windows: on by itself only where it
+# will not lag; Settings → Appearance can still turn it on or off by hand.
+#
+# Writes /var/lib/man/glass-capable (read by the MAN Glass part of the desktop
+# and by Settings):
+#   line 1: yes | no
+#   line 2: reason code (good-graphics, software-graphics, virtual-machine,
+#           old-graphics, slow-graphics, low-memory, few-processors, unknown-graphics)
+#   line 3: details for people (driver, memory, processors)
+# /var/lib/man/glass-apps: the window names (app ids) of installed libadwaita apps,
+# whose windows become see-through; /var/lib/man/glass-opaque-apps: programs that
+# draw solid windows anyway, so nothing is blurred behind them.
+# Runs at every start (man-glass-check.service): hardware changes, and so do apps.
+import glob
+import os
+import subprocess
+import sys
+
+OUT = '/var/lib/man/glass-capable'
+APPS = '/var/lib/man/glass-apps'
+OPAQUE = '/var/lib/man/glass-opaque-apps'
+
+GOOD = {'amdgpu', 'nvidia', 'xe', 'asahi', 'i915'}
+VIRTUAL = {'virtio_gpu', 'virtio-pci', 'qxl', 'bochs-drm', 'bochs', 'vmwgfx', 'cirrus', 'cirrus-qemu',
+           'vboxvideo', 'vboxsvga', 'hyperv_drm', 'hyperv_fb'}
+SOFTWARE = {'simpledrm', 'simple-framebuffer', 'efifb', 'vesafb', 'ofdrm', 'vkms'}
+OLD = {'radeon', 'nouveau', 'gma500', 'mgag200', 'ast', 'ast_drm', 'udl', 'i810', 'mga'}
+# Intel graphics too weak for live blur everywhere: up to Broadwell (Gen 8) and the
+# small Atom/Celeron chips (Bay Trail, Cherry Trail, Apollo Lake, Gemini Lake).
+INTEL_OLD_PREFIXES = ('0x00', '0x01', '0x02', '0x04', '0x0a', '0x0b', '0x0c', '0x0d', '0x0f',
+                      '0x16', '0x22', '0x29', '0x2a', '0x2e', '0x31', '0x5a', '0x8a5')
+
+
+def read(path, default=''):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def gpus():
+    """(driver, pci device id, is the boot display) for each graphics card."""
+    found = []
+    for card in sorted(glob.glob('/sys/class/drm/card[0-9]*')):
+        if '-' in os.path.basename(card):
+            continue  # a connector (card0-HDMI-A-1)
+        dev = os.path.join(card, 'device')
+        try:
+            driver = os.path.basename(os.readlink(os.path.join(dev, 'driver')))
+        except OSError:
+            continue
+        found.append((driver, read(os.path.join(dev, 'device')).lower(), read(os.path.join(dev, 'boot_vga')) == '1'))
+    return found
+
+
+def virtual_machine():
+    try:
+        r = subprocess.run(['systemd-detect-virt', '--vm', '--quiet'])
+        return r.returncode == 0
+    except OSError:
+        return False
+
+
+def decide():
+    mem_gb = 0
+    for line in read('/proc/meminfo').splitlines():
+        if line.startswith('MemTotal:'):
+            mem_gb = int(line.split()[1]) / 1024 / 1024
+    cpus = os.cpu_count() or 1
+    cards = gpus()
+    # The best card decides (laptops with two: the strong one renders when asked).
+    names = [d for d, _, _ in cards]
+    detail = 'graphics: %s · memory: %.0f GB · processors: %d' % (', '.join(names) or 'none', mem_gb, cpus)
+
+    if virtual_machine() or any(d in VIRTUAL for d in names) and not any(d in GOOD for d in names):
+        return 'no', 'virtual-machine', detail
+    good = [(d, dev) for d, dev, _ in cards if d in GOOD]
+    if not good:
+        if any(d in OLD for d in names):
+            return 'no', 'old-graphics', detail
+        if not names or all(d in SOFTWARE for d in names):
+            return 'no', 'software-graphics', detail
+        return 'no', 'unknown-graphics', detail
+    # Only an old Intel chip, nothing stronger next to it.
+    if all(d == 'i915' and dev.startswith(INTEL_OLD_PREFIXES) for d, dev in good):
+        return 'no', 'slow-graphics', detail
+    if mem_gb < 5.5:
+        return 'no', 'low-memory', detail
+    if cpus < 4:
+        return 'no', 'few-processors', detail
+    return 'yes', 'good-graphics', detail
+
+
+def adwaita_apps():
+    """(app ids of installed libadwaita apps, app ids of installed programs that draw
+    solid windows: other programs, not scripts, that do not use libadwaita)."""
+    ids = set()
+    opaque = set()
+    seen = {}
+    for desktop in glob.glob('/usr/share/applications/*.desktop') + glob.glob('/usr/local/share/applications/*.desktop'):
+        exec_line = wm_class = ''
+        hidden = False
+        try:
+            with open(desktop, errors='replace') as f:
+                section = ''
+                for line in f:
+                    line = line.strip()
+                    if line.startswith('['):
+                        section = line
+                    elif section == '[Desktop Entry]':
+                        if line.startswith('Exec=') and not exec_line:
+                            exec_line = line[5:]
+                        elif line.startswith('StartupWMClass='):
+                            wm_class = line[15:]
+                        elif line in ('NoDisplay=true', 'Hidden=true'):
+                            hidden = True
+        except OSError:
+            continue
+        prog = exec_line.split()[0] if exec_line.split() else ''
+        if prog == 'env':
+            rest = [a for a in exec_line.split()[1:] if '=' not in a]
+            prog = rest[0] if rest else ''
+        if not prog or hidden:
+            continue
+        path = prog if os.path.isabs(prog) else next(
+            (os.path.join(d, prog) for d in ('/usr/bin', '/usr/libexec', '/usr/local/bin') if os.path.exists(os.path.join(d, prog))), '')
+        if not path or not os.path.isfile(path):
+            continue
+        if path not in seen:
+            try:
+                with open(path, 'rb') as f:
+                    head = f.read(64 * 1024 * 1024)
+                # libadwaita apps follow the colours MAN makes see-through (Electron and
+                # others mention GTK 4 but draw their own). Scripts (Python, GJS) may use
+                # libadwaita: unknown, so they are in neither list and keep the blur.
+                if b'libadwaita-1.so.0' in head:
+                    seen[path] = 'adw'
+                elif (head[:4] == b'\x7fELF' and os.path.basename(path) not in ('gapplication', 'dbus-send', 'flatpak', 'env', 'sh', 'bash')
+                      and any(x in head for x in (b'libgtk-3.so.0', b'libQt5Core', b'libQt6Core', b'libSDL2'))
+                      and not any(x in head for x in (b'libgtk-4.so', b'libgjs', b'gjs-console', b'libadwaita'))):
+                    # Clearly another toolkit (GTK 3, Qt, SDL): its windows stay solid.
+                    seen[path] = 'elf'
+                else:
+                    seen[path] = 'script'
+            except OSError:
+                seen[path] = 'script'
+        app_id = wm_class or os.path.basename(desktop)[:-len('.desktop')]
+        if seen[path] == 'adw':
+            ids.add(app_id)
+        elif seen[path] == 'elf':
+            opaque.add(app_id)
+    return sorted(ids), sorted(opaque - ids)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w') as f:
+        f.write(text)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def main():
+    answer, reason, detail = decide()
+    if '--print' in sys.argv:
+        print(answer, reason, detail, sep='\n')
+        return
+    write(OUT, '%s\n%s\n%s\n' % (answer, reason, detail))
+    adw, opaque = adwaita_apps()
+    write(APPS, ''.join(a + '\n' for a in adw))
+    write(OPAQUE, ''.join(a + '\n' for a in opaque))
+
+
+if __name__ == '__main__':
+    main()

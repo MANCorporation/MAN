@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-VERSION = '1.6'
+VERSION = '1.7'
 BLUR_RADIUS = 60
 HOST = Path(os.environ.get('HOSTBIN', HERE.parent.parent / 'tools/hostbin/root'))
 
@@ -202,6 +202,14 @@ shutil.move(ext / 'man-dock@man.invalid/com.man.desktop.dock.gschema.xml', schem
 # from /var/lib/man-login, written by the helper through pkexec.
 shutil.copytree(HERE / 'man-login', ext / 'man-login@man.invalid')
 shutil.move(ext / 'man-login@man.invalid/com.man.desktop.login.gschema.xml', schemas)
+# MAN Glass: the glass look, on by itself on fast computers (man-glass-check at
+# start-up), Settings > Appearance > Glass Effects.
+shutil.copytree(HERE / 'man-glass', ext / 'man-glass@man.invalid')
+shutil.move(ext / 'man-glass@man.invalid/com.man.desktop.glass.gschema.xml', schemas)
+for src, dest in [('man-glass-check', 'usr/libexec/man/man-glass-check'),
+                  ('man-glass-check.service', 'usr/lib/systemd/system/man-glass-check.service')]:
+    (root / dest).parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(ext / 'man-glass@man.invalid' / src, root / dest)
 LOGIN = HERE / 'login-system'
 for src, dest in [('man-login-background', 'usr/libexec/man/man-login-background'),
                   ('com.man.login-background.policy', 'usr/share/polkit-1/actions/com.man.login-background.policy'),
@@ -229,7 +237,7 @@ Maintainer: MAN Developers <dev@man.local>
 Section: gnome
 Priority: optional
 Depends: gnome-shell (>= 51~), gnome-shell (<< 52~)
-Description: MAN's dock, blur effects, window tiling, login screen and dialog look
+Description: MAN's dock, glass look, blur effects, window tiling, login screen and dialog look
  Parts of MAN's desktop. They are set up in Settings.
 ''')
 (root / 'DEBIAN/postinst').write_text('''#!/bin/sh
@@ -237,6 +245,9 @@ set -e
 if [ "$1" = configure ]; then
     glib-compile-schemas /usr/share/glib-2.0/schemas
     systemd-tmpfiles --create /usr/lib/tmpfiles.d/man-login.conf || true
+    # Glass Effects: decide for this computer now, and at every start.
+    systemctl enable man-glass-check.service >/dev/null 2>&1 || true
+    /usr/libexec/man/man-glass-check || true
     # The login screen's own settings (MAN Login on).
     if [ -x /usr/share/gdm/generate-config ]; then
         /usr/share/gdm/generate-config || true
@@ -248,7 +259,7 @@ for dirpath, dirs, files in os.walk(root):
     os.chmod(dirpath, 0o755)
     for f in files:
         p = Path(dirpath) / f
-        if p.name not in ('postinst', 'man-login-background'):
+        if p.name not in ('postinst', 'man-login-background', 'man-glass-check'):
             p.chmod(0o644)
         else:
             p.chmod(0o755)

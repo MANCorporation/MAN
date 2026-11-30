@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="com.man.desktop.glass" path="/com/man/desktop/glass/">
+    <key name="mode" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="on"/>
+        <choice value="off"/>
+      </choices>
+      <default>"auto"</default>
+      <summary>Glass Effects: auto (on when this computer is fast enough, see /var/lib/man/glass-capable), on or off</summary>
+    </key>
+    <key name="see-through-windows" type="b">
+      <default>true</default>
+      <summary>With glass on: app windows (GTK 4 and libadwaita apps) are see-through, with the blur behind them</summary>
+    </key>
+    <key name="animations" type="b">
+      <default>true</default>
+      <summary>With glass on: smoother window animations (opening, closing). The system's Animations switch still turns all animations off.</summary>
+    </key>
+  </schema>
+</schemalist>

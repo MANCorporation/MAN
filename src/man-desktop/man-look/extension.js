@@ -23,6 +23,17 @@ export default class ManLook extends Extension {
         });
         this._systemMonitorInSystemFolder();
         this._liveSessionStartsOnDesktop();
+        this._glassAlwaysLoaded();
+    }
+
+    // MAN Glass decides itself whether the glass look is on (Settings > Appearance >
+    // Glass Effects has Off). Accounts that changed their list of desktop parts before
+    // it existed would never load it: add it once.
+    _glassAlwaysLoaded() {
+        const uuid = 'man-glass@man.invalid';
+        const enabled = global.settings.get_strv('enabled-extensions');
+        if (!enabled.includes(uuid) && Main.extensionManager.lookup(uuid))
+            global.settings.set_strv('enabled-extensions', [...enabled, uuid]);
     }
 
     // The live session opens MAN Installer at login. GNOME starts a session in the

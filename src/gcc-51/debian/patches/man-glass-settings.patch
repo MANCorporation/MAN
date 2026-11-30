@@ -1,0 +1,125 @@
+--- a/panels/common/cc-man-tweaks.c
++++ b/panels/common/cc-man-tweaks.c
+@@ -619,6 +619,111 @@
+   return g;
+ }
+ 
++/* Glass Effects (MAN Glass, man-glass@man.invalid): Automatic / On / Off, like Aero
++ * on Windows. Automatic uses what man-glass-check found at start-up. The blur
++ * switches of the parts of the desktop only matter while glass is on. */
++#define GLASS_SCHEMA "com.man.desktop.glass"
++#define GLASS_CAPABLE "/var/lib/man/glass-capable"
++
++static char **
++glass_capable (void)
++{
++  g_autofree char *text = NULL;
++
++  if (!g_file_get_contents (GLASS_CAPABLE, &text, NULL, NULL))
++    return NULL;
++  return g_strsplit (g_strstrip (text), "\n", 3);
++}
++
++static gboolean
++glass_active (GSettings *glass)
++{
++  g_autofree char *mode = g_settings_get_string (glass, "mode");
++  g_auto(GStrv) found = NULL;
++
++  if (g_str_equal (mode, "on"))
++    return TRUE;
++  if (g_str_equal (mode, "off"))
++    return FALSE;
++  found = glass_capable ();
++  return found && found[0] && g_str_equal (found[0], "yes");
++}
++
++static const char *
++glass_reason (void)
++{
++  g_auto(GStrv) found = glass_capable ();
++  const char *code = found && found[0] && found[1] ? found[1] : "";
++
++  if (g_str_equal (code, "good-graphics"))
++    return _("This computer is fast enough, so glass is on.");
++  if (g_str_equal (code, "virtual-machine"))
++    return _("MAN runs in a virtual machine, so glass is off.");
++  if (g_str_equal (code, "software-graphics"))
++    return _("This computer has no driver for fast graphics, so glass is off.");
++  if (g_str_equal (code, "old-graphics") || g_str_equal (code, "slow-graphics"))
++    return _("The graphics of this computer are too slow for glass, so it is off.");
++  if (g_str_equal (code, "low-memory"))
++    return _("This computer has too little memory for glass, so it is off.");
++  if (g_str_equal (code, "few-processors"))
++    return _("The processor of this computer is too slow for glass, so it is off.");
++  if (g_str_equal (code, "unknown-graphics"))
++    return _("MAN does not know the graphics of this computer, so glass is off.");
++  return _("MAN has not checked this computer yet, so glass is off.");
++}
++
++static void
++glass_sync (GSettings *glass, const char *key, GtkWidget *mode_row)
++{
++  g_autofree char *mode = g_settings_get_string (glass, "mode");
++  GPtrArray *dependent = g_object_get_data (G_OBJECT (mode_row), "man-glass-rows");
++  gboolean on = glass_active (glass);
++
++  if (g_str_equal (mode, "on"))
++    adw_action_row_set_subtitle (ADW_ACTION_ROW (mode_row), _("Glass is always on. Turn it off if the desktop feels slow."));
++  else if (g_str_equal (mode, "off"))
++    adw_action_row_set_subtitle (ADW_ACTION_ROW (mode_row), _("Glass is off: the desktop is solid and as fast as it can be."));
++  else
++    adw_action_row_set_subtitle (ADW_ACTION_ROW (mode_row), glass_reason ());
++  for (guint i = 0; dependent && i < dependent->len; i++)
++    gtk_widget_set_sensitive (g_ptr_array_index (dependent, i), on);
++}
++
++static AdwPreferencesGroup *
++glass_group (void)
++{
++  static const char * const labels[] = { N_("Automatic"), N_("On"), N_("Off"), NULL };
++  static const char * const values[] = { "auto", "on", "off", NULL };
++  GtkWidget *group = adw_preferences_group_new ();
++  AdwPreferencesGroup *g = ADW_PREFERENCES_GROUP (group);
++  GtkWidget *mode = combo_row_full (_("Glass Effects"), NULL, GLASS_SCHEMA, "mode", labels, values, TRUE);
++  GSettings *glass = settings_for (mode, GLASS_SCHEMA);
++  GPtrArray *dependent = g_ptr_array_new ();
++  GtkWidget *rows[] = {
++    switch_row (_("See-Through Windows"), _("App windows show a blur of what is behind them"), GLASS_SCHEMA, "see-through-windows"),
++    switch_row (_("Smooth Animations"), _("Windows open and close with a softer motion"), GLASS_SCHEMA, "animations"),
++    switch_row (_("Top Bar"), NULL, BLUR_SCHEMA ".panel", "blur"),
++    switch_row (_("Activities Overview"), NULL, BLUR_SCHEMA ".overview", "blur"),
++    switch_row (_("Dock"), NULL, BLUR_SCHEMA ".man-dock", "blur"),
++    switch_row (_("Menus"), NULL, BLUR_SCHEMA ".popup", "blur"),
++    switch_row (_("Lock Screen"), NULL, BLUR_SCHEMA ".lockscreen", "blur"),
++  };
++
++  adw_preferences_group_set_title (g, _("Glass"));
++  adw_preferences_group_set_description (g, _("See-through, blurred and shiny surfaces with smooth animations. "
++                                              "Automatic turns them on only on computers fast enough for them."));
++  adw_preferences_group_add (g, mode);
++  for (guint i = 0; i < G_N_ELEMENTS (rows); i++)
++    {
++      adw_preferences_group_add (g, rows[i]);
++      g_ptr_array_add (dependent, rows[i]);
++    }
++  g_object_set_data_full (G_OBJECT (mode), "man-glass-rows", dependent, (GDestroyNotify) g_ptr_array_unref);
++  g_signal_connect_object (glass, "changed::mode", G_CALLBACK (glass_sync), mode, 0);
++  glass_sync (glass, "mode", mode);
++  return g;
++}
++
+ static AdwPreferencesGroup *
+ tiling_group (void)
+ {
+@@ -764,7 +869,9 @@
+ {
+   if (schema_has_key (LOGIN_SCHEMA, "use-desktop-background"))
+     adw_preferences_page_add (page, login_group ());
+-  if (schema_has_key (BLUR_SCHEMA ".panel", "blur"))
++  if (schema_has_key (GLASS_SCHEMA, "mode") && schema_has_key (BLUR_SCHEMA ".panel", "blur"))
++    adw_preferences_page_add (page, glass_group ());
++  else if (schema_has_key (BLUR_SCHEMA ".panel", "blur"))
+     adw_preferences_page_add (page, blur_group ());
+   adw_preferences_page_add (page, fonts_group ());
+   adw_preferences_page_add (page, themes_group ());

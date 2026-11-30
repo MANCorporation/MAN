@@ -218,231 +218,307 @@ msgstr "பட்டியல்கள்"
 msgid "Lock Screen"
 msgstr "பூட்டுத் திரை"
 
-#: panels/common/cc-man-tweaks.c:626
+#: panels/common/cc-man-tweaks.c:659
+msgid "This computer is fast enough, so glass is on."
+msgstr "இந்தக் கணினி போதுமான வேகம் கொண்டது, எனவே கண்ணாடி இயக்கத்தில் உள்ளது."
+
+#: panels/common/cc-man-tweaks.c:661
+msgid "MAN runs in a virtual machine, so glass is off."
+msgstr "MAN ஒரு மெய்நிகர் கணினியில் இயங்குகிறது, எனவே கண்ணாடி அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:663
+msgid "This computer has no driver for fast graphics, so glass is off."
+msgstr "இந்தக் கணினியில் வேகமான வரைகலைக்கான இயக்கி இல்லை, எனவே கண்ணாடி அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:665
+msgid "The graphics of this computer are too slow for glass, so it is off."
+msgstr "இந்தக் கணினியின் வரைகலை கண்ணாடிக்கு மிக மெதுவானது, எனவே அது அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:667
+msgid "This computer has too little memory for glass, so it is off."
+msgstr "இந்தக் கணினியில் கண்ணாடிக்கு நினைவகம் மிகக் குறைவு, எனவே அது அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:669
+msgid "The processor of this computer is too slow for glass, so it is off."
+msgstr "இந்தக் கணினியின் செயலி கண்ணாடிக்கு மிக மெதுவானது, எனவே அது அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:671
+msgid "MAN does not know the graphics of this computer, so glass is off."
+msgstr "இந்தக் கணினியின் வரைகலை MAN க்குத் தெரியாது, எனவே கண்ணாடி அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:672
+msgid "MAN has not checked this computer yet, so glass is off."
+msgstr "MAN இன்னும் இந்தக் கணினியைச் சரிபார்க்கவில்லை, எனவே கண்ணாடி அணைக்கப்பட்டுள்ளது."
+
+#: panels/common/cc-man-tweaks.c:683
+msgid "Glass is always on. Turn it off if the desktop feels slow."
+msgstr "கண்ணாடி எப்போதும் இயக்கத்தில் உள்ளது. பணிமேடை மெதுவாகத் தோன்றினால் அணையுங்கள்."
+
+#: panels/common/cc-man-tweaks.c:685
+msgid "Glass is off: the desktop is solid and as fast as it can be."
+msgstr "கண்ணாடி அணைக்கப்பட்டுள்ளது: பணிமேடை திடமாகவும் முடிந்தவரை வேகமாகவும் உள்ளது."
+
+#: panels/common/cc-man-tweaks.c:695
+msgid "On"
+msgstr "இயக்கு"
+
+#: panels/common/cc-man-tweaks.c:695
+msgid "Off"
+msgstr "அணை"
+
+#: panels/common/cc-man-tweaks.c:699
+msgid "Glass Effects"
+msgstr "கண்ணாடி விளைவுகள்"
+
+#: panels/common/cc-man-tweaks.c:703
+msgid "See-Through Windows"
+msgstr "ஒளி ஊடுருவும் சாளரங்கள்"
+
+#: panels/common/cc-man-tweaks.c:703
+msgid "App windows show a blur of what is behind them"
+msgstr "பயன்பாட்டுச் சாளரங்கள் பின்னால் உள்ளதை மங்கலாகக் காட்டும்"
+
+#: panels/common/cc-man-tweaks.c:704
+msgid "Smooth Animations"
+msgstr "மென்மையான அசைவூட்டங்கள்"
+
+#: panels/common/cc-man-tweaks.c:704
+msgid "Windows open and close with a softer motion"
+msgstr "சாளரங்கள் மென்மையான அசைவுடன் திறந்து மூடும்"
+
+#: panels/common/cc-man-tweaks.c:712
+msgid "Glass"
+msgstr "கண்ணாடி"
+
+#: panels/common/cc-man-tweaks.c:713
+msgid "See-through, blurred and shiny surfaces with smooth animations. Automatic turns them on only on computers fast enough for them."
+msgstr "மென்மையான அசைவூட்டங்களுடன் ஒளி ஊடுருவும், மங்கலான, பளபளப்பான மேற்பரப்புகள். தானியங்கி போதுமான வேகமுள்ள கணினிகளில் மட்டும் இவற்றை இயக்கும்."
+
+#: panels/common/cc-man-tweaks.c:731
 msgid "Window Tiling"
 msgstr "சாளர அடுக்கு"
 
-#: panels/common/cc-man-tweaks.c:626
+#: panels/common/cc-man-tweaks.c:731
 msgid "Arrange windows in layouts. Choose and edit layouts with the button in the top bar."
 msgstr "சாளரங்களைத் தளவமைப்புகளில் அடுக்கவும். மேல் பட்டியிலுள்ள பொத்தானால் தளவமைப்புகளைத் தேர்ந்தெடுத்துத் திருத்தவும்."
 
-#: panels/common/cc-man-tweaks.c:631
+#: panels/common/cc-man-tweaks.c:736
 msgid "Snap Assistant"
 msgstr "பொருத்து உதவியாளர்"
 
-#: panels/common/cc-man-tweaks.c:631
+#: panels/common/cc-man-tweaks.c:736
 msgid "Drag a window to the top of the screen to choose its place"
 msgstr "இடத்தைத் தேர்ந்தெடுக்க சாளரத்தைத் திரையின் மேலே இழுக்கவும்"
 
-#: panels/common/cc-man-tweaks.c:632
+#: panels/common/cc-man-tweaks.c:737
 msgid "Snap at Screen Edges"
 msgstr "திரை ஓரங்களில் பொருத்து"
 
-#: panels/common/cc-man-tweaks.c:633
+#: panels/common/cc-man-tweaks.c:738
 msgid "Automatic Tiling"
 msgstr "தானியங்கு அடுக்கு"
 
-#: panels/common/cc-man-tweaks.c:633
+#: panels/common/cc-man-tweaks.c:738
 msgid "New windows fill the layout by themselves"
 msgstr "புதிய சாளரங்கள் தாமாகவே தளவமைப்பை நிரப்பும்"
 
-#: panels/common/cc-man-tweaks.c:634
+#: panels/common/cc-man-tweaks.c:739
 msgid "Show Tiling Button"
 msgstr "அடுக்குப் பொத்தானைக் காட்டு"
 
-#: panels/common/cc-man-tweaks.c:635
+#: panels/common/cc-man-tweaks.c:740
 msgid "Space Between Windows"
 msgstr "சாளரங்களுக்கு இடையிலான இடம்"
 
-#: panels/common/cc-man-tweaks.c:636
+#: panels/common/cc-man-tweaks.c:741
 msgid "Space at Screen Edges"
 msgstr "திரை ஓரங்களில் இடம்"
 
-#: panels/common/cc-man-tweaks.c:729
+#: panels/common/cc-man-tweaks.c:834
 msgid "Background"
 msgstr "பின்னணி"
 
-#: panels/common/cc-man-tweaks.c:744
+#: panels/common/cc-man-tweaks.c:849
 msgid "Same as Desktop Background"
 msgstr "பணிமேடை பின்னணியைப் போலவே"
 
-#: panels/common/cc-man-tweaks.c:746
+#: panels/common/cc-man-tweaks.c:851
 msgid "_Add Picture…"
 msgstr "படத்தைச் சேர்… (_A)"
 
-#: panels/common/cc-man-tweaks.c:750
+#: panels/common/cc-man-tweaks.c:855
 msgid "Login Screen"
 msgstr "புகுபதிவு திரை"
 
-#: panels/common/cc-man-tweaks.c:780
+#: panels/common/cc-man-tweaks.c:887
 msgid "Super"
 msgstr "Super"
 
-#: panels/common/cc-man-tweaks.c:780
+#: panels/common/cc-man-tweaks.c:887
 msgid "Alt"
 msgstr "Alt"
 
-#: panels/common/cc-man-tweaks.c:780
+#: panels/common/cc-man-tweaks.c:887
 msgid "Disabled"
 msgstr "முடக்கப்பட்டது"
 
-#: panels/common/cc-man-tweaks.c:783
+#: panels/common/cc-man-tweaks.c:890
 msgid "Windows"
 msgstr "சாளரங்கள்"
 
-#: panels/common/cc-man-tweaks.c:785
+#: panels/common/cc-man-tweaks.c:892
 msgid "Attach Modal Dialogs"
 msgstr "மாதிரி உரையாடல்களை இணை"
 
-#: panels/common/cc-man-tweaks.c:785
+#: panels/common/cc-man-tweaks.c:892
 msgid "Dialogs stay attached to the window that opened them"
 msgstr "உரையாடல்கள் அவற்றைத் திறந்த சாளரத்துடன் இணைந்தே இருக்கும்"
 
-#: panels/common/cc-man-tweaks.c:788
+#: panels/common/cc-man-tweaks.c:895
 msgid "Center New Windows"
 msgstr "புதிய சாளரங்களை நடுவில் வை"
 
-#: panels/common/cc-man-tweaks.c:790
+#: panels/common/cc-man-tweaks.c:897
 msgid "Resize with Secondary-Click"
 msgstr "இரண்டாம் சொடுக்கால் அளவை மாற்று"
 
-#: panels/common/cc-man-tweaks.c:790
+#: panels/common/cc-man-tweaks.c:897
 msgid "Hold the window action key and drag with the secondary button"
 msgstr "சாளரச் செயல் விசையை அழுத்திப் பிடித்து இரண்டாம் பொத்தானால் இழுக்கவும்"
 
-#: panels/common/cc-man-tweaks.c:793
+#: panels/common/cc-man-tweaks.c:900
 msgid "Window Action Key"
 msgstr "சாளரச் செயல் விசை"
 
-#: panels/common/cc-man-tweaks.c:793
+#: panels/common/cc-man-tweaks.c:900
 msgid "Hold it to move or resize windows from anywhere inside them"
 msgstr "சாளரத்தின் உள்ளே எங்கிருந்தும் நகர்த்த அல்லது அளவை மாற்ற இதை அழுத்திப் பிடிக்கவும்"
 
-#: panels/common/cc-man-tweaks.c:796
+#: panels/common/cc-man-tweaks.c:903
 msgid "Raise Windows When Focused"
 msgstr "கவனம் பெறும்போது சாளரங்களை முன்னுக்குக் கொண்டு வா"
 
-#: panels/common/cc-man-tweaks.c:796
+#: panels/common/cc-man-tweaks.c:903
 msgid "Useful with focus on hover"
 msgstr "சுட்டியை நகர்த்தும்போது கவனம் பெறும் நிலையில் பயனுள்ளது"
 
-#: panels/common/cc-man-tweaks.c:910
+#: panels/common/cc-man-tweaks.c:1017
 msgid "Additional Layout Options"
 msgstr "கூடுதல் தளவமைப்பு விருப்பங்கள்"
 
-#: panels/common/cc-man-tweaks.c:915
+#: panels/common/cc-man-tweaks.c:1022
 msgid "Extra behavior for keys on all keyboard layouts"
 msgstr "எல்லா விசைப்பலகைத் தளவமைப்புகளுக்கும் விசைகளின் கூடுதல் நடத்தை"
 
-#: panels/common/cc-man-tweaks.c:935
+#: panels/common/cc-man-tweaks.c:1042
 msgid "Default"
 msgstr "இயல்புநிலை"
 
-#: panels/common/cc-man-tweaks.c:970
+#: panels/common/cc-man-tweaks.c:1077
 msgid "Options on: %u"
 msgstr "இயக்கத்திலுள்ள விருப்பங்கள்: %u"
 
-#: panels/common/cc-man-tweaks.c:993
+#: panels/common/cc-man-tweaks.c:1100
 msgid "Left Super"
 msgstr "இடது Super"
 
-#: panels/common/cc-man-tweaks.c:993
+#: panels/common/cc-man-tweaks.c:1100
 msgid "Right Super"
 msgstr "வலது Super"
 
-#: panels/common/cc-man-tweaks.c:996
+#: panels/common/cc-man-tweaks.c:1103
 msgid "More Keyboard Options"
 msgstr "மேலும் விசைப்பலகை விருப்பங்கள்"
 
-#: panels/common/cc-man-tweaks.c:998
+#: panels/common/cc-man-tweaks.c:1105
 msgid "Overview Shortcut"
 msgstr "மேலோட்டக் குறுக்குவழி"
 
-#: panels/common/cc-man-tweaks.c:998
+#: panels/common/cc-man-tweaks.c:1105
 msgid "The key that opens the Activities overview"
 msgstr "செயல்பாடுகள் மேலோட்டத்தைத் திறக்கும் விசை"
 
-#: panels/common/cc-man-tweaks.c:1001
+#: panels/common/cc-man-tweaks.c:1108
 msgid "Show Extended Input Sources"
 msgstr "விரிவாக்கப்பட்ட உள்ளீட்டு மூலங்களைக் காட்டு"
 
-#: panels/common/cc-man-tweaks.c:1001
+#: panels/common/cc-man-tweaks.c:1108
 msgid "Offer more layouts when adding an input source"
 msgstr "உள்ளீட்டு மூலத்தைச் சேர்க்கும்போது மேலும் தளவமைப்புகளைக் காட்டு"
 
-#: panels/common/cc-man-tweaks.c:1004
+#: panels/common/cc-man-tweaks.c:1111
 msgid "Emacs Input"
 msgstr "Emacs உள்ளீடு"
 
-#: panels/common/cc-man-tweaks.c:1005
+#: panels/common/cc-man-tweaks.c:1112
 msgid "Emacs key bindings in text fields"
 msgstr "உரைப் புலங்களில் Emacs விசைக் கட்டுகள்"
 
-#: panels/common/cc-man-tweaks.c:1011
+#: panels/common/cc-man-tweaks.c:1118
 msgid "Caps Lock behavior, layout switching, key swaps and more"
 msgstr "Caps Lock நடத்தை, தளவமைப்பு மாற்றம், விசை இடமாற்றம் மற்றும் பல"
 
-#: panels/common/cc-man-tweaks.c:1026
+#: panels/common/cc-man-tweaks.c:1133
 msgid "Middle Click Paste"
 msgstr "நடுச் சொடுக்கால் ஒட்டு"
 
-#: panels/common/cc-man-tweaks.c:1026
+#: panels/common/cc-man-tweaks.c:1133
 msgid "Paste the selected text with the middle button"
 msgstr "தேர்ந்தெடுத்த உரையை நடுப் பொத்தானால் ஒட்டு"
 
-#: panels/common/cc-man-tweaks.c:1029
+#: panels/common/cc-man-tweaks.c:1136
 msgid "Locate Pointer"
 msgstr "சுட்டியைக் கண்டறி"
 
-#: panels/common/cc-man-tweaks.c:1029
+#: panels/common/cc-man-tweaks.c:1136
 msgid "Press Ctrl to show where the pointer is"
 msgstr "சுட்டி எங்கே என்று காட்ட Ctrl அழுத்தவும்"
 
-#: panels/common/cc-man-tweaks.c:1087
+#: panels/common/cc-man-tweaks.c:1194
 msgid "Laptop Lid"
 msgstr "மடிக்கணினி மூடி"
 
-#: panels/common/cc-man-tweaks.c:1089
+#: panels/common/cc-man-tweaks.c:1196
 msgid "Suspend When Lid Is Closed"
 msgstr "மூடியை மூடும்போது இடைநிறுத்து"
 
-#: panels/common/cc-man-tweaks.c:1090
+#: panels/common/cc-man-tweaks.c:1197
 msgid "Turn off to keep the computer running, for example with an external screen"
 msgstr "கணினி தொடர்ந்து இயங்க அணைக்கவும், எ.கா. வெளித் திரையுடன்"
 
-#: panels/common/cc-man-tweaks.c:1180
+#: panels/common/cc-man-tweaks.c:1287
 msgid "No startup apps"
 msgstr "தொடக்கச் செயலிகள் இல்லை"
 
-#: panels/common/cc-man-tweaks.c:1189
+#: panels/common/cc-man-tweaks.c:1296
 msgid "Remove"
 msgstr "நீக்கு"
 
-#: panels/common/cc-man-tweaks.c:1250
+#: panels/common/cc-man-tweaks.c:1357
 msgid "Add Startup App"
 msgstr "தொடக்கச் செயலியைச் சேர்"
 
-#: panels/common/cc-man-tweaks.c:1254
+#: panels/common/cc-man-tweaks.c:1361
 msgid "Search Apps"
 msgstr "செயலிகளைத் தேடு"
 
-#: panels/common/cc-man-tweaks.c:1311
+#: panels/common/cc-man-tweaks.c:1418
 msgid "Startup Apps"
 msgstr "தொடக்கச் செயலிகள்"
 
-#: panels/common/cc-man-tweaks.c:1314
+#: panels/common/cc-man-tweaks.c:1421
 msgid "Add App"
 msgstr "செயலியைச் சேர்"
 
-#: panels/common/cc-man-tweaks.c:1318
+#: panels/common/cc-man-tweaks.c:1425
 msgid "These apps start automatically when you log in"
 msgstr "நீங்கள் உள்நுழையும்போது இந்தச் செயலிகள் தானாகத் தொடங்கும்"
 
-#: panels/common/cc-man-tweaks.c:1335
+#: panels/common/cc-man-tweaks.c:1442
 msgid "_Startup Apps"
 msgstr "தொடக்கச் செயலிகள்(_S)"
 
-#: panels/common/cc-man-tweaks.c:1337
+#: panels/common/cc-man-tweaks.c:1444
 msgid "Choose apps that start when you log in"
 msgstr "உள்நுழையும்போது தொடங்க வேண்டிய செயலிகளைத் தேர்ந்தெடுக்கவும்"
 

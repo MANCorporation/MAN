@@ -218,231 +218,307 @@ msgstr "ਮੀਨੂ"
 msgid "Lock Screen"
 msgstr "ਲੌਕ ਸਕ੍ਰੀਨ"
 
-#: panels/common/cc-man-tweaks.c:626
+#: panels/common/cc-man-tweaks.c:659
+msgid "This computer is fast enough, so glass is on."
+msgstr "ਇਹ ਕੰਪਿਊਟਰ ਕਾਫ਼ੀ ਤੇਜ਼ ਹੈ, ਇਸ ਲਈ ਸ਼ੀਸ਼ਾ ਚਾਲੂ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:661
+msgid "MAN runs in a virtual machine, so glass is off."
+msgstr "MAN ਇੱਕ ਵਰਚੁਅਲ ਮਸ਼ੀਨ ਵਿੱਚ ਚੱਲ ਰਿਹਾ ਹੈ, ਇਸ ਲਈ ਸ਼ੀਸ਼ਾ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:663
+msgid "This computer has no driver for fast graphics, so glass is off."
+msgstr "ਇਸ ਕੰਪਿਊਟਰ ਵਿੱਚ ਤੇਜ਼ ਗ੍ਰਾਫ਼ਿਕਸ ਲਈ ਡਰਾਈਵਰ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸ਼ੀਸ਼ਾ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:665
+msgid "The graphics of this computer are too slow for glass, so it is off."
+msgstr "ਇਸ ਕੰਪਿਊਟਰ ਦੇ ਗ੍ਰਾਫ਼ਿਕਸ ਸ਼ੀਸ਼ੇ ਲਈ ਬਹੁਤ ਹੌਲੀ ਹਨ, ਇਸ ਲਈ ਇਹ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:667
+msgid "This computer has too little memory for glass, so it is off."
+msgstr "ਇਸ ਕੰਪਿਊਟਰ ਵਿੱਚ ਸ਼ੀਸ਼ੇ ਲਈ ਬਹੁਤ ਘੱਟ ਮੈਮਰੀ ਹੈ, ਇਸ ਲਈ ਇਹ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:669
+msgid "The processor of this computer is too slow for glass, so it is off."
+msgstr "ਇਸ ਕੰਪਿਊਟਰ ਦਾ ਪ੍ਰੋਸੈਸਰ ਸ਼ੀਸ਼ੇ ਲਈ ਬਹੁਤ ਹੌਲੀ ਹੈ, ਇਸ ਲਈ ਇਹ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:671
+msgid "MAN does not know the graphics of this computer, so glass is off."
+msgstr "MAN ਇਸ ਕੰਪਿਊਟਰ ਦੇ ਗ੍ਰਾਫ਼ਿਕਸ ਨਹੀਂ ਜਾਣਦਾ, ਇਸ ਲਈ ਸ਼ੀਸ਼ਾ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:672
+msgid "MAN has not checked this computer yet, so glass is off."
+msgstr "MAN ਨੇ ਅਜੇ ਇਹ ਕੰਪਿਊਟਰ ਨਹੀਂ ਜਾਂਚਿਆ, ਇਸ ਲਈ ਸ਼ੀਸ਼ਾ ਬੰਦ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:683
+msgid "Glass is always on. Turn it off if the desktop feels slow."
+msgstr "ਸ਼ੀਸ਼ਾ ਹਮੇਸ਼ਾ ਚਾਲੂ ਹੈ। ਜੇ ਡੈਸਕਟਾਪ ਹੌਲੀ ਲੱਗੇ ਤਾਂ ਇਸ ਨੂੰ ਬੰਦ ਕਰੋ।"
+
+#: panels/common/cc-man-tweaks.c:685
+msgid "Glass is off: the desktop is solid and as fast as it can be."
+msgstr "ਸ਼ੀਸ਼ਾ ਬੰਦ ਹੈ: ਡੈਸਕਟਾਪ ਠੋਸ ਹੈ ਅਤੇ ਜਿੰਨਾ ਹੋ ਸਕੇ ਤੇਜ਼ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:695
+msgid "On"
+msgstr "ਚਾਲੂ"
+
+#: panels/common/cc-man-tweaks.c:695
+msgid "Off"
+msgstr "ਬੰਦ"
+
+#: panels/common/cc-man-tweaks.c:699
+msgid "Glass Effects"
+msgstr "ਸ਼ੀਸ਼ੇ ਦੇ ਪ੍ਰਭਾਵ"
+
+#: panels/common/cc-man-tweaks.c:703
+msgid "See-Through Windows"
+msgstr "ਪਾਰਦਰਸ਼ੀ ਵਿੰਡੋਆਂ"
+
+#: panels/common/cc-man-tweaks.c:703
+msgid "App windows show a blur of what is behind them"
+msgstr "ਐਪ ਵਿੰਡੋਆਂ ਆਪਣੇ ਪਿੱਛੇ ਵਾਲਾ ਧੁੰਦਲਾ ਦਿਖਾਉਂਦੀਆਂ ਹਨ"
+
+#: panels/common/cc-man-tweaks.c:704
+msgid "Smooth Animations"
+msgstr "ਸੁਚੱਜੇ ਐਨੀਮੇਸ਼ਨ"
+
+#: panels/common/cc-man-tweaks.c:704
+msgid "Windows open and close with a softer motion"
+msgstr "ਵਿੰਡੋਆਂ ਵਧੇਰੇ ਨਰਮ ਹਰਕਤ ਨਾਲ ਖੁੱਲ੍ਹਦੀਆਂ ਅਤੇ ਬੰਦ ਹੁੰਦੀਆਂ ਹਨ"
+
+#: panels/common/cc-man-tweaks.c:712
+msgid "Glass"
+msgstr "ਸ਼ੀਸ਼ਾ"
+
+#: panels/common/cc-man-tweaks.c:713
+msgid "See-through, blurred and shiny surfaces with smooth animations. Automatic turns them on only on computers fast enough for them."
+msgstr "ਸੁਚੱਜੇ ਐਨੀਮੇਸ਼ਨ ਨਾਲ ਪਾਰਦਰਸ਼ੀ, ਧੁੰਦਲੀਆਂ ਅਤੇ ਚਮਕਦਾਰ ਸਤ੍ਹਾਵਾਂ। ਸਵੈਚਾਲਤ ਇਹਨਾਂ ਨੂੰ ਸਿਰਫ਼ ਕਾਫ਼ੀ ਤੇਜ਼ ਕੰਪਿਊਟਰਾਂ 'ਤੇ ਚਾਲੂ ਕਰਦਾ ਹੈ।"
+
+#: panels/common/cc-man-tweaks.c:731
 msgid "Window Tiling"
 msgstr "ਵਿੰਡੋ ਪ੍ਰਬੰਧ"
 
-#: panels/common/cc-man-tweaks.c:626
+#: panels/common/cc-man-tweaks.c:731
 msgid "Arrange windows in layouts. Choose and edit layouts with the button in the top bar."
 msgstr "ਵਿੰਡੋਆਂ ਨੂੰ ਲੇਆਉਟ ਵਿੱਚ ਸਜਾਓ। ਉੱਪਰਲੀ ਪੱਟੀ ਦੇ ਬਟਨ ਨਾਲ ਲੇਆਉਟ ਚੁਣੋ ਅਤੇ ਸੋਧੋ।"
 
-#: panels/common/cc-man-tweaks.c:631
+#: panels/common/cc-man-tweaks.c:736
 msgid "Snap Assistant"
 msgstr "ਸਨੈਪ ਸਹਾਇਕ"
 
-#: panels/common/cc-man-tweaks.c:631
+#: panels/common/cc-man-tweaks.c:736
 msgid "Drag a window to the top of the screen to choose its place"
 msgstr "ਥਾਂ ਚੁਣਨ ਲਈ ਵਿੰਡੋ ਨੂੰ ਸਕ੍ਰੀਨ ਦੇ ਉੱਪਰ ਖਿੱਚੋ"
 
-#: panels/common/cc-man-tweaks.c:632
+#: panels/common/cc-man-tweaks.c:737
 msgid "Snap at Screen Edges"
 msgstr "ਸਕ੍ਰੀਨ ਦੇ ਕਿਨਾਰਿਆਂ 'ਤੇ ਸਨੈਪ ਕਰੋ"
 
-#: panels/common/cc-man-tweaks.c:633
+#: panels/common/cc-man-tweaks.c:738
 msgid "Automatic Tiling"
 msgstr "ਆਪਣੇ ਆਪ ਪ੍ਰਬੰਧ"
 
-#: panels/common/cc-man-tweaks.c:633
+#: panels/common/cc-man-tweaks.c:738
 msgid "New windows fill the layout by themselves"
 msgstr "ਨਵੀਆਂ ਵਿੰਡੋਆਂ ਲੇਆਉਟ ਨੂੰ ਆਪਣੇ ਆਪ ਭਰਦੀਆਂ ਹਨ"
 
-#: panels/common/cc-man-tweaks.c:634
+#: panels/common/cc-man-tweaks.c:739
 msgid "Show Tiling Button"
 msgstr "ਪ੍ਰਬੰਧ ਬਟਨ ਦਿਖਾਓ"
 
-#: panels/common/cc-man-tweaks.c:635
+#: panels/common/cc-man-tweaks.c:740
 msgid "Space Between Windows"
 msgstr "ਵਿੰਡੋਆਂ ਵਿਚਕਾਰ ਥਾਂ"
 
-#: panels/common/cc-man-tweaks.c:636
+#: panels/common/cc-man-tweaks.c:741
 msgid "Space at Screen Edges"
 msgstr "ਸਕ੍ਰੀਨ ਦੇ ਕਿਨਾਰਿਆਂ 'ਤੇ ਥਾਂ"
 
-#: panels/common/cc-man-tweaks.c:729
+#: panels/common/cc-man-tweaks.c:834
 msgid "Background"
 msgstr "ਬੈਕਗਰਾਊਂਡ"
 
-#: panels/common/cc-man-tweaks.c:744
+#: panels/common/cc-man-tweaks.c:849
 msgid "Same as Desktop Background"
 msgstr "ਡੈਸਕਟਾਪ ਬੈਕਗ੍ਰਾਊਂਡ ਵਰਗਾ ਹੀ"
 
-#: panels/common/cc-man-tweaks.c:746
+#: panels/common/cc-man-tweaks.c:851
 msgid "_Add Picture…"
 msgstr "…ਤਸਵੀਰ ਜੋੜੋ(_A)"
 
-#: panels/common/cc-man-tweaks.c:750
+#: panels/common/cc-man-tweaks.c:855
 msgid "Login Screen"
 msgstr "ਲਾਗਇਨ ਸਕਰੀਨ"
 
-#: panels/common/cc-man-tweaks.c:780
+#: panels/common/cc-man-tweaks.c:887
 msgid "Super"
 msgstr "Super"
 
-#: panels/common/cc-man-tweaks.c:780
+#: panels/common/cc-man-tweaks.c:887
 msgid "Alt"
 msgstr "Alt"
 
-#: panels/common/cc-man-tweaks.c:780
+#: panels/common/cc-man-tweaks.c:887
 msgid "Disabled"
 msgstr "ਬੰਦ"
 
-#: panels/common/cc-man-tweaks.c:783
+#: panels/common/cc-man-tweaks.c:890
 msgid "Windows"
 msgstr "ਵਿੰਡੋਆਂ"
 
-#: panels/common/cc-man-tweaks.c:785
+#: panels/common/cc-man-tweaks.c:892
 msgid "Attach Modal Dialogs"
 msgstr "ਮੋਡਲ ਡਾਇਲਾਗ ਜੋੜੋ"
 
-#: panels/common/cc-man-tweaks.c:785
+#: panels/common/cc-man-tweaks.c:892
 msgid "Dialogs stay attached to the window that opened them"
 msgstr "ਡਾਇਲਾਗ ਉਸ ਵਿੰਡੋ ਨਾਲ ਜੁੜੇ ਰਹਿੰਦੇ ਹਨ ਜਿਸ ਨੇ ਉਹਨਾਂ ਨੂੰ ਖੋਲ੍ਹਿਆ"
 
-#: panels/common/cc-man-tweaks.c:788
+#: panels/common/cc-man-tweaks.c:895
 msgid "Center New Windows"
 msgstr "ਨਵੀਆਂ ਵਿੰਡੋਆਂ ਵਿਚਕਾਰ ਰੱਖੋ"
 
-#: panels/common/cc-man-tweaks.c:790
+#: panels/common/cc-man-tweaks.c:897
 msgid "Resize with Secondary-Click"
 msgstr "ਸੈਕੰਡਰੀ ਕਲਿੱਕ ਨਾਲ ਆਕਾਰ ਬਦਲੋ"
 
-#: panels/common/cc-man-tweaks.c:790
+#: panels/common/cc-man-tweaks.c:897
 msgid "Hold the window action key and drag with the secondary button"
 msgstr "ਵਿੰਡੋ ਕਾਰਵਾਈ ਕੁੰਜੀ ਦਬਾ ਕੇ ਰੱਖੋ ਅਤੇ ਸੈਕੰਡਰੀ ਬਟਨ ਨਾਲ ਘਸੀਟੋ"
 
-#: panels/common/cc-man-tweaks.c:793
+#: panels/common/cc-man-tweaks.c:900
 msgid "Window Action Key"
 msgstr "ਵਿੰਡੋ ਕਾਰਵਾਈ ਕੁੰਜੀ"
 
-#: panels/common/cc-man-tweaks.c:793
+#: panels/common/cc-man-tweaks.c:900
 msgid "Hold it to move or resize windows from anywhere inside them"
 msgstr "ਵਿੰਡੋ ਦੇ ਅੰਦਰ ਕਿਤੋਂ ਵੀ ਵਿੰਡੋ ਹਿਲਾਉਣ ਜਾਂ ਆਕਾਰ ਬਦਲਣ ਲਈ ਇਸਨੂੰ ਦਬਾ ਕੇ ਰੱਖੋ"
 
-#: panels/common/cc-man-tweaks.c:796
+#: panels/common/cc-man-tweaks.c:903
 msgid "Raise Windows When Focused"
 msgstr "ਫੋਕਸ ਮਿਲਣ ਉੱਤੇ ਵਿੰਡੋ ਅੱਗੇ ਲਿਆਓ"
 
-#: panels/common/cc-man-tweaks.c:796
+#: panels/common/cc-man-tweaks.c:903
 msgid "Useful with focus on hover"
 msgstr "ਮਾਊਸ ਲਿਜਾਣ ਉੱਤੇ ਫੋਕਸ ਨਾਲ ਲਾਭਦਾਇਕ"
 
-#: panels/common/cc-man-tweaks.c:910
+#: panels/common/cc-man-tweaks.c:1017
 msgid "Additional Layout Options"
 msgstr "ਵਾਧੂ ਖਾਕਾ ਚੋਣਾਂ"
 
-#: panels/common/cc-man-tweaks.c:915
+#: panels/common/cc-man-tweaks.c:1022
 msgid "Extra behavior for keys on all keyboard layouts"
 msgstr "ਸਾਰੇ ਕੀਬੋਰਡ ਖਾਕਿਆਂ ਲਈ ਕੁੰਜੀਆਂ ਦਾ ਵਾਧੂ ਵਿਹਾਰ"
 
-#: panels/common/cc-man-tweaks.c:935
+#: panels/common/cc-man-tweaks.c:1042
 msgid "Default"
 msgstr "ਮੂਲ"
 
-#: panels/common/cc-man-tweaks.c:970
+#: panels/common/cc-man-tweaks.c:1077
 msgid "Options on: %u"
 msgstr "ਚਾਲੂ ਚੋਣਾਂ: %u"
 
-#: panels/common/cc-man-tweaks.c:993
+#: panels/common/cc-man-tweaks.c:1100
 msgid "Left Super"
 msgstr "ਖੱਬੀ Super"
 
-#: panels/common/cc-man-tweaks.c:993
+#: panels/common/cc-man-tweaks.c:1100
 msgid "Right Super"
 msgstr "ਸੱਜੀ Super"
 
-#: panels/common/cc-man-tweaks.c:996
+#: panels/common/cc-man-tweaks.c:1103
 msgid "More Keyboard Options"
 msgstr "ਹੋਰ ਕੀਬੋਰਡ ਚੋਣਾਂ"
 
-#: panels/common/cc-man-tweaks.c:998
+#: panels/common/cc-man-tweaks.c:1105
 msgid "Overview Shortcut"
 msgstr "ਝਲਕ ਸ਼ਾਰਟਕੱਟ"
 
-#: panels/common/cc-man-tweaks.c:998
+#: panels/common/cc-man-tweaks.c:1105
 msgid "The key that opens the Activities overview"
 msgstr "ਉਹ ਕੁੰਜੀ ਜੋ ਸਰਗਰਮੀਆਂ ਦੀ ਝਲਕ ਖੋਲ੍ਹਦੀ ਹੈ"
 
-#: panels/common/cc-man-tweaks.c:1001
+#: panels/common/cc-man-tweaks.c:1108
 msgid "Show Extended Input Sources"
 msgstr "ਵਧਾਏ ਇਨਪੁਟ ਸਰੋਤ ਵੇਖਾਓ"
 
-#: panels/common/cc-man-tweaks.c:1001
+#: panels/common/cc-man-tweaks.c:1108
 msgid "Offer more layouts when adding an input source"
 msgstr "ਇਨਪੁਟ ਸਰੋਤ ਜੋੜਨ ਵੇਲੇ ਹੋਰ ਖਾਕੇ ਪੇਸ਼ ਕਰੋ"
 
-#: panels/common/cc-man-tweaks.c:1004
+#: panels/common/cc-man-tweaks.c:1111
 msgid "Emacs Input"
 msgstr "Emacs ਇਨਪੁਟ"
 
-#: panels/common/cc-man-tweaks.c:1005
+#: panels/common/cc-man-tweaks.c:1112
 msgid "Emacs key bindings in text fields"
 msgstr "ਲਿਖਤ ਖੇਤਰਾਂ ਵਿੱਚ Emacs ਕੁੰਜੀ ਬਾਈਂਡਿੰਗ"
 
-#: panels/common/cc-man-tweaks.c:1011
+#: panels/common/cc-man-tweaks.c:1118
 msgid "Caps Lock behavior, layout switching, key swaps and more"
 msgstr "Caps Lock ਦਾ ਵਿਹਾਰ, ਖਾਕਾ ਬਦਲਣਾ, ਕੁੰਜੀਆਂ ਦੀ ਅਦਲਾ-ਬਦਲੀ ਅਤੇ ਹੋਰ"
 
-#: panels/common/cc-man-tweaks.c:1026
+#: panels/common/cc-man-tweaks.c:1133
 msgid "Middle Click Paste"
 msgstr "ਵਿਚਕਾਰਲੇ ਕਲਿੱਕ ਨਾਲ ਚਿਪਕਾਓ"
 
-#: panels/common/cc-man-tweaks.c:1026
+#: panels/common/cc-man-tweaks.c:1133
 msgid "Paste the selected text with the middle button"
 msgstr "ਚੁਣੀ ਲਿਖਤ ਵਿਚਕਾਰਲੇ ਬਟਨ ਨਾਲ ਚਿਪਕਾਓ"
 
-#: panels/common/cc-man-tweaks.c:1029
+#: panels/common/cc-man-tweaks.c:1136
 msgid "Locate Pointer"
 msgstr "ਪੁਆਇੰਟਰ ਲੱਭੋ"
 
-#: panels/common/cc-man-tweaks.c:1029
+#: panels/common/cc-man-tweaks.c:1136
 msgid "Press Ctrl to show where the pointer is"
 msgstr "ਪੁਆਇੰਟਰ ਕਿੱਥੇ ਹੈ ਵੇਖਾਉਣ ਲਈ Ctrl ਦਬਾਓ"
 
-#: panels/common/cc-man-tweaks.c:1087
+#: panels/common/cc-man-tweaks.c:1194
 msgid "Laptop Lid"
 msgstr "ਲੈਪਟਾਪ ਦਾ ਢੱਕਣ"
 
-#: panels/common/cc-man-tweaks.c:1089
+#: panels/common/cc-man-tweaks.c:1196
 msgid "Suspend When Lid Is Closed"
 msgstr "ਢੱਕਣ ਬੰਦ ਹੋਣ ਉੱਤੇ ਮੁਅੱਤਲ ਕਰੋ"
 
-#: panels/common/cc-man-tweaks.c:1090
+#: panels/common/cc-man-tweaks.c:1197
 msgid "Turn off to keep the computer running, for example with an external screen"
 msgstr "ਕੰਪਿਊਟਰ ਚੱਲਦਾ ਰਹੇ ਇਸ ਲਈ ਬੰਦ ਕਰੋ, ਜਿਵੇਂ ਬਾਹਰੀ ਸਕਰੀਨ ਨਾਲ"
 
-#: panels/common/cc-man-tweaks.c:1180
+#: panels/common/cc-man-tweaks.c:1287
 msgid "No startup apps"
 msgstr "ਕੋਈ ਸ਼ੁਰੂਆਤੀ ਐਪ ਨਹੀਂ"
 
-#: panels/common/cc-man-tweaks.c:1189
+#: panels/common/cc-man-tweaks.c:1296
 msgid "Remove"
 msgstr "ਹਟਾਓ"
 
-#: panels/common/cc-man-tweaks.c:1250
+#: panels/common/cc-man-tweaks.c:1357
 msgid "Add Startup App"
 msgstr "ਸ਼ੁਰੂਆਤੀ ਐਪ ਜੋੜੋ"
 
-#: panels/common/cc-man-tweaks.c:1254
+#: panels/common/cc-man-tweaks.c:1361
 msgid "Search Apps"
 msgstr "ਐਪਾਂ ਖੋਜੋ"
 
-#: panels/common/cc-man-tweaks.c:1311
+#: panels/common/cc-man-tweaks.c:1418
 msgid "Startup Apps"
 msgstr "ਸ਼ੁਰੂਆਤੀ ਐਪਾਂ"
 
-#: panels/common/cc-man-tweaks.c:1314
+#: panels/common/cc-man-tweaks.c:1421
 msgid "Add App"
 msgstr "ਐਪ ਜੋੜੋ"
 
-#: panels/common/cc-man-tweaks.c:1318
+#: panels/common/cc-man-tweaks.c:1425
 msgid "These apps start automatically when you log in"
 msgstr "ਇਹ ਐਪਾਂ ਤੁਹਾਡੇ ਲੌਗ ਇਨ ਕਰਨ ਉੱਤੇ ਆਪਣੇ-ਆਪ ਸ਼ੁਰੂ ਹੁੰਦੀਆਂ ਹਨ"
 
-#: panels/common/cc-man-tweaks.c:1335
+#: panels/common/cc-man-tweaks.c:1442
 msgid "_Startup Apps"
 msgstr "ਸ਼ੁਰੂਆਤੀ ਐਪਾਂ(_S)"
 
-#: panels/common/cc-man-tweaks.c:1337
+#: panels/common/cc-man-tweaks.c:1444
 msgid "Choose apps that start when you log in"
 msgstr "ਲੌਗ ਇਨ ਕਰਨ ਉੱਤੇ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੀਆਂ ਐਪਾਂ ਚੁਣੋ"
 

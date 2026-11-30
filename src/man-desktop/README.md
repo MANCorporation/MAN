@@ -31,3 +31,25 @@ The default blur is stronger (radius 60 instead of 30).
 (the colour Settings picks: `g_str_hash(username) % 9`) everywhere the Shell
 draws an Avatar. `update()` is guarded: setting a style makes the Shell call
 it again at once.
+
+1.7: **MAN Glass** (`man-glass/`, MAN's own): the glass look, like Aero on Windows.
+- `man-glass-check` (man-glass-check.service, every start, before the login screen)
+  decides whether this computer is fast enough: real graphics driver (amdgpu, nvidia,
+  xe, asahi, i915 from Skylake on), at least ~6 GB memory and 4 processors; virtual
+  machines, software graphics, radeon/nouveau and old Intel chips get "no". Writes
+  /var/lib/man/glass-capable (yes/no, reason code, details) and the app lists
+  /var/lib/man/glass-apps (libadwaita apps) and glass-opaque-apps (GTK 3 / Qt / SDL
+  programs: nothing is blurred behind them).
+- `com.man.desktop.glass` `mode` auto/on/off (Settings → Appearance → Glass Effects),
+  `see-through-windows`, `animations`.
+- Glass on: `.man-glass` on the Shell's uiGroup (stylesheet: tinted glass with a light top
+  rim on the top bar, menus, Quick Settings, notifications, pop-ups, switchers, dialogs,
+  app folders and the desktop dock; no shadows, MAN Blur would blur them as a box),
+  MAN Blur enabled, also behind app windows (enable-all with the opaque list), a MAN
+  block in ~/.config/gtk-4.0/gtk.css with see-through libadwaita colours, softer
+  open/close animations (per-actor ease() wrapper: the Shell's handlers are bound
+  before extensions load). Never the Activities view or its dash.
+- Glass off: MAN Blur disabled (nothing blurs), the gtk.css block removed, dock solid.
+  Apps read gtk.css only at start (a theme change does not reload it): windows opened
+  while glass was on keep their blur until they close, then MAN Blur stops.
+- man-look adds man-glass to enabled-extensions for accounts with their own list.

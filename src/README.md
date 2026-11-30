@@ -157,3 +157,12 @@ in `user-utils.c` (`man_avatar_colours`, `man_initials_of`,
 - Both run `/usr/libexec/man/man-apps` (man-system-tools 3.21.0): through
   pkexec (polkit `com.man.apps.remove`, password every time) for anything
   installed for all users, directly for the user's own Flatpaks/AppImages.
+
+## 1:51.0-1man14: Glass Effects
+
+`debian/patches/man-glass-settings.patch`: Settings → Appearance: the **Glass**
+group replaces **Blur**: Glass Effects Automatic / On / Off (Automatic says
+what MAN found: "This computer is fast enough…", "MAN runs in a virtual
+machine…", from /var/lib/man/glass-capable), See-Through Windows, Smooth
+Animations, and the blur switches of the top bar, Activities, dock, menus and
+lock screen (only while glass is on). Needs man-desktop-shell 1.7.

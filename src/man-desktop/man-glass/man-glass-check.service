@@ -1,0 +1,12 @@
+[Unit]
+Description=Check whether this computer is fast enough for MAN's glass look
+Documentation=file:///usr/libexec/man/man-glass-check
+Before=display-manager.service
+After=systemd-udevd.service systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/man/man-glass-check
+
+[Install]
+WantedBy=multi-user.target
