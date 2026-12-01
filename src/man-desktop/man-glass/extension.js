@@ -47,10 +47,12 @@ const CONTROLS_CSS = `
   --man-glass-drop: rgb(0 0 0 / 10%);
 }
 /* Buttons in title bars: round white capsules, a little larger, dark icons. */
-headerbar button.image-button:not(.suggested-action):not(.destructive-action),
-headerbar menubutton > button, headerbar splitbutton > button {
-  min-width: 34px;
-  min-height: 34px;
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close) {
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 999px;
+}
+headerbar menubutton > button, headerbar splitbutton > button, headerbar button.text-button {
   border-radius: 999px;
 }
 @media (prefers-color-scheme: dark) {
@@ -68,12 +70,12 @@ headerbar menubutton > button, headerbar splitbutton > button {
 }
 /* Buttons with text or an icon (also the flat ones in title bars and toolbars: macOS 26
    puts them in glass capsules). Not the window controls, not colour or picture buttons. */
-button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link),
-button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link),
-button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link),
-headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton),
-headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton),
-headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton),
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close),
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close),
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close),
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close),
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close),
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close),
 .toolbar button.text-button:not(.suggested-action):not(.destructive-action),
 .toolbar button.image-button:not(.suggested-action):not(.destructive-action),
 .toolbar button.image-text-button:not(.suggested-action):not(.destructive-action),
@@ -88,12 +90,12 @@ combobox > box > button {
   border-top-color: var(--man-glass-rim);
   box-shadow: inset 0 1px 0 var(--man-glass-inner), 0 1px 3px var(--man-glass-drop);
 }
-button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):hover,
-button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):hover,
-button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):hover,
-headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):hover,
-headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):hover,
-headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):hover,
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close):hover,
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close):hover,
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close):hover,
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close):hover,
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close):hover,
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close):hover,
 .toolbar button.text-button:not(.suggested-action):not(.destructive-action):hover,
 .toolbar button.image-button:not(.suggested-action):not(.destructive-action):hover,
 .toolbar button.image-text-button:not(.suggested-action):not(.destructive-action):hover,
@@ -102,12 +104,12 @@ menubutton:not(.flat) > button:hover,
 dropdown > button:hover {
   background-color: var(--man-glass-hover);
 }
-button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
-button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
-button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
-headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
-headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
-headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active {
+button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close):active,
+button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close):active,
+button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close):active,
+headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close):active,
+headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close):active,
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close):active {
   background-color: var(--man-glass-active);
   background-image: none;
   box-shadow: inset 0 1px 2px var(--man-glass-drop);
@@ -132,39 +134,57 @@ button.suggested-action, button.destructive-action {
 }
 /* Window buttons (minimize, maximize, close) together in a small glass capsule: plain
    icons, a soft circle when pointed at, red for close. */
-windowcontrols {
+windowcontrols.end:not(.empty), windowcontrols.start:not(.empty) {
   background-color: var(--man-glass-fill);
+  background-image: none;
   border: 1px solid var(--man-glass-edge);
-  border-top-color: var(--man-glass-rim);
   border-radius: 999px;
-  padding: 2px 3px;
-  border-spacing: 2px;
+  box-shadow: 0 1px 3px var(--man-glass-drop);
+  padding: 2px 4px;
+  margin: 0 2px;
+  border-spacing: 0;
 }
-windowcontrols > button, windowcontrols > button > image {
+headerbar windowcontrols > button.image-button,
+windowcontrols > button.minimize, windowcontrols > button.maximize, windowcontrols > button.close {
   background-color: transparent;
   background-image: none;
   box-shadow: none;
-  border: 0;
-}
-windowcontrols > button {
-  min-width: 26px;
-  min-height: 26px;
+  border: none;
+  outline: none;
+  min-width: 30px;
+  min-height: 30px;
   padding: 0;
   margin: 0;
 }
 windowcontrols > button > image {
-  padding: 5px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border: none;
+  padding: 6px;
+  margin: 0;
   border-radius: 999px;
+  -gtk-icon-size: 14px;
 }
 windowcontrols > button:hover > image {
-  background-color: var(--man-glass-hover);
+  background-color: rgb(0 0 0 / 7%);
 }
 windowcontrols > button:active > image {
-  background-color: var(--man-glass-active);
+  background-color: rgb(0 0 0 / 13%);
 }
 windowcontrols > button.close:hover > image {
   background-color: rgb(229 72 77);
   color: white;
+}
+@media (prefers-color-scheme: dark) {
+  windowcontrols > button:hover > image { background-color: rgb(255 255 255 / 12%); }
+  windowcontrols > button:active > image { background-color: rgb(255 255 255 / 18%); }
+}
+headerbar button:disabled {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-color: transparent;
 }
 /* The selected place in a sidebar: a blue pill with white text and icon. */
 .navigation-sidebar > row:selected, .navigation-sidebar > row:selected:hover,
@@ -193,45 +213,64 @@ entry, spinbutton {
 // colours get transparency and MAN Blur blurs behind the window.
 const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
 const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
-/* The window is a pane of light glass (blurred behind); the sidebar and the content
-   float on it as solid, rounded panels with a small gap all round. */
+/* Every window is a pane of light glass (blurred behind). On it float solid, rounded
+   panels: one for a simple app, or a sidebar panel and a content panel. The title-bar
+   buttons sit on top of the panels. */
 :root {
-  --window-bg-color: rgb(236 242 250 / 52%);
+  --window-bg-color: rgb(236 242 250 / 50%);
+  --man-panel-bg: rgb(246 247 250);
   --headerbar-bg-color: transparent;
   --headerbar-backdrop-color: transparent;
   --headerbar-shade-color: transparent;
-  --sidebar-bg-color: rgb(255 255 255 / 96%);
-  --sidebar-backdrop-color: rgb(252 252 254 / 96%);
-  --secondary-sidebar-bg-color: rgb(255 255 255 / 96%);
-  --view-bg-color: rgb(255 255 255 / 97%);
-  --man-panel-shadow: rgb(0 0 0 / 8%);
+  --headerbar-darker-shade-color: transparent;
+  --sidebar-bg-color: transparent;
+  --sidebar-backdrop-color: transparent;
+  --sidebar-shade-color: transparent;
+  --secondary-sidebar-bg-color: transparent;
+  --secondary-sidebar-backdrop-color: transparent;
+  --view-bg-color: rgb(255 255 255);
+  --man-panel-shadow: rgb(0 0 0 / 9%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(20 24 34 / 55%);
-    --sidebar-bg-color: rgb(36 38 46 / 96%);
-    --sidebar-backdrop-color: rgb(34 36 42 / 96%);
-    --secondary-sidebar-bg-color: rgb(36 38 46 / 96%);
-    --view-bg-color: rgb(30 32 40 / 97%);
-    --man-panel-shadow: rgb(0 0 0 / 30%);
+    --window-bg-color: rgb(20 24 34 / 52%);
+    --man-panel-bg: rgb(34 36 43);
+    --view-bg-color: rgb(28 30 36);
+    --man-panel-shadow: rgb(0 0 0 / 35%);
   }
 }
-.sidebar-pane {
-  margin: 8px 0 8px 8px;
-  border-radius: 18px;
-  background-color: var(--sidebar-bg-color);
-  box-shadow: 0 1px 4px var(--man-panel-shadow);
-}
-.content-pane {
+window.background:not(.dialog):not(.messagedialog) toolbarview,
+.sidebar-pane, .content-pane {
   margin: 8px;
-  border-radius: 18px;
-  background-color: var(--view-bg-color);
-  box-shadow: 0 1px 4px var(--man-panel-shadow);
+  border-radius: 14px;
+  background-color: var(--man-panel-bg);
+  box-shadow: 0 1px 4px var(--man-panel-shadow), 0 0 0 1px rgb(0 0 0 / 4%);
 }
-.sidebar-pane headerbar, .content-pane headerbar,
-.sidebar-pane .top-bar, .content-pane .top-bar {
+.sidebar-pane { margin-right: 0; }
+window.background.maximized toolbarview, window.background.maximized .sidebar-pane, window.background.maximized .content-pane,
+window.background.tiled toolbarview, window.background.tiled .sidebar-pane, window.background.tiled .content-pane {
+  margin: 6px;
+}
+window.background.maximized .sidebar-pane, window.background.tiled .sidebar-pane { margin-right: 0; }
+/* Only the outer panels: nothing inside a panel or a dialog becomes a panel again. */
+window.background toolbarview toolbarview,
+window.background .sidebar-pane toolbarview, window.background .content-pane toolbarview,
+window.background.maximized toolbarview toolbarview,
+window.background.maximized .sidebar-pane toolbarview, window.background.maximized .content-pane toolbarview,
+window.background.tiled toolbarview toolbarview,
+window.background.tiled .sidebar-pane toolbarview, window.background.tiled .content-pane toolbarview,
+dialog toolbarview, sheet toolbarview, popover toolbarview {
+  margin: 0;
+  border-radius: 0;
   background-color: transparent;
   box-shadow: none;
+}
+headerbar, .top-bar, .bottom-bar, actionbar, searchbar > revealer > box {
+  background-color: transparent;
+  box-shadow: none;
+}
+.navigation-sidebar, placessidebar, .sidebar-pane list, .sidebar-pane listview {
+  background-color: transparent;
 }
 `;
 
