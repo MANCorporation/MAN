@@ -36,15 +36,22 @@ const CSS_END = '/* MAN Glass: end */';
 // switches are glossy glass capsules with a bright rim and a shine; windows stay solid.
 const CONTROLS_CSS = `
 :root {
-  --man-glass-fill: rgb(255 255 255 / 50%);
-  --man-glass-hover: rgb(255 255 255 / 72%);
-  --man-glass-active: rgb(235 235 240 / 70%);
-  --man-glass-shine-top: rgb(255 255 255 / 80%);
-  --man-glass-shine-bottom: rgb(255 255 255 / 10%);
-  --man-glass-edge: rgb(0 0 0 / 9%);
+  --man-glass-fill: rgb(255 255 255 / 96%);
+  --man-glass-hover: rgb(246 247 250 / 100%);
+  --man-glass-active: rgb(232 234 240 / 100%);
+  --man-glass-shine-top: rgb(255 255 255 / 60%);
+  --man-glass-shine-bottom: rgb(255 255 255 / 0%);
+  --man-glass-edge: rgb(0 0 0 / 7%);
   --man-glass-rim: rgb(255 255 255 / 100%);
   --man-glass-inner: rgb(255 255 255 / 85%);
-  --man-glass-drop: rgb(0 0 0 / 12%);
+  --man-glass-drop: rgb(0 0 0 / 10%);
+}
+/* Buttons in title bars: round white capsules, a little larger, dark icons. */
+headerbar button.image-button:not(.suggested-action):not(.destructive-action),
+headerbar menubutton > button, headerbar splitbutton > button {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 999px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -98,15 +105,9 @@ dropdown > button:hover {
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
 button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
 button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):active,
-button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):checked,
-button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):checked,
-button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):checked,
 headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
 headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
-headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active,
-headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):checked,
-headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):checked,
-headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):checked {
+headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.titlebutton):active {
   background-color: var(--man-glass-active);
   background-image: none;
   box-shadow: inset 0 1px 2px var(--man-glass-drop);
@@ -115,6 +116,13 @@ windowcontrols button, list button, row button.flat, entry button, searchbar but
   background-image: none;
   box-shadow: none;
 }
+/* Switched-on toggle buttons (e.g. the days of a Focus schedule): solid accent. */
+button.toggle:checked, button.text-button:checked, button.circular:checked {
+  background-color: var(--accent-bg-color);
+  background-image: none;
+  color: var(--accent-fg-color);
+  border-color: transparent;
+}
 /* Coloured buttons keep their colour, under a glass shine. */
 button.suggested-action, button.destructive-action {
   background-image: linear-gradient(to bottom, rgb(255 255 255 / 34%), rgb(255 255 255 / 6%) 55%, transparent);
@@ -122,13 +130,15 @@ button.suggested-action, button.destructive-action {
   border-top-color: rgb(255 255 255 / 45%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 2px 6px rgb(0 0 0 / 18%);
 }
-/* Window buttons (minimize, maximize, close) together in a small glass capsule. */
+/* Window buttons (minimize, maximize, close) together in a small glass capsule: plain
+   icons, a soft circle when pointed at, red for close. */
 windowcontrols {
   background-color: var(--man-glass-fill);
   border: 1px solid var(--man-glass-edge);
   border-top-color: var(--man-glass-rim);
   border-radius: 999px;
-  padding: 2px;
+  padding: 2px 3px;
+  border-spacing: 2px;
 }
 windowcontrols > button, windowcontrols > button > image {
   background-color: transparent;
@@ -136,8 +146,25 @@ windowcontrols > button, windowcontrols > button > image {
   box-shadow: none;
   border: 0;
 }
+windowcontrols > button {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  margin: 0;
+}
+windowcontrols > button > image {
+  padding: 5px;
+  border-radius: 999px;
+}
 windowcontrols > button:hover > image {
   background-color: var(--man-glass-hover);
+}
+windowcontrols > button:active > image {
+  background-color: var(--man-glass-active);
+}
+windowcontrols > button.close:hover > image {
+  background-color: rgb(229 72 77);
+  color: white;
 }
 /* The selected place in a sidebar: a blue pill with white text and icon. */
 .navigation-sidebar > row:selected, .navigation-sidebar > row:selected:hover,
@@ -166,25 +193,45 @@ entry, spinbutton {
 // colours get transparency and MAN Blur blurs behind the window.
 const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
 const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
+/* The window is a pane of light glass (blurred behind); the sidebar and the content
+   float on it as solid, rounded panels with a small gap all round. */
 :root {
-  --window-bg-color: rgb(250 250 252 / 86%);
-  --view-bg-color: rgb(255 255 255 / 88%);
-  --headerbar-bg-color: rgb(255 255 255 / 72%);
-  --headerbar-backdrop-color: rgb(250 250 252 / 80%);
-  --sidebar-bg-color: rgb(246 246 250 / 70%);
-  --sidebar-backdrop-color: rgb(246 246 250 / 78%);
-  --secondary-sidebar-bg-color: rgb(246 246 250 / 74%);
+  --window-bg-color: rgb(236 242 250 / 52%);
+  --headerbar-bg-color: transparent;
+  --headerbar-backdrop-color: transparent;
+  --headerbar-shade-color: transparent;
+  --sidebar-bg-color: rgb(255 255 255 / 96%);
+  --sidebar-backdrop-color: rgb(252 252 254 / 96%);
+  --secondary-sidebar-bg-color: rgb(255 255 255 / 96%);
+  --view-bg-color: rgb(255 255 255 / 97%);
+  --man-panel-shadow: rgb(0 0 0 / 8%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(28 28 33 / 84%);
-    --view-bg-color: rgb(24 24 28 / 86%);
-    --headerbar-bg-color: rgb(40 40 46 / 70%);
-    --headerbar-backdrop-color: rgb(32 32 37 / 78%);
-    --sidebar-bg-color: rgb(44 44 52 / 68%);
-    --sidebar-backdrop-color: rgb(38 38 44 / 76%);
-    --secondary-sidebar-bg-color: rgb(40 40 46 / 72%);
+    --window-bg-color: rgb(20 24 34 / 55%);
+    --sidebar-bg-color: rgb(36 38 46 / 96%);
+    --sidebar-backdrop-color: rgb(34 36 42 / 96%);
+    --secondary-sidebar-bg-color: rgb(36 38 46 / 96%);
+    --view-bg-color: rgb(30 32 40 / 97%);
+    --man-panel-shadow: rgb(0 0 0 / 30%);
   }
+}
+.sidebar-pane {
+  margin: 8px 0 8px 8px;
+  border-radius: 18px;
+  background-color: var(--sidebar-bg-color);
+  box-shadow: 0 1px 4px var(--man-panel-shadow);
+}
+.content-pane {
+  margin: 8px;
+  border-radius: 18px;
+  background-color: var(--view-bg-color);
+  box-shadow: 0 1px 4px var(--man-panel-shadow);
+}
+.sidebar-pane headerbar, .content-pane headerbar,
+.sidebar-pane .top-bar, .content-pane .top-bar {
+  background-color: transparent;
+  box-shadow: none;
 }
 `;
 

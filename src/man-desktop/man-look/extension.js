@@ -4,7 +4,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import Clutter from 'gi://Clutter';
+
 import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -24,16 +27,71 @@ export default class ManLook extends Extension {
         this._systemMonitorInSystemFolder();
         this._liveSessionStartsOnDesktop();
         this._glassAlwaysLoaded();
+        this._notificationsLikeMac();
+    }
+
+    // Notifications in the top right corner, sliding in from the side and back out,
+    // as on a Mac. (The Shell shows them at the top centre, dropping down.)
+    _notificationsLikeMac() {
+        const tray = Main.messageTray;
+        this._bannerAlignment = tray.bannerAlignment;
+        tray.bannerAlignment = Clutter.ActorAlign.END;
+        tray._bannerBin.add_style_class_name('man-banners');
+        const State = MessageTray.State;
+        const SLIDE_IN = 420;
+        const SLIDE_OUT = 300;
+        this._injections.overrideMethod(MessageTray.MessageTray.prototype, '_showNotification', original =>
+            function (...args) {
+                original.apply(this, args);
+                // The Shell starts the banner above the screen and drops it; start it
+                // at its place instead, outside the right edge, and slide it in.
+                const bin = this._bannerBin;
+                bin.remove_transition('y');
+                bin.y = 0;
+                bin.translation_x = Math.max(bin.width, 360) + 40;
+                bin.ease({
+                    translation_x: 0,
+                    duration: SLIDE_IN,
+                    mode: Clutter.AnimationMode.EASE_OUT_EXPO,
+                });
+            });
+        this._injections.overrideMethod(MessageTray.MessageTray.prototype, '_hideNotification', () =>
+            function (animate) {
+                this._notificationFocusGrabber.ungrabFocus();
+                this._banner.disconnectObject(this);
+                this._resetNotificationLeftTimeout();
+                this._bannerBin.remove_all_transitions();
+
+                const duration = animate ? SLIDE_OUT : 0;
+                this._notificationState = State.HIDING;
+                this._bannerBin.ease({
+                    opacity: 0,
+                    duration,
+                    mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                });
+                this._bannerBin.ease({
+                    translation_x: this._bannerBin.width + 40,
+                    duration,
+                    mode: Clutter.AnimationMode.EASE_IN_CUBIC,
+                    onStopped: () => {
+                        this._bannerBin.translation_x = 0;
+                        this._notificationState = State.HIDDEN;
+                        this._hideNotificationCompleted();
+                        this._updateState();
+                    },
+                });
+            });
     }
 
     // MAN Glass decides itself whether the glass look is on (Settings > Appearance >
     // Glass Effects has Off). Accounts that changed their list of desktop parts before
     // it existed would never load it: add it once.
     _glassAlwaysLoaded() {
-        const uuid = 'man-glass@man.invalid';
         const enabled = global.settings.get_strv('enabled-extensions');
-        if (!enabled.includes(uuid) && Main.extensionManager.lookup(uuid))
-            global.settings.set_strv('enabled-extensions', [...enabled, uuid]);
+        const add = ['man-glass@man.invalid', 'man-focus@man.invalid']
+            .filter(u => !enabled.includes(u) && Main.extensionManager.lookup(u));
+        if (add.length)
+            global.settings.set_strv('enabled-extensions', [...enabled, ...add]);
         this._barOnce();
     }
 
@@ -105,5 +163,7 @@ export default class ManLook extends Extension {
         this._overviewHeldBack = false;
         this._injections.clear();
         this._injections = null;
+        Main.messageTray.bannerAlignment = this._bannerAlignment ?? Clutter.ActorAlign.CENTER;
+        Main.messageTray._bannerBin.remove_style_class_name('man-banners');
     }
 }

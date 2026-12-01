@@ -25,6 +25,7 @@ SOURCES = [
     ('panels/applications/cc-applications-panel.c', r'\bcc_man_gettext\s*\('),
     ('panels/applications/cc-applications-row.c', r'\bcc_man_gettext\s*\('),
     ('panels/man-runtimes/cc-man-runtimes-panel.c', r'\b(?:N_|_)\s*\('),
+    ('panels/man-focus/cc-man-focus-panel.c', r'\b(?:N_|_)\s*\('),
     ('panels/system/about/cc-about-page.c', r'\bcc_man_gettext\s*\('),
     ('panels/system/users/cc-avatar-chooser.c', r'\b(?:N_|M_)\s*\('),
     ('panels/printers/pp-new-printer.c', r'\bcc_man_gettext\s*\('),
@@ -32,8 +33,10 @@ SOURCES = [
 # The printer driver helper (Python) shows notifications in this domain too:
 # notify('Title', 'Body', …).
 PY_SOURCES = [HERE.parent.parent / 'man-installer/data/printers/man-printer-driver']
+# MAN's desktop parts that show text in this domain: t('Text').
+JS_SOURCES = [HERE.parent / 'man-desktop/man-focus/extension.js']
 DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop',
-            'panels/man-runtimes/gnome-man-runtimes-panel.desktop']
+            'panels/man-runtimes/gnome-man-runtimes-panel.desktop', 'panels/man-focus/gnome-man-focus-panel.desktop']
 LIT = r'"((?:[^"\\]|\\.)*)"'
 
 
@@ -53,6 +56,10 @@ def msgs():
         for m in re.finditer(r"\bnotify\(\s*'([^']*)',\s*'([^']*)'", text):
             for s in m.groups():
                 out.setdefault(s, f'{path.name}:{text.count(chr(10), 0, m.start()) + 1}')
+    for path in JS_SOURCES:
+        text = path.read_text(encoding='utf-8')
+        for m in re.finditer(r"\bt\('([^']*)'\)", text):
+            out.setdefault(m.group(1), f'{path.name}:{text.count(chr(10), 0, m.start()) + 1}')
     for desktop in DESKTOPS:
         for line in (GCC / desktop).read_text(encoding='utf-8').splitlines():
             m = re.match(r'(Name|Comment)=(.*)', line)

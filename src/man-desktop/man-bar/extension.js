@@ -10,6 +10,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
@@ -149,30 +150,61 @@ class MediaPill {
     }
 }
 
-// Do Not Disturb, shown only while it is on; a click turns it off.
+// The Focus mode that is on (MAN Focus; or GNOME's Do Not Disturb without it): its icon
+// and name, red for Do Not Disturb. A click turns it off.
+const t = s => {
+    const m = GLib.dgettext('man-settings', s);
+    return m !== s ? m : GLib.dgettext('gnome-shell', s);
+};
+const FOCUS_NAMES = {dnd: 'Do Not Disturb', sleep: 'Sleep', work: 'Work', personal: 'Personal'};
+
 class DndPill {
     constructor() {
         this._settings = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
+        const source = Gio.SettingsSchemaSource.get_default();
+        if (source.lookup('com.man.focus', true))
+            this._focus = new Gio.Settings({schema_id: 'com.man.focus'});
         this.actor = new St.Button({style_class: 'man-bar-pill man-bar-dnd', can_focus: true});
         const box = new St.BoxLayout({style_class: 'man-bar-pill-box'});
-        box.add_child(new St.Icon({icon_name: 'notifications-disabled-symbolic', style_class: 'man-bar-pill-icon'}));
+        this._icon = new St.Icon({icon_name: 'notifications-disabled-symbolic', style_class: 'man-bar-pill-icon'});
+        box.add_child(this._icon);
         this._label = new St.Label({y_align: Clutter.ActorAlign.CENTER});
         box.add_child(this._label);
         this.actor.set_child(box);
-        this.actor.connect('clicked', () => this._settings.set_boolean('show-banners', true));
+        this.actor.connect('clicked', () => {
+            if (this._focus)
+                this._focus.set_string('active', '');
+            this._settings.set_boolean('show-banners', true);
+        });
         this._settings.connectObject('changed::show-banners', () => this._sync(), this);
+        this._focus?.connectObject('changed', () => this._sync(), this);
         this._sync();
     }
 
     _sync() {
-        // The Shell's own words for it (translated in its catalog).
-        this._label.text = Main.panel.statusArea.quickSettings?._doNotDisturb?._toggle?.title ??
-            GLib.dgettext('gnome-shell', 'Do Not Disturb');
-        this.actor.visible = !this._settings.get_boolean('show-banners');
+        let id = this._settings.get_boolean('show-banners') ? '' : 'dnd';
+        let mode = null;
+        if (this._focus) {
+            id = this._focus.get_string('active') || id;
+            try {
+                mode = JSON.parse(this._focus.get_string('modes')).find(m => m.id === id) ?? null;
+            } catch {
+            }
+        }
+        this.actor.visible = !!id;
+        if (!id)
+            return;
+        this._label.text = mode?.name || t(FOCUS_NAMES[id] ?? id);
+        this._icon.icon_name = mode?.icon || 'notifications-disabled-symbolic';
+        if (id === 'dnd')
+            this.actor.remove_style_class_name('man-bar-focus');
+        else
+            this.actor.add_style_class_name('man-bar-focus');
     }
 
     destroy() {
         this._settings.disconnectObject(this);
+        this._focus?.disconnectObject(this);
         this.actor.destroy();
     }
 }
@@ -215,6 +247,11 @@ export default class ManBar extends Extension {
         this._dash = new BarDash();
         this._dash.y_align = Clutter.ActorAlign.CENTER;
         panel._leftBox.insert_child_at_index(this._dash, 2);
+        // Windows minimize into their app's icon in the bar (and come back out of it):
+        // the Shell animates towards each window's icon geometry.
+        this._dash._box.connectObject('notify::allocation', () => this._queueIconGeometry(), this);
+        global.display.connectObject('window-created', () => this._queueIconGeometry(), this);
+        global.window_manager.connectObject('minimize', () => this._updateIconGeometry(), this);
 
         // Right: pills, then the system menu, then the date and time.
         this._dateMenu = panel.statusArea.dateMenu?.container ?? null;
@@ -285,6 +322,31 @@ export default class ManBar extends Extension {
         this._dash?.setMaxSize(Math.round(monitor.width * 0.55), ICON_SIZE + 8);
     }
 
+    _queueIconGeometry() {
+        this._geometryId ||= GLib.idle_add(GLib.PRIORITY_LOW, () => {
+            this._geometryId = 0;
+            this._updateIconGeometry();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _updateIconGeometry() {
+        if (!this._dash)
+            return;
+        for (const container of this._dash._box.get_children()) {
+            const icon = container.child;
+            const app = icon?.app;
+            if (!app || !icon.mapped)
+                continue;
+            const [x, y] = icon.get_transformed_position();
+            const [width, height] = icon.get_transformed_size();
+            const rect = new Mtk.Rectangle({x: Math.round(x), y: Math.round(y),
+                width: Math.round(width), height: Math.round(height)});
+            for (const window of app.get_windows())
+                window.set_icon_geometry(rect);
+        }
+    }
+
     _toggleLaunchpad() {
         if (Main.overview.visible)
             Main.overview.hide();
@@ -297,6 +359,12 @@ export default class ManBar extends Extension {
         const panel = Main.panel;
         Main.overview.disconnectObject(this);
         layout.panelBox.disconnectObject(this);
+        global.display.disconnectObject(this);
+        global.window_manager.disconnectObject(this);
+        if (this._geometryId) {
+            GLib.source_remove(this._geometryId);
+            this._geometryId = 0;
+        }
         Main.sessionMode.colorScheme = this._colorScheme;
         St.Settings.get().notify('color-scheme');
         this._injections.clear();

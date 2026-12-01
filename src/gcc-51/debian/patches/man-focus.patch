@@ -1,0 +1,935 @@
+--- a/shell/cc-panel-list.c
++++ b/shell/cc-panel-list.c
+@@ -354,6 +354,7 @@
+     "applications",
+     "man-runtimes",
+     "notifications",
++    "man-focus",
+     "search",
+     "online-accounts",
+     "man-cloud",
+--- a/shell/cc-panel-loader.c
++++ b/shell/cc-panel-loader.c
+@@ -58,6 +58,7 @@
+ extern GType cc_man_updates_panel_get_type (void);
+ extern GType cc_man_cloud_panel_get_type (void);
+ extern GType cc_man_runtimes_panel_get_type (void);
++extern GType cc_man_focus_panel_get_type (void);
+ extern GType cc_ua_panel_get_type (void);
+ #ifdef BUILD_WACOM
+ extern GType cc_wacom_panel_get_type (void);
+@@ -114,6 +115,7 @@
+     PANEL_TYPE ("man-updates", cc_man_updates_panel_get_type, NULL),
+     PANEL_TYPE ("man-cloud", cc_man_cloud_panel_get_type, NULL),
+     PANEL_TYPE ("man-runtimes", cc_man_runtimes_panel_get_type, NULL),
++    PANEL_TYPE ("man-focus", cc_man_focus_panel_get_type, NULL),
+     PANEL_TYPE ("universal-access", cc_ua_panel_get_type, NULL),
+ #ifdef BUILD_WACOM
+     PANEL_TYPE ("wacom", cc_wacom_panel_get_type, cc_wacom_panel_static_init_func),
+--- a/panels/meson.build
++++ b/panels/meson.build
+@@ -23,6 +23,7 @@
+   'man-updates',
+   'man-cloud',
+   'man-runtimes',
++  'man-focus',
+   'universal-access',
+   'wellbeing',
+   'wwan',
+--- a/panels/man-focus/cc-man-focus-panel.c
++++ b/panels/man-focus/cc-man-focus-panel.c
+@@ -0,0 +1,845 @@
++/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*-
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * MAN: Settings → Focus. Focus modes (MAN Focus in the desktop, com.man.focus):
++ * each one silences notification pop-ups except from the apps chosen for it, and can
++ * turn on by itself on a schedule. MAN's own modes are Do Not Disturb, Sleep, Work and
++ * Personal; more can be added. The desktop's Quick Settings > Focus turns them on and
++ * off; so does the switch of each mode here.
++ *
++ * Storage: "modes" is a JSON list ({id, name, icon, allowed: [app ids],
++ * schedule: {on, from "HH:MM", to, days [0 = Sunday … 6]}}), "active" the id that
++ * is on, "scheduled" whether its schedule turned it on.
++ */
++
++#include <config.h>
++#include <string.h>
++#include <gio/gdesktopappinfo.h>
++#include <json-glib/json-glib.h>
++
++#include "cc-man-focus-panel.h"
++#include "cc-man-i18n.h"
++
++#undef _
++#define _(s) cc_man_gettext (s)
++
++#define FOCUS_SCHEMA "com.man.focus"
++
++struct _CcManFocusPanel
++{
++  CcPanel     parent_instance;
++
++  GSettings  *settings;
++  JsonArray  *modes;          /* owned */
++  AdwToastOverlay *toasts;
++  GtkWidget  *status_row;
++  GtkWidget  *off_button;
++  GtkWidget  *modes_group;
++  GPtrArray  *mode_rows;
++  gboolean    updating;
++
++  /* The mode being edited (its own page), or NULL. */
++  char       *edit_id;
++  AdwNavigationPage *edit_page;
++  GtkWidget  *edit_name;
++  GtkWidget  *edit_apps_group;
++  GPtrArray  *edit_app_rows;
++  GtkWidget  *edit_schedule_on;
++  GtkWidget  *edit_from;
++  GtkWidget  *edit_to;
++  GtkWidget  *edit_days[7];
++};
++
++G_DEFINE_TYPE (CcManFocusPanel, cc_man_focus_panel, CC_TYPE_PANEL)
++
++static void refresh (CcManFocusPanel *self);
++static void open_mode (CcManFocusPanel *self, const char *id);
++
++/* ─────────────────────────── the modes ─────────────────────────── */
++
++static const char *
++builtin_name (const char *id)
++{
++  if (g_strcmp0 (id, "dnd") == 0)
++    return _("Do Not Disturb");
++  if (g_strcmp0 (id, "sleep") == 0)
++    return _("Sleep");
++  if (g_strcmp0 (id, "work") == 0)
++    return _("Work");
++  if (g_strcmp0 (id, "personal") == 0)
++    return _("Personal");
++  return NULL;
++}
++
++static const char *
++mode_name (JsonObject *mode)
++{
++  const char *name = json_object_get_string_member_with_default (mode, "name", "");
++  const char *builtin = builtin_name (json_object_get_string_member_with_default (mode, "id", ""));
++
++  if (name && *name)
++    return name;
++  return builtin ? builtin : json_object_get_string_member_with_default (mode, "id", "");
++}
++
++static gboolean
++is_builtin (JsonObject *mode)
++{
++  return builtin_name (json_object_get_string_member_with_default (mode, "id", "")) != NULL;
++}
++
++static JsonObject *
++find_mode (CcManFocusPanel *self, const char *id)
++{
++  for (guint i = 0; self->modes && i < json_array_get_length (self->modes); i++)
++    {
++      JsonObject *m = json_array_get_object_element (self->modes, i);
++      if (g_strcmp0 (json_object_get_string_member_with_default (m, "id", ""), id) == 0)
++        return m;
++    }
++  return NULL;
++}
++
++static JsonObject *
++schedule_of (JsonObject *mode)
++{
++  if (!json_object_has_member (mode, "schedule"))
++    {
++      JsonObject *s = json_object_new ();
++      JsonArray *days = json_array_new ();
++      json_object_set_boolean_member (s, "on", FALSE);
++      json_object_set_string_member (s, "from", "22:00");
++      json_object_set_string_member (s, "to", "07:00");
++      for (int d = 0; d < 7; d++)
++        json_array_add_int_element (days, d);
++      json_object_set_array_member (s, "days", days);
++      json_object_set_object_member (mode, "schedule", s);
++    }
++  return json_object_get_object_member (mode, "schedule");
++}
++
++static void
++load (CcManFocusPanel *self)
++{
++  g_autofree char *text = g_settings_get_string (self->settings, "modes");
++  g_autoptr(JsonParser) parser = json_parser_new ();
++
++  g_clear_pointer (&self->modes, json_array_unref);
++  if (json_parser_load_from_data (parser, text, -1, NULL) && JSON_NODE_HOLDS_ARRAY (json_parser_get_root (parser)))
++    self->modes = json_array_ref (json_node_get_array (json_parser_get_root (parser)));
++  else
++    self->modes = json_array_new ();
++}
++
++static void
++save (CcManFocusPanel *self)
++{
++  g_autoptr(JsonNode) root = json_node_new (JSON_NODE_ARRAY);
++  g_autofree char *text = NULL;
++
++  json_node_set_array (root, self->modes);
++  text = json_to_string (root, FALSE);
++  self->updating = TRUE;
++  g_settings_set_string (self->settings, "modes", text);
++  self->updating = FALSE;
++}
++
++static void
++set_active (CcManFocusPanel *self, const char *id)
++{
++  g_settings_set_boolean (self->settings, "scheduled", FALSE);
++  g_settings_set_string (self->settings, "active", id ? id : "");
++}
++
++/* "22:00 – 07:00, every day" and the like. */
++static char *
++days_text (JsonArray *days)
++{
++  gboolean on[7] = { FALSE };
++  guint n = 0;
++  g_autoptr(GString) s = g_string_new (NULL);
++
++  for (guint i = 0; days && i < json_array_get_length (days); i++)
++    {
++      gint64 d = json_array_get_int_element (days, i);
++      if (d >= 0 && d < 7 && !on[d])
++        {
++          on[d] = TRUE;
++          n++;
++        }
++    }
++  if (n == 7)
++    return g_strdup (_("Every day"));
++  if (n == 5 && !on[0] && !on[6])
++    return g_strdup (_("Weekdays"));
++  if (n == 2 && on[0] && on[6])
++    return g_strdup (_("Weekends"));
++  /* Monday first, short local names. */
++  for (int k = 0; k < 7; k++)
++    {
++      int d = (k + 1) % 7;
++      if (!on[d])
++        continue;
++      /* 2023-01-01 was a Sunday. */
++      g_autoptr(GDateTime) dt = g_date_time_new_local (2023, 1, 1 + d, 12, 0, 0);
++      g_autofree char *name = g_date_time_format (dt, "%a");
++      if (s->len)
++        g_string_append (s, ", ");
++      g_string_append (s, name);
++    }
++  return g_string_free (g_steal_pointer (&s), FALSE);
++}
++
++static char *
++mode_summary (JsonObject *mode)
++{
++  JsonObject *sched = schedule_of (mode);
++  JsonArray *allowed = json_object_has_member (mode, "allowed") ? json_object_get_array_member (mode, "allowed") : NULL;
++  guint n = allowed ? json_array_get_length (allowed) : 0;
++  g_autoptr(GString) s = g_string_new (NULL);
++
++  if (json_object_get_boolean_member_with_default (sched, "on", FALSE))
++    {
++      g_autofree char *days = days_text (json_object_get_array_member (sched, "days"));
++      g_string_append_printf (s, _("Turns on %s–%s, %s"),
++                              json_object_get_string_member_with_default (sched, "from", "22:00"),
++                              json_object_get_string_member_with_default (sched, "to", "07:00"), days);
++    }
++  else
++    g_string_append (s, _("Turns on by hand"));
++  g_string_append (s, " · ");
++  if (n == 0)
++    g_string_append (s, _("No apps allowed"));
++  else
++    g_string_append_printf (s, _("Allowed apps: %u"), n);
++  return g_string_free (g_steal_pointer (&s), FALSE);
++}
++
++/* ─────────────────────────── main page ─────────────────────────── */
++
++static void
++mode_switch_cb (GtkSwitch *sw, GParamSpec *pspec, CcManFocusPanel *self)
++{
++  const char *id = g_object_get_data (G_OBJECT (sw), "man-mode");
++  g_autofree char *active = g_settings_get_string (self->settings, "active");
++
++  if (self->updating)
++    return;
++  if (gtk_switch_get_active (sw))
++    set_active (self, id);
++  else if (g_strcmp0 (active, id) == 0)
++    set_active (self, "");
++}
++
++static void
++mode_row_activated (AdwActionRow *row, CcManFocusPanel *self)
++{
++  open_mode (self, g_object_get_data (G_OBJECT (row), "man-mode"));
++}
++
++static void
++refresh (CcManFocusPanel *self)
++{
++  g_autofree char *active = g_settings_get_string (self->settings, "active");
++  JsonObject *on = active[0] ? find_mode (self, active) : NULL;
++
++  self->updating = TRUE;
++  if (on)
++    {
++      g_autofree char *title = g_strdup_printf (_("%s is on"), mode_name (on));
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), title);
++    }
++  else
++    adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("Focus is off"));
++  gtk_widget_set_visible (self->off_button, on != NULL);
++
++  for (guint i = 0; i < self->mode_rows->len; i++)
++    adw_preferences_group_remove (ADW_PREFERENCES_GROUP (self->modes_group), g_ptr_array_index (self->mode_rows, i));
++  g_ptr_array_set_size (self->mode_rows, 0);
++
++  for (guint i = 0; i < json_array_get_length (self->modes); i++)
++    {
++      JsonObject *m = json_array_get_object_element (self->modes, i);
++      const char *id = json_object_get_string_member_with_default (m, "id", "");
++      g_autofree char *summary = mode_summary (m);
++      GtkWidget *row = adw_action_row_new ();
++      GtkWidget *sw = gtk_switch_new ();
++      GtkWidget *icon = gtk_image_new_from_icon_name (json_object_get_string_member_with_default (m, "icon", "face-smile-symbolic"));
++
++      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), mode_name (m));
++      adw_action_row_set_subtitle (ADW_ACTION_ROW (row), summary);
++      adw_action_row_add_prefix (ADW_ACTION_ROW (row), icon);
++      gtk_widget_set_valign (sw, GTK_ALIGN_CENTER);
++      gtk_switch_set_active (GTK_SWITCH (sw), g_strcmp0 (active, id) == 0);
++      g_object_set_data_full (G_OBJECT (sw), "man-mode", g_strdup (id), g_free);
++      g_signal_connect (sw, "notify::active", G_CALLBACK (mode_switch_cb), self);
++      adw_action_row_add_suffix (ADW_ACTION_ROW (row), sw);
++      adw_action_row_add_suffix (ADW_ACTION_ROW (row), gtk_image_new_from_icon_name ("go-next-symbolic"));
++      gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
++      g_object_set_data_full (G_OBJECT (row), "man-mode", g_strdup (id), g_free);
++      g_signal_connect (row, "activated", G_CALLBACK (mode_row_activated), self);
++      adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->modes_group), row);
++      g_ptr_array_add (self->mode_rows, row);
++    }
++  self->updating = FALSE;
++}
++
++static void
++settings_changed (GSettings *settings, const char *key, CcManFocusPanel *self)
++{
++  if (self->updating)
++    return;
++  load (self);
++  refresh (self);
++  if (self->edit_id && find_mode (self, self->edit_id) == NULL)
++    gtk_widget_activate_action (GTK_WIDGET (self->edit_page), "navigation.pop", NULL);
++}
++
++static void
++turn_off_cb (CcManFocusPanel *self)
++{
++  set_active (self, "");
++}
++
++/* New mode: asks for a name. */
++static void
++add_response (AdwAlertDialog *dialog, GAsyncResult *result, CcManFocusPanel *self)
++{
++  const char *response = adw_alert_dialog_choose_finish (dialog, result);
++  GtkEditable *entry = g_object_get_data (G_OBJECT (dialog), "man-entry");
++  g_autofree char *name = NULL;
++  g_autofree char *id = NULL;
++  JsonObject *mode;
++  JsonArray *days;
++
++  if (g_strcmp0 (response, "add") != 0)
++    {
++      g_object_unref (self);
++      return;
++    }
++  name = g_strstrip (g_strdup (gtk_editable_get_text (entry)));
++  if (!*name)
++    {
++      g_object_unref (self);
++      return;
++    }
++  id = g_strdup_printf ("mode-%" G_GINT64_FORMAT, g_get_real_time ());
++  mode = json_object_new ();
++  json_object_set_string_member (mode, "id", id);
++  json_object_set_string_member (mode, "name", name);
++  json_object_set_string_member (mode, "icon", "face-smile-symbolic");
++  json_object_set_array_member (mode, "allowed", json_array_new ());
++  days = json_array_new ();
++  for (int d = 0; d < 7; d++)
++    json_array_add_int_element (days, d);
++  schedule_of (mode);
++  json_array_add_object_element (self->modes, mode);
++  save (self);
++  refresh (self);
++  open_mode (self, id);
++  json_array_unref (days);
++  g_object_unref (self);
++}
++
++static void
++add_mode_cb (CcManFocusPanel *self)
++{
++  AdwDialog *dialog = adw_alert_dialog_new (_("New Focus Mode"), NULL);
++  GtkWidget *entry = gtk_entry_new ();
++
++  gtk_entry_set_placeholder_text (GTK_ENTRY (entry), _("Name"));
++  gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
++  adw_alert_dialog_set_extra_child (ADW_ALERT_DIALOG (dialog), entry);
++  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog), "cancel", _("_Cancel"), "add", _("_Add"), NULL);
++  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "add", ADW_RESPONSE_SUGGESTED);
++  adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "add");
++  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
++  g_object_set_data (G_OBJECT (dialog), "man-entry", entry);
++  adw_alert_dialog_choose (ADW_ALERT_DIALOG (dialog), GTK_WIDGET (self), NULL,
++                           (GAsyncReadyCallback) add_response, g_object_ref (self));
++}
++
++/* ─────────────────────────── one mode ─────────────────────────── */
++
++static JsonObject *
++edit_mode (CcManFocusPanel *self)
++{
++  return self->edit_id ? find_mode (self, self->edit_id) : NULL;
++}
++
++static void fill_apps (CcManFocusPanel *self);
++
++static void
++remove_app_cb (GtkButton *button, CcManFocusPanel *self)
++{
++  const char *app = g_object_get_data (G_OBJECT (button), "man-app");
++  JsonObject *mode = edit_mode (self);
++  JsonArray *allowed, *next;
++
++  if (!mode)
++    return;
++  allowed = json_object_get_array_member (mode, "allowed");
++  next = json_array_new ();
++  for (guint i = 0; allowed && i < json_array_get_length (allowed); i++)
++    if (g_strcmp0 (json_array_get_string_element (allowed, i), app) != 0)
++      json_array_add_string_element (next, json_array_get_string_element (allowed, i));
++  json_object_set_array_member (mode, "allowed", next);
++  save (self);
++  fill_apps (self);
++  refresh (self);
++}
++
++static void
++fill_apps (CcManFocusPanel *self)
++{
++  JsonObject *mode = edit_mode (self);
++  JsonArray *allowed;
++
++  for (guint i = 0; i < self->edit_app_rows->len; i++)
++    adw_preferences_group_remove (ADW_PREFERENCES_GROUP (self->edit_apps_group), g_ptr_array_index (self->edit_app_rows, i));
++  g_ptr_array_set_size (self->edit_app_rows, 0);
++  if (!mode)
++    return;
++  if (!json_object_has_member (mode, "allowed"))
++    json_object_set_array_member (mode, "allowed", json_array_new ());
++  allowed = json_object_get_array_member (mode, "allowed");
++  for (guint i = 0; i < json_array_get_length (allowed); i++)
++    {
++      const char *app = json_array_get_string_element (allowed, i);
++      g_autofree char *desktop = g_str_has_suffix (app, ".desktop") ? g_strdup (app) : g_strconcat (app, ".desktop", NULL);
++      g_autoptr(GDesktopAppInfo) info = g_desktop_app_info_new (desktop);
++      GtkWidget *row = adw_action_row_new ();
++      GtkWidget *remove = gtk_button_new_from_icon_name ("user-trash-symbolic");
++      GtkWidget *icon;
++
++      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), info ? g_app_info_get_display_name (G_APP_INFO (info)) : app);
++      icon = info && g_app_info_get_icon (G_APP_INFO (info))
++               ? gtk_image_new_from_gicon (g_app_info_get_icon (G_APP_INFO (info)))
++               : gtk_image_new_from_icon_name ("application-x-executable");
++      gtk_image_set_icon_size (GTK_IMAGE (icon), GTK_ICON_SIZE_LARGE);
++      adw_action_row_add_prefix (ADW_ACTION_ROW (row), icon);
++      gtk_widget_add_css_class (remove, "flat");
++      gtk_widget_set_valign (remove, GTK_ALIGN_CENTER);
++      gtk_widget_set_tooltip_text (remove, _("Remove"));
++      g_object_set_data_full (G_OBJECT (remove), "man-app", g_strdup (app), g_free);
++      g_signal_connect (remove, "clicked", G_CALLBACK (remove_app_cb), self);
++      adw_action_row_add_suffix (ADW_ACTION_ROW (row), remove);
++      adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->edit_apps_group), row);
++      g_ptr_array_add (self->edit_app_rows, row);
++    }
++}
++
++/* The list of apps to choose from. */
++static void
++app_chosen (GtkListBox *box, GtkListBoxRow *row, CcManFocusPanel *self)
++{
++  const char *app = g_object_get_data (G_OBJECT (row), "man-app");
++  JsonObject *mode = edit_mode (self);
++  JsonArray *allowed;
++
++  if (!mode || !app)
++    return;
++  allowed = json_object_get_array_member (mode, "allowed");
++  for (guint i = 0; i < json_array_get_length (allowed); i++)
++    if (g_strcmp0 (json_array_get_string_element (allowed, i), app) == 0)
++      goto done;
++  json_array_add_string_element (allowed, app);
++  save (self);
++  fill_apps (self);
++  refresh (self);
++done:
++  adw_dialog_close (ADW_DIALOG (gtk_widget_get_ancestor (GTK_WIDGET (box), ADW_TYPE_DIALOG)));
++}
++
++static gboolean
++app_filter (GtkListBoxRow *row, gpointer entry)
++{
++  const char *text = gtk_editable_get_text (GTK_EDITABLE (entry));
++  g_autofree char *needle = g_utf8_casefold (text, -1);
++  g_autofree char *hay = g_utf8_casefold (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (row)), -1);
++  return !*text || strstr (hay, needle) != NULL;
++}
++
++static gint
++app_sort (gconstpointer a, gconstpointer b)
++{
++  return g_utf8_collate (g_app_info_get_display_name (G_APP_INFO (*(GAppInfo **) a)),
++                         g_app_info_get_display_name (G_APP_INFO (*(GAppInfo **) b)));
++}
++
++static void
++add_app_cb (CcManFocusPanel *self)
++{
++  AdwDialog *dialog = adw_dialog_new ();
++  GtkWidget *view = adw_toolbar_view_new ();
++  GtkWidget *header = adw_header_bar_new ();
++  GtkWidget *entry = gtk_search_entry_new ();
++  GtkWidget *scroll = gtk_scrolled_window_new ();
++  GtkWidget *box = gtk_list_box_new ();
++  GtkWidget *clamp = adw_clamp_new ();
++  GList *apps = g_app_info_get_all ();
++  g_autoptr(GPtrArray) sorted = g_ptr_array_new ();
++
++  adw_dialog_set_title (dialog, _("Add App"));
++  adw_dialog_set_content_width (dialog, 420);
++  adw_dialog_set_content_height (dialog, 560);
++  adw_header_bar_set_title_widget (ADW_HEADER_BAR (header), entry);
++  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (view), header);
++  gtk_widget_add_css_class (box, "boxed-list");
++  gtk_widget_set_margin_top (box, 12);
++  gtk_widget_set_margin_bottom (box, 12);
++  gtk_widget_set_margin_start (box, 12);
++  gtk_widget_set_margin_end (box, 12);
++  gtk_list_box_set_selection_mode (GTK_LIST_BOX (box), GTK_SELECTION_NONE);
++  for (GList *l = apps; l; l = l->next)
++    if (g_app_info_should_show (l->data))
++      g_ptr_array_add (sorted, l->data);
++  g_ptr_array_sort (sorted, app_sort);
++  for (guint i = 0; i < sorted->len; i++)
++    {
++      GAppInfo *info = g_ptr_array_index (sorted, i);
++      g_autofree char *id = g_strdup (g_app_info_get_id (info));
++      GtkWidget *row = adw_action_row_new ();
++      GtkWidget *icon = g_app_info_get_icon (info) ? gtk_image_new_from_gicon (g_app_info_get_icon (info))
++                                                   : gtk_image_new_from_icon_name ("application-x-executable");
++      if (id && g_str_has_suffix (id, ".desktop"))
++        id[strlen (id) - strlen (".desktop")] = '\0';
++      gtk_image_set_icon_size (GTK_IMAGE (icon), GTK_ICON_SIZE_LARGE);
++      adw_preferences_row_set_use_markup (ADW_PREFERENCES_ROW (row), FALSE);
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), g_app_info_get_display_name (info));
++      adw_action_row_add_prefix (ADW_ACTION_ROW (row), icon);
++      gtk_list_box_row_set_activatable (GTK_LIST_BOX_ROW (row), TRUE);
++      g_object_set_data_full (G_OBJECT (row), "man-app", g_strdup (id), g_free);
++      gtk_list_box_append (GTK_LIST_BOX (box), row);
++    }
++  g_list_free_full (apps, g_object_unref);
++  gtk_list_box_set_filter_func (GTK_LIST_BOX (box), app_filter, entry, NULL);
++  g_signal_connect_swapped (entry, "search-changed", G_CALLBACK (gtk_list_box_invalidate_filter), box);
++  g_signal_connect (box, "row-activated", G_CALLBACK (app_chosen), self);
++  adw_clamp_set_child (ADW_CLAMP (clamp), box);
++  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), clamp);
++  gtk_widget_set_vexpand (scroll, TRUE);
++  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (view), scroll);
++  adw_dialog_set_child (dialog, view);
++  adw_dialog_present (dialog, GTK_WIDGET (self));
++  gtk_widget_grab_focus (entry);
++}
++
++/* Times every quarter of an hour for From and To. */
++static char *
++time_label (guint i)
++{
++  return g_strdup_printf ("%02u:%02u", i / 4, (i % 4) * 15);
++}
++
++static guint
++time_index (const char *hhmm)
++{
++  guint h = 0, m = 0;
++  if (hhmm)
++    sscanf (hhmm, "%u:%u", &h, &m);
++  return MIN (h, 23) * 4 + MIN (m, 59) / 15;
++}
++
++static void
++schedule_changed (CcManFocusPanel *self)
++{
++  JsonObject *mode = edit_mode (self);
++  JsonObject *sched;
++  JsonArray *days;
++  g_autofree char *from = NULL;
++  g_autofree char *to = NULL;
++
++  if (!mode || self->updating)
++    return;
++  sched = schedule_of (mode);
++  json_object_set_boolean_member (sched, "on", adw_switch_row_get_active (ADW_SWITCH_ROW (self->edit_schedule_on)));
++  from = time_label (adw_combo_row_get_selected (ADW_COMBO_ROW (self->edit_from)));
++  to = time_label (adw_combo_row_get_selected (ADW_COMBO_ROW (self->edit_to)));
++  json_object_set_string_member (sched, "from", from);
++  json_object_set_string_member (sched, "to", to);
++  days = json_array_new ();
++  for (int d = 0; d < 7; d++)
++    if (gtk_toggle_button_get_active (GTK_TOGGLE_BUTTON (self->edit_days[d])))
++      json_array_add_int_element (days, d);
++  json_object_set_array_member (sched, "days", days);
++  save (self);
++  refresh (self);
++}
++
++static void
++name_changed (AdwEntryRow *row, CcManFocusPanel *self)
++{
++  JsonObject *mode = edit_mode (self);
++  g_autofree char *name = g_strstrip (g_strdup (gtk_editable_get_text (GTK_EDITABLE (row))));
++
++  if (!mode || !*name || self->updating)
++    return;
++  json_object_set_string_member (mode, "name", name);
++  adw_navigation_page_set_title (self->edit_page, name);
++  save (self);
++  refresh (self);
++}
++
++static void
++delete_response (AdwAlertDialog *dialog, GAsyncResult *result, CcManFocusPanel *self)
++{
++  const char *response = adw_alert_dialog_choose_finish (dialog, result);
++  g_autofree char *active = g_settings_get_string (self->settings, "active");
++
++  if (g_strcmp0 (response, "delete") == 0 && self->edit_id)
++    {
++      for (guint i = 0; i < json_array_get_length (self->modes); i++)
++        {
++          JsonObject *m = json_array_get_object_element (self->modes, i);
++          if (g_strcmp0 (json_object_get_string_member_with_default (m, "id", ""), self->edit_id) == 0)
++            {
++              json_array_remove_element (self->modes, i);
++              break;
++            }
++        }
++      if (g_strcmp0 (active, self->edit_id) == 0)
++        set_active (self, "");
++      save (self);
++      refresh (self);
++      gtk_widget_activate_action (GTK_WIDGET (self->edit_page), "navigation.pop", NULL);
++    }
++  g_object_unref (self);
++}
++
++static void
++delete_cb (CcManFocusPanel *self)
++{
++  JsonObject *mode = edit_mode (self);
++  g_autofree char *heading = NULL;
++  AdwDialog *dialog;
++
++  if (!mode)
++    return;
++  heading = g_strdup_printf (_("Delete “%s”?"), mode_name (mode));
++  dialog = adw_alert_dialog_new (heading, NULL);
++  adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog), "cancel", _("_Cancel"), "delete", _("_Delete"), NULL);
++  adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog), "delete", ADW_RESPONSE_DESTRUCTIVE);
++  adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
++  adw_alert_dialog_choose (ADW_ALERT_DIALOG (dialog), GTK_WIDGET (self), NULL,
++                           (GAsyncReadyCallback) delete_response, g_object_ref (self));
++}
++
++static void
++edit_page_hidden (AdwNavigationPage *page, CcManFocusPanel *self)
++{
++  g_clear_pointer (&self->edit_id, g_free);
++}
++
++static void
++open_mode (CcManFocusPanel *self, const char *id)
++{
++  JsonObject *mode = find_mode (self, id);
++  JsonObject *sched;
++  JsonArray *days;
++  GtkWidget *page, *toolbar, *group, *row, *box;
++  g_autoptr(GtkStringList) times = gtk_string_list_new (NULL);
++
++  if (!mode)
++    return;
++  g_free (self->edit_id);
++  self->edit_id = g_strdup (id);
++  self->updating = TRUE;
++
++  self->edit_page = ADW_NAVIGATION_PAGE (adw_navigation_page_new (gtk_label_new (NULL), mode_name (mode)));
++  g_signal_connect (self->edit_page, "hidden", G_CALLBACK (edit_page_hidden), self);
++  toolbar = adw_toolbar_view_new ();
++  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
++  page = adw_preferences_page_new ();
++
++  /* Own modes: their name, and a way to delete them. */
++  if (!is_builtin (mode))
++    {
++      group = adw_preferences_group_new ();
++      self->edit_name = adw_entry_row_new ();
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->edit_name), _("Name"));
++      gtk_editable_set_text (GTK_EDITABLE (self->edit_name), mode_name (mode));
++      g_signal_connect (self->edit_name, "changed", G_CALLBACK (name_changed), self);
++      adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), self->edit_name);
++      adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (group));
++    }
++
++  self->edit_apps_group = adw_preferences_group_new ();
++  adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (self->edit_apps_group), _("Allowed Apps"));
++  adw_preferences_group_set_description (ADW_PREFERENCES_GROUP (self->edit_apps_group),
++    _("These apps may still show notifications while this mode is on. Notifications from other apps wait quietly in the notification list."));
++  row = adw_button_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("_Add App…"));
++  adw_preferences_row_set_use_underline (ADW_PREFERENCES_ROW (row), TRUE);
++  adw_button_row_set_start_icon_name (ADW_BUTTON_ROW (row), "list-add-symbolic");
++  g_signal_connect_swapped (row, "activated", G_CALLBACK (add_app_cb), self);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (self->edit_apps_group), row);
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (self->edit_apps_group));
++  fill_apps (self);
++
++  sched = schedule_of (mode);
++  group = adw_preferences_group_new ();
++  adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (group), _("Schedule"));
++  self->edit_schedule_on = adw_switch_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->edit_schedule_on), _("Turn On Automatically"));
++  adw_switch_row_set_active (ADW_SWITCH_ROW (self->edit_schedule_on), json_object_get_boolean_member_with_default (sched, "on", FALSE));
++  g_signal_connect_swapped (self->edit_schedule_on, "notify::active", G_CALLBACK (schedule_changed), self);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), self->edit_schedule_on);
++  for (guint i = 0; i < 96; i++)
++    {
++      g_autofree char *label = time_label (i);
++      gtk_string_list_append (times, label);
++    }
++  self->edit_from = adw_combo_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->edit_from), _("From"));
++  adw_combo_row_set_model (ADW_COMBO_ROW (self->edit_from), G_LIST_MODEL (times));
++  adw_combo_row_set_selected (ADW_COMBO_ROW (self->edit_from), time_index (json_object_get_string_member_with_default (sched, "from", "22:00")));
++  self->edit_to = adw_combo_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->edit_to), _("To"));
++  adw_combo_row_set_model (ADW_COMBO_ROW (self->edit_to), G_LIST_MODEL (times));
++  adw_combo_row_set_selected (ADW_COMBO_ROW (self->edit_to), time_index (json_object_get_string_member_with_default (sched, "to", "07:00")));
++  g_signal_connect_swapped (self->edit_from, "notify::selected", G_CALLBACK (schedule_changed), self);
++  g_signal_connect_swapped (self->edit_to, "notify::selected", G_CALLBACK (schedule_changed), self);
++  g_object_bind_property (self->edit_schedule_on, "active", self->edit_from, "sensitive", G_BINDING_SYNC_CREATE);
++  g_object_bind_property (self->edit_schedule_on, "active", self->edit_to, "sensitive", G_BINDING_SYNC_CREATE);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), self->edit_from);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), self->edit_to);
++
++  /* Days: round toggle buttons, Monday first. */
++  row = adw_action_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("Days"));
++  box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 4);
++  gtk_widget_set_valign (box, GTK_ALIGN_CENTER);
++  days = json_object_get_array_member (sched, "days");
++  for (int k = 0; k < 7; k++)
++    {
++      int d = (k + 1) % 7;
++      g_autoptr(GDateTime) dt = g_date_time_new_local (2023, 1, 1 + d, 12, 0, 0);
++      g_autofree char *name = g_date_time_format (dt, "%a");
++      GtkWidget *b = gtk_toggle_button_new ();
++      gboolean on = FALSE;
++      gunichar first = g_utf8_get_char (name);
++      char initial[8] = { 0 };
++
++      g_unichar_to_utf8 (g_unichar_toupper (first), initial);
++      gtk_button_set_label (GTK_BUTTON (b), initial);
++      gtk_widget_set_tooltip_text (b, name);
++      gtk_widget_add_css_class (b, "circular");
++      for (guint i = 0; days && i < json_array_get_length (days); i++)
++        if (json_array_get_int_element (days, i) == d)
++          on = TRUE;
++      gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (b), on);
++      g_signal_connect_swapped (b, "toggled", G_CALLBACK (schedule_changed), self);
++      self->edit_days[d] = b;
++      gtk_box_append (GTK_BOX (box), b);
++    }
++  g_object_bind_property (self->edit_schedule_on, "active", box, "sensitive", G_BINDING_SYNC_CREATE);
++  adw_action_row_add_suffix (ADW_ACTION_ROW (row), box);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), row);
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (group));
++
++  if (!is_builtin (mode))
++    {
++      group = adw_preferences_group_new ();
++      row = adw_button_row_new ();
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), _("_Delete Mode…"));
++      adw_preferences_row_set_use_underline (ADW_PREFERENCES_ROW (row), TRUE);
++      adw_button_row_set_start_icon_name (ADW_BUTTON_ROW (row), "user-trash-symbolic");
++      gtk_widget_add_css_class (row, "destructive-action");
++      g_signal_connect_swapped (row, "activated", G_CALLBACK (delete_cb), self);
++      adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), row);
++      adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (group));
++    }
++
++  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), page);
++  adw_navigation_page_set_child (self->edit_page, toolbar);
++  self->updating = FALSE;
++  cc_panel_push_subpage (CC_PANEL (self), self->edit_page);
++}
++
++/* ─────────────────────────── the panel ─────────────────────────── */
++
++static void
++cc_man_focus_panel_dispose (GObject *object)
++{
++  CcManFocusPanel *self = CC_MAN_FOCUS_PANEL (object);
++
++  if (self->settings)
++    g_signal_handlers_disconnect_by_data (self->settings, self);
++  g_clear_object (&self->settings);
++  g_clear_pointer (&self->modes, json_array_unref);
++  g_clear_pointer (&self->mode_rows, g_ptr_array_unref);
++  g_clear_pointer (&self->edit_app_rows, g_ptr_array_unref);
++  g_clear_pointer (&self->edit_id, g_free);
++  G_OBJECT_CLASS (cc_man_focus_panel_parent_class)->dispose (object);
++}
++
++static void
++cc_man_focus_panel_class_init (CcManFocusPanelClass *klass)
++{
++  G_OBJECT_CLASS (klass)->dispose = cc_man_focus_panel_dispose;
++}
++
++static void
++cc_man_focus_panel_init (CcManFocusPanel *self)
++{
++  GtkWidget *toolbar = adw_toolbar_view_new ();
++  GtkWidget *page = adw_preferences_page_new ();
++  GtkWidget *status_group = adw_preferences_group_new ();
++  GtkWidget *add_row;
++  GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
++  g_autoptr(GSettingsSchema) schema = g_settings_schema_source_lookup (source, FOCUS_SCHEMA, TRUE);
++
++  cc_man_i18n_init ();
++  self->mode_rows = g_ptr_array_new ();
++  self->edit_app_rows = g_ptr_array_new ();
++  adw_navigation_page_set_title (ADW_NAVIGATION_PAGE (self), _("Focus"));
++  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
++
++  adw_preferences_group_set_description (ADW_PREFERENCES_GROUP (status_group),
++    _("Focus keeps notifications quiet so you can concentrate. Choose which apps may still reach you, and when each mode turns on by itself."));
++  self->status_row = adw_action_row_new ();
++  adw_action_row_add_prefix (ADW_ACTION_ROW (self->status_row), gtk_image_new_from_icon_name ("weather-clear-night-symbolic"));
++  self->off_button = gtk_button_new_with_mnemonic (_("Turn _Off"));
++  gtk_widget_set_valign (self->off_button, GTK_ALIGN_CENTER);
++  g_signal_connect_swapped (self->off_button, "clicked", G_CALLBACK (turn_off_cb), self);
++  adw_action_row_add_suffix (ADW_ACTION_ROW (self->status_row), self->off_button);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (status_group), self->status_row);
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (status_group));
++
++  self->modes_group = adw_preferences_group_new ();
++  adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (self->modes_group), _("Modes"));
++  add_row = adw_button_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (add_row), _("Add _Focus Mode…"));
++  adw_preferences_row_set_use_underline (ADW_PREFERENCES_ROW (add_row), TRUE);
++  adw_button_row_set_start_icon_name (ADW_BUTTON_ROW (add_row), "list-add-symbolic");
++  g_signal_connect_swapped (add_row, "activated", G_CALLBACK (add_mode_cb), self);
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (self->modes_group));
++  {
++    GtkWidget *add_group = adw_preferences_group_new ();
++    adw_preferences_group_add (ADW_PREFERENCES_GROUP (add_group), add_row);
++    adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (add_group));
++  }
++
++  self->toasts = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
++  adw_toast_overlay_set_child (self->toasts, page);
++  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (self->toasts));
++  adw_navigation_page_set_child (ADW_NAVIGATION_PAGE (self), toolbar);
++
++  if (schema == NULL)
++    {
++      /* MAN Focus (man-desktop-shell 1.8) not installed. */
++      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->status_row), _("Focus is not available"));
++      gtk_widget_set_visible (self->off_button, FALSE);
++      gtk_widget_set_sensitive (add_row, FALSE);
++      self->modes = json_array_new ();
++      return;
++    }
++  self->settings = g_settings_new (FOCUS_SCHEMA);
++  g_signal_connect (self->settings, "changed", G_CALLBACK (settings_changed), self);
++  load (self);
++  refresh (self);
++}
+--- a/panels/man-focus/cc-man-focus-panel.h
++++ b/panels/man-focus/cc-man-focus-panel.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include <shell/cc-panel.h>
++
++G_BEGIN_DECLS
++
++#define CC_TYPE_MAN_FOCUS_PANEL (cc_man_focus_panel_get_type ())
++G_DECLARE_FINAL_TYPE (CcManFocusPanel, cc_man_focus_panel, CC, MAN_FOCUS_PANEL, CcPanel)
++
++G_END_DECLS
+--- a/panels/man-focus/gnome-man-focus-panel.desktop
++++ b/panels/man-focus/gnome-man-focus-panel.desktop
+@@ -0,0 +1,12 @@
++[Desktop Entry]
++Name=Focus
++Comment=Silence notifications, except from the apps you choose
++Exec=gnome-control-center man-focus
++Icon=weather-clear-night-symbolic
++Terminal=false
++Type=Application
++NoDisplay=true
++StartupNotify=true
++Categories=GNOME;GTK;Settings;X-GNOME-Settings-Panel;X-GNOME-AccountSettings;
++OnlyShowIn=GNOME;Unity;
++Keywords=Focus;Do Not Disturb;Sleep;Work;Notifications;Quiet;Schedule;
+--- a/panels/man-focus/meson.build
++++ b/panels/man-focus/meson.build
+@@ -0,0 +1,17 @@
++# SPDX-License-Identifier: GPL-2.0-or-later
++# MAN: Settings → Focus (Focus modes of MAN Focus).
++
++panels_list += cappletname
++
++install_data(
++  'gnome-man-focus-panel.desktop',
++  install_dir: control_center_desktopdir,
++)
++
++panels_libs += static_library(
++  cappletname,
++  sources: files('cc-man-focus-panel.c'),
++  include_directories: [ top_inc, common_inc ],
++  dependencies: [ common_deps, json_glib_dep ],
++  c_args: cflags,
++)

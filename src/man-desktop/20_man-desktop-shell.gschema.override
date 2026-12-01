@@ -3,7 +3,7 @@
 [org.gnome.shell]
 # Window Tiling is off until it is turned on in Settings > Multitasking.
 # MAN Bar (bottom bar) instead of the dock; Settings > Multitasking switches back.
-enabled-extensions=['man-look@man.invalid', 'man-bar@man.invalid', 'man-blur@man.invalid', 'man-login@man.invalid', 'man-glass@man.invalid']
+enabled-extensions=['man-look@man.invalid', 'man-bar@man.invalid', 'man-blur@man.invalid', 'man-login@man.invalid', 'man-glass@man.invalid', 'man-focus@man.invalid']
 
 [com.man.desktop.blur.man-dock]
 # Live blur: what is behind the dock, windows too, not only the wallpaper.
@@ -18,3 +18,7 @@ blur=false
 [com.man.desktop.blur.panel]
 # The bar is a rounded capsule: the blur behind it is rounded the same.
 corner-radius=20
+
+[org.gnome.desktop.wm.preferences]
+# Minimize, maximize and close on every window (Settings > Appearance > Window Titlebars).
+button-layout='appmenu:minimize,maximize,close'

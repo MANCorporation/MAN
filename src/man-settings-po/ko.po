@@ -1156,6 +1156,138 @@ msgstr "_모두 업데이트"
 msgid "Flatpak Runtimes"
 msgstr "Flatpak 런타임"
 
+#: panels/man-focus/cc-man-focus-panel.c:65
+msgid "Do Not Disturb"
+msgstr "방해 금지"
+
+#: panels/man-focus/cc-man-focus-panel.c:67
+msgid "Sleep"
+msgstr "수면"
+
+#: panels/man-focus/cc-man-focus-panel.c:69
+msgid "Work"
+msgstr "업무"
+
+#: panels/man-focus/cc-man-focus-panel.c:71
+msgid "Personal"
+msgstr "개인"
+
+#: panels/man-focus/cc-man-focus-panel.c:173
+msgid "Every day"
+msgstr "매일"
+
+#: panels/man-focus/cc-man-focus-panel.c:175
+msgid "Weekdays"
+msgstr "평일"
+
+#: panels/man-focus/cc-man-focus-panel.c:177
+msgid "Weekends"
+msgstr "주말"
+
+#: panels/man-focus/cc-man-focus-panel.c:205
+msgid "Turns on %s–%s, %s"
+msgstr "켜지는 시간 %s–%s, %s"
+
+#: panels/man-focus/cc-man-focus-panel.c:210
+msgid "Turns on by hand"
+msgstr "직접 켬"
+
+#: panels/man-focus/cc-man-focus-panel.c:213
+msgid "No apps allowed"
+msgstr "허용된 앱 없음"
+
+#: panels/man-focus/cc-man-focus-panel.c:215
+msgid "Allowed apps: %u"
+msgstr "허용된 앱: %u"
+
+#: panels/man-focus/cc-man-focus-panel.c:250
+msgid "%s is on"
+msgstr "%s 켜짐"
+
+#: panels/man-focus/cc-man-focus-panel.c:254
+msgid "Focus is off"
+msgstr "집중 모드 꺼짐"
+
+#: panels/man-focus/cc-man-focus-panel.c:349
+msgid "New Focus Mode"
+msgstr "새 집중 모드"
+
+#: panels/man-focus/cc-man-focus-panel.c:352
+msgid "Name"
+msgstr "이름"
+
+#: panels/man-focus/cc-man-focus-panel.c:355
+msgid "_Add"
+msgstr "_추가"
+
+#: panels/man-focus/cc-man-focus-panel.c:622
+msgid "Delete “%s”?"
+msgstr "“%s”을(를) 삭제할까요?"
+
+#: panels/man-focus/cc-man-focus-panel.c:624
+msgid "_Delete"
+msgstr "_삭제"
+
+#: panels/man-focus/cc-man-focus-panel.c:671
+msgid "Allowed Apps"
+msgstr "허용된 앱"
+
+#: panels/man-focus/cc-man-focus-panel.c:673
+msgid "These apps may still show notifications while this mode is on. Notifications from other apps wait quietly in the notification list."
+msgstr "이 모드가 켜져 있어도 이 앱들은 알림을 표시할 수 있습니다. 다른 앱의 알림은 알림 목록에서 조용히 기다립니다."
+
+#: panels/man-focus/cc-man-focus-panel.c:675
+msgid "_Add App…"
+msgstr "_앱 추가…"
+
+#: panels/man-focus/cc-man-focus-panel.c:685
+msgid "Schedule"
+msgstr "일정"
+
+#: panels/man-focus/cc-man-focus-panel.c:687
+msgid "Turn On Automatically"
+msgstr "자동으로 켜기"
+
+#: panels/man-focus/cc-man-focus-panel.c:697
+msgid "From"
+msgstr "시작"
+
+#: panels/man-focus/cc-man-focus-panel.c:701
+msgid "To"
+msgstr "종료"
+
+#: panels/man-focus/cc-man-focus-panel.c:713
+msgid "Days"
+msgstr "요일"
+
+#: panels/man-focus/cc-man-focus-panel.c:748
+msgid "_Delete Mode…"
+msgstr "_모드 삭제…"
+
+#: panels/man-focus/cc-man-focus-panel.c:799
+msgid "Focus"
+msgstr "집중 모드"
+
+#: panels/man-focus/cc-man-focus-panel.c:803
+msgid "Focus keeps notifications quiet so you can concentrate. Choose which apps may still reach you, and when each mode turns on by itself."
+msgstr "집중 모드는 알림을 조용히 하여 집중할 수 있게 합니다. 어떤 앱이 알림을 보낼 수 있는지, 각 모드가 언제 자동으로 켜질지 선택하세요."
+
+#: panels/man-focus/cc-man-focus-panel.c:806
+msgid "Turn _Off"
+msgstr "_끄기"
+
+#: panels/man-focus/cc-man-focus-panel.c:814
+msgid "Modes"
+msgstr "모드"
+
+#: panels/man-focus/cc-man-focus-panel.c:816
+msgid "Add _Focus Mode…"
+msgstr "_집중 모드 추가…"
+
+#: panels/man-focus/cc-man-focus-panel.c:835
+msgid "Focus is not available"
+msgstr "집중 모드를 사용할 수 없음"
+
 #: panels/system/about/cc-about-page.c:988
 msgid "Donate to MAN!"
 msgstr "MAN에 기부하세요!"
@@ -1328,6 +1460,10 @@ msgstr "{printer} 준비 완료"
 msgid "You can print now."
 msgstr "이제 인쇄할 수 있습니다."
 
+#: extension.js:69
+msgid "Focus Settings"
+msgstr "집중 모드 설정"
+
 #: panels/man-updates/gnome-man-updates-panel.desktop
 msgid "Check for and install new versions of MAN"
 msgstr "MAN의 새 버전을 확인하고 설치합니다"
@@ -1339,3 +1475,7 @@ msgstr "Google Drive, OneDrive, Dropbox 등 클라우드 저장소를 파일에 
 #: panels/man-runtimes/gnome-man-runtimes-panel.desktop
 msgid "Update or remove the shared parts that Flatpak apps need"
 msgstr "Flatpak 앱에 필요한 공유 부분을 업데이트하거나 제거합니다"
+
+#: panels/man-focus/gnome-man-focus-panel.desktop
+msgid "Silence notifications, except from the apps you choose"
+msgstr "선택한 앱을 제외한 알림을 무음으로 합니다"

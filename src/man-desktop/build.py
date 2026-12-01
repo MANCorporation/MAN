@@ -253,6 +253,9 @@ shutil.copytree(HERE / 'man-dock', ext / 'man-dock@man.invalid')
 # MAN Bar: one bar at the bottom (MAN button, apps, status pills), MAN's desktop
 # since 1.8; the dock stays for the classic layout.
 shutil.copytree(HERE / 'man-bar', ext / 'man-bar@man.invalid')
+# MAN Focus: Focus modes (Settings > Focus, Quick Settings > Focus).
+shutil.copytree(HERE / 'man-focus', ext / 'man-focus@man.invalid')
+shutil.move(ext / 'man-focus@man.invalid/com.man.focus.gschema.xml', schemas)
 shutil.move(ext / 'man-dock@man.invalid/com.man.desktop.dock.gschema.xml', schemas)
 # MAN Login: login and lock screens; the login screen reads the users' pictures
 # from /var/lib/man-login, written by the helper through pkexec.

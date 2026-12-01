@@ -52,42 +52,64 @@
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
-/* The chosen user above the password field. */
+/* The chosen user above the password field: the picture with a soft glow, the name
+   large, then a wide navy glass pill for the password (big dots, show-password eye). */
+.man-login .login-dialog .user-widget.vertical,
+.unlock-dialog .user-widget.vertical {
+  spacing: 16px;
+}
 .man-login .login-dialog .user-widget.vertical .user-icon,
 .unlock-dialog .user-widget.vertical .user-icon {
-  icon-size: 128px;
-  border: 3px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  icon-size: 112px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
 }
 .man-login .login-dialog .user-widget.vertical .user-icon StIcon,
 .unlock-dialog .user-widget.vertical .user-icon StIcon {
-  padding: 26px;
+  padding: 24px;
 }
 .man-login .login-dialog .user-widget .user-widget-label,
 .unlock-dialog .user-widget .user-widget-label {
-  font-weight: 700;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+  font-size: 1.7em;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 
-/* A see-through password field on the picture. */
 .man-login .login-dialog .login-dialog-prompt-entry,
 .unlock-dialog .login-dialog-prompt-entry {
-  background-color: rgba(18, 18, 22, 0.5);
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background-color: rgba(14, 22, 40, 0.62);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.40);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  font-size: 1.25em;
+  caret-color: #ffffff;
+  selection-background-color: rgba(255, 255, 255, 0.3);
 }
 .man-login .login-dialog .login-dialog-prompt-entry:hover,
 .unlock-dialog .login-dialog-prompt-entry:hover {
-  background-color: rgba(18, 18, 22, 0.58);
+  background-color: rgba(14, 22, 40, 0.70);
 }
 .man-login .login-dialog .login-dialog-prompt-entry:focus,
 .unlock-dialog .login-dialog-prompt-entry:focus {
-  background-color: rgba(18, 18, 22, 0.62);
+  background-color: rgba(14, 22, 40, 0.74);
+  border-color: rgba(255, 255, 255, 0.30);
+  border-top-color: rgba(255, 255, 255, 0.55);
   color: #ffffff;
 }
 .man-login .login-dialog .login-dialog-prompt-entry StLabel.hint-text,
 .unlock-dialog .login-dialog-prompt-entry StLabel.hint-text {
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8em;
+}
+.man-login .login-dialog .login-dialog-prompt-entry StIcon,
+.unlock-dialog .login-dialog-prompt-entry StIcon {
+  icon-size: 20px;
+  color: #ffffff;
+  padding: 0 2px;
 }
 .man-login .login-dialog .login-dialog-message,
 .man-login .login-dialog .login-dialog-message-hint,
@@ -96,6 +118,19 @@
 .unlock-dialog .login-dialog-message-hint {
   color: #ffffff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+/* The round "go" button next to the field and the cancel/back button: glass. */
+.man-login .login-dialog .login-dialog-button,
+.unlock-dialog .login-dialog-button {
+  border-radius: 999px;
+  background-color: rgba(14, 22, 40, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.40);
+  color: #ffffff;
+}
+.man-login .login-dialog .login-dialog-button:hover,
+.unlock-dialog .login-dialog-button:hover {
+  background-color: rgba(30, 40, 66, 0.75);
 }
 
 /* Suspend, Restart, Power Off. */
