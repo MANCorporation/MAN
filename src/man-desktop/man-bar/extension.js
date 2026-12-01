@@ -1,0 +1,329 @@
+// MAN Bar: one floating bar at the bottom of the screen instead of the top bar and the
+// dock. Left: the MAN button (opens the app launchpad), then the apps (the Shell's own
+// dash: favourites and open apps). Right: pills for what is playing, Do Not Disturb,
+// the system menu (network, sound, battery) and the date and time.
+//
+// It is the Shell's own top bar, moved and restyled: every menu, indicator and
+// keyboard shortcut keeps working. The Activities view's own dash is hidden (the bar
+// has the apps); the view itself is unchanged.
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import St from 'gi://St';
+
+import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
+import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+const ICON_SIZE = 32;
+const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
+
+// The apps in the bar: the Shell's dash at a fixed size, without its "show apps"
+// button (the MAN button opens the launchpad).
+const BarDash = GObject.registerClass(
+class BarDash extends Dash.Dash {
+    _init() {
+        super._init();
+        Main.ctrlAltTabManager.removeGroup(this);
+        this.add_style_class_name('man-bar-apps');
+        this._showAppsIcon.hide();
+    }
+
+    _adjustIconSize() {
+        if (this.iconSize === ICON_SIZE)
+            return;
+        this.iconSize = ICON_SIZE;
+        this.emit('icon-size-changed');
+        for (const actor of this._box.get_children())
+            actor.child?._delegate?.icon?.setIconSize(ICON_SIZE);
+        this._showAppsIcon.icon.setIconSize(ICON_SIZE);
+    }
+});
+
+// What is playing (any MPRIS player): cover and title; a click plays or pauses.
+class MediaPill {
+    constructor() {
+        this.actor = new St.Button({
+            style_class: 'man-bar-pill man-bar-media',
+            visible: false,
+            can_focus: true,
+            accessible_name: 'Media',
+        });
+        const box = new St.BoxLayout({style_class: 'man-bar-pill-box'});
+        this._cover = new St.Icon({style_class: 'man-bar-media-cover', icon_size: 22});
+        this._title = new St.Label({style_class: 'man-bar-media-title', y_align: Clutter.ActorAlign.CENTER});
+        this._title.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
+        box.add_child(this._cover);
+        box.add_child(this._title);
+        this.actor.set_child(box);
+        this.actor.connect('clicked', () => this._player?.call('PlayPause', null, Gio.DBusCallFlags.NONE, -1, null, null));
+
+        this._players = new Map();
+        this._bus = Gio.DBus.session;
+        this._watch = this._bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus',
+            'NameOwnerChanged', '/org/freedesktop/DBus', null, Gio.DBusSignalFlags.NONE,
+            (_c, _s, _p, _i, _sig, params) => {
+                const [name, , owner] = params.deep_unpack();
+                if (!name.startsWith(MPRIS_PREFIX))
+                    return;
+                if (owner)
+                    this._add(name);
+                else
+                    this._remove(name);
+            });
+        this._bus.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'ListNames',
+            null, null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
+                try {
+                    const [names] = bus.call_finish(res).deep_unpack();
+                    names.filter(n => n.startsWith(MPRIS_PREFIX)).forEach(n => this._add(n));
+                } catch {
+                }
+            });
+    }
+
+    _add(name) {
+        if (this._players.has(name))
+            return;
+        Gio.DBusProxy.new(this._bus, Gio.DBusProxyFlags.GET_INVALIDATED_PROPERTIES, null, name,
+            '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', null, (_o, res) => {
+                let proxy;
+                try {
+                    proxy = Gio.DBusProxy.new_finish(res);
+                } catch {
+                    return;
+                }
+                if (!this._bus)
+                    return;
+                this._players.set(name, proxy);
+                proxy.connect('g-properties-changed', () => this._update());
+                this._update();
+            });
+    }
+
+    _remove(name) {
+        this._players.delete(name);
+        this._update();
+    }
+
+    _update() {
+        // A playing player first, else a paused one.
+        let best = null;
+        for (const proxy of this._players.values()) {
+            const status = proxy.get_cached_property('PlaybackStatus')?.unpack();
+            if (status === 'Playing') {
+                best = proxy;
+                break;
+            }
+            if (status === 'Paused' && !best)
+                best = proxy;
+        }
+        this._player = best;
+        if (!best) {
+            this.actor.hide();
+            return;
+        }
+        const meta = best.get_cached_property('Metadata')?.deep_unpack() ?? {};
+        const title = meta['xesam:title']?.unpack?.() ?? '';
+        const artists = meta['xesam:artist']?.deep_unpack?.() ?? [];
+        const art = meta['mpris:artUrl']?.unpack?.() ?? '';
+        this._title.text = title || artists.join(', ') || 'Playing';
+        if (art.startsWith('file://'))
+            this._cover.gicon = Gio.FileIcon.new(Gio.File.new_for_uri(art));
+        else
+            this._cover.icon_name = 'audio-x-generic-symbolic';
+        const playing = best.get_cached_property('PlaybackStatus')?.unpack() === 'Playing';
+        if (playing)
+            this.actor.remove_style_pseudo_class('paused');
+        else
+            this.actor.add_style_pseudo_class('paused');
+        this.actor.show();
+    }
+
+    destroy() {
+        this._bus?.signal_unsubscribe(this._watch);
+        this._bus = null;
+        this._players.clear();
+        this.actor.destroy();
+    }
+}
+
+// Do Not Disturb, shown only while it is on; a click turns it off.
+class DndPill {
+    constructor() {
+        this._settings = new Gio.Settings({schema_id: 'org.gnome.desktop.notifications'});
+        this.actor = new St.Button({style_class: 'man-bar-pill man-bar-dnd', can_focus: true});
+        const box = new St.BoxLayout({style_class: 'man-bar-pill-box'});
+        box.add_child(new St.Icon({icon_name: 'notifications-disabled-symbolic', style_class: 'man-bar-pill-icon'}));
+        this._label = new St.Label({y_align: Clutter.ActorAlign.CENTER});
+        box.add_child(this._label);
+        this.actor.set_child(box);
+        this.actor.connect('clicked', () => this._settings.set_boolean('show-banners', true));
+        this._settings.connectObject('changed::show-banners', () => this._sync(), this);
+        this._sync();
+    }
+
+    _sync() {
+        // The Shell's own words for it (translated in its catalog).
+        this._label.text = Main.panel.statusArea.quickSettings?._doNotDisturb?._toggle?.title ??
+            GLib.dgettext('gnome-shell', 'Do Not Disturb');
+        this.actor.visible = !this._settings.get_boolean('show-banners');
+    }
+
+    destroy() {
+        this._settings.disconnectObject(this);
+        this.actor.destroy();
+    }
+}
+
+export default class ManBar extends Extension {
+    enable() {
+        const layout = Main.layoutManager;
+        const panel = Main.panel;
+        this._injections = new InjectionManager();
+
+        // The top bar's box goes to the bottom edge of the main screen; the bar floats
+        // inside it (stylesheet: the box's padding), so windows still stop above it.
+        this._injections.overrideMethod(layout, '_updateBoxes', original => {
+            const self = this;
+            return function (...args) {
+                original.apply(this, args);
+                self._place();
+            };
+        });
+        layout.panelBox.add_style_class_name('man-bar-box');
+        panel.add_style_class_name('man-bar');
+        layout.panelBox.connectObject('notify::height', () => this._place(), this);
+
+        // Left: the MAN button and the apps.
+        this._activities = panel.statusArea.activities?.container ?? null;
+        this._activities?.hide();
+        this._logo = new St.Button({
+            style_class: 'panel-button man-bar-logo',
+            can_focus: true,
+            accessible_name: 'MAN',
+            child: new St.Icon({
+                gicon: Gio.FileIcon.new(this.dir.get_child('man-logo.svg')),
+                icon_size: 22,
+            }),
+        });
+        this._logo.connect('clicked', () => this._toggleLaunchpad());
+        panel._leftBox.insert_child_at_index(this._logo, 0);
+        this._separator = new St.Widget({style_class: 'man-bar-separator', y_align: Clutter.ActorAlign.CENTER});
+        panel._leftBox.insert_child_at_index(this._separator, 1);
+        this._dash = new BarDash();
+        this._dash.y_align = Clutter.ActorAlign.CENTER;
+        panel._leftBox.insert_child_at_index(this._dash, 2);
+
+        // Right: pills, then the system menu, then the date and time.
+        this._dateMenu = panel.statusArea.dateMenu?.container ?? null;
+        if (this._dateMenu) {
+            this._dateParent = this._dateMenu.get_parent();
+            this._dateParent.remove_child(this._dateMenu);
+            panel._rightBox.add_child(this._dateMenu);
+        }
+        this._media = new MediaPill();
+        this._dnd = new DndPill();
+        const quick = panel.statusArea.quickSettings?.container;
+        const at = quick ? panel._rightBox.get_children().indexOf(quick) : 0;
+        panel._rightBox.insert_child_at_index(this._dnd.actor, Math.max(0, at));
+        panel._rightBox.insert_child_at_index(this._media.actor, Math.max(0, at));
+
+        // The Activities view's own dash: hidden and given no room (the bar has the apps).
+        const overviewDash = Main.overview._overview?._controls?.dash;
+        if (overviewDash) {
+            this._overviewDash = overviewDash;
+            overviewDash.hide();
+            overviewDash.get_preferred_height = () => [0, 0];
+        }
+
+        this._launchpadLayout();
+
+        // The bar, menus, Quick Settings and pop-ups always in their dark (navy glass)
+        // style, also when apps use the light style.
+        this._colorScheme = Main.sessionMode.colorScheme;
+        Main.sessionMode.colorScheme = 'force-dark';
+        St.Settings.get().notify('color-scheme');
+
+        this._place();
+        layout._updateBoxes();
+        Main.overview.connectObject('showing', () => this._logo.add_style_pseudo_class('checked'),
+            'hidden', () => this._logo.remove_style_pseudo_class('checked'), this);
+    }
+
+    // The Activities view with the bar at the bottom: nothing goes behind the bar, and
+    // the app grid is a launchpad (search and apps, without the small workspace strip).
+    _launchpadLayout() {
+        const layoutManager = Main.overview._overview?._controls?.layout_manager;
+        if (!layoutManager)
+            return;
+        const proto = Object.getPrototypeOf(layoutManager);
+        this._injections.overrideMethod(proto, '_computeWorkspacesBoxForState', original =>
+            function (state, box, searchHeight, dashHeight, thumbnailsHeight, spacing) {
+                const inset = Math.max(0, box.y2 - this._workAreaBox.y2);
+                const result = original.call(this, state, box, searchHeight, dashHeight + inset,
+                    thumbnailsHeight, spacing);
+                if (state === ControlsState.APP_GRID)
+                    result.set_size(result.get_width(), 0);
+                return result;
+            });
+        this._injections.overrideMethod(proto, '_getAppDisplayBoxForState', original =>
+            function (state, box, searchHeight, dashHeight, workspacesBox, spacing) {
+                const inset = Math.max(0, box.y2 - this._workAreaBox.y2);
+                return original.call(this, state, box, searchHeight, dashHeight + inset, workspacesBox, spacing);
+            });
+        layoutManager.layout_changed();
+    }
+
+    _place() {
+        const layout = Main.layoutManager;
+        const monitor = layout.primaryMonitor;
+        if (!monitor)
+            return;
+        layout.panelBox.set_position(monitor.x, monitor.y + monitor.height - layout.panelBox.height);
+        this._dash?.setMaxSize(Math.round(monitor.width * 0.55), ICON_SIZE + 8);
+    }
+
+    _toggleLaunchpad() {
+        if (Main.overview.visible)
+            Main.overview.hide();
+        else
+            Main.overview.showApps();
+    }
+
+    disable() {
+        const layout = Main.layoutManager;
+        const panel = Main.panel;
+        Main.overview.disconnectObject(this);
+        layout.panelBox.disconnectObject(this);
+        Main.sessionMode.colorScheme = this._colorScheme;
+        St.Settings.get().notify('color-scheme');
+        this._injections.clear();
+        this._injections = null;
+        Main.overview._overview?._controls?.layout_manager?.layout_changed();
+
+        if (this._overviewDash) {
+            delete this._overviewDash.get_preferred_height;
+            this._overviewDash.show();
+            this._overviewDash = null;
+        }
+        this._media.destroy();
+        this._dnd.destroy();
+        this._media = this._dnd = null;
+        if (this._dateMenu) {
+            panel._rightBox.remove_child(this._dateMenu);
+            this._dateParent.add_child(this._dateMenu);
+            this._dateMenu = this._dateParent = null;
+        }
+        this._dash.destroy();
+        this._separator.destroy();
+        this._logo.destroy();
+        this._dash = this._separator = this._logo = null;
+        this._activities?.show();
+        this._activities = null;
+        panel.remove_style_class_name('man-bar');
+        layout.panelBox.remove_style_class_name('man-bar-box');
+        layout._updateBoxes();
+    }
+}

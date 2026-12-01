@@ -122,6 +122,33 @@ button.suggested-action, button.destructive-action {
   border-top-color: rgb(255 255 255 / 45%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), 0 2px 6px rgb(0 0 0 / 18%);
 }
+/* Window buttons (minimize, maximize, close) together in a small glass capsule. */
+windowcontrols {
+  background-color: var(--man-glass-fill);
+  border: 1px solid var(--man-glass-edge);
+  border-top-color: var(--man-glass-rim);
+  border-radius: 999px;
+  padding: 2px;
+}
+windowcontrols > button, windowcontrols > button > image {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border: 0;
+}
+windowcontrols > button:hover > image {
+  background-color: var(--man-glass-hover);
+}
+/* The selected place in a sidebar: a blue pill with white text and icon. */
+.navigation-sidebar > row:selected, .navigation-sidebar > row:selected:hover,
+placessidebar row:selected {
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  border-radius: 10px;
+}
+.navigation-sidebar > row:selected image, placessidebar row:selected image {
+  color: var(--accent-fg-color);
+}
 /* Switches: a glass knob. */
 switch > slider {
   background-image: linear-gradient(to bottom, rgb(255 255 255 / 100%), rgb(240 240 244 / 100%));
@@ -140,17 +167,23 @@ entry, spinbutton {
 const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
 const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
 :root {
-  --window-bg-color: rgb(250 250 252 / 78%);
-  --view-bg-color: rgb(255 255 255 / 70%);
-  --headerbar-bg-color: rgb(255 255 255 / 55%);
-  --sidebar-bg-color: rgb(245 245 248 / 60%);
+  --window-bg-color: rgb(250 250 252 / 86%);
+  --view-bg-color: rgb(255 255 255 / 88%);
+  --headerbar-bg-color: rgb(255 255 255 / 72%);
+  --headerbar-backdrop-color: rgb(250 250 252 / 80%);
+  --sidebar-bg-color: rgb(246 246 250 / 70%);
+  --sidebar-backdrop-color: rgb(246 246 250 / 78%);
+  --secondary-sidebar-bg-color: rgb(246 246 250 / 74%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(26 26 30 / 78%);
-    --view-bg-color: rgb(22 22 26 / 70%);
-    --headerbar-bg-color: rgb(40 40 46 / 55%);
-    --sidebar-bg-color: rgb(46 46 52 / 60%);
+    --window-bg-color: rgb(28 28 33 / 84%);
+    --view-bg-color: rgb(24 24 28 / 86%);
+    --headerbar-bg-color: rgb(40 40 46 / 70%);
+    --headerbar-backdrop-color: rgb(32 32 37 / 78%);
+    --sidebar-bg-color: rgb(44 44 52 / 68%);
+    --sidebar-backdrop-color: rgb(38 38 44 / 76%);
+    --secondary-sidebar-bg-color: rgb(40 40 46 / 72%);
   }
 }
 `;
@@ -250,7 +283,8 @@ export default class ManGlass extends Extension {
 
     _updateScheme() {
         const glass = Main.uiGroup.has_style_class_name('man-glass');
-        const light = this._interface?.get_string('color-scheme') === 'prefer-light';
+        // The Shell's own choice (MAN Bar keeps the Shell dark even in light style).
+        const light = Main.getStyleVariant() === 'light';
         if (glass && light)
             Main.uiGroup.add_style_class_name('man-glass-light');
         else

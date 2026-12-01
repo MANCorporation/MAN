@@ -72,6 +72,12 @@ put "$data/apps/man-apps" "$r/usr/libexec/man/man-apps" 0755
 # Flatpak apps that come with MAN (Chess), for this CPU, installed once by
 # man-preinstalled-flatpaks.service (image builds run it with network).
 put "$data/flatpak/man-preinstalled-flatpaks" "$r/usr/libexec/man/man-preinstalled-flatpaks" 0755
+# Less memory: GNOME Software no longer runs in the background (Flatpak apps are
+# updated by man-flatpak-update.timer), calendar reminders only with something to
+# remind about. The autostart entries are diverted in postinst.
+put "$data/trim/man-calendar-reminders" "$r/usr/libexec/man/man-calendar-reminders" 0755
+put "$data/trim/man-flatpak-update.service" "$r/usr/lib/systemd/system/man-flatpak-update.service" 0644
+put "$data/trim/man-flatpak-update.timer" "$r/usr/lib/systemd/system/man-flatpak-update.timer" 0644
 put "$data/flatpak/man-preinstalled-flatpaks.service" "$r/usr/lib/systemd/system/man-preinstalled-flatpaks.service" 0644
 case $arch in amd64) fp_arch=x86_64 ;; arm64) fp_arch=aarch64 ;; esac
 for f in "$data/flatpak/preinstalled/$fp_arch"/*.flatpak; do
@@ -204,7 +210,7 @@ if [ "$1" = configure ]; then
     systemctl --global enable man-download-scan.service >/dev/null 2>&1 || true
     # Per-user tmpfiles (Flatpak export folders exist before GNOME starts).
     systemctl --global enable systemd-tmpfiles-setup.service >/dev/null 2>&1 || true
-    systemctl enable man-snapshot-daily.timer man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-printer-stack.service man-preinstalled-flatpaks.service >/dev/null 2>&1 || true
+    systemctl enable man-snapshot-daily.timer man-boot-cleanup.timer man-oobe-cleanup.service man-encrypt.service man-update-finish.service man-duhach-cleanup.service man-kept-debs.service man-flatpak-catalog-repair.service man-esp-requests.service man-printer-stack.service man-preinstalled-flatpaks.service man-flatpak-update.timer >/dev/null 2>&1 || true
     # The malware database for Windows programs stays up to date by itself.
     systemctl enable clamav-freshclam.service >/dev/null 2>&1 || true
     if [ -d /run/systemd/system ]; then
@@ -236,6 +242,40 @@ if [ "$1" = configure ]; then
         dpkg-divert --package man-system-tools --rename --quiet \
             --divert /usr/lib/man/disabled-initramfs-hooks/$h --add /usr/share/initramfs-tools/hooks/$h
     done
+    # Less memory at login: GNOME Software stays closed until opened, calendar
+    # reminders start only when there is something to remind about. Debian's
+    # entries are moved aside (dpkg-divert) and MAN's versions written in place.
+    A=/etc/xdg/autostart
+    D=/usr/lib/man/diverted-autostart
+    mkdir -p "$D"
+    for e in org.gnome.Software org.gnome.Evolution-alarm-notify; do
+        # (Outside the autostart folder: GNOME reads every file in there.)
+        if ! dpkg-divert --list "$A/$e.desktop" | grep -q man-system-tools; then
+            dpkg-divert --package man-system-tools --rename --quiet \
+                --divert "$D/$e.desktop" --add "$A/$e.desktop"
+        fi
+        if [ -f "$D/$e.desktop" ]; then
+            case $e in
+                org.gnome.Software)
+                    grep -v '^X-GNOME-Autostart-enabled=' "$D/$e.desktop" > "$A/$e.desktop"
+                    printf 'X-GNOME-Autostart-enabled=false\nHidden=true\n' >> "$A/$e.desktop" ;;
+                *)
+                    sed 's|^Exec=.*evolution-alarm-notify|Exec=/usr/libexec/man/man-calendar-reminders|' \
+                        "$D/$e.desktop" > "$A/$e.desktop" ;;
+            esac
+            chmod 0644 "$A/$e.desktop"
+        fi
+    done
+    # GNOME's session also starts GNOME Software as a service: MAN's copy of that
+    # list (in /etc, it takes the place of GNOME's) leaves it out. Opening Software
+    # still starts it.
+    T=gnome-session-services.target
+    if [ -f "/usr/lib/systemd/user/$T" ]; then
+        mkdir -p /etc/systemd/user
+        { echo "# MAN: GNOME's $T without gnome-software.service (made by man-system-tools)"
+          grep -v '^Wants=gnome-software.service' "/usr/lib/systemd/user/$T"; } > "/etc/systemd/user/$T"
+        chmod 0644 "/etc/systemd/user/$T"
+    fi
     # The MAN logo in Settings > About (and anything else reading os-release).
     if [ -f /usr/lib/os-release ] && ! grep -q "^LOGO=" /usr/lib/os-release; then
         echo "LOGO=man-logo" >> /usr/lib/os-release
@@ -258,6 +298,12 @@ if [ "$1" = remove ]; then
     for h in kms live; do
         dpkg-divert --package man-system-tools --rename --quiet --remove /usr/share/initramfs-tools/hooks/$h || true
     done
+    for e in org.gnome.Software org.gnome.Evolution-alarm-notify; do
+        rm -f "/etc/xdg/autostart/$e.desktop"
+        dpkg-divert --package man-system-tools --rename --quiet \
+            --divert "/usr/lib/man/diverted-autostart/$e.desktop" --remove "/etc/xdg/autostart/$e.desktop" || true
+    done
+    grep -q '^# MAN:' /etc/systemd/user/gnome-session-services.target 2>/dev/null && rm -f /etc/systemd/user/gnome-session-services.target
 fi
 EOF
 chmod 0755 "$r/DEBIAN/postinst" "$r/DEBIAN/prerm"

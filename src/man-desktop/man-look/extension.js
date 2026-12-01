@@ -34,6 +34,25 @@ export default class ManLook extends Extension {
         const enabled = global.settings.get_strv('enabled-extensions');
         if (!enabled.includes(uuid) && Main.extensionManager.lookup(uuid))
             global.settings.set_strv('enabled-extensions', [...enabled, uuid]);
+        this._barOnce();
+    }
+
+    // MAN's new desktop: the bar at the bottom instead of the top bar and the dock.
+    // Once per account (a mark in ~/.local/share/man); after that the choice in
+    // Settings > Multitasking stays the user's.
+    _barOnce() {
+        const bar = 'man-bar@man.invalid';
+        const mark = GLib.build_filenamev([GLib.get_user_data_dir(), 'man', 'desktop-bar-v1']);
+        if (GLib.file_test(mark, GLib.FileTest.EXISTS) || !Main.extensionManager.lookup(bar))
+            return;
+        const enabled = global.settings.get_strv('enabled-extensions')
+            .filter(u => u !== 'man-dock@man.invalid' && u !== bar);
+        global.settings.set_strv('enabled-extensions', [...enabled, bar]);
+        try {
+            GLib.mkdir_with_parents(GLib.path_get_dirname(mark), 0o755);
+            GLib.file_set_contents(mark, '');
+        } catch {
+        }
     }
 
     // The live session opens MAN Installer at login. GNOME starts a session in the

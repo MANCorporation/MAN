@@ -1,0 +1,12 @@
+#!/bin/sh
+# MAN: calendar reminders (Evolution's alarm service, ~75 MB) start only when there
+# is something to remind about: an online account (Settings > Online Accounts) or
+# events in the local calendar. Otherwise nothing runs.
+cal="$HOME/.local/share/evolution/calendar/system/calendar.ics"
+tasks="$HOME/.local/share/evolution/tasks/system/tasks.ics"
+if [ -s "$HOME/.config/goa-1.0/accounts.conf" ] ||
+   { [ -f "$cal" ] && grep -q 'BEGIN:VEVENT' "$cal"; } ||
+   { [ -f "$tasks" ] && grep -q 'BEGIN:VTODO' "$tasks"; }; then
+    exec /usr/libexec/evolution-data-server/evolution-alarm-notify "$@"
+fi
+exit 0

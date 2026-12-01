@@ -1,0 +1,117 @@
+/* MAN Bar: a floating capsule at the bottom. The box spans the screen's bottom edge
+   (so windows stop above it); the padding lets the bar float inside it. */
+#panelBox.man-bar-box {
+    padding: 0 10px 8px 10px;
+    background-color: transparent;
+}
+#uiGroup #panelBox #panel.man-bar {
+    height: 48px;
+    padding: 0 6px;
+    border-radius: 20px;
+    background-color: rgba(16, 22, 36, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-top-color: rgba(255, 255, 255, 0.24);
+    box-shadow: none !important;
+    font-weight: bold;
+}
+/* With glass on, the bar is glass: MAN Blur blurs behind it. */
+#uiGroup.man-glass #panelBox #panel.man-bar {
+    background-color: rgba(14, 22, 40, 0.46) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.42);
+}
+#uiGroup.man-glass-light #panelBox #panel.man-bar {
+    background-color: rgba(20, 22, 30, 0.30) !important;
+}
+
+/* The MAN button. */
+#panel.man-bar .man-bar-logo {
+    padding: 0 10px;
+    margin: 6px 2px;
+    border-radius: 14px;
+    border: 0;
+    background-color: transparent;
+}
+#panel.man-bar .man-bar-logo:hover,
+#panel.man-bar .man-bar-logo:checked {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+#panel.man-bar .man-bar-separator {
+    width: 1px;
+    height: 22px;
+    margin: 0 6px;
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+/* The apps: no background of their own, icons a little apart. */
+#panel.man-bar .man-bar-apps .dash-background {
+    background-color: transparent !important;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+}
+#panel.man-bar .man-bar-apps {
+    padding: 0;
+    margin: 0;
+}
+#panel.man-bar .man-bar-apps .dash-item-container > StWidget {
+    padding: 2px 3px;
+}
+#panel.man-bar .man-bar-apps .overview-tile .overview-icon,
+#panel.man-bar .man-bar-apps .show-apps .overview-icon {
+    background-color: transparent;
+    border-radius: 12px;
+    padding: 3px;
+}
+#panel.man-bar .man-bar-apps .overview-tile:hover .overview-icon {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+#panel.man-bar .man-bar-apps .dash-separator {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Right side: every item is a pill with a thin outline. */
+#panel.man-bar #panelRight .panel-button,
+#panel.man-bar .man-bar-pill {
+    margin: 7px 3px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.26);
+    background-color: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+#panel.man-bar #panelRight .panel-button:hover,
+#panel.man-bar .man-bar-pill:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+#panel.man-bar #panelRight .panel-button:active,
+#panel.man-bar #panelRight .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+#panel.man-bar .man-bar-pill-box {
+    spacing: 8px;
+}
+#panel.man-bar .man-bar-pill-icon {
+    icon-size: 16px;
+}
+#panel.man-bar .man-bar-media {
+    padding-left: 5px;
+}
+#panel.man-bar .man-bar-media-cover {
+    border-radius: 6px;
+}
+#panel.man-bar .man-bar-media-title {
+    max-width: 14em;
+}
+#panel.man-bar .man-bar-media:paused {
+    color: rgba(255, 255, 255, 0.65);
+}
+/* Do Not Disturb: red outline, as a reminder that notifications are held back. */
+#panel.man-bar .man-bar-dnd {
+    border-color: #ff4d5a;
+    background-color: rgba(255, 77, 90, 0.12);
+}

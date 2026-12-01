@@ -1,0 +1,14 @@
+[Unit]
+Description=Update Flatpak apps and runtimes
+Documentation=man:flatpak-update(1)
+Wants=network-online.target
+After=network-online.target
+ConditionPathIsDirectory=/var/lib/flatpak/repo
+
+[Service]
+Type=oneshot
+# Only with a working connection; quietly skipped otherwise.
+ExecCondition=/usr/bin/nm-online -q -t 30
+ExecStart=/usr/bin/flatpak update --system --noninteractive -y
+Nice=15
+IOSchedulingClass=idle

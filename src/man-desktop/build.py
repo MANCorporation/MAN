@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-VERSION = '1.7'
+VERSION = '1.8'
 BLUR_RADIUS = 60
 HOST = Path(os.environ.get('HOSTBIN', HERE.parent.parent / 'tools/hostbin/root'))
 
@@ -250,6 +250,9 @@ build_blur(ext, schemas)
 build_tiling(ext, schemas, locale)
 shutil.copytree(HERE / 'man-look', ext / 'man-look@man.invalid')
 shutil.copytree(HERE / 'man-dock', ext / 'man-dock@man.invalid')
+# MAN Bar: one bar at the bottom (MAN button, apps, status pills), MAN's desktop
+# since 1.8; the dock stays for the classic layout.
+shutil.copytree(HERE / 'man-bar', ext / 'man-bar@man.invalid')
 shutil.move(ext / 'man-dock@man.invalid/com.man.desktop.dock.gschema.xml', schemas)
 # MAN Login: login and lock screens; the login screen reads the users' pictures
 # from /var/lib/man-login, written by the helper through pkexec.
@@ -290,7 +293,7 @@ Maintainer: MAN Developers <dev@man.local>
 Section: gnome
 Priority: optional
 Depends: gnome-shell (>= 51~), gnome-shell (<< 52~)
-Description: MAN's dock, glass look, blur effects, window tiling, login screen and dialog look
+Description: MAN's bar, dock, glass look, blur effects, window tiling, login screen and dialog look
  Parts of MAN's desktop. They are set up in Settings.
 ''')
 (root / 'DEBIAN/postinst').write_text('''#!/bin/sh
