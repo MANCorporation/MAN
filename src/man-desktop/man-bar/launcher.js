@@ -4,16 +4,99 @@
 
 import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
+import Soup from 'gi://Soup?version=3.0';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 
 const ICON_SIZE = 64;
 const TILE_WIDTH = 118;
+const BROWSER_ID = 'org.gnome.Epiphany.desktop';
+const SEARCH_URL = 'https://duckduckgo.com/?q=';
+const SUGGEST_URL = 'https://duckduckgo.com/ac/?type=list&q=';
+const USER_AGENT = 'MAN-Launcher/1.0 (https://mancorporation.com)';
+
+// A small calculator for sums typed after a space: numbers, + - * / × ÷ ^ % and brackets.
+// Returns null when the text is not a sum.
+function calculate(text) {
+    const s = text.replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.').replace(/\s+/g, '');
+    if (!/^[0-9+\-*/^%().]+$/.test(s) || !/[0-9]/.test(s) || !/[+\-*/^%]/.test(s.replace(/^[-+]/, '')))
+        return null;
+    let i = 0;
+    const expr = () => {
+        let v = term();
+        while (s[i] === '+' || s[i] === '-')
+            v = s[i++] === '+' ? v + term() : v - term();
+        return v;
+    };
+    const term = () => {
+        let v = power();
+        while (s[i] === '*' || s[i] === '/' || s[i] === '%') {
+            const op = s[i++];
+            const w = power();
+            v = op === '*' ? v * w : op === '/' ? v / w : v % w;
+        }
+        return v;
+    };
+    const power = () => {
+        const v = unary();
+        if (s[i] === '^') {
+            i++;
+            return Math.pow(v, power());
+        }
+        return v;
+    };
+    const unary = () => {
+        if (s[i] === '-') {
+            i++;
+            return -unary();
+        }
+        if (s[i] === '+') {
+            i++;
+            return unary();
+        }
+        return primary();
+    };
+    const primary = () => {
+        if (s[i] === '(') {
+            i++;
+            const v = expr();
+            if (s[i++] !== ')')
+                throw new Error('bracket');
+            return v;
+        }
+        const m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i));
+        if (!m)
+            throw new Error('number');
+        i += m[0].length;
+        return parseFloat(m[0]);
+    };
+    try {
+        const v = expr();
+        if (i !== s.length || !Number.isFinite(v))
+            return null;
+        return {equation: s, value: Number(v.toPrecision(12)).toString()};
+    } catch {
+        return null;
+    }
+}
+
+function stripTags(text) {
+    return (text ?? '').replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#039;/g, "'")
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+}
+
+// Wikipedia in the language of the desktop (English when there is none).
+function wikiLanguage() {
+    const lang = (GLib.get_language_names()[0] ?? 'en').split(/[_.@]/)[0];
+    return /^[a-z]{2,3}$/.test(lang) && lang !== 'C' ? lang : 'en';
+}
 
 // Marks a string for translation without translating it yet.
 const Nt = s => s;
@@ -124,10 +207,7 @@ export class Launcher {
         this._entry = new St.Entry({style_class: 'man-launcher-search', hint_text: t('Applications'),
             can_focus: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         this._entry.clutter_text.connect('text-changed', () => this._rebuild());
-        this._entry.clutter_text.connect('activate', () => {
-            if (this._first)
-                this._launch(this._first);
-        });
+        this._entry.clutter_text.connect('activate', () => this._activate());
         header.add_child(this._entry);
         this._panel.add_child(header);
 
@@ -253,6 +333,7 @@ export class Launcher {
         if (!this._open)
             return;
         this._open = false;
+        this._cancelWeb();
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
@@ -302,7 +383,178 @@ export class Launcher {
         return apps;
     }
 
+    // Enter: the first app; after a space, the sum in Calculator or the search in PCD.
+    _activate() {
+        if (this._mode === 'math') {
+            const sum = this._sum;
+            this.close();
+            Util.spawn(['gnome-calculator', '--equation', sum.equation.replace(/%/g, ' mod ')]);
+        } else if (this._mode === 'web') {
+            this._openWeb(SEARCH_URL + encodeURIComponent(this._webQuery));
+        } else if (this._first) {
+            this._launch(this._first);
+        }
+    }
+
+    _openWeb(url) {
+        this.close();
+        const browser = Shell.AppSystem.get_default().lookup_app(BROWSER_ID);
+        const context = global.create_app_launch_context(0, -1);
+        try {
+            if (browser)
+                browser.get_app_info().launch_uris([url], context);
+            else
+                Gio.AppInfo.launch_default_for_uri(url, context);
+        } catch (e) {
+            console.warn(`MAN Launcher: cannot open ${url}: ${e.message}`);
+        }
+    }
+
+    // After a space: a sum shows its answer, anything else searches the web.
+    _rebuildSpecial(text) {
+        this._content.destroy_all_children();
+        this._first = null;
+        this._sum = calculate(text);
+        if (this._sum) {
+            this._mode = 'math';
+            this._cancelWeb();
+            const card = new St.BoxLayout({style_class: 'man-launcher-answer',
+                orientation: Clutter.Orientation.VERTICAL});
+            card.add_child(new St.Label({text: text.trim(), style_class: 'man-launcher-answer-sum'}));
+            card.add_child(new St.Label({text: `= ${this._sum.value}`, style_class: 'man-launcher-answer-value'}));
+            card.add_child(new St.Label({text: t('Press Enter to open it in Calculator'),
+                style_class: 'man-launcher-answer-hint'}));
+            this._content.add_child(card);
+            return;
+        }
+        this._mode = 'web';
+        this._webQuery = text;
+        const open = this._webRow('system-search-symbolic',
+            t('Search the web for “%s”').replace('%s', text), 'PCD',
+            () => this._openWeb(SEARCH_URL + encodeURIComponent(text)));
+        open.add_style_class_name('man-launcher-web-main');
+        this._content.add_child(open);
+        this._webList = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+        this._content.add_child(this._webList);
+        this._webList.add_child(new St.Label({text: t('Searching the web…'), style_class: 'man-launcher-web-status'}));
+        this._queueWeb(text);
+    }
+
+    _webRow(icon, title, subtitle, onClick, snippet = '') {
+        const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        const top = new St.BoxLayout({style_class: 'man-launcher-web-top'});
+        top.add_child(new St.Icon({icon_name: icon, icon_size: 16, y_align: Clutter.ActorAlign.CENTER}));
+        const label = new St.Label({text: title, style_class: 'man-launcher-web-title', x_expand: true});
+        label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        top.add_child(label);
+        box.add_child(top);
+        const sub = new St.Label({text: subtitle, style_class: 'man-launcher-web-url'});
+        sub.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+        box.add_child(sub);
+        if (snippet) {
+            const text = new St.Label({text: snippet, style_class: 'man-launcher-web-snippet'});
+            text.clutter_text.line_wrap = true;
+            text.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+            box.add_child(text);
+        }
+        const row = new St.Button({style_class: 'man-launcher-web-row', child: box, can_focus: true,
+            x_expand: true, x_align: Clutter.ActorAlign.FILL});
+        row.connect('clicked', onClick);
+        return row;
+    }
+
+    _cancelWeb() {
+        if (this._webTimeout) {
+            GLib.source_remove(this._webTimeout);
+            this._webTimeout = 0;
+        }
+        this._webCancel?.cancel();
+        this._webCancel = null;
+    }
+
+    // Waits until typing pauses, then asks DuckDuckGo.
+    _queueWeb(text) {
+        this._cancelWeb();
+        this._webTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 350, () => {
+            this._webTimeout = 0;
+            this._fetchWeb(text);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _getJson(url, cancel) {
+        this._session ??= new Soup.Session({user_agent: USER_AGENT, timeout: 12});
+        const message = Soup.Message.new('GET', url);
+        return new Promise(resolve => {
+            this._session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancel, (session, res) => {
+                try {
+                    const bytes = session.send_and_read_finish(res);
+                    resolve(message.get_status() === Soup.Status.OK
+                        ? JSON.parse(new TextDecoder().decode(bytes.get_data())) : null);
+                } catch {
+                    resolve(null);
+                }
+            });
+        });
+    }
+
+    // Search suggestions (DuckDuckGo) and matching Wikipedia articles.
+    async _fetchWeb(text) {
+        const cancel = new Gio.Cancellable();
+        this._webCancel = cancel;
+        const lang = wikiLanguage();
+        const wikiUrl = l => `https://${l}.wikipedia.org/w/rest.php/v1/search/page?limit=5&q=${encodeURIComponent(text)}`;
+        let [suggest, wiki] = await Promise.all([
+            this._getJson(SUGGEST_URL + encodeURIComponent(text), cancel),
+            this._getJson(wikiUrl(lang), cancel),
+        ]);
+        let wikiLang = lang;
+        if (!cancel.is_cancelled() && lang !== 'en' && !wiki?.pages?.length) {
+            wiki = await this._getJson(wikiUrl('en'), cancel);
+            wikiLang = 'en';
+        }
+        if (cancel.is_cancelled() || this._webQuery !== text || this._mode !== 'web' || !this._webList)
+            return;
+        this._webCancel = null;
+        this._webList.destroy_all_children();
+        const suggestions = (Array.isArray(suggest?.[1]) ? suggest[1] : [])
+            .filter(q => typeof q === 'string' && q.toLowerCase() !== text.toLowerCase()).slice(0, 5);
+        const pages = (wiki?.pages ?? []).slice(0, 5);
+        if (!suggest && !wiki) {
+            this._webList.add_child(new St.Label({text: t('Web results could not be loaded'),
+                style_class: 'man-launcher-web-status'}));
+            return;
+        }
+        if (suggestions.length) {
+            this._webList.add_child(new St.Label({text: t('Suggestions'), style_class: 'man-launcher-section'}));
+            for (const q of suggestions) {
+                this._webList.add_child(this._webRow('system-search-symbolic', q, 'DuckDuckGo',
+                    () => this._openWeb(SEARCH_URL + encodeURIComponent(q))));
+            }
+        }
+        if (pages.length) {
+            this._webList.add_child(new St.Label({text: 'Wikipedia', style_class: 'man-launcher-section'}));
+            for (const page of pages) {
+                const url = `https://${wikiLang}.wikipedia.org/wiki/${encodeURIComponent(page.key)}`;
+                this._webList.add_child(this._webRow('web-browser-symbolic', page.title,
+                    `${wikiLang}.wikipedia.org/wiki/${page.key}`, () => this._openWeb(url),
+                    stripTags(page.description || page.excerpt)));
+            }
+        }
+        if (!suggestions.length && !pages.length) {
+            this._webList.add_child(new St.Label({text: t('No Results'), style_class: 'man-launcher-web-status'}));
+        }
+    }
+
     _rebuild() {
+        const raw = this._entry.text;
+        if (raw.startsWith(' ') && raw.trim()) {
+            this._rebuildSpecial(raw.trim());
+            return;
+        }
+        this._mode = null;
+        this._cancelWeb();
+        this._webList = null;
         this._content.destroy_all_children();
         this._first = null;
         const all = this._apps();

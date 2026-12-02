@@ -242,3 +242,74 @@
 .man-launcher-scroll StScrollBar StBin#trough {
     background-color: transparent;
 }
+
+/* Launcher after a space: a sum's answer, or web results. */
+.man-launcher-answer {
+    margin: 14px 8px;
+    padding: 22px 26px;
+    border-radius: 22px;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top-color: rgba(255, 255, 255, 0.34);
+    spacing: 4px;
+}
+.man-launcher-answer-sum {
+    font-size: 16pt;
+    color: rgba(255, 255, 255, 0.70);
+}
+.man-launcher-answer-value {
+    font-size: 40pt;
+    font-weight: 700;
+    color: white;
+}
+.man-launcher-answer-hint {
+    margin-top: 8px;
+    font-size: 10pt;
+    color: rgba(255, 255, 255, 0.55);
+}
+.man-launcher-web-row {
+    margin: 2px 8px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    color: white;
+    text-align: left;
+}
+.man-launcher-web-row:hover,
+.man-launcher-web-row:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.man-launcher-web-row:active {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+.man-launcher-web-main {
+    margin-top: 12px;
+    background-color: rgba(53, 132, 228, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.38);
+}
+.man-launcher-web-main:hover {
+    background-color: rgba(53, 132, 228, 0.55);
+}
+.man-launcher-web-top {
+    spacing: 10px;
+}
+.man-launcher-web-title {
+    font-weight: 600;
+    font-size: 11.5pt;
+}
+.man-launcher-web-url {
+    margin-left: 26px;
+    font-size: 9.5pt;
+    color: rgba(160, 200, 255, 0.90);
+}
+.man-launcher-web-snippet {
+    margin-left: 26px;
+    margin-top: 2px;
+    font-size: 10pt;
+    color: rgba(255, 255, 255, 0.72);
+}
+.man-launcher-web-status {
+    padding: 18px 22px;
+    font-size: 10.5pt;
+    color: rgba(255, 255, 255, 0.60);
+}
