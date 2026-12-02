@@ -202,13 +202,22 @@ export class Launcher {
 
         // Header: an icon and the search field.
         const header = new St.BoxLayout({style_class: 'man-launcher-header'});
-        header.add_child(new St.Icon({icon_name: 'view-app-grid-symbolic', style_class: 'man-launcher-header-icon',
-            y_align: Clutter.ActorAlign.CENTER}));
+        // The icon shows what the search does: apps and files, the web, or a sum.
+        this._modeIcon = new St.Icon({icon_name: 'view-app-grid-symbolic', style_class: 'man-launcher-header-icon',
+            y_align: Clutter.ActorAlign.CENTER});
+        header.add_child(this._modeIcon);
         this._entry = new St.Entry({style_class: 'man-launcher-search', hint_text: t('Applications'),
             can_focus: true, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        // After the first space, before anything else is typed: a hint like the one above.
+        this._ghost = new St.Label({text: t('Search the Web'), style_class: 'man-launcher-ghost',
+            x_expand: true, x_align: Clutter.ActorAlign.FILL, y_align: Clutter.ActorAlign.CENTER,
+            visible: false, reactive: false});
         this._entry.clutter_text.connect('text-changed', () => this._rebuild());
         this._entry.clutter_text.connect('activate', () => this._activate());
-        header.add_child(this._entry);
+        const field = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
+        field.add_child(this._entry);
+        field.add_child(this._ghost);
+        header.add_child(field);
         this._panel.add_child(header);
 
         // Category tabs: click one to show only its apps, click it again for all apps.
@@ -334,6 +343,7 @@ export class Launcher {
             return;
         this._open = false;
         this._cancelWeb();
+        this._cancelFiles();
         if (this._grab) {
             Main.popModal(this._grab);
             this._grab = null;
@@ -393,6 +403,8 @@ export class Launcher {
             this._openWeb(SEARCH_URL + encodeURIComponent(this._webQuery));
         } else if (this._first) {
             this._launch(this._first);
+        } else if (this._firstFile) {
+            this._firstFile();
         }
     }
 
@@ -428,6 +440,7 @@ export class Launcher {
             return;
         }
         this._mode = 'web';
+        this._cancelFiles();
         this._webQuery = text;
         const open = this._webRow('system-search-symbolic',
             t('Search the web for “%s”').replace('%s', text), 'PCD',
@@ -546,15 +559,129 @@ export class Launcher {
         }
     }
 
+    _cancelFiles() {
+        if (this._filesTimeout) {
+            GLib.source_remove(this._filesTimeout);
+            this._filesTimeout = 0;
+        }
+        this._filesCancel?.cancel();
+        this._filesCancel = null;
+    }
+
+    // Files: asked from Files (Nautilus) through its search provider, which uses the
+    // system's file index, like the Activities search does.
+    _queueFiles(query, haveApps) {
+        this._cancelFiles();
+        if (query.length < 2) {
+            if (!haveApps)
+                this._noResults();
+            return;
+        }
+        this._filesTimeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 200, () => {
+            this._filesTimeout = 0;
+            this._fetchFiles(query, haveApps);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _callFiles(method, params, cancel) {
+        return new Promise(resolve => {
+            Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/SearchProvider',
+                'org.gnome.Shell.SearchProvider2', method, params, null, Gio.DBusCallFlags.NONE,
+                5000, cancel, (conn, res) => {
+                    try {
+                        resolve(conn.call_finish(res));
+                    } catch {
+                        resolve(null);
+                    }
+                });
+        });
+    }
+
+    async _fetchFiles(query, haveApps) {
+        const cancel = new Gio.Cancellable();
+        this._filesCancel = cancel;
+        const terms = query.split(/\s+/).filter(w => w);
+        const ids = (await this._callFiles('GetInitialResultSet',
+            new GLib.Variant('(as)', [terms]), cancel))?.deepUnpack()[0] ?? [];
+        let metas = [];
+        if (ids.length && !cancel.is_cancelled()) {
+            const reply = await this._callFiles('GetResultMetas',
+                new GLib.Variant('(as)', [ids.slice(0, 6)]), cancel);
+            metas = (reply?.deepUnpack()[0] ?? []).map(m => ({
+                id: m.id?.unpack(),
+                name: m.name?.unpack(),
+                description: m.description?.unpack(),
+                icon: m.icon ?? null,
+                gicon: m.gicon?.unpack(),
+            })).filter(m => m.id);
+        }
+        if (cancel.is_cancelled() || !this._filesList)
+            return;
+        this._filesCancel = null;
+        if (!metas.length) {
+            if (!haveApps)
+                this._noResults();
+            return;
+        }
+        this._filesList.add_child(new St.Label({text: t('Files'), style_class: 'man-launcher-section'}));
+        metas.forEach((meta, i) => {
+            const open = () => {
+                this.close();
+                Gio.DBus.session.call('org.gnome.Nautilus', '/org/gnome/Nautilus/SearchProvider',
+                    'org.gnome.Shell.SearchProvider2', 'ActivateResult',
+                    new GLib.Variant('(sasu)', [meta.id, terms, global.get_current_time()]),
+                    null, Gio.DBusCallFlags.NONE, -1, null, null);
+            };
+            let gicon = null;
+            try {
+                if (meta.icon)
+                    gicon = Gio.Icon.deserialize(meta.icon);
+                else if (meta.gicon)
+                    gicon = Gio.icon_new_for_string(meta.gicon);
+            } catch {}
+            const row = this._webRow('text-x-generic-symbolic', meta.name ?? meta.id,
+                (meta.description ?? '').replace(GLib.get_home_dir(), '~'), open);
+            if (gicon) {
+                const icon = row.child.get_first_child().get_first_child();
+                icon.gicon = gicon;
+                icon.icon_size = 24;
+            }
+            this._filesList.add_child(row);
+            if (i === 0)
+                this._firstFile = open;
+        });
+    }
+
+    _noResults() {
+        this._filesList?.add_child(new St.Label({text: t('No Results'), style_class: 'man-launcher-empty',
+            x_align: Clutter.ActorAlign.CENTER}));
+    }
+
+    _setModeIcon(raw) {
+        const after = raw.startsWith(' ') ? raw.trim() : null;
+        this._ghost.visible = raw.length > 0 && !raw.trim();
+        let icon = 'view-app-grid-symbolic';
+        if (after !== null)
+            icon = after && calculate(after) ? 'accessories-calculator-symbolic' : 'web-browser-symbolic';
+        else if (raw.trim())
+            icon = 'system-search-symbolic';
+        this._modeIcon.icon_name = icon;
+    }
+
     _rebuild() {
         const raw = this._entry.text;
+        this._setModeIcon(raw);
         if (raw.startsWith(' ') && raw.trim()) {
             this._rebuildSpecial(raw.trim());
             return;
         }
         this._mode = null;
         this._cancelWeb();
+        this._cancelFiles();
         this._webList = null;
+        this._filesList = null;
+        this._firstFile = null;
         this._content.destroy_all_children();
         this._first = null;
         const all = this._apps();
@@ -566,7 +693,13 @@ export class Launcher {
                 (a.info.get_generic_name() ?? '').toLowerCase().includes(query));
             found.sort((a, b) => Number(!a.name.toLowerCase().startsWith(query)) -
                 Number(!b.name.toLowerCase().startsWith(query)));
-            this._addGrid(found.map(a => a.app));
+            if (found.length) {
+                this._content.add_child(new St.Label({text: t('Applications'), style_class: 'man-launcher-section'}));
+                this._addGrid(found.map(a => a.app));
+            }
+            this._filesList = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
+            this._content.add_child(this._filesList);
+            this._queueFiles(query, found.length > 0);
             return;
         }
         if (this._group) {
