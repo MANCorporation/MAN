@@ -250,12 +250,8 @@ window.background:not(.dialog):not(.messagedialog) {
   background-color: transparent;
 }
 window.background:not(.dialog):not(.messagedialog) > * {
-  background-color: rgb(235 240 248 / 30%);
-}
-@media (prefers-color-scheme: dark) {
-  window.background:not(.dialog):not(.messagedialog) > * {
-    background-color: rgb(18 22 32 / 40%);
-  }
+  background-color: rgb(14 22 40 / 46%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 42%), inset 0 0 0 1px rgb(255 255 255 / 12%);
 }
 window.csd.background:not(.dialog):not(.messagedialog):not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right):not(.fullscreen) > * {
   border-radius: 20px;
@@ -417,7 +413,7 @@ export default class ManGlass extends Extension {
             'com.man.desktop.blur.panel': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false], 'override-background': ['b', false], 'static-blur': ['b', false]},
             'com.man.desktop.blur.man-dock': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false]},
             'com.man.desktop.blur.appfolder': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false]},
-            'com.man.desktop.blur.applications': {'pipeline': ['s', 'pipeline_man_windows'], 'pipeline-auto-mode': ['b', false], 'corner-radius': ['i', 20]},
+            'com.man.desktop.blur.applications': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false], 'corner-radius': ['i', 20]},
         };
         for (const [schema, keys] of Object.entries(want)) {
             let settings;
