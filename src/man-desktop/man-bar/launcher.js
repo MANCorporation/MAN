@@ -46,7 +46,7 @@ function groupOf(info) {
     return OTHER.id;
 }
 
-// Cuts an actor to a rounded rectangle (soft 1 px edge). Used on the launcher's glass.
+// Cuts an actor to a rounded rectangle (soft 1 px edge): the launcher's glass.
 const MASK_DECLARATIONS = `
 uniform float width;
 uniform float height;
@@ -108,18 +108,11 @@ export class Launcher {
         });
         this._backdrop.connect('key-press-event', (actor, event) => this._onKey(event));
 
-        // Liquid Glass: a live copy of the desktop and windows behind the launcher,
-        // blurred and cut to the launcher's rounded shape, under a light glass panel.
+        // MAN glass: the same MAN Blur glass pipeline as the bar and the menus (see
+        // _attachGlass), under the launcher's own navy tint.
         this._frame = new St.Widget({layout_manager: new Clutter.BinLayout(), reactive: true});
         this._frame.set_pivot_point(0.5, 0.5);
         this._backdrop.add_child(this._frame);
-        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-        this._glass = new Clutter.Actor({x_expand: true, y_expand: true, clip_to_allocation: true});
-        this._glass.add_effect(new RoundedMask(30 * scale));
-        this._glass.add_effect(new Shell.BlurEffect({radius: 72, brightness: 0.85, mode: Shell.BlurMode.ACTOR}));
-        this._clone = new Clutter.Clone({source: global.window_group});
-        this._glass.add_child(this._clone);
-        this._frame.add_child(this._glass);
         this._panel = new St.BoxLayout({style_class: 'man-launcher', orientation: Clutter.Orientation.VERTICAL,
             reactive: true, x_expand: true, y_expand: true});
         this._frame.add_child(this._panel);
@@ -165,6 +158,51 @@ export class Launcher {
         this._group = null;
     }
 
+    // MAN glass behind the launcher: a live copy of the desktop and windows behind it, cut
+    // to the launcher's rounded shape, through MAN Blur's own glass pipeline (the one the
+    // bar uses). Without MAN Blur, a plain blur.
+    async _attachGlass() {
+        if (this._glass || this._glassLoading)
+            return;
+        this._glassLoading = true;
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const glass = new Clutter.Actor({x_expand: true, y_expand: true, clip_to_allocation: true});
+        glass.add_effect(new RoundedMask(30 * scale));
+        this._clone = new Clutter.Clone({source: global.window_group});
+        glass.add_child(this._clone);
+        const blur = global.man_blur ?? global.blur_my_shell;
+        try {
+            if (!blur?._effects_manager || !blur?._pipelines_manager)
+                throw new Error('MAN Blur is off');
+            const dir = blur.path ?? '/usr/share/gnome-shell/extensions/man-blur@man.invalid';
+            const {Pipeline} = await import(`file://${dir}/pipelines/pipeline.js`);
+            this._glassPipeline = new Pipeline(blur._effects_manager, blur._pipelines_manager,
+                'pipeline_man_glass', glass);
+            for (const effect of this._glassPipeline.effects ?? []) {
+                if ('corner_radius' in effect)
+                    effect.corner_radius = 30 * scale;
+            }
+        } catch (e) {
+            console.warn(`MAN Launcher: plain blur (${e.message})`);
+            glass.add_effect(new Shell.BlurEffect({radius: 40, brightness: 0.9, mode: Shell.BlurMode.ACTOR}));
+        }
+        this._glassLoading = false;
+        if (!this._frame) {
+            glass.destroy();
+            return;
+        }
+        this._glass = glass;
+        this._frame.insert_child_below(glass, this._panel);
+        this._placeClone();
+    }
+
+    _placeClone() {
+        if (!this._clone)
+            return;
+        const monitor = Main.layoutManager.primaryMonitor;
+        this._clone.set_position(-(monitor.x + this._frame.x), -(monitor.y + this._frame.y));
+    }
+
     get isOpen() {
         return this._open === true;
     }
@@ -193,7 +231,6 @@ export class Launcher {
         this._frame.set_size(width, height);
         this._frame.set_position(Math.round((monitor.width - width) / 2),
             Math.round(work.y - monitor.y + (work.height - height) / 2));
-        this._clone.set_position(-(monitor.x + this._frame.x), -(monitor.y + this._frame.y));
 
         this._entry.text = '';
         this._group = null;
@@ -202,6 +239,8 @@ export class Launcher {
         this._rebuild();
 
         this._backdrop.show();
+        this._attachGlass();
+        this._placeClone();
         this._grab = Main.pushModal(this._backdrop);
         global.stage.set_key_focus(this._entry);
         this._frame.set_scale(0.94, 0.94);
