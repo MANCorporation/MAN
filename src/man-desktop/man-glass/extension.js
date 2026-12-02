@@ -213,58 +213,80 @@ entry, spinbutton {
 // colours get transparency and MAN Blur blurs behind the window.
 const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
 const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
-/* One box per window. The content is solid; sidebars are real glass (the window is
-   see-through there and MAN Blur blurs what is behind it). */
+/* The window is a pane of clear glass (MAN Blur blurs what is behind it). On it float
+   solid white, rounded panels: one for a simple app, or a sidebar panel and a content
+   panel. Window corners 20 px, panels 12 px with an 8 px gap, so the corners run parallel. */
 :root {
-  --window-bg-color: rgb(238 242 248 / 58%);
-  --man-panel-bg: rgb(250 250 252);
+  --window-radius: 20px;
+  --man-panel-bg: rgb(255 255 255);
+  --man-panel-edge: rgb(0 0 0 / 6%);
+  --man-panel-shadow: rgb(0 0 0 / 10%);
   --headerbar-bg-color: transparent;
   --headerbar-backdrop-color: transparent;
   --headerbar-shade-color: transparent;
   --headerbar-darker-shade-color: transparent;
-  --sidebar-bg-color: transparent;
-  --sidebar-backdrop-color: transparent;
-  --sidebar-shade-color: rgb(0 0 0 / 6%);
-  --secondary-sidebar-bg-color: transparent;
-  --secondary-sidebar-backdrop-color: transparent;
+  --sidebar-bg-color: rgb(255 255 255);
+  --sidebar-backdrop-color: rgb(255 255 255);
+  --sidebar-shade-color: transparent;
+  --secondary-sidebar-bg-color: rgb(255 255 255);
+  --secondary-sidebar-backdrop-color: rgb(255 255 255);
   --view-bg-color: rgb(255 255 255);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(24 28 38 / 60%);
-    --man-panel-bg: rgb(32 34 40);
-    --view-bg-color: rgb(28 30 36);
+    --man-panel-bg: rgb(30 32 38);
+    --man-panel-edge: rgb(255 255 255 / 7%);
+    --man-panel-shadow: rgb(0 0 0 / 35%);
+    --sidebar-bg-color: rgb(30 32 38);
+    --sidebar-backdrop-color: rgb(30 32 38);
+    --secondary-sidebar-bg-color: rgb(30 32 38);
+    --secondary-sidebar-backdrop-color: rgb(30 32 38);
+    --view-bg-color: rgb(30 32 38);
   }
 }
-/* The window itself: light glass (some apps paint it in their own colour, so set here). */
+/* The glass frame: the window itself is clear and the layer just inside it carries the
+   tint, so the frame has round corners (the window's own background stays square). */
 window.background:not(.dialog):not(.messagedialog) {
-  background-color: rgb(240 244 250 / 36%);
+  background-color: transparent;
+}
+window.background:not(.dialog):not(.messagedialog) > * {
+  background-color: rgb(235 240 248 / 30%);
 }
 @media (prefers-color-scheme: dark) {
-  window.background:not(.dialog):not(.messagedialog) {
-    background-color: rgb(24 28 38 / 46%);
+  window.background:not(.dialog):not(.messagedialog) > * {
+    background-color: rgb(18 22 32 / 40%);
   }
 }
-/* Apps without a sidebar: the whole window is solid. With a sidebar: the content side. */
-window.background:not(.dialog):not(.messagedialog) toolbarview,
-.content-pane {
-  background-color: var(--man-panel-bg);
+window.csd.background:not(.dialog):not(.messagedialog):not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right):not(.fullscreen) > * {
+  border-radius: 20px;
 }
-/* Nothing inside paints a second box. */
+/* The panels. */
+window.background:not(.dialog):not(.messagedialog) toolbarview,
+window.background:not(.dialog):not(.messagedialog) .sidebar-pane,
+window.background:not(.dialog):not(.messagedialog) .content-pane {
+  margin: 8px;
+  border-radius: 12px;
+  background-color: var(--man-panel-bg);
+  box-shadow: 0 0 0 1px var(--man-panel-edge), 0 2px 6px var(--man-panel-shadow);
+}
+window.background:not(.dialog):not(.messagedialog) .sidebar-pane {
+  margin-right: 0;
+}
+/* Nothing inside a panel becomes a panel again. */
 window.background:not(.dialog):not(.messagedialog) toolbarview toolbarview,
 window.background:not(.dialog):not(.messagedialog) .sidebar-pane toolbarview,
 window.background:not(.dialog):not(.messagedialog) .content-pane toolbarview,
-window.background:not(.dialog):not(.messagedialog) .sidebar-pane,
+window.background:not(.dialog):not(.messagedialog) .content-pane .sidebar-pane,
+window.background:not(.dialog):not(.messagedialog) .content-pane .content-pane,
 dialog toolbarview, sheet toolbarview, popover toolbarview {
+  margin: 0;
+  border-radius: 0;
   background-color: transparent;
+  box-shadow: none;
 }
 headerbar, .top-bar, .bottom-bar, actionbar, searchbar > revealer > box {
   background-color: transparent;
   box-shadow: none;
-}
-window.background:not(.dialog):not(.messagedialog) .sidebar-pane,
-window.background:not(.dialog):not(.messagedialog) .sidebar-pane *:not(row):not(button):not(entry):not(text):not(popover):not(contents):not(arrow):not(switch):not(separator):not(scrollbar):not(slider):not(menubutton):not(dropdown):not(spinbutton):not(progressbar):not(levelbar):not(scale):not(.badge) {
-  background-color: transparent;
 }
 `;
 
@@ -395,7 +417,7 @@ export default class ManGlass extends Extension {
             'com.man.desktop.blur.panel': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false], 'override-background': ['b', false], 'static-blur': ['b', false]},
             'com.man.desktop.blur.man-dock': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false]},
             'com.man.desktop.blur.appfolder': {'pipeline': ['s', 'pipeline_man_glass'], 'pipeline-auto-mode': ['b', false]},
-            'com.man.desktop.blur.applications': {'pipeline': ['s', 'pipeline_man_windows'], 'pipeline-auto-mode': ['b', false]},
+            'com.man.desktop.blur.applications': {'pipeline': ['s', 'pipeline_man_windows'], 'pipeline-auto-mode': ['b', false], 'corner-radius': ['i', 20]},
         };
         for (const [schema, keys] of Object.entries(want)) {
             let settings;

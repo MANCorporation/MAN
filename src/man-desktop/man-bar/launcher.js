@@ -65,8 +65,6 @@ export class Launcher {
     constructor() {
         this._backdrop = new St.Widget({style_class: 'man-launcher-backdrop', reactive: true,
             visible: false, opacity: 0});
-        this._backdrop.add_effect(new Shell.BlurEffect({radius: 48, brightness: 0.85,
-            mode: Shell.BlurMode.BACKGROUND}));
         this._backdrop.connect('button-release-event', (actor, event) => {
             if (event.get_source() !== this._backdrop)
                 return Clutter.EVENT_PROPAGATE;
