@@ -3,6 +3,7 @@
 // Opened by the MAN button in the bar; Escape or a click outside closes it.
 
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
@@ -45,6 +46,40 @@ function groupOf(info) {
     return OTHER.id;
 }
 
+// Cuts an actor to a rounded rectangle (soft 1 px edge). Used on the launcher's glass.
+const MASK_DECLARATIONS = `
+uniform float width;
+uniform float height;
+uniform float radius;
+`;
+const MASK_CODE = `
+vec2 man_size = vec2(width, height);
+vec2 man_half = man_size * 0.5;
+vec2 man_q = abs(cogl_tex_coord_in[0].st * man_size - man_half) - man_half + vec2(radius);
+float man_d = length(max(man_q, vec2(0.0))) + min(max(man_q.x, man_q.y), 0.0) - radius;
+cogl_color_out *= clamp(0.5 - man_d, 0.0, 1.0);
+`;
+
+const RoundedMask = GObject.registerClass(
+class RoundedMask extends Clutter.ShaderEffect {
+    _init(radius) {
+        super._init();
+        this._radius = radius;
+    }
+
+    vfunc_get_static_snippet() {
+        return Cogl.Snippet.new(Cogl.SnippetHook.FRAGMENT, MASK_DECLARATIONS, MASK_CODE);
+    }
+
+    vfunc_paint_target(node, context) {
+        const actor = this.get_actor();
+        this.set_uniform_float('width', 1, [actor.width]);
+        this.set_uniform_float('height', 1, [actor.height]);
+        this.set_uniform_float('radius', 1, [this._radius]);
+        super.vfunc_paint_target(node, context);
+    }
+});
+
 const AppTile = GObject.registerClass(
 class AppTile extends St.Button {
     _init(app, onLaunch) {
@@ -73,9 +108,21 @@ export class Launcher {
         });
         this._backdrop.connect('key-press-event', (actor, event) => this._onKey(event));
 
-        this._panel = new St.BoxLayout({style_class: 'man-launcher', orientation: Clutter.Orientation.VERTICAL, reactive: true});
-        this._panel.set_pivot_point(0.5, 0.5);
-        this._backdrop.add_child(this._panel);
+        // Liquid Glass: a live copy of the desktop and windows behind the launcher,
+        // blurred and cut to the launcher's rounded shape, under a light glass panel.
+        this._frame = new St.Widget({layout_manager: new Clutter.BinLayout(), reactive: true});
+        this._frame.set_pivot_point(0.5, 0.5);
+        this._backdrop.add_child(this._frame);
+        const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        this._glass = new Clutter.Actor({x_expand: true, y_expand: true, clip_to_allocation: true});
+        this._glass.add_effect(new RoundedMask(30 * scale));
+        this._glass.add_effect(new Shell.BlurEffect({radius: 64, brightness: 1.0, mode: Shell.BlurMode.ACTOR}));
+        this._clone = new Clutter.Clone({source: global.window_group});
+        this._glass.add_child(this._clone);
+        this._frame.add_child(this._glass);
+        this._panel = new St.BoxLayout({style_class: 'man-launcher', orientation: Clutter.Orientation.VERTICAL,
+            reactive: true, x_expand: true, y_expand: true});
+        this._frame.add_child(this._panel);
 
         // Header: an icon and the search field.
         const header = new St.BoxLayout({style_class: 'man-launcher-header'});
@@ -143,9 +190,10 @@ export class Launcher {
         this._cols = Math.max(4, Math.min(7, Math.floor((monitor.width * 0.62) / (TILE_WIDTH * scale))));
         const width = Math.round((this._cols * TILE_WIDTH + 44 + 26) * scale);
         const height = Math.round(Math.min(work.height - 40 * scale, Math.max(420 * scale, monitor.height * 0.66)));
-        this._panel.set_size(width, height);
-        this._panel.set_position(Math.round((monitor.width - width) / 2),
+        this._frame.set_size(width, height);
+        this._frame.set_position(Math.round((monitor.width - width) / 2),
             Math.round(work.y - monitor.y + (work.height - height) / 2));
+        this._clone.set_position(-(monitor.x + this._frame.x), -(monitor.y + this._frame.y));
 
         this._entry.text = '';
         this._group = null;
@@ -156,9 +204,9 @@ export class Launcher {
         this._backdrop.show();
         this._grab = Main.pushModal(this._backdrop);
         global.stage.set_key_focus(this._entry);
-        this._panel.set_scale(0.94, 0.94);
+        this._frame.set_scale(0.94, 0.94);
         this._backdrop.ease({opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
-        this._panel.ease({scale_x: 1, scale_y: 1, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_EXPO});
+        this._frame.ease({scale_x: 1, scale_y: 1, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_EXPO});
         this.onToggled?.(true);
     }
 
@@ -170,7 +218,7 @@ export class Launcher {
             Main.popModal(this._grab);
             this._grab = null;
         }
-        this._panel.ease({scale_x: 0.96, scale_y: 0.96, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD});
+        this._frame.ease({scale_x: 0.96, scale_y: 0.96, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD});
         this._backdrop.ease({opacity: 0, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD,
             onComplete: () => this._backdrop.hide()});
         this.onToggled?.(false);
