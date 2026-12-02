@@ -18,6 +18,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {Launcher} from './launcher.js';
+
 const ICON_SIZE = 32;
 const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
 
@@ -242,11 +244,30 @@ export default class ManBar extends Extension {
         });
         this._logo.connect('clicked', () => this._toggleLaunchpad());
         panel._leftBox.insert_child_at_index(this._logo, 0);
+        this._launcher = new Launcher();
+        this._launcher.onToggled = open => {
+            if (open)
+                this._logo.add_style_pseudo_class('checked');
+            else
+                this._logo.remove_style_pseudo_class('checked');
+        };
+        // GNOME's overview (all windows and workspaces), next to the MAN button.
+        this._overviewButton = new St.Button({
+            style_class: 'panel-button man-bar-overview',
+            can_focus: true,
+            accessible_name: GLib.dgettext('gnome-shell', 'Activities'),
+            child: new St.Icon({icon_name: 'focus-windows-symbolic', icon_size: 18}),
+        });
+        this._overviewButton.connect('clicked', () => {
+            this._launcher.close();
+            Main.overview.toggle();
+        });
+        panel._leftBox.insert_child_at_index(this._overviewButton, 1);
         this._separator = new St.Widget({style_class: 'man-bar-separator', y_align: Clutter.ActorAlign.CENTER});
-        panel._leftBox.insert_child_at_index(this._separator, 1);
+        panel._leftBox.insert_child_at_index(this._separator, 2);
         this._dash = new BarDash();
         this._dash.y_align = Clutter.ActorAlign.CENTER;
-        panel._leftBox.insert_child_at_index(this._dash, 2);
+        panel._leftBox.insert_child_at_index(this._dash, 3);
         // Windows minimize into their app's icon in the bar (and come back out of it):
         // the Shell animates towards each window's icon geometry.
         this._dash._box.connectObject('notify::allocation', () => this._queueIconGeometry(), this);
@@ -285,8 +306,8 @@ export default class ManBar extends Extension {
 
         this._place();
         layout._updateBoxes();
-        Main.overview.connectObject('showing', () => this._logo.add_style_pseudo_class('checked'),
-            'hidden', () => this._logo.remove_style_pseudo_class('checked'), this);
+        Main.overview.connectObject('showing', () => this._overviewButton.add_style_pseudo_class('checked'),
+            'hidden', () => this._overviewButton.remove_style_pseudo_class('checked'), this);
     }
 
     // The Activities view with the bar at the bottom: nothing goes behind the bar, and
@@ -348,10 +369,7 @@ export default class ManBar extends Extension {
     }
 
     _toggleLaunchpad() {
-        if (Main.overview.visible)
-            Main.overview.hide();
-        else
-            Main.overview.showApps();
+        this._launcher.toggle();
     }
 
     disable() {
@@ -386,8 +404,10 @@ export default class ManBar extends Extension {
         }
         this._dash.destroy();
         this._separator.destroy();
+        this._launcher.destroy();
+        this._overviewButton.destroy();
         this._logo.destroy();
-        this._dash = this._separator = this._logo = null;
+        this._dash = this._separator = this._logo = this._launcher = this._overviewButton = null;
         this._activities?.show();
         this._activities = null;
         panel.remove_style_class_name('man-bar');

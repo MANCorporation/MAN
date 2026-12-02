@@ -213,63 +213,57 @@ entry, spinbutton {
 // colours get transparency and MAN Blur blurs behind the window.
 const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
 const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
-/* Every window is a pane of light glass (blurred behind). On it float solid, rounded
-   panels: one for a simple app, or a sidebar panel and a content panel. The title-bar
-   buttons sit on top of the panels. */
+/* One box per window. The content is solid; sidebars are real glass (the window is
+   see-through there and MAN Blur blurs what is behind it). */
 :root {
-  --window-bg-color: rgb(236 242 250 / 50%);
-  --man-panel-bg: rgb(246 247 250);
+  --window-bg-color: rgb(238 242 248 / 58%);
+  --man-panel-bg: rgb(250 250 252);
   --headerbar-bg-color: transparent;
   --headerbar-backdrop-color: transparent;
   --headerbar-shade-color: transparent;
   --headerbar-darker-shade-color: transparent;
   --sidebar-bg-color: transparent;
   --sidebar-backdrop-color: transparent;
-  --sidebar-shade-color: transparent;
+  --sidebar-shade-color: rgb(0 0 0 / 6%);
   --secondary-sidebar-bg-color: transparent;
   --secondary-sidebar-backdrop-color: transparent;
   --view-bg-color: rgb(255 255 255);
-  --man-panel-shadow: rgb(0 0 0 / 9%);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --window-bg-color: rgb(20 24 34 / 52%);
-    --man-panel-bg: rgb(34 36 43);
+    --window-bg-color: rgb(24 28 38 / 60%);
+    --man-panel-bg: rgb(32 34 40);
     --view-bg-color: rgb(28 30 36);
-    --man-panel-shadow: rgb(0 0 0 / 35%);
   }
 }
+/* The window itself: light glass (some apps paint it in their own colour, so set here). */
+window.background:not(.dialog):not(.messagedialog) {
+  background-color: rgb(240 244 250 / 36%);
+}
+@media (prefers-color-scheme: dark) {
+  window.background:not(.dialog):not(.messagedialog) {
+    background-color: rgb(24 28 38 / 46%);
+  }
+}
+/* Apps without a sidebar: the whole window is solid. With a sidebar: the content side. */
 window.background:not(.dialog):not(.messagedialog) toolbarview,
-.sidebar-pane, .content-pane {
-  margin: 8px;
-  border-radius: 14px;
+.content-pane {
   background-color: var(--man-panel-bg);
-  box-shadow: 0 1px 4px var(--man-panel-shadow), 0 0 0 1px rgb(0 0 0 / 4%);
 }
-.sidebar-pane { margin-right: 0; }
-window.background.maximized toolbarview, window.background.maximized .sidebar-pane, window.background.maximized .content-pane,
-window.background.tiled toolbarview, window.background.tiled .sidebar-pane, window.background.tiled .content-pane {
-  margin: 6px;
-}
-window.background.maximized .sidebar-pane, window.background.tiled .sidebar-pane { margin-right: 0; }
-/* Only the outer panels: nothing inside a panel or a dialog becomes a panel again. */
-window.background toolbarview toolbarview,
-window.background .sidebar-pane toolbarview, window.background .content-pane toolbarview,
-window.background.maximized toolbarview toolbarview,
-window.background.maximized .sidebar-pane toolbarview, window.background.maximized .content-pane toolbarview,
-window.background.tiled toolbarview toolbarview,
-window.background.tiled .sidebar-pane toolbarview, window.background.tiled .content-pane toolbarview,
+/* Nothing inside paints a second box. */
+window.background:not(.dialog):not(.messagedialog) toolbarview toolbarview,
+window.background:not(.dialog):not(.messagedialog) .sidebar-pane toolbarview,
+window.background:not(.dialog):not(.messagedialog) .content-pane toolbarview,
+window.background:not(.dialog):not(.messagedialog) .sidebar-pane,
 dialog toolbarview, sheet toolbarview, popover toolbarview {
-  margin: 0;
-  border-radius: 0;
   background-color: transparent;
-  box-shadow: none;
 }
 headerbar, .top-bar, .bottom-bar, actionbar, searchbar > revealer > box {
   background-color: transparent;
   box-shadow: none;
 }
-.navigation-sidebar, placessidebar, .sidebar-pane list, .sidebar-pane listview {
+window.background:not(.dialog):not(.messagedialog) .sidebar-pane,
+window.background:not(.dialog):not(.messagedialog) .sidebar-pane *:not(row):not(button):not(entry):not(text):not(popover):not(contents):not(arrow):not(switch):not(separator):not(scrollbar):not(slider):not(menubutton):not(dropdown):not(spinbutton):not(progressbar):not(levelbar):not(scale):not(.badge) {
   background-color: transparent;
 }
 `;

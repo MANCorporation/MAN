@@ -34,7 +34,7 @@ SOURCES = [
 # notify('Title', 'Body', …).
 PY_SOURCES = [HERE.parent.parent / 'man-installer/data/printers/man-printer-driver']
 # MAN's desktop parts that show text in this domain: t('Text').
-JS_SOURCES = [HERE.parent / 'man-desktop/man-focus/extension.js']
+JS_SOURCES = [HERE.parent / 'man-desktop/man-focus/extension.js', HERE.parent / 'man-desktop/man-bar/launcher.js']
 DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop',
             'panels/man-runtimes/gnome-man-runtimes-panel.desktop', 'panels/man-focus/gnome-man-focus-panel.desktop']
 LIT = r'"((?:[^"\\]|\\.)*)"'
@@ -58,7 +58,7 @@ def msgs():
                 out.setdefault(s, f'{path.name}:{text.count(chr(10), 0, m.start()) + 1}')
     for path in JS_SOURCES:
         text = path.read_text(encoding='utf-8')
-        for m in re.finditer(r"\bt\('([^']*)'\)", text):
+        for m in re.finditer(r"\bN?t\('([^']*)'\)", text):
             out.setdefault(m.group(1), f'{path.name}:{text.count(chr(10), 0, m.start()) + 1}')
     for desktop in DESKTOPS:
         for line in (GCC / desktop).read_text(encoding='utf-8').splitlines():
