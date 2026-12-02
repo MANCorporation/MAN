@@ -101,7 +101,7 @@ export class Launcher {
         this._backdrop = new St.Widget({style_class: 'man-launcher-backdrop', reactive: true,
             visible: false, opacity: 0});
         this._backdrop.connect('button-release-event', (actor, event) => {
-            if (event.get_source() !== this._backdrop)
+            if (global.stage.get_event_actor(event) !== this._backdrop)
                 return Clutter.EVENT_PROPAGATE;
             this.close();
             return Clutter.EVENT_STOP;
@@ -116,7 +116,7 @@ export class Launcher {
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         this._glass = new Clutter.Actor({x_expand: true, y_expand: true, clip_to_allocation: true});
         this._glass.add_effect(new RoundedMask(30 * scale));
-        this._glass.add_effect(new Shell.BlurEffect({radius: 64, brightness: 1.0, mode: Shell.BlurMode.ACTOR}));
+        this._glass.add_effect(new Shell.BlurEffect({radius: 72, brightness: 0.85, mode: Shell.BlurMode.ACTOR}));
         this._clone = new Clutter.Clone({source: global.window_group});
         this._glass.add_child(this._clone);
         this._frame.add_child(this._glass);
@@ -185,7 +185,7 @@ export class Launcher {
         const monitor = Main.layoutManager.primaryMonitor;
         const work = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
         this._backdrop.set_position(monitor.x, monitor.y);
-        this._backdrop.set_size(monitor.width, work.y + work.height - monitor.y);
+        this._backdrop.set_size(monitor.width, monitor.height);
         const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
         this._cols = Math.max(4, Math.min(7, Math.floor((monitor.width * 0.62) / (TILE_WIDTH * scale))));
         const width = Math.round((this._cols * TILE_WIDTH + 44 + 26) * scale);

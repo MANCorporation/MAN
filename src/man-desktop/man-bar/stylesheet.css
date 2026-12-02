@@ -135,30 +135,28 @@
     background-color: rgba(255, 255, 255, 0.14);
 }
 
-/* MAN Launcher: a floating, light frosted-glass window over a softly blurred desktop. */
+/* MAN Launcher: the bar's navy MAN glass, as a floating window (blur behind it comes
+   from launcher.js). White text, a bright rim along the top. */
 .man-launcher-backdrop {
     background-color: transparent;
 }
 .man-launcher {
-    background-color: rgba(255, 255, 255, 0.34);
-    background-gradient-direction: vertical;
-    background-gradient-start: rgba(255, 255, 255, 0.46);
-    background-gradient-end: rgba(255, 255, 255, 0.26);
+    background-color: rgba(14, 22, 40, 0.50);
     border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.55);
-    border-top-color: rgba(255, 255, 255, 0.85);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 18px 48px rgba(0, 0, 0, 0.30);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-top-color: rgba(255, 255, 255, 0.42);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 18px 48px rgba(0, 0, 0, 0.40);
     padding: 18px 22px 8px 22px;
-    color: #15151a;
+    color: white;
 }
 .man-launcher-header {
     spacing: 12px;
     padding: 0 6px 12px 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .man-launcher-header-icon {
     icon-size: 26px;
-    color: rgba(29, 29, 34, 0.75);
+    color: rgba(255, 255, 255, 0.80);
 }
 .man-launcher-search,
 .man-launcher-search:focus,
@@ -169,36 +167,35 @@
     padding: 2px 0;
     font-size: 22pt;
     font-weight: 400;
-    color: #1d1d22;
-    caret-color: #1d1d22;
-    selection-background-color: rgba(0, 122, 255, 0.35);
+    color: white;
+    caret-color: white;
+    selection-background-color: rgba(53, 132, 228, 0.6);
 }
 .man-launcher-search StLabel.hint-text {
-    color: rgba(29, 29, 34, 0.55);
+    color: rgba(255, 255, 255, 0.55);
 }
 .man-launcher-tabs {
     spacing: 10px;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 .man-launcher-tab {
     padding: 6px 10px;
     border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.30);
-    border: 1px solid rgba(255, 255, 255, 0.60);
-    border-top-color: rgba(255, 255, 255, 0.90);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.10);
-    color: #15151a;
+    background-color: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top-color: rgba(255, 255, 255, 0.34);
+    color: white;
     font-size: 11pt;
     font-weight: 600;
 }
 .man-launcher-tab:hover {
-    background-color: rgba(255, 255, 255, 0.55);
+    background-color: rgba(255, 255, 255, 0.18);
 }
 .man-launcher-tab:checked {
-    background-color: rgba(0, 122, 255, 0.92);
-    border-color: rgba(0, 122, 255, 1);
-    color: white;
+    background-color: rgba(53, 132, 228, 0.90);
+    border-color: rgba(255, 255, 255, 0.20);
+    border-top-color: rgba(255, 255, 255, 0.45);
 }
 .man-launcher-content {
     padding: 10px 14px 14px 0;
@@ -210,37 +207,37 @@
     width: 110px;
     padding: 10px 4px 8px 4px;
     border-radius: 18px;
-    color: #1d1d22;
+    color: white;
 }
 .man-launcher-app:hover,
 .man-launcher-app:focus {
-    background-color: rgba(255, 255, 255, 0.32);
+    background-color: rgba(255, 255, 255, 0.12);
 }
 .man-launcher-app:active {
-    background-color: rgba(255, 255, 255, 0.50);
+    background-color: rgba(255, 255, 255, 0.20);
 }
 .man-launcher-app-name {
     margin-top: 8px;
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
     font-size: 10.5pt;
     max-width: 104px;
     text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 .man-launcher-section {
     font-weight: bold;
     font-size: 11pt;
     padding: 14px 8px 4px 8px;
-    color: #1d1d22;
+    color: white;
 }
 .man-launcher-divider {
     height: 1px;
     margin: 10px 8px 0 8px;
-    background-color: rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.12);
 }
 .man-launcher-empty {
     padding: 60px 0;
     font-size: 13pt;
-    color: rgba(29, 29, 34, 0.55);
+    color: rgba(255, 255, 255, 0.60);
 }
 .man-launcher-scroll StScrollBar StBin#trough {
     background-color: transparent;
