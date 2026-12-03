@@ -19,9 +19,15 @@ import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js'
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {Launcher} from './launcher.js';
+import {DesktopsIndicator, Multitasking} from './multitasking.js';
 
-const ICON_SIZE = 32;
+let iconSize = 32;
 const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
+// GNOME's accent colours (Settings > Appearance), for the "accent" glass.
+const ACCENTS = {
+    blue: [53, 132, 228], teal: [33, 144, 164], green: [58, 148, 74], yellow: [200, 136, 0],
+    orange: [237, 91, 0], red: [230, 45, 66], pink: [213, 97, 153], purple: [145, 65, 172], slate: [111, 131, 150],
+};
 
 // The apps in the bar: the Shell's dash at a fixed size, without its "show apps"
 // button (the MAN button opens the launchpad).
@@ -35,13 +41,13 @@ class BarDash extends Dash.Dash {
     }
 
     _adjustIconSize() {
-        if (this.iconSize === ICON_SIZE)
+        if (this.iconSize === iconSize)
             return;
-        this.iconSize = ICON_SIZE;
+        this.iconSize = iconSize;
         this.emit('icon-size-changed');
         for (const actor of this._box.get_children())
-            actor.child?._delegate?.icon?.setIconSize(ICON_SIZE);
-        this._showAppsIcon.icon.setIconSize(ICON_SIZE);
+            actor.child?._delegate?.icon?.setIconSize(iconSize);
+        this._showAppsIcon.icon.setIconSize(iconSize);
     }
 });
 
@@ -123,7 +129,7 @@ class MediaPill {
                 best = proxy;
         }
         this._player = best;
-        if (!best) {
+        if (!best || this.enabled === false) {
             this.actor.hide();
             return;
         }
@@ -193,7 +199,7 @@ class DndPill {
             } catch {
             }
         }
-        this.actor.visible = !!id;
+        this.actor.visible = !!id && this.enabled !== false;
         if (!id)
             return;
         this._label.text = mode?.name || t(FOCUS_NAMES[id] ?? id);
@@ -263,11 +269,13 @@ export default class ManBar extends Extension {
             Main.overview.toggle();
         });
         panel._leftBox.insert_child_at_index(this._overviewButton, 1);
+        this._desktops = new DesktopsIndicator();
+        panel._leftBox.insert_child_at_index(this._desktops, 2);
         this._separator = new St.Widget({style_class: 'man-bar-separator', y_align: Clutter.ActorAlign.CENTER});
-        panel._leftBox.insert_child_at_index(this._separator, 2);
+        panel._leftBox.insert_child_at_index(this._separator, 3);
         this._dash = new BarDash();
         this._dash.y_align = Clutter.ActorAlign.CENTER;
-        panel._leftBox.insert_child_at_index(this._dash, 3);
+        panel._leftBox.insert_child_at_index(this._dash, 4);
         // Windows minimize into their app's icon in the bar (and come back out of it):
         // the Shell animates towards each window's icon geometry.
         this._dash._box.connectObject('notify::allocation', () => this._queueIconGeometry(), this);
@@ -304,10 +312,79 @@ export default class ManBar extends Extension {
         Main.sessionMode.colorScheme = 'force-dark';
         St.Settings.get().notify('color-scheme');
 
+        // Settings > MAN Bar: applied now and whenever something changes.
+        this._settings = new Gio.Settings({schema_id: 'com.man.desktop.bar'});
+        this._settings.connectObject('changed', () => this._apply(), this);
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._interface.connectObject('changed::accent-color', () => this._apply(), this);
+        const blurSchema = Gio.SettingsSchemaSource.get_default().lookup('com.man.desktop.blur.panel', true);
+        this._blurPanel = blurSchema ? new Gio.Settings({schema_id: 'com.man.desktop.blur.panel'}) : null;
+        this._multitasking = new Multitasking(this._settings, this._launcher);
+        this._multitasking.enable(this._injections);
+        this._apply();
+
         this._place();
         layout._updateBoxes();
         Main.overview.connectObject('showing', () => this._overviewButton.add_style_pseudo_class('checked'),
             'hidden', () => this._overviewButton.remove_style_pseudo_class('checked'), this);
+    }
+
+    // Settings > MAN Bar.
+    _apply() {
+        const st = this._settings;
+        const panel = Main.panel;
+        const layout = Main.layoutManager;
+        const edge = st.get_string('style') === 'edge';
+        const radius = edge ? 0 : st.get_int('corner-radius');
+        const height = st.get_int('height');
+
+        // The glass: its colour and strength (the launcher's glass follows).
+        const tint = st.get_string('tint');
+        const alpha = tint === 'clear' ? 0 : st.get_int('tint-strength') / 100;
+        const [r, g, b] = tint === 'black' ? [0, 0, 0] : tint === 'graphite' ? [38, 38, 44]
+            : tint === 'accent' ? ACCENTS[this._interface.get_string('accent-color')] ?? ACCENTS.blue
+                : [14, 22, 40];
+        const color = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+        panel.set_style(`height: ${height}px; border-radius: ${radius}px; background-color: ${color} !important;` +
+            (edge ? ' border-width: 1px 0 0 0;' : ''));
+        layout.panelBox.set_style(edge ? 'padding: 0;' : null);
+        if (this._blurPanel && this._blurPanel.get_int('corner-radius') !== radius)
+            this._blurPanel.set_int('corner-radius', radius);
+        this._launcher.setTint(tint === 'navy' && alpha === 0.46 ? null
+            : `rgba(${r}, ${g}, ${b}, ${Math.min(1, alpha + 0.04).toFixed(2)})`);
+
+        // App icons: size, a dot under open apps, left or in the middle.
+        const size = st.get_int('icon-size');
+        if (size !== iconSize) {
+            iconSize = size;
+            this._dash._adjustIconSize();
+            this._dash._queueRedisplay?.();
+        }
+        if (st.get_boolean('show-running'))
+            this._dash.remove_style_class_name('man-bar-no-running');
+        else
+            this._dash.add_style_class_name('man-bar-no-running');
+        const center = st.get_string('apps-position') === 'center';
+        const box = center ? panel._centerBox : panel._leftBox;
+        if (this._dash.get_parent() !== box) {
+            this._dash.get_parent()?.remove_child(this._dash);
+            if (center)
+                box.add_child(this._dash);
+            else
+                box.insert_child_above(this._dash, this._separator);
+        }
+
+        // What the bar shows.
+        this._logo.visible = st.get_boolean('show-man-button');
+        this._overviewButton.visible = st.get_boolean('show-overview-button');
+        this._desktops.visible = st.get_boolean('show-desktops');
+        this._separator.visible = !center && (this._logo.visible || this._overviewButton.visible || this._desktops.visible);
+        this._media.enabled = st.get_boolean('show-media');
+        this._media._update();
+        this._dnd.enabled = st.get_boolean('show-focus');
+        this._dnd._sync();
+        this._place();
+        this._queueIconGeometry();
     }
 
     // The Activities view with the bar at the bottom: nothing goes behind the bar, and
@@ -340,7 +417,7 @@ export default class ManBar extends Extension {
         if (!monitor)
             return;
         layout.panelBox.set_position(monitor.x, monitor.y + monitor.height - layout.panelBox.height);
-        this._dash?.setMaxSize(Math.round(monitor.width * 0.55), ICON_SIZE + 8);
+        this._dash?.setMaxSize(Math.round(monitor.width * 0.55), iconSize + 8);
     }
 
     _queueIconGeometry() {
@@ -376,6 +453,15 @@ export default class ManBar extends Extension {
         const layout = Main.layoutManager;
         const panel = Main.panel;
         Main.overview.disconnectObject(this);
+        this._multitasking.disable();
+        this._multitasking = null;
+        this._settings.disconnectObject(this);
+        this._interface.disconnectObject(this);
+        this._settings = this._interface = null;
+        this._blurPanel?.reset('corner-radius');
+        this._blurPanel = null;
+        panel.set_style(null);
+        layout.panelBox.set_style(null);
         layout.panelBox.disconnectObject(this);
         global.display.disconnectObject(this);
         global.window_manager.disconnectObject(this);
@@ -403,6 +489,8 @@ export default class ManBar extends Extension {
             this._dateMenu = this._dateParent = null;
         }
         this._dash.destroy();
+        this._desktops.destroy();
+        this._desktops = null;
         this._separator.destroy();
         this._launcher.destroy();
         this._overviewButton.destroy();

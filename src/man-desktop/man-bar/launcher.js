@@ -190,6 +190,23 @@ export class Launcher {
             return Clutter.EVENT_STOP;
         });
         this._backdrop.connect('key-press-event', (actor, event) => this._onKey(event));
+        // While the launcher is open it has the keyboard, so GNOME does not see a press of
+        // the Super key on its own: the launcher notices it and passes it on.
+        this._backdrop.connect('captured-event', (actor, event) => {
+            const type = event.type();
+            if (type !== Clutter.EventType.KEY_PRESS && type !== Clutter.EventType.KEY_RELEASE)
+                return Clutter.EVENT_PROPAGATE;
+            const key = event.get_key_symbol();
+            const isSuper = key === Clutter.KEY_Super_L || key === Clutter.KEY_Super_R;
+            if (type === Clutter.EventType.KEY_PRESS) {
+                this._superAlone = isSuper;
+            } else if (isSuper && this._superAlone) {
+                this._superAlone = false;
+                this.onSuperKey?.();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
 
         // MAN glass: the same MAN Blur glass pipeline as the bar and the menus (see
         // _attachGlass), under the launcher's own navy tint.
@@ -330,7 +347,7 @@ export class Launcher {
         this._backdrop.show();
         this._attachGlass();
         this._placeClone();
-        this._grab = Main.pushModal(this._backdrop);
+        this._grab = Main.pushModal(this._backdrop, {actionMode: Shell.ActionMode.POPUP});
         global.stage.set_key_focus(this._entry);
         this._frame.set_scale(0.94, 0.94);
         this._backdrop.ease({opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
@@ -338,7 +355,8 @@ export class Launcher {
         this.onToggled?.(true);
     }
 
-    close() {
+    // instant: at once, without the fade (when the overview opens in its place).
+    close(instant = false) {
         if (!this._open)
             return;
         this._open = false;
@@ -348,10 +366,22 @@ export class Launcher {
             Main.popModal(this._grab);
             this._grab = null;
         }
-        this._frame.ease({scale_x: 0.96, scale_y: 0.96, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD});
-        this._backdrop.ease({opacity: 0, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD,
-            onComplete: () => this._backdrop.hide()});
+        if (instant) {
+            this._frame.remove_all_transitions();
+            this._backdrop.remove_all_transitions();
+            this._backdrop.opacity = 0;
+            this._backdrop.hide();
+        } else {
+            this._frame.ease({scale_x: 0.96, scale_y: 0.96, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD});
+            this._backdrop.ease({opacity: 0, duration: 160, mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                onComplete: () => this._backdrop.hide()});
+        }
         this.onToggled?.(false);
+    }
+
+    // The glass colour of the launcher follows the bar's (Settings > MAN Bar).
+    setTint(css) {
+        this._panel.set_style(css ? `background-color: ${css};` : null);
     }
 
     _onKey(event) {

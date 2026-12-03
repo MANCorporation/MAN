@@ -320,3 +320,52 @@
     text-align: left;
     color: rgba(255, 255, 255, 0.55);
 }
+
+/* Desktops in the bar: a dot for each, the current one a wider pill. */
+#panel.man-bar .man-bar-desktops {
+    padding: 0 10px;
+    margin: 6px 2px;
+    border-radius: 14px;
+    background-color: transparent;
+}
+#panel.man-bar .man-bar-desktops:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+#panel.man-bar .man-bar-desktops-box {
+    spacing: 6px;
+}
+#panel.man-bar .man-bar-desktop-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    padding: 0;
+    background-color: rgba(255, 255, 255, 0.38);
+    transition-duration: 250ms;
+}
+#panel.man-bar .man-bar-desktop-dot:hover {
+    background-color: rgba(255, 255, 255, 0.70);
+}
+#panel.man-bar .man-bar-desktop-dot:active {
+    width: 20px;
+    background-color: white;
+}
+/* No dot under open apps (Settings > MAN Bar). */
+#panel.man-bar .man-bar-apps.man-bar-no-running .app-grid-running-dot,
+#panel.man-bar .man-bar-apps.man-bar-no-running .app-well-app-running-dot {
+    opacity: 0;
+}
+
+/* The desktop switch pop-up: the desktop's name above GNOME's dots, MAN navy glass. */
+.workspace-switcher.man-desktop-osd {
+    padding: 14px 22px 16px 22px;
+    border-radius: 22px;
+    spacing: 10px;
+}
+.man-desktop-osd-name {
+    font-size: 15pt;
+    font-weight: 700;
+    color: white;
+}
+.man-desktop-osd-dots {
+    spacing: 8px;
+}

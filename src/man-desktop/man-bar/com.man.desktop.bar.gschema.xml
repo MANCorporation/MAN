@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MAN Bar: how the bar looks and what it shows, and what the Super key does.
+     Settings > MAN Bar changes these; the bar follows at once. -->
+<schemalist gettext-domain="man-settings">
+  <schema id="com.man.desktop.bar" path="/com/man/desktop/bar/">
+    <key name="super-action" type="s">
+      <choices><choice value="launcher"/><choice value="overview"/><choice value="none"/></choices>
+      <default>'launcher'</default>
+      <summary>What one press of the Super key opens</summary>
+    </key>
+    <key name="super-double-action" type="s">
+      <choices><choice value="overview"/><choice value="launcher"/><choice value="none"/></choices>
+      <default>'overview'</default>
+      <summary>What two quick presses of the Super key open</summary>
+    </key>
+    <key name="style" type="s">
+      <choices><choice value="floating"/><choice value="edge"/></choices>
+      <default>'floating'</default>
+      <summary>A floating capsule, or a bar along the whole bottom edge</summary>
+    </key>
+    <key name="height" type="i">
+      <range min="36" max="72"/>
+      <default>48</default>
+      <summary>Height of the bar in pixels</summary>
+    </key>
+    <key name="icon-size" type="i">
+      <range min="20" max="56"/>
+      <default>32</default>
+      <summary>Size of the app icons in pixels</summary>
+    </key>
+    <key name="corner-radius" type="i">
+      <range min="0" max="32"/>
+      <default>20</default>
+      <summary>Roundness of the bar's corners in pixels</summary>
+    </key>
+    <key name="tint" type="s">
+      <choices><choice value="navy"/><choice value="black"/><choice value="graphite"/><choice value="accent"/><choice value="clear"/></choices>
+      <default>'navy'</default>
+      <summary>Colour of the glass</summary>
+    </key>
+    <key name="tint-strength" type="i">
+      <range min="0" max="100"/>
+      <default>46</default>
+      <summary>How strong the colour of the glass is, in percent</summary>
+    </key>
+    <key name="apps-position" type="s">
+      <choices><choice value="start"/><choice value="center"/></choices>
+      <default>'start'</default>
+      <summary>Apps next to the MAN button, or in the middle of the bar</summary>
+    </key>
+    <key name="show-man-button" type="b">
+      <default>true</default>
+      <summary>Show the MAN button (opens the launcher)</summary>
+    </key>
+    <key name="show-overview-button" type="b">
+      <default>true</default>
+      <summary>Show the button that opens the overview</summary>
+    </key>
+    <key name="show-desktops" type="b">
+      <default>true</default>
+      <summary>Show the desktops (click or scroll to switch)</summary>
+    </key>
+    <key name="show-media" type="b">
+      <default>true</default>
+      <summary>Show what is playing</summary>
+    </key>
+    <key name="show-focus" type="b">
+      <default>true</default>
+      <summary>Show the Focus mode that is on</summary>
+    </key>
+    <key name="show-running" type="b">
+      <default>true</default>
+      <summary>Show a dot under apps that are open</summary>
+    </key>
+    <key name="desktop-animation" type="s">
+      <choices><choice value="smooth"/><choice value="quick"/></choices>
+      <default>'smooth'</default>
+      <summary>How desktops slide when switching</summary>
+    </key>
+  </schema>
+</schemalist>
