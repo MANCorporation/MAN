@@ -207,6 +207,12 @@ entry, spinbutton {
   border: 1px solid var(--man-glass-edge);
   box-shadow: inset 0 1px 1px var(--man-glass-drop);
 }
+/* Number fields inside setting rows stay plain, as GNOME draws them. */
+row.spin spinbutton, row spinbutton.flat {
+  border-color: transparent;
+  box-shadow: none;
+  background-color: transparent;
+}
 `;
 
 // See-through windows (an option, off unless chosen in Settings): the app's own

@@ -1,0 +1,316 @@
+--- a/shell/cc-panel-list.c
++++ b/shell/cc-panel-list.c
+@@ -347,6 +347,7 @@
+     "sound",
+     "power",
+     "multitasking",
++    "man-bar",
+     "background",
+ 
+     "separator",
+--- a/shell/cc-panel-loader.c
++++ b/shell/cc-panel-loader.c
+@@ -59,6 +59,7 @@
+ extern GType cc_man_cloud_panel_get_type (void);
+ extern GType cc_man_runtimes_panel_get_type (void);
+ extern GType cc_man_focus_panel_get_type (void);
++extern GType cc_man_bar_panel_get_type (void);
+ extern GType cc_ua_panel_get_type (void);
+ #ifdef BUILD_WACOM
+ extern GType cc_wacom_panel_get_type (void);
+@@ -116,6 +117,7 @@
+     PANEL_TYPE ("man-cloud", cc_man_cloud_panel_get_type, NULL),
+     PANEL_TYPE ("man-runtimes", cc_man_runtimes_panel_get_type, NULL),
+     PANEL_TYPE ("man-focus", cc_man_focus_panel_get_type, NULL),
++    PANEL_TYPE ("man-bar", cc_man_bar_panel_get_type, NULL),
+     PANEL_TYPE ("universal-access", cc_ua_panel_get_type, NULL),
+ #ifdef BUILD_WACOM
+     PANEL_TYPE ("wacom", cc_wacom_panel_get_type, cc_wacom_panel_static_init_func),
+--- a/panels/meson.build
++++ b/panels/meson.build
+@@ -24,6 +24,7 @@
+   'man-cloud',
+   'man-runtimes',
+   'man-focus',
++  'man-bar',
+   'universal-access',
+   'wellbeing',
+   'wwan',
+--- a/panels/man-bar/cc-man-bar-panel.c
++++ b/panels/man-bar/cc-man-bar-panel.c
+@@ -0,0 +1,226 @@
++/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*-
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ *
++ * MAN: Settings → MAN Bar. How the bar at the bottom of the screen looks and what it
++ * shows, and what the Super key does (com.man.desktop.bar, MAN Bar in the desktop:
++ * it follows every change at once).
++ */
++
++#include <config.h>
++
++#include "cc-man-bar-panel.h"
++#include "cc-man-i18n.h"
++
++#undef _
++#define _(s) cc_man_gettext (s)
++
++#define BAR_SCHEMA "com.man.desktop.bar"
++
++struct _CcManBarPanel
++{
++  CcPanel     parent_instance;
++
++  GSettings  *settings;
++  GtkWidget  *radius_row;
++};
++
++G_DEFINE_TYPE (CcManBarPanel, cc_man_bar_panel, CC_TYPE_PANEL)
++
++
++static gboolean
++choice_get (GValue *value, GVariant *variant, gpointer data)
++{
++  const char * const *values = data;
++  const char *current = g_variant_get_string (variant, NULL);
++
++  for (guint i = 0; values[i]; i++)
++    if (g_str_equal (values[i], current))
++      {
++        g_value_set_uint (value, i);
++        return TRUE;
++      }
++  g_value_set_uint (value, 0);
++  return TRUE;
++}
++
++static GVariant *
++choice_set (const GValue *value, const GVariantType *type, gpointer data)
++{
++  const char * const *values = data;
++  guint i = g_value_get_uint (value);
++  guint n = g_strv_length ((char **) values);
++
++  return g_variant_new_string (values[MIN (i, n - 1)]);
++}
++
++static GtkWidget *
++choice_row (CcManBarPanel *self, const char *key, const char *title,
++            const char * const *values, const char * const *labels)
++{
++  GtkWidget *row = adw_combo_row_new ();
++  g_autoptr(GtkStringList) list = gtk_string_list_new (NULL);
++
++  for (guint i = 0; labels[i]; i++)
++    gtk_string_list_append (list, _(labels[i]));
++  adw_combo_row_set_model (ADW_COMBO_ROW (row), G_LIST_MODEL (list));
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
++  g_settings_bind_with_mapping (self->settings, key, row, "selected", G_SETTINGS_BIND_DEFAULT,
++                                choice_get, choice_set, (gpointer) values, NULL);
++  return row;
++}
++
++static GtkWidget *
++number_row (CcManBarPanel *self, const char *key, const char *title, const char *subtitle,
++            double min, double max, double step)
++{
++  GtkWidget *row = adw_spin_row_new_with_range (min, max, step);
++
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
++  if (subtitle)
++    adw_action_row_set_subtitle (ADW_ACTION_ROW (row), subtitle);
++  g_settings_bind (self->settings, key, row, "value", G_SETTINGS_BIND_DEFAULT);
++  return row;
++}
++
++static GtkWidget *
++switch_row (CcManBarPanel *self, const char *key, const char *title, const char *subtitle)
++{
++  GtkWidget *row = adw_switch_row_new ();
++
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
++  if (subtitle)
++    adw_action_row_set_subtitle (ADW_ACTION_ROW (row), subtitle);
++  g_settings_bind (self->settings, key, row, "active", G_SETTINGS_BIND_DEFAULT);
++  return row;
++}
++
++static GtkWidget *
++group (GtkWidget *page, const char *title, const char *description)
++{
++  GtkWidget *g = adw_preferences_group_new ();
++
++  if (title)
++    adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (g), title);
++  if (description)
++    adw_preferences_group_set_description (ADW_PREFERENCES_GROUP (g), description);
++  adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (g));
++  return g;
++}
++
++static void
++add (GtkWidget *g, GtkWidget *row)
++{
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (g), row);
++}
++
++static void
++style_changed (CcManBarPanel *self)
++{
++  /* An edge-to-edge bar has square corners. */
++  g_autofree char *style = g_settings_get_string (self->settings, "style");
++  gtk_widget_set_sensitive (self->radius_row, g_str_equal (style, "floating"));
++}
++
++static void
++reset_cb (CcManBarPanel *self)
++{
++  g_autoptr(GSettingsSchema) schema = NULL;
++  g_auto(GStrv) keys = NULL;
++
++  g_object_get (self->settings, "settings-schema", &schema, NULL);
++  keys = g_settings_schema_list_keys (schema);
++  for (guint i = 0; keys[i]; i++)
++    g_settings_reset (self->settings, keys[i]);
++}
++
++static const char * const SUPER_VALUES[] = { "launcher", "overview", "none", NULL };
++static const char * const SUPER_LABELS[] = { N_("Open the Launcher"), N_("Open the Overview"), N_("Nothing"), NULL };
++static const char * const DOUBLE_VALUES[] = { "overview", "launcher", "none", NULL };
++static const char * const DOUBLE_LABELS[] = { N_("Open the Overview"), N_("Open the Launcher"), N_("Nothing"), NULL };
++static const char * const SLIDE_VALUES[] = { "smooth", "quick", NULL };
++static const char * const SLIDE_LABELS[] = { N_("Smooth"), N_("Quick"), NULL };
++static const char * const STYLE_VALUES[] = { "floating", "edge", NULL };
++static const char * const STYLE_LABELS[] = { N_("Floating"), N_("Edge to Edge"), NULL };
++static const char * const TINT_VALUES[] = { "navy", "black", "graphite", "accent", "clear", NULL };
++static const char * const TINT_LABELS[] = { N_("MAN Navy"), N_("Black"), N_("Graphite"), N_("Accent Colour"), N_("Clear"), NULL };
++static const char * const POSITION_VALUES[] = { "start", "center", NULL };
++static const char * const POSITION_LABELS[] = { N_("Left"), N_("Middle"), NULL };
++
++static void
++cc_man_bar_panel_dispose (GObject *object)
++{
++  CcManBarPanel *self = CC_MAN_BAR_PANEL (object);
++
++  if (self->settings)
++    g_signal_handlers_disconnect_by_data (self->settings, self);
++  g_clear_object (&self->settings);
++  G_OBJECT_CLASS (cc_man_bar_panel_parent_class)->dispose (object);
++}
++
++static void
++cc_man_bar_panel_class_init (CcManBarPanelClass *klass)
++{
++  G_OBJECT_CLASS (klass)->dispose = cc_man_bar_panel_dispose;
++}
++
++static void
++cc_man_bar_panel_init (CcManBarPanel *self)
++{
++  GtkWidget *toolbar = adw_toolbar_view_new ();
++  GtkWidget *page = adw_preferences_page_new ();
++  GtkWidget *g, *reset;
++  GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
++  g_autoptr(GSettingsSchema) schema = g_settings_schema_source_lookup (source, BAR_SCHEMA, TRUE);
++
++  cc_man_i18n_init ();
++  adw_navigation_page_set_title (ADW_NAVIGATION_PAGE (self), _("MAN Bar"));
++  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
++  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), page);
++  adw_navigation_page_set_child (ADW_NAVIGATION_PAGE (self), toolbar);
++
++  if (schema == NULL)
++    {
++      /* MAN Bar (man-desktop-shell) is not installed. */
++      g = group (page, NULL, _("MAN Bar is not available"));
++      return;
++    }
++  self->settings = g_settings_new (BAR_SCHEMA);
++
++  g = group (page, _("Super Key"),
++             _("Super+1 to Super+9 go to Desktop 1 to 9. Super+Shift+1 to Super+Shift+9 move the window you are using there."));
++  add (g, choice_row (self, "super-action", _("Press Once"), SUPER_VALUES, SUPER_LABELS));
++  add (g, choice_row (self, "super-double-action", _("Press Twice"), DOUBLE_VALUES, DOUBLE_LABELS));
++  add (g, choice_row (self, "desktop-animation", _("Desktop Slide"), SLIDE_VALUES, SLIDE_LABELS));
++
++  g = group (page, _("Look"), NULL);
++  add (g, choice_row (self, "style", _("Style"), STYLE_VALUES, STYLE_LABELS));
++  add (g, number_row (self, "height", _("Height"), _("In pixels"), 36, 72, 2));
++  add (g, number_row (self, "icon-size", _("App Icon Size"), _("In pixels"), 20, 56, 2));
++  self->radius_row = number_row (self, "corner-radius", _("Corner Roundness"), _("In pixels"), 0, 32, 1);
++  add (g, self->radius_row);
++  add (g, choice_row (self, "tint", _("Glass Colour"), TINT_VALUES, TINT_LABELS));
++  add (g, number_row (self, "tint-strength", _("Glass Strength"), _("How much colour the glass has, in percent"), 0, 100, 5));
++
++  g = group (page, _("Apps"), NULL);
++  add (g, choice_row (self, "apps-position", _("Position"), POSITION_VALUES, POSITION_LABELS));
++  add (g, switch_row (self, "show-running", _("Dot Under Open Apps"), NULL));
++
++  g = group (page, _("Show in the Bar"), NULL);
++  add (g, switch_row (self, "show-man-button", _("MAN Button"), _("Opens the launcher")));
++  add (g, switch_row (self, "show-overview-button", _("Overview Button"), _("Shows all windows and desktops")));
++  add (g, switch_row (self, "show-desktops", _("Desktops"), _("Click a dot to go to that desktop, or scroll over them")));
++  add (g, switch_row (self, "show-media", _("What Is Playing"), NULL));
++  add (g, switch_row (self, "show-focus", _("Focus"), _("The Focus mode that is on")));
++
++  g = group (page, NULL, NULL);
++  reset = adw_button_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (reset), _("_Reset to Defaults"));
++  adw_preferences_row_set_use_underline (ADW_PREFERENCES_ROW (reset), TRUE);
++  adw_button_row_set_start_icon_name (ADW_BUTTON_ROW (reset), "edit-undo-symbolic");
++  g_signal_connect_swapped (reset, "activated", G_CALLBACK (reset_cb), self);
++  add (g, reset);
++
++  g_signal_connect_swapped (self->settings, "changed::style", G_CALLBACK (style_changed), self);
++  style_changed (self);
++}
+--- a/panels/man-bar/cc-man-bar-panel.h
++++ b/panels/man-bar/cc-man-bar-panel.h
+@@ -0,0 +1,11 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#pragma once
++
++#include <shell/cc-panel.h>
++
++G_BEGIN_DECLS
++
++#define CC_TYPE_MAN_BAR_PANEL (cc_man_bar_panel_get_type ())
++G_DECLARE_FINAL_TYPE (CcManBarPanel, cc_man_bar_panel, CC, MAN_BAR_PANEL, CcPanel)
++
++G_END_DECLS
+--- a/panels/man-bar/gnome-man-bar-panel.desktop
++++ b/panels/man-bar/gnome-man-bar-panel.desktop
+@@ -0,0 +1,12 @@
++[Desktop Entry]
++Name=MAN Bar
++Comment=Change how the bar looks, what it shows and what the Super key does
++Exec=gnome-control-center man-bar
++Icon=preferences-desktop-apps-symbolic
++Terminal=false
++Type=Application
++NoDisplay=true
++StartupNotify=true
++Categories=GNOME;GTK;Settings;DesktopSettings;X-GNOME-Settings-Panel;X-GNOME-PersonalizationSettings;
++OnlyShowIn=GNOME;Unity;
++Keywords=Bar;Dock;Panel;Taskbar;Super;Desktops;Workspaces;Glass;Launcher;
+--- a/panels/man-bar/meson.build
++++ b/panels/man-bar/meson.build
+@@ -0,0 +1,17 @@
++# SPDX-License-Identifier: GPL-2.0-or-later
++# MAN: Settings → MAN Bar (the bar and the Super key).
++
++panels_list += cappletname
++
++install_data(
++  'gnome-man-bar-panel.desktop',
++  install_dir: control_center_desktopdir,
++)
++
++panels_libs += static_library(
++  cappletname,
++  sources: files('cc-man-bar-panel.c'),
++  include_directories: [ top_inc, common_inc ],
++  dependencies: [ common_deps ],
++  c_args: cflags,
++)
