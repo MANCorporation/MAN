@@ -13,6 +13,16 @@
       <default>'overview'</default>
       <summary>What two quick presses of the Super key open</summary>
     </key>
+    <key name="position" type="s">
+      <choices><choice value="bottom"/><choice value="top"/></choices>
+      <default>'bottom'</default>
+      <summary>The edge of the screen the bar is on</summary>
+    </key>
+    <key name="autohide" type="s">
+      <choices><choice value="never"/><choice value="intellihide"/><choice value="always"/></choices>
+      <default>'never'</default>
+      <summary>Hide the bar: never, when a window touches it, or always (the pointer at the screen edge brings it back)</summary>
+    </key>
     <key name="style" type="s">
       <choices><choice value="floating"/><choice value="edge"/></choices>
       <default>'floating'</default>

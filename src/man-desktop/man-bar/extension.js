@@ -20,6 +20,7 @@ import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extension
 
 import {Launcher} from './launcher.js';
 import {DesktopsIndicator, Multitasking} from './multitasking.js';
+import {AutoHide} from './autohide.js';
 
 let iconSize = 32;
 const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
@@ -321,6 +322,18 @@ export default class ManBar extends Extension {
         this._blurPanel = blurSchema ? new Gio.Settings({schema_id: 'com.man.desktop.blur.panel'}) : null;
         // Glass turned on or off (MAN Glass marks the desktop): the bar follows.
         Main.uiGroup.connectObject('notify::style-class', () => this._apply(), this);
+        this._autoHide = new AutoHide(() => this._launcher?.isOpen ?? false);
+        // Tooltips of the apps open below the bar when it is at the top.
+        const self = this;
+        this._injections.overrideMethod(Dash.DashItemContainer.prototype, 'showLabel', original =>
+            function (...args) {
+                original.apply(this, args);
+                if (!self._top || !Main.panel.contains(this) || !this.label.visible)
+                    return;
+                const [, stageY] = this.get_transformed_position();
+                const yOffset = this.label.get_theme_node().get_length('-y-offset');
+                this.label.y = stageY + this.allocation.get_height() + yOffset;
+            });
         this._multitasking = new Multitasking(this._settings, this._launcher);
         this._multitasking.enable(this._injections);
         this._apply();
@@ -337,6 +350,8 @@ export default class ManBar extends Extension {
         const panel = Main.panel;
         const layout = Main.layoutManager;
         const edge = st.get_string('style') === 'edge';
+        const top = st.get_string('position') === 'top';
+        this._top = top;
         const radius = edge ? 0 : st.get_int('corner-radius');
         const height = st.get_int('height');
 
@@ -352,8 +367,12 @@ export default class ManBar extends Extension {
                 : [14, 22, 40];
         const color = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
         panel.set_style(`height: ${height}px; border-radius: ${radius}px; background-color: ${color} !important;` +
-            (edge ? ' border-width: 1px 0 0 0;' : ''));
-        layout.panelBox.set_style(edge ? 'padding: 0;' : null);
+            (edge ? (top ? ' border-width: 0 0 1px 0;' : ' border-width: 1px 0 0 0;') : ''));
+        layout.panelBox.set_style(edge ? 'padding: 0;' : top ? 'padding: 8px 10px 0 10px;' : null);
+        // Notifications come in below a bar at the top (unless it hides by itself).
+        const autohide = st.get_string('autohide');
+        Main.messageTray._bannerBin.set_style(top && autohide === 'never'
+            ? `margin-top: ${height + (edge ? 0 : 8)}px;` : null);
         if (this._blurPanel && this._blurPanel.get_int('corner-radius') !== radius)
             this._blurPanel.set_int('corner-radius', radius);
         this._launcher.setTint(tint === 'navy' && (alpha === 0.46 || !glass) ? null
@@ -390,6 +409,7 @@ export default class ManBar extends Extension {
         this._dnd.enabled = st.get_boolean('show-focus');
         this._dnd._sync();
         this._place();
+        this._autoHide.set(autohide, top);
         this._queueIconGeometry();
     }
 
@@ -422,7 +442,8 @@ export default class ManBar extends Extension {
         const monitor = layout.primaryMonitor;
         if (!monitor)
             return;
-        layout.panelBox.set_position(monitor.x, monitor.y + monitor.height - layout.panelBox.height);
+        layout.panelBox.set_position(monitor.x,
+            this._top ? monitor.y : monitor.y + monitor.height - layout.panelBox.height);
         this._dash?.setMaxSize(Math.round(monitor.width * 0.55), iconSize + 8);
     }
 
@@ -459,6 +480,10 @@ export default class ManBar extends Extension {
         const layout = Main.layoutManager;
         const panel = Main.panel;
         Main.overview.disconnectObject(this);
+        this._autoHide.destroy();
+        this._autoHide = null;
+        Main.messageTray._bannerBin.set_style(null);
+        this._top = false;
         this._multitasking.disable();
         this._multitasking = null;
         this._settings.disconnectObject(this);

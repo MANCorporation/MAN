@@ -38,7 +38,7 @@
    'wwan',
 --- a/panels/man-bar/cc-man-bar-panel.c
 +++ b/panels/man-bar/cc-man-bar-panel.c
-@@ -0,0 +1,226 @@
+@@ -0,0 +1,236 @@
 +/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*-
 + *
 + * SPDX-License-Identifier: GPL-2.0-or-later
@@ -181,6 +181,10 @@
 +static const char * const DOUBLE_LABELS[] = { N_("Open the Overview"), N_("Open the Launcher"), N_("Nothing"), NULL };
 +static const char * const SLIDE_VALUES[] = { "smooth", "quick", NULL };
 +static const char * const SLIDE_LABELS[] = { N_("Smooth"), N_("Quick"), NULL };
++static const char * const EDGE_VALUES[] = { "bottom", "top", NULL };
++static const char * const EDGE_LABELS[] = { N_("Bottom"), N_("Top"), NULL };
++static const char * const HIDE_VALUES[] = { "never", "intellihide", "always", NULL };
++static const char * const HIDE_LABELS[] = { N_("Never"), N_("When a Window Touches It"), N_("Always"), NULL };
 +static const char * const STYLE_VALUES[] = { "floating", "edge", NULL };
 +static const char * const STYLE_LABELS[] = { N_("Floating"), N_("Edge to Edge"), NULL };
 +static const char * const TINT_VALUES[] = { "navy", "black", "graphite", "accent", "clear", NULL };
@@ -235,6 +239,12 @@
 +  add (g, choice_row (self, "desktop-animation", _("Desktop Slide"), SLIDE_VALUES, SLIDE_LABELS));
 +
 +  g = group (page, _("Look"), NULL);
++  add (g, choice_row (self, "position", _("Screen Edge"), EDGE_VALUES, EDGE_LABELS));
++  {
++    GtkWidget *hide = choice_row (self, "autohide", _("Hide Automatically"), HIDE_VALUES, HIDE_LABELS);
++    adw_action_row_set_subtitle (ADW_ACTION_ROW (hide), _("Move the pointer to that edge of the screen to bring it back"));
++    add (g, hide);
++  }
 +  add (g, choice_row (self, "style", _("Style"), STYLE_VALUES, STYLE_LABELS));
 +  add (g, number_row (self, "height", _("Height"), _("In pixels"), 36, 72, 2));
 +  add (g, number_row (self, "icon-size", _("App Icon Size"), _("In pixels"), 20, 56, 2));
