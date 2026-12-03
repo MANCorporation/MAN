@@ -190,24 +190,6 @@ export class Launcher {
             return Clutter.EVENT_STOP;
         });
         this._backdrop.connect('key-press-event', (actor, event) => this._onKey(event));
-        // While the launcher is open it has the keyboard, so GNOME does not see a press of
-        // the Super key on its own: the launcher notices it and passes it on.
-        this._backdrop.connect('captured-event', (actor, event) => {
-            const type = event.type();
-            if (type !== Clutter.EventType.KEY_PRESS && type !== Clutter.EventType.KEY_RELEASE)
-                return Clutter.EVENT_PROPAGATE;
-            const key = event.get_key_symbol();
-            const isSuper = key === Clutter.KEY_Super_L || key === Clutter.KEY_Super_R;
-            if (type === Clutter.EventType.KEY_PRESS) {
-                this._superAlone = isSuper;
-            } else if (isSuper && this._superAlone) {
-                this._superAlone = false;
-                this.onSuperKey?.();
-                return Clutter.EVENT_STOP;
-            }
-            return Clutter.EVENT_PROPAGATE;
-        });
-
         // MAN glass: the same MAN Blur glass pipeline as the bar and the menus (see
         // _attachGlass), under the launcher's own navy tint.
         this._frame = new St.Widget({layout_manager: new Clutter.BinLayout(), reactive: true});

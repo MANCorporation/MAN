@@ -83,7 +83,6 @@ export class Multitasking {
         // The Super key: GNOME's own handler (the overview) is paused while MAN's runs.
         GObject.signal_handlers_block_matched(global.display, {signalId: 'overlay-key'});
         this._overlayId = global.display.connect('overlay-key', () => this._onSuper());
-        this._launcher.onSuperKey = () => this._onSuper();
         // The Super key also works while the launcher or a menu is open.
         Main.wm.allowKeybinding('overlay-key',
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW | Shell.ActionMode.POPUP);
@@ -139,6 +138,11 @@ export class Multitasking {
         const single = this._settings.get_string('super-action');
         const double = this._settings.get_string('super-double-action');
         if (!isDouble) {
+            // In the overview, one press goes back to the desktop.
+            if (Main.overview.visible && !this._launcher.isOpen) {
+                Main.overview.hide();
+                return;
+            }
             this._run(single);
             return;
         }
@@ -175,7 +179,6 @@ export class Multitasking {
     }
 
     disable() {
-        this._launcher.onSuperKey = null;
         Main.wm.allowKeybinding('overlay-key', Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW);
         if (this._overlayId) {
             global.display.disconnect(this._overlayId);

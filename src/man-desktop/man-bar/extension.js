@@ -319,6 +319,8 @@ export default class ManBar extends Extension {
         this._interface.connectObject('changed::accent-color', () => this._apply(), this);
         const blurSchema = Gio.SettingsSchemaSource.get_default().lookup('com.man.desktop.blur.panel', true);
         this._blurPanel = blurSchema ? new Gio.Settings({schema_id: 'com.man.desktop.blur.panel'}) : null;
+        // Glass turned on or off (MAN Glass marks the desktop): the bar follows.
+        Main.uiGroup.connectObject('notify::style-class', () => this._apply(), this);
         this._multitasking = new Multitasking(this._settings, this._launcher);
         this._multitasking.enable(this._injections);
         this._apply();
@@ -340,7 +342,11 @@ export default class ManBar extends Extension {
 
         // The glass: its colour and strength (the launcher's glass follows).
         const tint = st.get_string('tint');
-        const alpha = tint === 'clear' ? 0 : st.get_int('tint-strength') / 100;
+        // With glass off nothing is blurred behind the bar, so it stays nearly solid.
+        const glass = Main.uiGroup.has_style_class_name('man-glass');
+        let alpha = tint === 'clear' ? 0 : st.get_int('tint-strength') / 100;
+        if (!glass)
+            alpha = Math.max(alpha, 0.94);
         const [r, g, b] = tint === 'black' ? [0, 0, 0] : tint === 'graphite' ? [38, 38, 44]
             : tint === 'accent' ? ACCENTS[this._interface.get_string('accent-color')] ?? ACCENTS.blue
                 : [14, 22, 40];
@@ -350,7 +356,7 @@ export default class ManBar extends Extension {
         layout.panelBox.set_style(edge ? 'padding: 0;' : null);
         if (this._blurPanel && this._blurPanel.get_int('corner-radius') !== radius)
             this._blurPanel.set_int('corner-radius', radius);
-        this._launcher.setTint(tint === 'navy' && alpha === 0.46 ? null
+        this._launcher.setTint(tint === 'navy' && (alpha === 0.46 || !glass) ? null
             : `rgba(${r}, ${g}, ${b}, ${Math.min(1, alpha + 0.04).toFixed(2)})`);
 
         // App icons: size, a dot under open apps, left or in the middle.
@@ -457,6 +463,7 @@ export default class ManBar extends Extension {
         this._multitasking = null;
         this._settings.disconnectObject(this);
         this._interface.disconnectObject(this);
+        Main.uiGroup.disconnectObject(this);
         this._settings = this._interface = null;
         this._blurPanel?.reset('corner-radius');
         this._blurPanel = null;
