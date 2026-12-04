@@ -1,4 +1,4 @@
-/* MAN website: the look of a GNOME app (libadwaita / Adwaita).
+/* MAN website: the look of a GNOME app (libadwaita / Adwaita) in MAN navy glass.
    Colours, sizes and shapes follow libadwaita; light or dark follows the computer. */
 
 @font-face {
@@ -9,46 +9,36 @@
 }
 
 :root {
+  /* MAN navy glass: the same colours as the MAN Bar, the launcher and the
+     window frames on the desktop. Always dark, like MAN's desktop. */
   --accent: #3584e4;
   --accent-fg: #ffffff;
-  --accent-text: #0461be;
-  --window-bg: #fafafb;
-  --view-bg: #ffffff;
-  --headerbar-bg: #ffffff;
-  --headerbar-border: rgba(0, 0, 6, 0.07);
-  --card-bg: #ffffff;
-  --card-shadow: 0 0 0 1px rgba(0, 0, 6, 0.03), 0 1px 3px 1px rgba(0, 0, 6, 0.07), 0 2px 6px 2px rgba(0, 0, 6, 0.03);
-  --fg: rgba(0, 0, 6, 0.8);
-  --fg-dim: rgba(0, 0, 6, 0.55);
-  --border: rgba(0, 0, 6, 0.07);
-  --button-bg: rgba(0, 0, 6, 0.08);
-  --button-hover: rgba(0, 0, 6, 0.12);
-  --button-active: rgba(0, 0, 6, 0.2);
-  --flat-hover: rgba(0, 0, 6, 0.07);
+  --accent-text: #8cc8ff;
+  --navy: 14, 22, 40;
+  --glass: rgba(var(--navy), 0.50);
+  --glass-strong: rgba(var(--navy), 0.72);
+  --glass-blur: blur(22px) saturate(1.6);
+  --rim: rgba(255, 255, 255, 0.14);
+  --rim-top: rgba(255, 255, 255, 0.22);
+  --window-bg: #0b1222;
+  --view-bg: var(--glass);
+  --headerbar-bg: var(--glass-strong);
+  --headerbar-border: var(--rim);
+  --card-bg: var(--glass);
+  --card-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 1px var(--rim), 0 10px 30px rgba(0, 0, 0, 0.35);
+  --fg: #ffffff;
+  --fg-dim: rgba(255, 255, 255, 0.68);
+  --border: rgba(255, 255, 255, 0.09);
+  --button-bg: rgba(255, 255, 255, 0.12);
+  --button-hover: rgba(255, 255, 255, 0.18);
+  --button-active: rgba(255, 255, 255, 0.28);
+  --flat-hover: rgba(255, 255, 255, 0.08);
   --tile-blue: #3584e4; --tile-green: #2ec27e; --tile-yellow: #e5a50a; --tile-orange: #ff7800;
   --tile-red: #e01b24; --tile-purple: #9141ac; --tile-slate: #5e5c64; --tile-teal: #2190a4;
   --man-green: #26ea75;
-  --radius: 12px;
+  --radius: 18px;
   --size: 17px;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent-text: #81d0ff;
-    --window-bg: #222226;
-    --view-bg: #1d1d20;
-    --headerbar-bg: #2e2e32;
-    --headerbar-border: rgba(0, 0, 0, 0.36);
-    --card-bg: rgba(255, 255, 255, 0.08);
-    --card-shadow: 0 0 0 1px rgba(0, 0, 6, 0.09), 0 1px 3px 1px rgba(0, 0, 6, 0.18), 0 2px 6px 2px rgba(0, 0, 6, 0.09);
-    --fg: #ffffff;
-    --fg-dim: rgba(255, 255, 255, 0.55);
-    --border: rgba(255, 255, 255, 0.07);
-    --button-bg: rgba(255, 255, 255, 0.1);
-    --button-hover: rgba(255, 255, 255, 0.15);
-    --button-active: rgba(255, 255, 255, 0.3);
-    --flat-hover: rgba(255, 255, 255, 0.07);
-  }
+  color-scheme: dark;
 }
 html.big-text { --size: 21px; }
 
@@ -224,8 +214,7 @@ details .answer p { margin: .4rem 0; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill-tag { display: inline-flex; align-items: center; gap: .35rem; padding: .18rem .65rem; border-radius: 9999px; background: var(--button-bg); font-size: .78rem; font-weight: 600; }
 .pill-tag.accent { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-text); }
-.pill-tag.warning { background: color-mix(in srgb, #e5a50a 22%, transparent); color: #9c6e03; }
-@media (prefers-color-scheme: dark) { .pill-tag.warning { color: #f8e45c; } }
+.pill-tag.warning { background: color-mix(in srgb, #e5a50a 22%, transparent); color: #f8e45c; }
 
 /* Banner (AdwBanner) */
 .banner { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; padding: .55rem 1rem; background: color-mix(in srgb, var(--accent) 16%, var(--window-bg)); font-size: .88rem; font-weight: 600; text-align: center; }
@@ -272,3 +261,55 @@ footer p { max-width: 44rem; margin: .3rem auto; }
 }
 
 section[id] { scroll-margin-top: 72px; }
+
+/* ---- MAN navy glass ---- */
+/* The MAN galaxy behind every page, dimmed to navy so text stays easy to read. */
+body { background: var(--window-bg); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(var(--navy), 0.55) 0%, rgba(var(--navy), 0.78) 55%, rgba(var(--navy), 0.92) 100%),
+    url("../images/galaxy.webp") center / cover no-repeat;
+}
+.headerbar, .switcherbar, .card, .boxed-list, .banner, .search, .chips button, .btn:not(.suggested):not(.flat), .pill-tag:not(.accent):not(.warning) {
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+/* The header bar floats like the MAN Bar: a rounded glass pill with a bright rim. */
+.headerbar {
+  top: 10px; margin: 10px auto 0; width: calc(100% - 20px); max-width: 1200px;
+  border-radius: 20px; padding: 0 .5rem;
+  box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 1px var(--rim), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.viewswitcher a { border-radius: 9999px; }
+.viewswitcher a[aria-current="page"] { background: var(--accent); color: #fff; }
+@media (max-width: 860px) {
+  .switcherbar {
+    bottom: 10px; margin: 0 10px 10px; border-radius: 20px;
+    box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 1px var(--rim), 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .switcherbar a { border-radius: 14px; }
+  .switcherbar a[aria-current="page"] { background: var(--accent); color: #fff; }
+}
+/* Buttons are glass capsules; the main button is glossy MAN blue. */
+.btn { border-radius: 9999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.btn.flat { box-shadow: none; }
+.btn.suggested {
+  background: linear-gradient(180deg, #4a95ec, #2a72d0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 6px 18px rgba(53, 132, 228, 0.35);
+}
+.btn.suggested:hover { background: linear-gradient(180deg, #5aa2f0, #3580dc); }
+.banner {
+  max-width: 1200px; margin: 12px auto 0; width: calc(100% - 20px); border-radius: 16px;
+  background: rgba(53, 132, 228, 0.22);
+  box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 1px var(--rim);
+}
+.boxed-list > li + li > .row, .boxed-list > .row + .row, .boxed-list > li + li > details > summary { border-top-color: rgba(255, 255, 255, 0.08); }
+.search { box-shadow: inset 0 1px 0 var(--rim-top), 0 0 0 1px var(--rim); }
+.chips button { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.screenshot { border-radius: 20px; }
+.statuspage .logo { filter: drop-shadow(0 0 28px rgba(38, 234, 117, 0.35)); }
+.statuspage h1, .title-1 { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+footer { color: var(--fg-dim); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: rgba(var(--navy), 0.88); --glass-strong: rgba(var(--navy), 0.94); }
+}

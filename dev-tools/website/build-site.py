@@ -72,8 +72,8 @@ def page(name, title, desc, nav, body):
   <meta property="og:image" content="images/card.png">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/adwaita.css?v=4">
-  <script src="js/site.js?v=4" defer></script>
+  <link rel="stylesheet" href="css/adwaita.css?v=5">
+  <script src="js/site.js?v=5" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
