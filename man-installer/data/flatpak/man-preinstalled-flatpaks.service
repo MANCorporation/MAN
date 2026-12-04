@@ -3,6 +3,10 @@ Description=Install the Flatpak apps that come with MAN
 Documentation=file:///usr/libexec/man/man-preinstalled-flatpaks
 Wants=network-online.target
 After=network-online.target
+# Not in the live session or MAN Setup (they have the installer): the runtime
+# is over 1 GB and would be downloaded into memory there. Installed systems get
+# the apps at the next start with internet.
+ConditionPathExists=!/usr/bin/man-installer
 
 [Service]
 Type=oneshot
