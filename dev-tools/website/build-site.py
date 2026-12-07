@@ -115,11 +115,12 @@ for d in ("css", "js", "icons", "fonts", "images", "data"):
     if os.path.isdir(s):
         shutil.copytree(s, os.path.join(out, d), dirs_exist_ok=True)
 # Videos are not in git (too big): copied from video/ in the repository.
-VIDEOS = ["MAN-10-TEST-7-showcase.mp4"]
+VIDEOS = ["MAN-10-TEST-7-showcase.mp4", "MAN-trailer.mp4"]
 os.makedirs(os.path.join(out, "video"), exist_ok=True)
 for v in VIDEOS:
     vs, vd = os.path.join(here, "..", "..", "video", v), os.path.join(out, "video", v)
-    if not (os.path.exists(vd) and os.path.getsize(vd) == os.path.getsize(vs)):
+    if not (os.path.exists(vd) and os.path.getsize(vd) == os.path.getsize(vs)
+            and os.path.getmtime(vd) >= os.path.getmtime(vs)):
         shutil.copy(vs, vd)
 for f in sorted(os.listdir(os.path.join(src, "pages"))):
     text = open(os.path.join(src, "pages", f)).read()
