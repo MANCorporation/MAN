@@ -31,12 +31,12 @@ def shot(a, b, kind, src, ss=0.0, cam0=(1.0, 960, 540), cam1=None, caption=None,
                 a_ = clamp(u / 0.35) * clamp(out / 0.25)
                 dy = 24 * (1 - ease_out(u / 0.5))
                 # soft dark band behind the words so they read on any footage
-                g = cairo.LinearGradient(0, OH * 0.70, 0, OH)
+                g = cairo.LinearGradient(0, OH * 0.76, 0, OH)
                 g.add_color_stop_rgba(0, 0, 0, 0, 0)
-                g.add_color_stop_rgba(1, 0, 0, 0, 0.55 * a_)
+                g.add_color_stop_rgba(1, 0, 0, 0, 0.75 * a_)
                 cr.set_source(g)
                 cr.paint()
-                text(cr, caption, 64, 930 + dy, a_, weight=700, spacing=-1)
+                text(cr, caption, 60, 985 + dy, a_, weight=700, spacing=-1)
     CUT.append({'a': T(a), 'b': T(b), 'key': key, 'kind': kind, 'src': src, 'draw': draw})
 
 
@@ -97,9 +97,9 @@ shot(9.5, 11, 'take', 'launcher', 1.8, (1.2, 960, 520), (1.45, 940, 470), 'Every
 shot(11, 12, 'take', 'launcher', 4.6, (1.45, 940, 470), (1.3, 1100, 560))
 shot(12, 13.5, 'take', 'quick', 1.4, (1.9, 1600, 860), (2.3, 1700, 880), 'Sound, network and Focus, right here.')
 shot(13.5, 15, 'take', 'files', 0.8, (1.3, 960, 500), (1.5, 980, 520), 'Your files, neat and tidy.')
-shot(15, 16, 'take', 'notify', 1.0, (2.0, 1500, 300), (2.4, 1600, 200))
+shot(15, 16, 'take', 'notify', 1.2, (2.3, 1700, 160), (2.7, 1720, 120))
 flash(16)
-shot(16, 17.5, 'take', 'lock', 0.5, (1.0, 960, 540), (1.15, 960, 520), 'Welcome back.')
+shot(16, 17.5, 'take', 'lock', 2.7, (1.35, 960, 560), (1.6, 960, 600), 'Welcome back.', cap_at=1.6)
 shot(17.5, 18.5, 'take', 'editor', 1.6, (2.4, 900, 430), (2.7, 950, 430))
 shot(18.5, 20, 'take', 'settings', 0.8, (1.3, 960, 500), (1.4, 980, 520), 'Make it yours.')
 shot(20, 21, 'take', 'calc', 0.8, (1.6, 960, 540), (1.8, 960, 540))
@@ -109,5 +109,5 @@ shot(22.5, 24, 'take', 'files', 3.2, (1.4, 960, 540), (1.0, 960, 540))   # ends 
 # ── Act 3: back out to the laptop, then the logo (bars 24-32) ──
 shot(24, 26, 'laptop', 's5')
 flash(26, 0.4, 0.6)
-end_card(26, 33.5)
-fade(32.6, 33.5)
+end_card(26, 32)
+fade(31.4, 32)

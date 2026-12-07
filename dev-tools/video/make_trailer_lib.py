@@ -89,6 +89,9 @@ def draw_source(cr, surf, zoom=1.0, cx=960, cy=540):
         return
     sw = surf.get_width()
     s = OW / sw * zoom
+    # keep the view inside the picture (no black edges when zoomed)
+    hw, hh = 960 / zoom, 540 / zoom
+    cx, cy = min(max(cx, hw), 1920 - hw), min(max(cy, hh), 1080 - hh)
     cr.save()
     cr.translate(OW / 2, OH / 2)
     cr.scale(s, s)

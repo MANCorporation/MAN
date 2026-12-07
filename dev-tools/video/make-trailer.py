@@ -25,7 +25,7 @@ def render(t0, t1):
     enc = subprocess.Popen(
         ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{OW}x{OH}', '-r', str(FPS),
          '-i', '-', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', music,
-         '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '256k',
+         '-af', f'afade=t=out:st={max(0, t1 - t0 - 1.5):.2f}:d=1.5,loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '256k',
          '-c:v', 'libx264', '-preset', 'ultrafast' if PREVIEW else 'slow', '-crf', '26' if PREVIEW else '16',
          '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, OW, OH)
@@ -55,5 +55,5 @@ def render(t0, t1):
 if __name__ == '__main__':
     a = sys.argv
     t0 = float(a[a.index('--from') + 1]) if '--from' in a else 0.0
-    t1 = float(a[a.index('--to') + 1]) if '--to' in a else P.BARS * P.BAR + 2
+    t1 = float(a[a.index('--to') + 1]) if '--to' in a else P.BARS * P.BAR
     render(t0, t1)

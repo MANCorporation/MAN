@@ -29,9 +29,19 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
 sc.cycles.device = 'CPU'
-sc.cycles.samples = 24 if DRAFT else 96
+sc.cycles.samples = 10 if DRAFT else int(os.environ.get('SAMPLES', '32'))
 sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = (960, 540) if DRAFT else (1920, 1080)
+sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+sc.cycles.use_adaptive_sampling = True
+sc.cycles.adaptive_threshold = 0.02
+sc.cycles.max_bounces = 4
+sc.cycles.diffuse_bounces = 2
+sc.cycles.glossy_bounces = 3
+sc.cycles.transmission_bounces = 2
+sc.cycles.caustics_reflective = False
+sc.cycles.caustics_refractive = False
+sc.render.use_persistent_data = True
+sc.render.resolution_x, sc.render.resolution_y = (640, 360) if DRAFT else (1920, 1080)
 sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, NF
 sc.render.use_motion_blur = not DRAFT
@@ -278,8 +288,8 @@ elif SHOT == 's3':      # side view: the lid opens, the screen wakes
     cam_d.lens = 45
     key(cam, 'location', 1, Vector((-0.55, -0.30, 0.09)))
     key(cam, 'location', NF, Vector((-0.50, -0.36, 0.12)))
-    key(aim, 'location', 1, Vector((0, 0.02, 0.04)))
-    key(aim, 'location', NF, Vector((0, 0.02, 0.09)))
+    key(aim, 'location', 1, Vector((0, 0.0, 0.012)))
+    key(aim, 'location', NF, Vector((0, 0.02, 0.085)))
     dof(0, 4.0)
 elif SHOT in ('s4', 's5'):  # push into / pull out of the screen
     pivot.rotation_euler = (OPEN, 0, 0)
