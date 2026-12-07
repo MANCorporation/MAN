@@ -22,10 +22,22 @@ import trailer_plan as P
 def render(t0, t1):
     out = f'{R}/video/trailer/preview.mp4' if PREVIEW else f'{R}/video/MAN-trailer.mp4'
     music = f'{V}/music.wav'
+    # two-pass loudness (-14 LUFS): measure the faded piece, then normalize it exactly
+    import json, re
+    fade = f'afade=t=out:st={max(0, t1 - t0 - 1.5):.2f}:d=1.5'
+    m = subprocess.run(['ffmpeg', '-hide_banner', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', music, '-af',
+                        f'{fade},loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    j = json.loads(re.findall(r'\{[^{}]*\}', m)[-1])
+    norm = f'{V}/music-final.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', music, '-af',
+                    f"{fade},loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={j['input_i']}:measured_TP={j['input_tp']}:"
+                    f"measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true",
+                    '-ar', '48000', norm], check=True)
     enc = subprocess.Popen(
         ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgra', '-s', f'{OW}x{OH}', '-r', str(FPS),
-         '-i', '-', '-ss', f'{t0:.3f}', '-t', f'{t1 - t0:.3f}', '-i', music,
-         '-af', f'afade=t=out:st={max(0, t1 - t0 - 1.5):.2f}:d=1.5,loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '256k',
+         '-i', '-', '-i', norm,
+         '-c:a', 'aac', '-b:a', '256k',
          '-c:v', 'libx264', '-preset', 'ultrafast' if PREVIEW else 'slow', '-crf', '26' if PREVIEW else '16',
          '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-shortest', out], stdin=subprocess.PIPE)
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, OW, OH)
