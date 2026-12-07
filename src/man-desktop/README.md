@@ -53,3 +53,13 @@ it again at once.
   Apps read gtk.css only at start (a theme change does not reload it): windows opened
   while glass was on keep their blur until they close, then MAN Blur stops.
 - man-look adds man-glass to enabled-extensions for accounts with their own list.
+
+## MAN Cursors (1.9)
+
+`man-cursors/make-cursors.py` draws MAN's mouse pointers with cairo (white
+rounded shapes, MAN navy outline, soft shadow; busy = ring with a turning MAN
+blue arc) and build.py puts the theme in `/usr/share/icons/MAN-Cursors`:
+`cursors_scalable/NAME/` (SVG + metadata.json: GNOME Shell 51 draws the pointer
+itself from these and ignores Xcursor files) and `cursors/` (Xcursor, 24-96 px,
+for X11 and other programs). Default via the gschema override and, for the
+login screen, `login-system/96-man-login`. `--sheet OUT.png` shows them all.

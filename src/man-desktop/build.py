@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-VERSION = '1.8'
+VERSION = '1.9'
 BLUR_RADIUS = 60
 HOST = Path(os.environ.get('HOSTBIN', HERE.parent.parent / 'tools/hostbin/root'))
 
@@ -280,6 +280,8 @@ for src, dest in [('man-login-background', 'usr/libexec/man/man-login-background
 for key in UPSTREAM:
     add_notice(ext / f'man-{key}@man.invalid', key)
 shutil.copy(HERE / '20_man-desktop-shell.gschema.override', schemas)
+# MAN Cursors: MAN's own mouse pointers (drawn by man-cursors/make-cursors.py).
+subprocess.run([sys.executable, str(HERE / 'man-cursors/make-cursors.py'), str(root / 'usr/share/icons/MAN-Cursors')], check=True)
 problems = check_no_names(root)
 if problems:
     print('\n'.join(problems[:60]))
@@ -297,7 +299,7 @@ Maintainer: MAN Developers <dev@man.local>
 Section: gnome
 Priority: optional
 Depends: gnome-shell (>= 51~), gnome-shell (<< 52~)
-Description: MAN's bar, dock, glass look, blur effects, window tiling, login screen and dialog look
+Description: MAN's bar, dock, glass look, mouse pointers, blur effects, window tiling, login screen and dialog look
  Parts of MAN's desktop. They are set up in Settings.
 ''')
 (root / 'DEBIAN/postinst').write_text('''#!/bin/sh
