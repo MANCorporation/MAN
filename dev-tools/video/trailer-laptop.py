@@ -42,9 +42,12 @@ sc.cycles.caustics_reflective = False
 sc.cycles.caustics_refractive = False
 sc.render.use_persistent_data = True
 sc.render.resolution_x, sc.render.resolution_y = (640, 360) if DRAFT else (1920, 1080)
+if not DRAFT and os.environ.get('RES'):
+    sc.render.resolution_x, sc.render.resolution_y = map(int, os.environ['RES'].split('x'))
+sc.render.use_overwrite = False      # keep frames already rendered (resume)
 sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, NF
-sc.render.use_motion_blur = not DRAFT
+sc.render.use_motion_blur = not DRAFT and os.environ.get('BLUR', '1') == '1'
 sc.render.motion_blur_shutter = 0.4
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
