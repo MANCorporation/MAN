@@ -98,17 +98,72 @@
 #panel.man-bar .man-bar-pill-icon {
     icon-size: 16px;
 }
+/* What is playing: the cover, the song, and a glow in the cover's own colour
+   (set by pills.js as a gradient from the top to the bottom of the pill). */
 #panel.man-bar .man-bar-media {
-    padding-left: 5px;
+    padding-left: 4px;
+    padding-right: 14px;
 }
 #panel.man-bar .man-bar-media-cover {
-    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+}
+#panel.man-bar .man-bar-media-cover.has-art {
+    background-size: cover;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 #panel.man-bar .man-bar-media-title {
     max-width: 14em;
+    font-weight: 600;
 }
 #panel.man-bar .man-bar-media:paused {
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.70);
+}
+
+/* Alarm, timers, stopwatch, recording: a glow of their own colour from below. */
+#panel.man-bar .man-bar-status-box {
+    spacing: 0;
+}
+#panel.man-bar .man-bar-status {
+    padding: 0 14px 0 10px;
+    background-gradient-direction: vertical;
+}
+#panel.man-bar .man-bar-status-icon {
+    icon-size: 18px;
+}
+#panel.man-bar .man-bar-status-time {
+    font-weight: 600;
+    font-feature-settings: "tnum";
+}
+#panel.man-bar .man-bar-status:paused {
+    color: rgba(255, 255, 255, 0.70);
+}
+#panel.man-bar .man-bar-timer {
+    background-gradient-start: rgba(40, 110, 255, 0.14);
+    background-gradient-end: rgba(40, 110, 255, 0.62);
+    border-color: rgba(90, 150, 255, 0.75);
+}
+#panel.man-bar .man-bar-stopwatch {
+    background-gradient-start: rgba(20, 190, 160, 0.12);
+    background-gradient-end: rgba(20, 190, 160, 0.55);
+    border-color: rgba(60, 220, 190, 0.70);
+}
+#panel.man-bar .man-bar-alarm {
+    background-gradient-start: rgba(255, 170, 30, 0.10);
+    background-gradient-end: rgba(255, 160, 20, 0.50);
+    border-color: rgba(255, 190, 70, 0.70);
+}
+#panel.man-bar .man-bar-record {
+    background-gradient-start: rgba(230, 30, 50, 0.14);
+    background-gradient-end: rgba(230, 30, 50, 0.62);
+    border-color: rgba(255, 90, 100, 0.75);
+}
+#panel.man-bar .man-bar-timer:hover,
+#panel.man-bar .man-bar-stopwatch:hover,
+#panel.man-bar .man-bar-alarm:hover,
+#panel.man-bar .man-bar-record:hover {
+    border-color: rgba(255, 255, 255, 0.85);
 }
 /* Do Not Disturb: red outline, as a reminder that notifications are held back. */
 #panel.man-bar .man-bar-dnd {

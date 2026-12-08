@@ -166,3 +166,16 @@ what MAN found: "This computer is fast enough…", "MAN runs in a virtual
 machine…", from /var/lib/man/glass-capable), See-Through Windows, Smooth
 Animations, and the blur switches of the top bar, Activities, dock, menus and
 lock screen (only while glass is on). Needs man-desktop-shell 1.7.
+
+## GNOME Clocks 51.0-1man1 (2026-12-08): timers and stopwatch in the MAN Bar
+
+`clocks/man-clocks-bar-state.patch` adds `src/man-state.vala`: while Clocks runs it
+publishes its running and paused timers and the stopwatch on its own D-Bus
+connection (`/com/man/Clocks`, interface `com.man.Clocks1`, property `State` = JSON
+with `g_get_monotonic_time` end/start times, PropertiesChanged on every change).
+The MAN Bar (man-desktop-shell 1.10, `man-bar/pills.js`) shows them as pills and
+counts down by itself; when Clocks quits they go away. Alarms come from Clocks'
+own settings and need no patch. `clocks/build-in-vm.sh` builds the debs into
+`clocks/debs/` in a VM made from the image. Build dependencies must match the
+image's libraries: use a snapshot.debian.org sid mirror from the date of the
+image's GNOME 51 packages (20260923), not today's sid.

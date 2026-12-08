@@ -63,3 +63,16 @@ blue arc) and build.py puts the theme in `/usr/share/icons/MAN-Cursors`:
 itself from these and ignores Xcursor files) and `cursors/` (Xcursor, 24-96 px,
 for X11 and other programs). Default via the gschema override and, for the
 login screen, `login-system/96-man-login`. `--sheet OUT.png` shows them all.
+
+## 1.10 (2026-12-08): status pills in the MAN Bar
+
+`man-bar/pills.js`: what is playing (the cover, downloaded once into
+~/.cache/man-bar/covers if it is a web address, or the player's app icon; the pill
+glows in the cover's most vivid colour), the next alarm within 12 hours (amber),
+running and paused timers (blue) and the stopwatch (teal) from MAN's Clocks
+(see ../README.md), and screen recording (red, with the time; GNOME's own
+recording indicator is taken out of the bar while the extension runs; a click stops
+the recording; apps recording through the portal count too). Keys `show-clocks`
+and `show-recording` in com.man.desktop.bar (no Settings rows yet). Includes MAN
+Cursors from 1.9. Test VM helpers: dev-tools/vm/bar/ (filmvm.sh, reinstall.sh,
+mpris-mock.py).

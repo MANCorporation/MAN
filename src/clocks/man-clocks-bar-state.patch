@@ -1,0 +1,210 @@
+diff -ruN orig/src/application.vala mod/src/application.vala
+--- a/src/application.vala	2026-09-14 17:43:09.000000000 +0200
++++ b/src/application.vala	2026-12-08 18:25:26.342108664 +0100
+@@ -33,6 +33,7 @@
+ 
+     private SearchProvider search_provider;
+     private uint search_provider_id = 0;
++    private uint man_state_id = 0;
+     private World.ShellWorldClocks world_clocks;
+     private uint world_clocks_id = 0;
+     private Window? window;
+@@ -67,6 +68,8 @@
+     public override bool dbus_register (DBusConnection connection, string object_path) {
+         try {
+             search_provider_id = connection.register_object (object_path + "/SearchProvider", search_provider);
++            man_state_id = connection.register_object ("/com/man/Clocks", ManState.get_default ());
++            ManState.get_default ().connection = connection;
+         } catch (IOError error) {
+             printerr ("Could not register search provider service: %s\n", error.message);
+         }
+@@ -82,6 +85,11 @@
+     }
+ 
+     public override void dbus_unregister (DBusConnection connection, string object_path) {
++        if (man_state_id != 0) {
++            ManState.get_default ().connection = null;
++            connection.unregister_object (man_state_id);
++            man_state_id = 0;
++        }
+         if (search_provider_id != 0) {
+             connection.unregister_object (search_provider_id);
+             search_provider_id = 0;
+diff -ruN orig/src/man-state.vala mod/src/man-state.vala
+--- a/src/man-state.vala	1970-01-01 01:00:00.000000000 +0100
++++ b/src/man-state.vala	2026-12-08 18:25:26.342108664 +0100
+@@ -0,0 +1,104 @@
++/*
++ * MAN: tells the MAN Bar which timers and stopwatch are running, so it can show
++ * them as pills. Exported on Clocks' own D-Bus connection at /com/man/Clocks
++ * (interface com.man.Clocks1) while Clocks runs.
++ *
++ * State is JSON: {"timers": [{"name", "running", "end", "left", "total"}],
++ *                 "stopwatch": {"running", "start", "elapsed"} or null}
++ * "end" and "start" are g_get_monotonic_time () microseconds (the same clock in
++ * every process), "left" and "elapsed" are seconds for paused ones.
++ */
++namespace Clocks {
++
++[DBus (name = "com.man.Clocks1")]
++public class ManState : Object {
++    private static ManState? instance;
++    private HashTable<void*, string> timers = new HashTable<void*, string> (direct_hash, direct_equal);
++    private string stopwatch = "null";
++    private string _state = "{\"timers\": [], \"stopwatch\": null}";
++
++    public string state {
++        owned get { return _state; }
++    }
++
++    // The connection Clocks is registered on, for PropertiesChanged.
++    [DBus (visible = false)]
++    public DBusConnection? connection { get; set; }
++
++    [DBus (visible = false)]
++    public static ManState get_default () {
++        if (instance == null) {
++            instance = new ManState ();
++        }
++        return (!) instance;
++    }
++
++    private static string quote (string s) {
++        var b = new StringBuilder ("\"");
++        unichar c;
++        int i = 0;
++        while (s.get_next_char (ref i, out c)) {
++            if (c == '"' || c == '\\') {
++                b.append_c ('\\');
++                b.append_unichar (c);
++            } else if (c < 0x20) {
++                b.append_printf ("\\u%04x", (uint) c);
++            } else {
++                b.append_unichar (c);
++            }
++        }
++        b.append_c ('"');
++        return b.str;
++    }
++
++    [DBus (visible = false)]
++    public void set_timer (void* item, string? name, bool running, double left_seconds, int total) {
++        if (left_seconds < 0) {
++            timers.remove (item);
++        } else {
++            int64 end = GLib.get_monotonic_time () + (int64) (left_seconds * 1000000.0);
++            timers.set (item, "{\"name\": %s, \"running\": %s, \"end\": %lld, \"left\": %.3f, \"total\": %d}".printf (
++                quote (name ?? ""), running ? "true" : "false", end, left_seconds, total));
++        }
++        publish ();
++    }
++
++    [DBus (visible = false)]
++    public void set_stopwatch (bool shown, bool running, double elapsed_seconds) {
++        if (!shown) {
++            stopwatch = "null";
++        } else {
++            int64 start = GLib.get_monotonic_time () - (int64) (elapsed_seconds * 1000000.0);
++            stopwatch = "{\"running\": %s, \"start\": %lld, \"elapsed\": %.3f}".printf (
++                running ? "true" : "false", start, elapsed_seconds);
++        }
++        publish ();
++    }
++
++    private void publish () {
++        var parts = new StringBuilder ();
++        foreach (var t in timers.get_values ()) {
++            if (parts.len > 0) {
++                parts.append (", ");
++            }
++            parts.append (t);
++        }
++        var s = "{\"timers\": [%s], \"stopwatch\": %s}".printf (parts.str, stopwatch);
++        if (s != _state) {
++            _state = s;
++            notify_property ("state");
++            if (connection != null) {
++                var changed = new VariantBuilder (new VariantType ("a{sv}"));
++                changed.add ("{sv}", "State", new Variant.string (_state));
++                try {
++                    ((!) connection).emit_signal (null, "/com/man/Clocks", "org.freedesktop.DBus.Properties",
++                        "PropertiesChanged", new Variant ("(sa{sv}as)", "com.man.Clocks1", changed, null));
++                } catch (Error e) {
++                    warning ("MAN state: %s", e.message);
++                }
++            }
++        }
++    }
++}
++
++}
+diff -ruN orig/src/meson.build mod/src/meson.build
+--- a/src/meson.build	2026-09-14 17:43:09.000000000 +0200
++++ b/src/meson.build	2026-12-08 17:34:28.387351937 +0100
+@@ -34,6 +34,7 @@
+   'geocoding.vala',
+   'header-bar.vala',
+   'main.vala',
++  'man-state.vala',
+   'search-provider.vala',
+   'sound.vala',
+   'sound-chooser.vala',
+diff -ruN orig/src/stopwatch-face.vala mod/src/stopwatch-face.vala
+--- a/src/stopwatch-face.vala	2026-09-14 17:43:09.000000000 +0200
++++ b/src/stopwatch-face.vala	2026-12-08 17:34:28.391352142 +0100
+@@ -156,6 +156,7 @@
+         }
+ 
+         state = State.RUNNING;
++        ManState.get_default ().set_stopwatch (true, true, timer.elapsed ());
+         add_tick ();
+         start_btn.set_label (_("_Pause"));
+         start_btn.remove_css_class ("suggested-action");
+@@ -172,6 +173,7 @@
+     private void stop () {
+         timer.stop ();
+         state = State.STOPPED;
++        ManState.get_default ().set_stopwatch (true, false, timer.elapsed ());
+         remove_tick ();
+         start_btn.set_label (_("R_esume"));
+         start_btn.remove_css_class ("destructive-action");
+@@ -190,6 +192,7 @@
+ 
+         timer.reset ();
+         state = State.RESET;
++        ManState.get_default ().set_stopwatch (false, false, 0);
+         remove_tick ();
+         update_time_label ();
+         current_lap = 0;
+diff -ruN orig/src/timer-face.vala mod/src/timer-face.vala
+--- a/src/timer-face.vala	2026-09-14 17:43:09.000000000 +0200
++++ b/src/timer-face.vala	2026-12-08 17:34:28.387351937 +0100
+@@ -113,6 +113,7 @@
+     }
+ 
+     private void remove_timer (Item item) {
++        item.state = Item.State.STOPPED;  // MAN: a deleted timer leaves the bar
+         timers.remove (item);
+     }
+ 
+diff -ruN orig/src/timer-item.vala mod/src/timer-item.vala
+--- a/src/timer-item.vala	2026-09-14 17:43:09.000000000 +0200
++++ b/src/timer-item.vala	2026-12-08 17:34:36.795782465 +0100
+@@ -108,6 +108,7 @@
+     }
+ 
+     ~Item () {
++        ManState.get_default ().set_timer (this, null, false, -1.0, 0);
+         if (timeout_id != 0) {
+             Source.remove (timeout_id);
+             timeout_id = 0;
+@@ -139,6 +140,9 @@
+             countdown_updated (stored_hour, stored_minute, stored_second);
+             break;
+         }
++        // MAN: tell the MAN Bar
++        ManState.get_default ().set_timer (this, name, _state == State.RUNNING,
++            _state == State.STOPPED ? -1.0 : span, get_total_seconds ());
+     }
+ 
+     private bool tick_cb () {

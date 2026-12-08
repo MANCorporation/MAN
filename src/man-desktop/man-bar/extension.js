@@ -1,6 +1,7 @@
 // MAN Bar: one floating bar at the bottom of the screen instead of the top bar and the
 // dock. Left: the MAN button (opens the app launchpad), then the apps (the Shell's own
-// dash: favourites and open apps). Right: pills for what is playing, Do Not Disturb,
+// dash: favourites and open apps). Right: pills for what is playing, alarms, timers,
+// the stopwatch, screen recording, Focus,
 // the system menu (network, sound, battery) and the date and time.
 //
 // It is the Shell's own top bar, moved and restyled: every menu, indicator and
@@ -21,9 +22,9 @@ import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extension
 import {Launcher} from './launcher.js';
 import {DesktopsIndicator, Multitasking} from './multitasking.js';
 import {AutoHide} from './autohide.js';
+import {ClockPills, MediaPill, RecordPill, setIconDir} from './pills.js';
 
 let iconSize = 32;
-const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
 // GNOME's accent colours (Settings > Appearance), for the "accent" glass.
 const ACCENTS = {
     blue: [53, 132, 228], teal: [33, 144, 164], green: [58, 148, 74], yellow: [200, 136, 0],
@@ -53,112 +54,6 @@ class BarDash extends Dash.Dash {
 });
 
 // What is playing (any MPRIS player): cover and title; a click plays or pauses.
-class MediaPill {
-    constructor() {
-        this.actor = new St.Button({
-            style_class: 'man-bar-pill man-bar-media',
-            visible: false,
-            can_focus: true,
-            accessible_name: 'Media',
-        });
-        const box = new St.BoxLayout({style_class: 'man-bar-pill-box'});
-        this._cover = new St.Icon({style_class: 'man-bar-media-cover', icon_size: 22});
-        this._title = new St.Label({style_class: 'man-bar-media-title', y_align: Clutter.ActorAlign.CENTER});
-        this._title.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
-        box.add_child(this._cover);
-        box.add_child(this._title);
-        this.actor.set_child(box);
-        this.actor.connect('clicked', () => this._player?.call('PlayPause', null, Gio.DBusCallFlags.NONE, -1, null, null));
-
-        this._players = new Map();
-        this._bus = Gio.DBus.session;
-        this._watch = this._bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus',
-            'NameOwnerChanged', '/org/freedesktop/DBus', null, Gio.DBusSignalFlags.NONE,
-            (_c, _s, _p, _i, _sig, params) => {
-                const [name, , owner] = params.deep_unpack();
-                if (!name.startsWith(MPRIS_PREFIX))
-                    return;
-                if (owner)
-                    this._add(name);
-                else
-                    this._remove(name);
-            });
-        this._bus.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'ListNames',
-            null, null, Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
-                try {
-                    const [names] = bus.call_finish(res).deep_unpack();
-                    names.filter(n => n.startsWith(MPRIS_PREFIX)).forEach(n => this._add(n));
-                } catch {
-                }
-            });
-    }
-
-    _add(name) {
-        if (this._players.has(name))
-            return;
-        Gio.DBusProxy.new(this._bus, Gio.DBusProxyFlags.GET_INVALIDATED_PROPERTIES, null, name,
-            '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2.Player', null, (_o, res) => {
-                let proxy;
-                try {
-                    proxy = Gio.DBusProxy.new_finish(res);
-                } catch {
-                    return;
-                }
-                if (!this._bus)
-                    return;
-                this._players.set(name, proxy);
-                proxy.connect('g-properties-changed', () => this._update());
-                this._update();
-            });
-    }
-
-    _remove(name) {
-        this._players.delete(name);
-        this._update();
-    }
-
-    _update() {
-        // A playing player first, else a paused one.
-        let best = null;
-        for (const proxy of this._players.values()) {
-            const status = proxy.get_cached_property('PlaybackStatus')?.unpack();
-            if (status === 'Playing') {
-                best = proxy;
-                break;
-            }
-            if (status === 'Paused' && !best)
-                best = proxy;
-        }
-        this._player = best;
-        if (!best || this.enabled === false) {
-            this.actor.hide();
-            return;
-        }
-        const meta = best.get_cached_property('Metadata')?.deep_unpack() ?? {};
-        const title = meta['xesam:title']?.unpack?.() ?? '';
-        const artists = meta['xesam:artist']?.deep_unpack?.() ?? [];
-        const art = meta['mpris:artUrl']?.unpack?.() ?? '';
-        this._title.text = title || artists.join(', ') || 'Playing';
-        if (art.startsWith('file://'))
-            this._cover.gicon = Gio.FileIcon.new(Gio.File.new_for_uri(art));
-        else
-            this._cover.icon_name = 'audio-x-generic-symbolic';
-        const playing = best.get_cached_property('PlaybackStatus')?.unpack() === 'Playing';
-        if (playing)
-            this.actor.remove_style_pseudo_class('paused');
-        else
-            this.actor.add_style_pseudo_class('paused');
-        this.actor.show();
-    }
-
-    destroy() {
-        this._bus?.signal_unsubscribe(this._watch);
-        this._bus = null;
-        this._players.clear();
-        this.actor.destroy();
-    }
-}
-
 // The Focus mode that is on (MAN Focus; or GNOME's Do Not Disturb without it): its icon
 // and name, red for Do Not Disturb. A click turns it off.
 const t = s => {
@@ -290,12 +185,23 @@ export default class ManBar extends Extension {
             this._dateParent.remove_child(this._dateMenu);
             panel._rightBox.add_child(this._dateMenu);
         }
+        setIconDir(this.dir.get_child('icons').get_path());
         this._media = new MediaPill();
+        this._clocks = new ClockPills();
+        this._record = new RecordPill();
         this._dnd = new DndPill();
+        // GNOME's own recording indicator: the red recording pill takes its place.
+        this._stockRecord = panel.statusArea.screenRecording?.container ?? null;
+        if (this._stockRecord) {
+            this._stockRecordParent = this._stockRecord.get_parent();
+            this._stockRecordIndex = this._stockRecordParent?.get_children().indexOf(this._stockRecord) ?? -1;
+            this._stockRecordParent?.remove_child(this._stockRecord);
+        }
         const quick = panel.statusArea.quickSettings?.container;
-        const at = quick ? panel._rightBox.get_children().indexOf(quick) : 0;
-        panel._rightBox.insert_child_at_index(this._dnd.actor, Math.max(0, at));
-        panel._rightBox.insert_child_at_index(this._media.actor, Math.max(0, at));
+        const at = Math.max(0, quick ? panel._rightBox.get_children().indexOf(quick) : 0);
+        // Order: what is playing, alarm/timers/stopwatch, recording, Focus.
+        for (const actor of [this._dnd.actor, this._record.actor, this._clocks.actor, this._media.actor])
+            panel._rightBox.insert_child_at_index(actor, at);
 
         // The Activities view's own dash: hidden and given no room (the bar has the apps).
         const overviewDash = Main.overview._overview?._controls?.dash;
@@ -406,6 +312,10 @@ export default class ManBar extends Extension {
         this._separator.visible = !center && (this._logo.visible || this._overviewButton.visible || this._desktops.visible);
         this._media.enabled = st.get_boolean('show-media');
         this._media._update();
+        this._clocks.enabled = st.get_boolean('show-clocks');
+        this._clocks.refresh();
+        this._record.enabled = st.get_boolean('show-recording');
+        this._record._sync();
         this._dnd.enabled = st.get_boolean('show-focus');
         this._dnd._sync();
         this._place();
@@ -513,8 +423,14 @@ export default class ManBar extends Extension {
             this._overviewDash = null;
         }
         this._media.destroy();
+        this._clocks.destroy();
+        this._record.destroy();
         this._dnd.destroy();
-        this._media = this._dnd = null;
+        this._media = this._clocks = this._record = this._dnd = null;
+        if (this._stockRecord && this._stockRecordParent) {
+            this._stockRecordParent.insert_child_at_index(this._stockRecord, Math.max(0, this._stockRecordIndex));
+            this._stockRecord = this._stockRecordParent = null;
+        }
         if (this._dateMenu) {
             panel._rightBox.remove_child(this._dateMenu);
             this._dateParent.add_child(this._dateMenu);
