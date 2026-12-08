@@ -29,6 +29,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'
 sc.cycles.device = 'CPU'
+if os.environ.get('GPU') == '1':          # same settings, rendered on the NVIDIA card (CUDA)
+    cp = bpy.context.preferences.addons['cycles'].preferences
+    cp.compute_device_type = 'CUDA'
+    cp.get_devices()
+    for d in cp.devices:
+        d.use = d.type == 'CUDA'
+    sc.cycles.device = 'GPU'
 sc.cycles.samples = 10 if DRAFT else int(os.environ.get('SAMPLES', '32'))
 sc.cycles.use_denoising = True
 sc.cycles.denoiser = 'OPENIMAGEDENOISE'
