@@ -1,0 +1,5 @@
+#!/bin/sh
+# Debian's clang (tools/llvm) as the PC (amd64) compiler/linker for Verse, against
+# lfs/.vmtest/sysroot-verse-amd64 (see build-amd64.sh).
+p=$(cd -- "$(dirname -- "$(readlink -f "$0")")/../.." && pwd)
+exec "$p/tools/llvm/root/usr/lib/llvm-19/bin/clang" --target=x86_64-linux-gnu --sysroot="$p/lfs/.vmtest/sysroot-verse-amd64" -fuse-ld=lld "$@"

@@ -22,7 +22,7 @@ import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extension
 import {Launcher} from './launcher.js';
 import {DesktopsIndicator, Multitasking} from './multitasking.js';
 import {AutoHide} from './autohide.js';
-import {ClockPills, MediaPill, RecordPill, setIconDir} from './pills.js';
+import {ClockPills, MediaPill, RecordPill, hideDuplicatePlayers, setIconDir} from './pills.js';
 
 let iconSize = 32;
 // GNOME's accent colours (Settings > Appearance), for the "accent" glass.
@@ -187,6 +187,7 @@ export default class ManBar extends Extension {
         }
         setIconDir(this.dir.get_child('icons').get_path());
         this._media = new MediaPill();
+        this._showDuplicates = hideDuplicatePlayers();
         this._clocks = new ClockPills();
         this._record = new RecordPill();
         this._dnd = new DndPill();
@@ -394,6 +395,8 @@ export default class ManBar extends Extension {
         this._autoHide = null;
         Main.messageTray._bannerBin.set_style(null);
         this._top = false;
+        this._showDuplicates?.();
+        this._showDuplicates = null;
         this._multitasking.disable();
         this._multitasking = null;
         this._settings.disconnectObject(this);

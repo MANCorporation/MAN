@@ -138,6 +138,57 @@ function vividColor(path) {
     return [r1, g1, b1].map(k => Math.round((k + m) * 255));
 }
 
+/**
+ * The same rule for the media cards in the date menu: an app that has its own player
+ * (Verse) is shown once, not a second time for the player WebKit makes for its page.
+ * Returns the function that puts GNOME's list back.
+ */
+export function hideDuplicatePlayers() {
+    const view = Main.panel.statusArea.dateMenu?._messageList?._messageView;
+    if (typeof view?._addPlayer !== 'function' || !view._playerToMessage || !view._mediaSource?._players)
+        return () => {};
+    const hidden = new Set();
+    const isDuplicate = player => {
+        const app = WEB_ENGINE_PLAYER.exec(player._busName ?? '')?.[1];
+        return !!app && [...view._mediaSource._players.values()].some(other =>
+            other !== player && !WEB_ENGINE_PLAYER.test(other._busName ?? '') &&
+            other._mprisProxy?.DesktopEntry === app);
+    };
+    const add = view._addPlayer, remove = view._removePlayer;
+    const hideShown = () => {
+        for (const player of [...view._playerToMessage.keys()]) {
+            if (isDuplicate(player)) {
+                remove.call(view, player);
+                hidden.add(player);
+            }
+        }
+    };
+    view._addPlayer = function (player) {
+        if (isDuplicate(player)) {
+            hidden.add(player);
+            return;
+        }
+        add.call(this, player);
+        hideShown(); // the app's own player came after the page's
+    };
+    view._removePlayer = function (player) {
+        if (hidden.delete(player))
+            return;
+        if (this._playerToMessage.has(player))
+            remove.call(this, player);
+    };
+    hideShown();
+    return () => {
+        delete view._addPlayer;
+        delete view._removePlayer;
+        for (const player of hidden) {
+            if (player.canPlay)
+                view._addPlayer(player);
+        }
+        hidden.clear();
+    };
+}
+
 export class MediaPill {
     constructor() {
         this.actor = new St.Button({
@@ -155,7 +206,7 @@ export class MediaPill {
         box.add_child(this._title);
         this.actor.set_child(box);
         // A click opens the small player; a middle click plays or pauses straight away.
-        this.actor.button_mask = St.ButtonMask.ONE | St.ButtonMask.TWO;
+        this.actor.button_mask = St.ButtonMask.PRIMARY | St.ButtonMask.MIDDLE;
         this.actor.connect('clicked', (_a, button) => {
             if (button === Clutter.BUTTON_MIDDLE)
                 this._call('PlayPause');
@@ -371,6 +422,9 @@ export class MediaPill {
         Main.panel.menuManager.addMenu(this.menu);
         this.menu.connect('open-state-changed', (_m, open) => {
             if (open) {
+                // The pill keeps its width while the player is open (a longer or shorter
+                // song name is cut off instead), so the player does not jump sideways.
+                this.actor.set_width(this.actor.width);
                 this.actor.add_style_pseudo_class('checked');
                 this._syncPlayer();
                 this._pollPosition();
@@ -383,6 +437,7 @@ export class MediaPill {
                 });
                 this._ticks = 0;
             } else {
+                this.actor.set_width(-1);
                 this.actor.remove_style_pseudo_class('checked');
                 this._stopTick();
             }
