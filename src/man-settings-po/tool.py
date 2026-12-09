@@ -36,7 +36,7 @@ SOURCES = [
 PY_SOURCES = [HERE.parent.parent / 'man-installer/data/printers/man-printer-driver']
 # MAN's desktop parts that show text in this domain: t('Text').
 JS_SOURCES = [HERE.parent / 'man-desktop/man-focus/extension.js', HERE.parent / 'man-desktop/man-bar/launcher.js',
-              HERE.parent / 'man-desktop/man-bar/multitasking.js']
+              HERE.parent / 'man-desktop/man-bar/multitasking.js', HERE.parent / 'man-desktop/man-bar/pills.js']
 DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop',
             'panels/man-runtimes/gnome-man-runtimes-panel.desktop', 'panels/man-focus/gnome-man-focus-panel.desktop',
             'panels/man-bar/gnome-man-bar-panel.desktop']

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Debian's clang (tools/llvm) as the ARM64 compiler/linker for Verse, against
+# lfs/arm64/sysroot-verse (see build-arm64.sh).
+p=$(cd -- "$(dirname -- "$(readlink -f "$0")")/../.." && pwd)
+exec "$p/tools/llvm/root/usr/lib/llvm-19/bin/clang" --target=aarch64-linux-gnu --sysroot="$p/lfs/arm64/sysroot-verse" -fuse-ld=lld "$@"

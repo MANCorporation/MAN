@@ -424,3 +424,101 @@
 .man-desktop-osd-dots {
     spacing: 8px;
 }
+
+/* The small player under (or over) the song pill: the cover, the song, where in the
+   song, and previous / play / next. pills.js tints it with the cover's colour. */
+.man-bar-player-menu .popup-menu-content {
+    padding: 6px;
+}
+.man-bar-player {
+    width: 330px;
+    padding: 14px 16px 12px;
+    border-radius: 16px;
+    spacing: 6px;
+}
+.man-bar-player-head {
+    border-radius: 12px;
+    padding: 2px;
+}
+.man-bar-player-head:hover,
+.man-bar-player-head:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.man-bar-player-head-box {
+    spacing: 14px;
+}
+.man-bar-player-cover {
+    width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.man-bar-player-cover.has-art {
+    background-size: cover;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+.man-bar-player-title {
+    font-weight: 700;
+    font-size: 1.12em;
+    color: #ffffff;
+}
+.man-bar-player-artist {
+    color: rgba(255, 255, 255, 0.78);
+    padding-top: 2px;
+}
+.man-bar-player-source {
+    spacing: 6px;
+    padding-top: 6px;
+    font-size: 0.86em;
+    color: rgba(255, 255, 255, 0.6);
+}
+.man-bar-player-slider {
+    height: 18px;
+    margin-top: 6px;
+    color: #ffffff;
+    -barlevel-height: 4px;
+    -barlevel-background-color: rgba(255, 255, 255, 0.2);
+    -barlevel-border-width: 0;
+    -slider-handle-radius: 6px;
+    -slider-handle-border-width: 0;
+}
+.man-bar-player-times {
+    font-size: 0.82em;
+    font-feature-settings: "tnum";
+    color: rgba(255, 255, 255, 0.65);
+}
+.man-bar-player-controls {
+    spacing: 22px;
+    padding-top: 2px;
+}
+.man-bar-player-button {
+    border-radius: 999px;
+    color: #ffffff;
+}
+.man-bar-player-button.side {
+    width: 42px;
+    height: 42px;
+}
+.man-bar-player-button.side StIcon {
+    icon-size: 20px;
+}
+.man-bar-player-button.side:hover,
+.man-bar-player-button.side:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+.man-bar-player-button.main {
+    width: 52px;
+    height: 52px;
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #0b1530;
+}
+.man-bar-player-button.main StIcon {
+    icon-size: 22px;
+}
+.man-bar-player-button.main:hover,
+.man-bar-player-button.main:focus {
+    background-color: #ffffff;
+}
+.man-bar-player-button.main:active {
+    background-color: rgba(255, 255, 255, 0.8);
+}

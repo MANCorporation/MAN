@@ -38,7 +38,7 @@
    'wwan',
 --- a/panels/man-bar/cc-man-bar-panel.c
 +++ b/panels/man-bar/cc-man-bar-panel.c
-@@ -0,0 +1,236 @@
+@@ -0,0 +1,243 @@
 +/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*-
 + *
 + * SPDX-License-Identifier: GPL-2.0-or-later
@@ -261,7 +261,14 @@
 +  add (g, switch_row (self, "show-man-button", _("MAN Button"), _("Opens the launcher")));
 +  add (g, switch_row (self, "show-overview-button", _("Overview Button"), _("Shows all windows and desktops")));
 +  add (g, switch_row (self, "show-desktops", _("Desktops"), _("Click a dot to go to that desktop, or scroll over them")));
-+  add (g, switch_row (self, "show-media", _("What Is Playing"), NULL));
++  add (g, switch_row (self, "show-media", _("What Is Playing"), _("Click it for a small player")));
++  /* These came with man-desktop-shell 1.10; an older MAN Bar does not have them. */
++  if (g_settings_schema_has_key (schema, "show-clocks"))
++    add (g, switch_row (self, "show-clocks", _("Alarms, Timers and Stopwatch"),
++                        _("From Clocks. An alarm shows when it rings within 12 hours")));
++  if (g_settings_schema_has_key (schema, "show-recording"))
++    add (g, switch_row (self, "show-recording", _("Screen Recording"),
++                        _("How long it has been recording. Click it to stop")));
 +  add (g, switch_row (self, "show-focus", _("Focus"), _("The Focus mode that is on")));
 +
 +  g = group (page, NULL, NULL);

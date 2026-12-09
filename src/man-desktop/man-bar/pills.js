@@ -12,8 +12,14 @@ import Soup from 'gi://Soup?version=3.0';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
 const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
+// The player a web engine (WebKit) makes by itself for a page's audio or video:
+// org.mpris.MediaPlayer2.APP-ID.Sandboxed.instance-N. An app that also has its own,
+// proper player (like Verse) shows only once, with its own.
+const WEB_ENGINE_PLAYER = /^org\.mpris\.MediaPlayer2\.(.+?)\.(?:Sandboxed\.)?instance[-_]?\d+$/;
 const CLOCKS_ID = 'org.gnome.clocks';
 const CLOCKS_PATH = '/com/man/Clocks';
 const CLOCKS_IFACE = 'com.man.Clocks1';
@@ -57,6 +63,12 @@ function makePill(styleClass, iconGicon, accessibleName) {
     box.add_child(label);
     actor.set_child(box);
     return {actor, icon, label};
+}
+
+// Text from MAN's Settings catalog, else the Shell's.
+function t(s) {
+    const m = GLib.dgettext('man-settings', s);
+    return m !== s ? m : GLib.dgettext('gnome-shell', s);
 }
 
 function openClocks() {
@@ -142,7 +154,15 @@ export class MediaPill {
         box.add_child(this._cover);
         box.add_child(this._title);
         this.actor.set_child(box);
-        this.actor.connect('clicked', () => this._player?.call('PlayPause', null, Gio.DBusCallFlags.NONE, -1, null, null));
+        // A click opens the small player; a middle click plays or pauses straight away.
+        this.actor.button_mask = St.ButtonMask.ONE | St.ButtonMask.TWO;
+        this.actor.connect('clicked', (_a, button) => {
+            if (button === Clutter.BUTTON_MIDDLE)
+                this._call('PlayPause');
+            else if (this._player)
+                this.menu.toggle();
+        });
+        this._buildPlayer();
 
         this._cacheDir = `${GLib.get_user_cache_dir()}/man-bar/covers`;
         GLib.mkdir_with_parents(this._cacheDir, 0o700);
@@ -150,6 +170,7 @@ export class MediaPill {
         this._downloads = new Set();
         this._players = new Map();
         this._apps = new Map();
+        this._entries = new Map();
         this._bus = Gio.DBus.session;
         this._watch = this._bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus',
             'NameOwnerChanged', '/org/freedesktop/DBus', null, Gio.DBusSignalFlags.NONE,
@@ -187,6 +208,13 @@ export class MediaPill {
                     return;
                 this._players.set(name, proxy);
                 proxy.connect('g-properties-changed', () => this._update());
+                // A jump in the song (the player tells; Position itself is never announced).
+                proxy.connect('g-signal', (_p, _sender, signal, params) => {
+                    if (signal === 'Seeked' && proxy === this._player) {
+                        this._setPosition(Number(params.deep_unpack()[0]) / 1e6);
+                        this._drawPosition();
+                    }
+                });
                 this._update();
             });
         // The player's app, for its icon when there is no cover.
@@ -195,6 +223,8 @@ export class MediaPill {
             Gio.DBusCallFlags.NONE, -1, null, (bus, res) => {
                 try {
                     const entry = bus.call_finish(res).deep_unpack()[0].unpack();
+                    this._entries.set(name, entry);
+                    this._update();
                     const app = Shell.AppSystem.get_default().lookup_app(`${entry}.desktop`) ??
                         Shell.AppSystem.get_default().lookup_desktop_wmclass(entry);
                     if (app && this._bus) {
@@ -209,6 +239,7 @@ export class MediaPill {
     _remove(name) {
         this._players.delete(name);
         this._apps.delete(name);
+        this._entries.delete(name);
         this._update();
     }
 
@@ -246,7 +277,10 @@ export class MediaPill {
             return;
         // A playing player first, else a paused one.
         let best = null, bestName = null;
+        const ownPlayers = new Set([...this._entries].filter(([n]) => !WEB_ENGINE_PLAYER.test(n)).map(([, e]) => e));
         for (const [name, proxy] of this._players) {
+            if (ownPlayers.has(WEB_ENGINE_PLAYER.exec(name)?.[1]))
+                continue;
             const status = proxy.get_cached_property('PlaybackStatus')?.unpack();
             if (status === 'Playing') {
                 best = proxy;
@@ -259,7 +293,9 @@ export class MediaPill {
             }
         }
         this._player = best;
+        this._playerName = bestName;
         if (!best || this.enabled === false) {
+            this.menu.close();
             this.actor.hide();
             return;
         }
@@ -296,6 +332,9 @@ export class MediaPill {
                 this._colors.delete(this._colors.keys().next().value);
         }
         color ??= [120, 140, 175];
+        this._color = color;
+        this._coverFile = path;
+        this._app = app;
         const playing = best.get_cached_property('PlaybackStatus')?.unpack() === 'Playing';
         this.actor.set_style(glowStyle(color, playing ? 1 : 0.55));
         if (playing)
@@ -303,6 +342,8 @@ export class MediaPill {
         else
             this.actor.add_style_pseudo_class('paused');
         this.actor.show();
+        if (this.menu.isOpen)
+            this._syncPlayer();
     }
 
     // The file of an app's icon, for its colour.
@@ -320,11 +361,263 @@ export class MediaPill {
         }
     }
 
+    // ------------------------------------------------ the small player
+
+    _buildPlayer() {
+        this.menu = new PopupMenu.PopupMenu(this.actor, 0.5, St.Side.TOP);
+        this.menu.actor.add_style_class_name('man-bar-player-menu');
+        this.menu.actor.hide();
+        Main.uiGroup.add_child(this.menu.actor);
+        Main.panel.menuManager.addMenu(this.menu);
+        this.menu.connect('open-state-changed', (_m, open) => {
+            if (open) {
+                this.actor.add_style_pseudo_class('checked');
+                this._syncPlayer();
+                this._pollPosition();
+                this._tick = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                    // Ask the player once a second, count by ourselves in between.
+                    if (++this._ticks % 4 === 0)
+                        this._pollPosition();
+                    this._drawPosition();
+                    return GLib.SOURCE_CONTINUE;
+                });
+                this._ticks = 0;
+            } else {
+                this.actor.remove_style_pseudo_class('checked');
+                this._stopTick();
+            }
+        });
+
+        const ui = this._ui = {};
+        const vertical = Clutter.Orientation.VERTICAL;
+        ui.box = new St.BoxLayout({style_class: 'man-bar-player', orientation: vertical});
+
+        // The cover and the song; a click brings the player's window.
+        ui.head = new St.Button({style_class: 'man-bar-player-head', can_focus: true, x_expand: true});
+        const head = new St.BoxLayout({style_class: 'man-bar-player-head-box'});
+        ui.cover = new St.Bin({style_class: 'man-bar-player-cover', y_align: Clutter.ActorAlign.CENTER});
+        ui.coverIcon = new St.Icon({icon_size: 44});
+        const text = new St.BoxLayout({orientation: vertical, y_align: Clutter.ActorAlign.CENTER, x_expand: true});
+        ui.title = new St.Label({style_class: 'man-bar-player-title'});
+        ui.artist = new St.Label({style_class: 'man-bar-player-artist'});
+        const source = new St.BoxLayout({style_class: 'man-bar-player-source'});
+        ui.appIcon = new St.Icon({icon_size: 14, y_align: Clutter.ActorAlign.CENTER});
+        ui.appName = new St.Label({y_align: Clutter.ActorAlign.CENTER});
+        for (const l of [ui.title, ui.artist, ui.appName])
+            l.clutter_text.ellipsize = 3; // Pango.EllipsizeMode.END
+        source.add_child(ui.appIcon);
+        source.add_child(ui.appName);
+        text.add_child(ui.title);
+        text.add_child(ui.artist);
+        text.add_child(source);
+        head.add_child(ui.cover);
+        head.add_child(text);
+        ui.head.set_child(head);
+        ui.head.connect('clicked', () => {
+            this.menu.close();
+            this._raise();
+        });
+
+        // Where in the song: drag or click to jump.
+        ui.slider = new Slider(0);
+        ui.slider.add_style_class_name('man-bar-player-slider');
+        ui.slider.accessible_name = t('Position');
+        ui.slider.connect('drag-begin', () => {
+            this._dragging = true;
+        });
+        ui.slider.connect('drag-end', () => {
+            this._dragging = false;
+            this._seekTo(ui.slider.value * this._length);
+        });
+        ui.slider.connect('notify::value', () => {
+            if (this._settingSlider)
+                return;
+            if (this._dragging)
+                this._drawTimes(ui.slider.value * this._length);
+            else
+                this._seekTo(ui.slider.value * this._length);
+        });
+        const times = new St.BoxLayout({style_class: 'man-bar-player-times'});
+        ui.elapsed = new St.Label({style_class: 'man-bar-player-time', x_expand: true});
+        ui.remaining = new St.Label({style_class: 'man-bar-player-time'});
+        times.add_child(ui.elapsed);
+        times.add_child(ui.remaining);
+
+        // Previous, play or pause, next.
+        const controls = new St.BoxLayout({style_class: 'man-bar-player-controls', x_align: Clutter.ActorAlign.CENTER});
+        const button = (icon, name, cls, method) => {
+            const b = new St.Button({style_class: `man-bar-player-button ${cls}`, can_focus: true, accessible_name: name,
+                child: new St.Icon({icon_name: icon})});
+            b.connect('clicked', () => this._call(method));
+            controls.add_child(b);
+            return b;
+        };
+        ui.prev = button('media-skip-backward-symbolic', t('Previous'), 'side', 'Previous');
+        ui.play = button('media-playback-start-symbolic', t('Play'), 'main', 'PlayPause');
+        ui.next = button('media-skip-forward-symbolic', t('Next'), 'side', 'Next');
+
+        ui.box.add_child(ui.head);
+        ui.box.add_child(ui.slider);
+        ui.box.add_child(times);
+        ui.box.add_child(controls);
+        this.menu.box.add_child(ui.box);
+    }
+
+    _call(method, params = null) {
+        if (!this._player)
+            return;
+        this._player.call(method, params, Gio.DBusCallFlags.NONE, -1, null, (p, res) => {
+            try {
+                p.call_finish(res);
+            } catch {
+            }
+        });
+    }
+
+    _raise() {
+        if (!this._playerName)
+            return;
+        this._bus.call(this._playerName, '/org/mpris/MediaPlayer2', 'org.mpris.MediaPlayer2', 'Raise',
+            null, null, Gio.DBusCallFlags.NONE, 2000, null, (bus, res) => {
+                try {
+                    bus.call_finish(res);
+                } catch {
+                    this._app?.activate();
+                }
+            });
+    }
+
+    _syncPlayer() {
+        const p = this._player, ui = this._ui;
+        if (!p)
+            return;
+        const prop = k => p.get_cached_property(k)?.deep_unpack();
+        const meta = p.get_cached_property('Metadata')?.deep_unpack() ?? {};
+        const get = k => meta[k]?.deep_unpack?.();
+        const title = get('xesam:title') ?? '';
+        const artists = get('xesam:artist') ?? [];
+        const album = get('xesam:album') ?? '';
+        ui.title.text = title || this._app?.get_name() || '';
+        ui.artist.text = [artists.join(', '), album].filter(Boolean).join(' — ');
+        ui.artist.visible = !!ui.artist.text;
+        ui.appName.text = this._app?.get_name() ?? '';
+        ui.appIcon.gicon = this._app?.get_icon() ?? null;
+        ui.appIcon.visible = !!this._app;
+        this._trackId = get('mpris:trackid') ?? null;
+        const length = Number(get('mpris:length') ?? 0) / 1e6;
+        if (length !== this._length) {
+            this._length = length;
+            this._pollPosition();
+        }
+
+        if (this._coverFile) {
+            ui.cover.set_child(null);
+            ui.cover.set_style(`background-image: url("file://${this._coverFile.replace(/"/g, '\\"')}");`);
+            ui.cover.add_style_class_name('has-art');
+        } else {
+            ui.cover.set_style(null);
+            ui.cover.remove_style_class_name('has-art');
+            ui.coverIcon.gicon = this._app?.get_icon() ?? Gio.ThemedIcon.new('audio-x-generic-symbolic');
+            ui.cover.set_child(ui.coverIcon);
+        }
+
+        const [r, g, b] = this._color ?? [120, 140, 175];
+        ui.box.set_style(`background-gradient-direction: vertical; ` +
+            `background-gradient-start: rgba(${r}, ${g}, ${b}, 0.42); background-gradient-end: rgba(${r}, ${g}, ${b}, 0.06);`);
+        ui.slider.set_style(`-barlevel-active-background-color: rgb(${r}, ${g}, ${b}); ` +
+            `-barlevel-overdrive-color: rgb(${r}, ${g}, ${b});`);
+        ui.play.set_style(`box-shadow: 0 2px 14px rgba(${r}, ${g}, ${b}, 0.55);`);
+
+        const playing = prop('PlaybackStatus') === 'Playing';
+        this._playing = playing;
+        ui.play.child.icon_name = playing ? 'media-playback-pause-symbolic' : 'media-playback-start-symbolic';
+        ui.play.accessible_name = playing ? t('Pause') : t('Play');
+        ui.prev.reactive = prop('CanGoPrevious') !== false;
+        ui.next.reactive = prop('CanGoNext') !== false;
+        ui.prev.opacity = ui.prev.reactive ? 255 : 90;
+        ui.next.opacity = ui.next.reactive ? 255 : 90;
+        this._canSeek = prop('CanSeek') !== false && this._length > 0;
+        ui.slider.reactive = this._canSeek;
+        this._drawPosition();
+    }
+
+    _setPosition(seconds) {
+        this._posBase = seconds;
+        this._posAt = GLib.get_monotonic_time();
+    }
+
+    _pollPosition() {
+        const name = this._playerName;
+        if (!name || !this.menu.isOpen)
+            return;
+        this._bus.call(name, '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties', 'Get',
+            new GLib.Variant('(ss)', ['org.mpris.MediaPlayer2.Player', 'Position']), null,
+            Gio.DBusCallFlags.NONE, 1000, null, (bus, res) => {
+                try {
+                    const pos = bus.call_finish(res).deep_unpack()[0].deep_unpack();
+                    if (name === this._playerName) {
+                        this._setPosition(Number(pos) / 1e6);
+                        this._drawPosition();
+                    }
+                } catch {
+                }
+            });
+    }
+
+    // Now in the song: the last known place, plus the time since if it plays.
+    _now() {
+        if (this._posBase === undefined)
+            return 0;
+        let now = this._posBase;
+        if (this._playing)
+            now += (GLib.get_monotonic_time() - this._posAt) / 1e6;
+        return this._length > 0 ? Math.min(now, this._length) : now;
+    }
+
+    _drawPosition() {
+        if (!this.menu.isOpen || this._dragging)
+            return;
+        const now = this._now();
+        this._settingSlider = true;
+        this._ui.slider.value = this._length > 0 ? now / this._length : 0;
+        this._settingSlider = false;
+        this._drawTimes(now);
+    }
+
+    _drawTimes(now) {
+        const ui = this._ui;
+        const known = this._length > 0;
+        ui.slider.visible = known;
+        ui.elapsed.text = formatSeconds(now);
+        ui.remaining.text = known ? `−${formatSeconds(this._length - now)}` : '';
+    }
+
+    _seekTo(seconds) {
+        if (!this._canSeek)
+            return;
+        seconds = Math.max(0, Math.min(seconds, this._length - 0.5));
+        const us = Math.round(seconds * 1e6);
+        if (this._trackId && this._trackId !== '/org/mpris/MediaPlayer2/TrackList/NoTrack')
+            this._call('SetPosition', new GLib.Variant('(ox)', [this._trackId, us]));
+        else
+            this._call('Seek', new GLib.Variant('(x)', [Math.round((seconds - this._now()) * 1e6)]));
+        this._setPosition(seconds);
+        this._drawTimes(seconds);
+    }
+
+    _stopTick() {
+        if (this._tick)
+            GLib.source_remove(this._tick);
+        this._tick = 0;
+    }
+
     destroy() {
+        this._stopTick();
         this._bus?.signal_unsubscribe(this._watch);
         this._bus = null;
         this._session?.abort();
         this._players.clear();
+        this.menu.destroy();
         this.actor.destroy();
     }
 }

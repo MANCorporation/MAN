@@ -179,3 +179,16 @@ own settings and need no patch. `clocks/build-in-vm.sh` builds the debs into
 `clocks/debs/` in a VM made from the image. Build dependencies must match the
 image's libraries: use a snapshot.debian.org sid mirror from the date of the
 image's GNOME 51 packages (20260923), not today's sid.
+
+## 1:51.0-1man22 (2026-12-09): switches for the new MAN Bar pills
+
+Settings → MAN Bar → Show in the Bar: **Alarms, Timers and Stopwatch** (`show-clocks`)
+and **Screen Recording** (`show-recording`), shown only when the installed MAN Bar has
+those keys (man-desktop-shell 1.10 or later); **What Is Playing** now says that a click
+opens the small player. 71 languages (`dev-tools/i18n/new-pills.py`, which also adds the
+small player's button names; `man-bar/pills.js` is now read by `tool.py msgs`).
+ARM64: `lfs/arm64/share/build-gcc.sh` in the builder builds only Settings, then
+`ARCH=arm64 BASE=… BIN=… ./repack-gcc-deb.sh man22`.
+PC build VM: `bx-deps.sh` installs the build dependencies at the image's versions
+(snapshot 20260923 sid + trixie for WebKitGTK 2.52.6-1~deb13u1) in an overlay of the PC
+image (`lfs/.vmtest/bx.qcow2`, delete it when the image changes).

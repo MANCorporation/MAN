@@ -76,3 +76,15 @@ the recording; apps recording through the portal count too). Keys `show-clocks`
 and `show-recording` in com.man.desktop.bar (no Settings rows yet). Includes MAN
 Cursors from 1.9. Test VM helpers: dev-tools/vm/bar/ (filmvm.sh, reinstall.sh,
 mpris-mock.py).
+
+## 1.11 (2026-12-09): the small player
+
+A click on the song pill opens a small player above (or below) it: the cover, the song,
+artist and album, the app that plays it (a click there brings its window), where in the
+song (drag or click to jump; the bar asks the player once a second while it is open and
+counts in between, and follows its Seeked signal), and previous / play-pause / next.
+It is tinted with the cover's colour and keeps the bar shown while it is open (it is a
+menu of the panel's menu manager). A middle click on the pill plays or pauses as before.
+When an app has its own MPRIS player (like Verse), the one WebKit makes by itself for its
+page (`org.mpris.MediaPlayer2.APP.Sandboxed.instance-N`) is not shown, so the song
+shows once, with the app's own title and buttons.
