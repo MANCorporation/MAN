@@ -147,3 +147,16 @@ Tested on PC in QEMU: Chess, uninstalling Chess (Flatpak) and Calculator (.deb),
 core apps, App Runtimes page, runtime update check. User tried it too ("works").
 Not tried: the new Settings pages on ARM/Apple on screen; uninstalling an AppImage; the
 update from TEST 10 to TEST 11 (Chess arriving through man-preinstalled-flatpaks).
+
+## TEST 12 (2026-12-10)
+
+Built: all three images stamped "10 TEST 12" (base 10.10; ARM/Apple with
+dev-tools/arm64/t16-stamp.sh) with man-desktop-shell 1.11 (MAN Bar pills and small
+player, MAN Cursors), Settings man22, GNOME Clocks 51.0-1man1, Verse 0.2.0 with the
+libav GStreamer plugin, console-setup (keyboard at disk unlock, #2) and on Apple
+alsa-ucm-conf-asahi (speakers, #1). ISOs release/MAN-10-TEST-12-*, signed update
+lfs/updates/MAN-10-TEST-12.upd. Apple ISO is 2.136 GB: 11 MB under GitHub's 2 GiB limit.
+Tested on PC in QEMU: pills, small player, Verse with the bar, media keys, date menu,
+Settings switches; PC ISO boots to the live session.
+Not tried: ARM/Apple on screen after these changes; local M4A playback in Verse;
+real Mac speakers; the update from TEST 11 to TEST 12.
