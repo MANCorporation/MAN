@@ -3,7 +3,7 @@
 #
 #   ./make-iso.sh [IMAGE]          default IMAGE: lfs/man-gnome.img
 #
-# Output: release/MAN-<version>-amd64.iso (+ .sha256), -apple.iso for the Apple
+# Output (OUT_DIR= to change the folder): release/MAN-<version>-amd64.iso (+ .sha256), -apple.iso for the Apple
 # Silicon image (lfs/apple/man-gnome-apple.img, see dev-tools/apple), or -arm64.iso for an
 # ARM64 image (lfs/arm64/man-gnome-arm64.img; UEFI only, GRUB for arm64-efi
 # and busybox from tools/arm64). The x86-64 ISO boots on UEFI and BIOS PCs, from a USB stick (write it with GNOME Disks "Restore Disk
@@ -15,7 +15,7 @@
 set -euo pipefail
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 image=$(realpath "${1:-$project_dir/lfs/man-gnome.img}")
-out_dir="$project_dir/release"
+out_dir=$(realpath -m "${OUT_DIR:-$project_dir/release}")   # OUT_DIR=: build somewhere else
 PATH="$project_dir/tools/mtools/usr/bin:$PATH"
 fuse2fs="$project_dir/tools/fuse2fs/fuse2fs"
 for tool in mksquashfs xorriso grub-mkrescue mformat cpio zstd fusermount3; do
