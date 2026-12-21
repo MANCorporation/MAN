@@ -1,5 +1,14 @@
 #!/bin/sh
 # MAN Setup session: a minimal mutter compositor running only MAN Setup.
+# The session tells GDM itself that it is up (X-GDM-SessionRegisters in man-oobe.desktop),
+# as soon as mutter runs. Otherwise gdm-wayland-session does it only after 10 seconds, the
+# boot splash quits then, the screen jumps back to tty1 and GDM puts a login screen there,
+# on top of MAN Setup (which keeps running unseen on tty2).
 export XDG_CURRENT_DESKTOP=GNOME
 export XDG_SESSION_DESKTOP=man-oobe
-exec mutter --wayland --display-server --no-x11 -- /usr/bin/man-oobe
+exec mutter --wayland --display-server --no-x11 -- sh -c '
+for m in RegisterDisplay RegisterSession; do
+    gdbus call --system --dest org.gnome.DisplayManager --object-path /org/gnome/DisplayManager/Manager \
+        --method org.gnome.DisplayManager.Manager.$m >/dev/null 2>&1 || echo "man-oobe-session: GDM $m failed" >&2
+done
+exec /usr/bin/man-oobe'
