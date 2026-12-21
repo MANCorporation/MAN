@@ -1780,6 +1780,50 @@ msgstr "Žádný jiný disk nebyl změněn a instalátor uvolnil cílový disk. 
 msgid "_Review and Try Again"
 msgstr "_Zkontrolovat a zkusit znovu"
 
+#: keysui.rs:121
+msgid "Option"
+msgstr "Option"
+
+#: keysui.rs:123
+msgid "Command"
+msgstr "Command"
+
+#: keysui.rs:124
+msgid "Super"
+msgstr "Super"
+
+#: keysui.rs:179
+msgid "This is a Mac: Command is chosen for you"
+msgstr "Toto je Mac: zvolili jsme za vás Command"
+
+#: keysui.rs:179
+msgid "Mac keyboard detected: Command is chosen for you"
+msgstr "Zjištěna klávesnice Mac: zvolili jsme za vás Command"
+
+#: keysui.rs:254
+msgid "Launcher"
+msgstr "Spouštěč"
+
+#: keysui.rs:254
+msgid "Activities"
+msgstr "Činnosti"
+
+#: keysui.rs:254
+msgid "Desktop 1"
+msgstr "Plocha 1"
+
+#: keysui.rs:256
+msgid "Copied"
+msgstr "Zkopírováno"
+
+#: keysui.rs:256
+msgid "Pasted"
+msgstr "Vloženo"
+
+#: keysui.rs:256
+msgid "Undone"
+msgstr "Vráceno zpět"
+
 #: langui.rs:229
 msgid "Search languages"
 msgstr "Hledat jazyky"
@@ -1952,459 +1996,547 @@ msgstr "Zadejte heslo sítě."
 msgid "C_onnect"
 msgstr "_Připojit"
 
-#: oobe.rs:173
+#: oobe.rs:177
 msgid "The system disk was not found."
 msgstr "Systémový disk nebyl nalezen."
 
-#: oobe.rs:181
+#: oobe.rs:185
 msgid "Encryption needs the Btrfs layout created by the MAN installer."
 msgstr "Šifrování vyžaduje rozložení Btrfs vytvořené instalátorem MAN."
 
-#: oobe.rs:193
+#: oobe.rs:197
 msgid "This installation has no separate boot partition, which encryption needs. Reinstall MAN with “Erase Disk” to use encryption."
 msgstr "Tato instalace nemá samostatný zaváděcí oddíl, který šifrování potřebuje. Pro šifrování přeinstalujte MAN s volbou „Smazat disk“."
 
-#: oobe.rs:518
+#: oobe.rs:522
 msgid "MAN Setup"
 msgstr "MAN Setup"
 
-#: oobe.rs:571
+#: oobe.rs:575
 msgid "Where Are You?"
 msgstr "Kde se nacházíte?"
 
-#: oobe.rs:571
+#: oobe.rs:575
 msgid "Your country or region sets the date, time and number formats."
 msgstr "Vaše země nebo oblast určuje formát data, času a čísel."
 
-#: oobe.rs:589
+#: oobe.rs:593
 msgid "Country"
 msgstr "Země"
 
-#: oobe.rs:604
+#: oobe.rs:608
 msgid "GNU General Public License, version 2"
 msgstr "GNU General Public License, verze 2"
 
-#: oobe.rs:604
+#: oobe.rs:608
 msgid "The Linux kernel and many system tools"
 msgstr "Jádro Linux a mnoho systémových nástrojů"
 
-#: oobe.rs:605
+#: oobe.rs:609
 msgid "GNU General Public License, version 3"
 msgstr "GNU General Public License, verze 3"
 
-#: oobe.rs:605
+#: oobe.rs:609
 msgid "Many GNU and GNOME programs"
 msgstr "Mnoho programů GNU a GNOME"
 
-#: oobe.rs:606
+#: oobe.rs:610
 msgid "GNU Lesser General Public License, version 2.1"
 msgstr "GNU Lesser General Public License, verze 2.1"
 
-#: oobe.rs:606
+#: oobe.rs:610
 msgid "GTK, GLib and many libraries"
 msgstr "GTK, GLib a mnoho knihoven"
 
-#: oobe.rs:607
+#: oobe.rs:611
 msgid "GNU Lesser General Public License, version 3"
 msgstr "GNU Lesser General Public License, verze 3"
 
-#: oobe.rs:608
+#: oobe.rs:612
 msgid "Mozilla Public License 2.0"
 msgstr "Mozilla Public License 2.0"
 
-#: oobe.rs:608
+#: oobe.rs:612
 msgid "Programs and libraries from Mozilla and others"
 msgstr "Programy a knihovny od Mozilly a dalších"
 
-#: oobe.rs:609
+#: oobe.rs:613
 msgid "Apache License 2.0"
 msgstr "Apache License 2.0"
 
-#: oobe.rs:609
+#: oobe.rs:613
 msgid "Libraries and tools"
 msgstr "Knihovny a nástroje"
 
-#: oobe.rs:614
+#: oobe.rs:618
 msgid "License Agreement"
 msgstr "Licenční smlouva"
 
-#: oobe.rs:614
+#: oobe.rs:618
 msgid "Please read and accept the terms under which MAN is provided."
 msgstr "Přečtěte si a přijměte podmínky, za kterých je MAN poskytován."
 
-#: oobe.rs:625
+#: oobe.rs:629
 msgid "Licenses"
 msgstr "Licence"
 
-#: oobe.rs:633
+#: oobe.rs:637
 msgid "The license text is not available ({path})."
 msgstr "Text licence není k dispozici ({path})."
 
-#: oobe.rs:639
+#: oobe.rs:643
 msgid "I have read and accept the license terms"
 msgstr "Přečetl(a) jsem si licenční podmínky a přijímám je"
 
-#: oobe.rs:666
+#: oobe.rs:670
 msgid "Connect to the Internet"
 msgstr "Připojení k internetu"
 
-#: oobe.rs:666
+#: oobe.rs:670
 msgid "Connecting lets MAN set the time and keep your software up to date. You can also do this later."
 msgstr "Díky připojení může MAN nastavit čas a udržovat software aktuální. Můžete to udělat i později."
 
-#: oobe.rs:668
+#: oobe.rs:672
 msgid "Checking the connection…"
 msgstr "Kontrola připojení…"
 
-#: oobe.rs:674
+#: oobe.rs:678
 msgid "Wi-Fi Networks"
 msgstr "Sítě Wi-Fi"
 
-#: oobe.rs:676
+#: oobe.rs:680
 msgid "Search Again"
 msgstr "Hledat znovu"
 
-#: oobe.rs:687
+#: oobe.rs:691
 msgid "_Skip"
 msgstr "_Přeskočit"
 
-#: oobe.rs:688
+#: oobe.rs:692
 msgid "You can connect later in Settings."
 msgstr "Připojit se můžete později v Nastavení."
 
-#: oobe.rs:697
+#: oobe.rs:701
 msgid "Connected"
 msgstr "Připojeno"
 
-#: oobe.rs:697
+#: oobe.rs:701
 msgid "Not Connected"
 msgstr "Nepřipojeno"
 
-#: oobe.rs:725
+#: oobe.rs:729
 msgid "No networks found"
 msgstr "Nebyly nalezeny žádné sítě"
 
-#: oobe.rs:754
+#: oobe.rs:758
 msgid "Internet"
 msgstr "Internet"
 
-#: oobe.rs:785
+#: oobe.rs:789
 msgid "Choose a Profile Picture"
 msgstr "Vybrat profilový obrázek"
 
-#: oobe.rs:799
+#: oobe.rs:803
 msgid "Create Your Account"
 msgstr "Vytvořte si účet"
 
-#: oobe.rs:799
+#: oobe.rs:803
 msgid "You will be the administrator of this computer, with full root access through sudo."
 msgstr "Budete správcem tohoto počítače s plným přístupem roota přes sudo."
 
-#: oobe.rs:802
+#: oobe.rs:806
 msgid "Full Name"
 msgstr "Celé jméno"
 
-#: oobe.rs:803
+#: oobe.rs:807
 msgid "Username"
 msgstr "Uživatelské jméno"
 
-#: oobe.rs:805
+#: oobe.rs:809
 msgid "Confirm Password"
 msgstr "Potvrzení hesla"
 
-#: oobe.rs:806
+#: oobe.rs:810
 msgid "Log In Automatically"
 msgstr "Přihlašovat automaticky"
 
-#: oobe.rs:806
+#: oobe.rs:810
 msgid "Skip the login screen when the computer starts"
 msgstr "Při spuštění počítače přeskočit přihlašovací obrazovku"
 
-#: oobe.rs:813
+#: oobe.rs:817
 msgid "Existing Home Folders"
 msgstr "Existující domovské složky"
 
-#: oobe.rs:813
+#: oobe.rs:817
 msgid "Use the same username to keep using a folder kept from a previous installation."
 msgstr "Použijte stejné uživatelské jméno a dál používejte složku z předchozí instalace."
 
-#: oobe.rs:817
+#: oobe.rs:821
 msgid "Use"
 msgstr "Použít"
 
-#: oobe.rs:827
+#: oobe.rs:831
 msgid "Advanced"
 msgstr "Pokročilé"
 
-#: oobe.rs:828
+#: oobe.rs:832
 msgid "Computer Name"
 msgstr "Název počítače"
 
-#: oobe.rs:830
+#: oobe.rs:834
 msgid "Set a Root Password"
 msgstr "Nastavit heslo roota"
 
-#: oobe.rs:831
+#: oobe.rs:835
 msgid "Allows logging in as root directly. Without it, use sudo with your own password."
 msgstr "Umožní přihlásit se přímo jako root. Bez něj používejte sudo s vlastním heslem."
 
-#: oobe.rs:835
+#: oobe.rs:839
 msgid "Root Password"
 msgstr "Heslo roota"
 
-#: oobe.rs:836
+#: oobe.rs:840
 msgid "Confirm Root Password"
 msgstr "Potvrzení hesla roota"
 
-#: oobe.rs:860
+#: oobe.rs:864
 msgid "Enter your name."
 msgstr "Zadejte své jméno."
 
-#: oobe.rs:862
+#: oobe.rs:866
 msgid "Choose a username."
 msgstr "Zvolte uživatelské jméno."
 
-#: oobe.rs:864
+#: oobe.rs:868
 msgid "This username is already used by the system."
 msgstr "Toto uživatelské jméno už systém používá."
 
-#: oobe.rs:867
+#: oobe.rs:871
 msgid "This username is reserved by the system."
 msgstr "Toto uživatelské jméno je vyhrazeno pro systém."
 
-#: oobe.rs:869
+#: oobe.rs:873
 msgid "Usernames use lowercase letters, digits, - and _, and start with a letter."
 msgstr "Uživatelská jména se skládají z malých písmen, číslic, - a _ a začínají písmenem."
 
-#: oobe.rs:872
+#: oobe.rs:876
 msgid "Choose a password."
 msgstr "Zvolte heslo."
 
-#: oobe.rs:874
+#: oobe.rs:878
 msgid "The passwords do not match."
 msgstr "Hesla se neshodují."
 
-#: oobe.rs:876
+#: oobe.rs:880
 msgid "The computer name may contain letters, digits and dashes."
 msgstr "Název počítače smí obsahovat písmena, číslice a pomlčky."
 
-#: oobe.rs:878
+#: oobe.rs:882
 msgid "Enter the root password twice."
 msgstr "Zadejte heslo roota dvakrát."
 
-#: oobe.rs:884
+#: oobe.rs:888
 msgid "Tip: a password with 8 or more characters is much safer."
 msgstr "Tip: heslo s 8 a více znaky je mnohem bezpečnější."
 
-#: oobe.rs:1003
+#: oobe.rs:1007
 msgid "Account"
 msgstr "Účet"
 
-#: oobe.rs:1021
+#: oobe.rs:1025
 msgid "Dark"
 msgstr "Tmavý"
 
-#: oobe.rs:1021
+#: oobe.rs:1025
 msgid "Light"
 msgstr "Světlý"
 
-#: oobe.rs:1029
+#: oobe.rs:1033
 msgid "Make It Yours"
 msgstr "Přizpůsobte si ho"
 
-#: oobe.rs:1029
+#: oobe.rs:1033
 msgid "Pick a style, an accent color and a wallpaper. You see every change right away."
 msgstr "Vyberte styl, barvu zvýraznění a tapetu. Každou změnu uvidíte hned."
 
-#: oobe.rs:1032
+#: oobe.rs:1036
 msgid "Style"
 msgstr "Styl"
 
-#: oobe.rs:1052
+#: oobe.rs:1056
 msgid "Accent Color"
 msgstr "Barva zvýraznění"
 
-#: oobe.rs:1095
+#: oobe.rs:1099
 msgid "Wallpaper"
 msgstr "Tapeta"
 
-#: oobe.rs:1139
+#: oobe.rs:1149
 msgid "Customize"
 msgstr "Přizpůsobení"
 
-#: oobe.rs:1146
+#: oobe.rs:1193
+msgid "Your Shortcut Key"
+msgstr "Vaše klávesa zkratek"
+
+#: oobe.rs:1193
+msgid "The key you hold for copy, paste, undo and every other shortcut. You can change it at any time in Settings."
+msgstr "Klávesa, kterou držíte pro kopírování, vkládání, vrácení zpět a všechny další zkratky. Můžete ji kdykoli změnit v Nastavení."
+
+#: oobe.rs:1200
+msgid "Like on a Mac: the key next to the space bar"
+msgstr "Jako na Macu: klávesa vedle mezerníku"
+
+#: oobe.rs:1202
+msgid "Like Windows and Linux"
+msgstr "Jako Windows a Linux"
+
+#: oobe.rs:1203
+msgid "The key between Ctrl and Command"
+msgstr "Klávesa mezi Ctrl a Command"
+
+#: oobe.rs:1204
+msgid "Like on a Mac, with the Windows key"
+msgstr "Jako na Macu, s klávesou Windows"
+
+#: oobe.rs:1208
+msgid "Classic"
+msgstr "Klasika"
+
+#: oobe.rs:1223
+msgid "Try it here: type a word, then select it, copy it and paste it"
+msgstr "Vyzkoušejte si to zde: napište slovo, pak ho označte, zkopírujte a vložte"
+
+#: oobe.rs:1235
+msgid "Cut"
+msgstr "Vyjmuto"
+
+#: oobe.rs:1237
+msgid "All selected"
+msgstr "Vybráno vše"
+
+#: oobe.rs:1255
+msgid "Shortcut Key"
+msgstr "Klávesa zkratek"
+
+#: oobe.rs:1271
+msgid "Your Super Key"
+msgstr "Vaše klávesa Super"
+
+#: oobe.rs:1271
+msgid "Tap it to open the launcher, tap it twice for Activities, and hold it with 1 to 9 to go to a desktop."
+msgstr "Stiskněte ji pro spouštěč, dvakrát pro Činnosti a držte ji s 1 až 9 pro přechod na plochu."
+
+#: oobe.rs:1276
+msgid "The Command key"
+msgstr "Klávesa Command"
+
+#: oobe.rs:1276
+msgid "The Windows key"
+msgstr "Klávesa Windows"
+
+#: oobe.rs:1277
+msgid "Like on a Mac: Control with the arrows moves between desktops"
+msgstr "Jako na Macu: Control se šipkami přepíná plochy"
+
+#: oobe.rs:1277
+msgid "The Ctrl key"
+msgstr "Klávesa Ctrl"
+
+#: oobe.rs:1278
+msgid "The Option key"
+msgstr "Klávesa Option"
+
+#: oobe.rs:1278
+msgid "The Alt key"
+msgstr "Klávesa Alt"
+
+#: oobe.rs:1284
+msgid "Used for shortcuts"
+msgstr "Použita pro zkratky"
+
+#: oobe.rs:1296
+msgid "Try it: tap your Super key."
+msgstr "Vyzkoušejte: stiskněte klávesu Super."
+
+#: oobe.rs:1328
+msgid "Super Key"
+msgstr "Klávesa Super"
+
+#: oobe.rs:1335
 msgid "Privacy"
 msgstr "Soukromí"
 
-#: oobe.rs:1146
+#: oobe.rs:1335
 msgid "Choose which features may use information about you. You can change this at any time in Settings."
 msgstr "Zvolte, které funkce smí používat informace o vás. Kdykoli to můžete změnit v Nastavení."
 
-#: oobe.rs:1149
+#: oobe.rs:1338
 msgid "Location Services"
 msgstr "Služby určování polohy"
 
-#: oobe.rs:1150
+#: oobe.rs:1339
 msgid "Allows apps such as Maps and Weather to find your approximate location, using nearby Wi-Fi networks."
 msgstr "Umožní aplikacím jako Mapy a Počasí zjistit vaši přibližnou polohu pomocí okolních sítí Wi-Fi."
 
-#: oobe.rs:1154
+#: oobe.rs:1343
 msgid "Automatic Time Zone"
 msgstr "Automatické časové pásmo"
 
-#: oobe.rs:1155
+#: oobe.rs:1344
 msgid "Uses your location to keep the time zone right when you travel."
 msgstr "Podle vaší polohy udržuje správné časové pásmo, když cestujete."
 
-#: oobe.rs:1213
+#: oobe.rs:1402
 msgid "Set Up This Computer"
 msgstr "Nastavení tohoto počítače"
 
-#: oobe.rs:1213
+#: oobe.rs:1402
 msgid "Are you new to MAN, or do you have a Chronos backup you want back?"
 msgstr "Jste v MAN noví, nebo máte zálohu Chronos, kterou chcete vrátit?"
 
-#: oobe.rs:1215
+#: oobe.rs:1404
 msgid "Set Up as a New Computer"
 msgstr "Nastavit jako nový počítač"
 
-#: oobe.rs:1215
+#: oobe.rs:1404
 msgid "Start fresh: choose your account, look and settings."
 msgstr "Začít znovu: zvolte svůj účet, vzhled a nastavení."
 
-#: oobe.rs:1216
+#: oobe.rs:1405
 msgid "Restore From a Chronos Backup"
 msgstr "Obnovit ze zálohy Chronos"
 
-#: oobe.rs:1216
+#: oobe.rs:1405
 msgid "Bring back apps, settings, accounts and files from a backup disk."
 msgstr "Vraťte aplikace, nastavení, účty a soubory ze zálohovacího disku."
 
-#: oobe.rs:1236
+#: oobe.rs:1425
 msgid "The Backup Could Not Be Restored"
 msgstr "Zálohu nelze obnovit"
 
-#: oobe.rs:1245
+#: oobe.rs:1434
 msgid "Nothing changes until you confirm."
 msgstr "Nic se nezmění, dokud nepotvrdíte."
 
-#: oobe.rs:1246
+#: oobe.rs:1435
 msgid "Set Up"
 msgstr "Nastavení"
 
-#: oobe.rs:1254
+#: oobe.rs:1443
 msgid "Welcome Back!"
 msgstr "Vítejte zpět!"
 
-#: oobe.rs:1255
+#: oobe.rs:1444
 msgid "Your backup is on this computer now. Restart, then sign in like before."
 msgstr "Vaše záloha je teď v tomto počítači. Restartujte ho a přihlaste se jako dřív."
 
-#: oobe.rs:1256
+#: oobe.rs:1445
 msgid "_Restart"
 msgstr "_Restartovat"
 
-#: oobe.rs:1275
+#: oobe.rs:1464
 msgid "Chronos keeps copies of your files, apps and settings on a backup disk, every hour by itself. If something goes wrong, or you get a new computer, you get everything back."
 msgstr "Chronos ukládá kopie vašich souborů, aplikací a nastavení na zálohovací disk, sám každou hodinu. Když se něco pokazí nebo si pořídíte nový počítač, dostanete vše zpět."
 
-#: oobe.rs:1279
+#: oobe.rs:1468
 msgid "Backups are set up. The first one starts after setup."
 msgstr "Zálohování je nastavené. První záloha začne po dokončení nastavení."
 
-#: oobe.rs:1281
+#: oobe.rs:1470
 msgid "_Choose Another Backup Disk…"
 msgstr "_Vybrat jiný zálohovací disk…"
 
-#: oobe.rs:1281
+#: oobe.rs:1470
 msgid "_Set Up Backups…"
 msgstr "_Nastavit zálohování…"
 
-#: oobe.rs:1283
+#: oobe.rs:1472
 msgid "_Not Now"
 msgstr "_Teď ne"
 
-#: oobe.rs:1302
+#: oobe.rs:1491
 msgid "You can set up backups later in the Chronos app."
 msgstr "Zálohování můžete nastavit později v aplikaci Chronos."
 
-#: oobe.rs:1303
+#: oobe.rs:1492
 msgid "Backups"
 msgstr "Zálohy"
 
-#: oobe.rs:1310
+#: oobe.rs:1499
 msgid "_Finish Setup"
 msgstr "_Dokončit nastavení"
 
-#: oobe.rs:1315
+#: oobe.rs:1504
 msgid "Your Disk Is Encrypted"
 msgstr "Váš disk je šifrovaný"
 
-#: oobe.rs:1315
+#: oobe.rs:1504
 msgid "Your data is protected. The passphrase is asked every time the computer starts."
 msgstr "Vaše data jsou chráněna. Heslo se zadává při každém spuštění počítače."
 
-#: oobe.rs:1318
+#: oobe.rs:1507
 msgid "Disk Encryption"
 msgstr "Šifrování disku"
 
-#: oobe.rs:1318
+#: oobe.rs:1507
 msgid "Encryption protects your data if the computer is lost or stolen."
 msgstr "Šifrování chrání vaše data, pokud počítač ztratíte nebo vám ho ukradnou."
 
-#: oobe.rs:1320
+#: oobe.rs:1509
 msgid "Not available on this installation"
 msgstr "V této instalaci není k dispozici"
 
-#: oobe.rs:1326
+#: oobe.rs:1515
 msgid "Encryption protects your files if the computer is lost or stolen. Without the passphrase, nobody can read the disk."
 msgstr "Šifrování chrání vaše soubory, pokud počítač ztratíte nebo vám ho ukradnou. Bez hesla disk nikdo nepřečte."
 
-#: oobe.rs:1329
+#: oobe.rs:1518
 msgid "Encrypt the Disk"
 msgstr "Šifrovat disk"
 
-#: oobe.rs:1330
+#: oobe.rs:1519
 msgid "The passphrase is asked every time the computer starts."
 msgstr "Heslo se zadává při každém spuštění počítače."
 
-#: oobe.rs:1338
+#: oobe.rs:1527
 msgid "Encryption starts at the next restart"
 msgstr "Šifrování začne při příštím restartu"
 
-#: oobe.rs:1339
+#: oobe.rs:1528
 msgid "Your disk is then encrypted in the background while you use the computer. If the passphrase is lost, the data cannot be recovered by anyone."
 msgstr "Disk se pak šifruje na pozadí, zatímco počítač používáte. Pokud heslo ztratíte, data už nikdo neobnoví."
 
-#: oobe.rs:1442
+#: oobe.rs:1632
 msgid "Preparing MAN"
 msgstr "Příprava MAN"
 
-#: oobe.rs:1443
+#: oobe.rs:1633
 msgid "Getting everything ready…"
 msgstr "Vše se připravuje…"
 
-#: oobe.rs:1448
+#: oobe.rs:1638
 msgid "_Reboot"
 msgstr "_Restartovat"
 
-#: oobe.rs:1450
+#: oobe.rs:1640
 msgid "_Go Back"
 msgstr "_Zpět"
 
-#: oobe.rs:1464
+#: oobe.rs:1654
 msgid "Preparing"
 msgstr "Příprava"
 
-#: oobe.rs:1477
+#: oobe.rs:1667
 msgid "Setup Log"
 msgstr "Záznam nastavení"
 
-#: oobe.rs:1509
+#: oobe.rs:1699
 msgid "All Done!"
 msgstr "Hotovo!"
 
-#: oobe.rs:1519
+#: oobe.rs:1709
 msgid "Something Went Wrong"
 msgstr "Něco se pokazilo"
 
@@ -3576,11 +3708,11 @@ msgstr "Jazyk musí změnit systémový pomocník."
 msgid "Applying your settings"
 msgstr "Použití vašich nastavení"
 
-#: oobe.rs:213
+#: oobe.rs:214
 msgid "Preparing disk encryption"
 msgstr "Příprava šifrování disku"
 
-#: oobe.rs:217
+#: oobe.rs:218
 msgid "Finishing"
 msgstr "Dokončování"
 
@@ -3604,7 +3736,7 @@ msgstr "Zvolená tapeta není k dispozici."
 msgid "This system cannot be encrypted."
 msgstr "Tento systém nelze zašifrovat."
 
-#: oobe.rs:258
+#: oobe.rs:274
 msgid "The setup key is missing, so encryption cannot continue in the background."
 msgstr "Chybí instalační klíč, takže šifrování nemůže pokračovat na pozadí."
 
@@ -3720,31 +3852,35 @@ msgstr "Účty"
 msgid "Reinstalling kept apps"
 msgstr "Opětovná instalace zachovaných aplikací"
 
-#: update.rs:406
+#: update.rs:399
+msgid "Removing apps you uninstalled"
+msgstr "Odebírání aplikací, které jste odinstalovali"
+
+#: update.rs:450
 msgid "Removing installer-only software"
 msgstr "Odstraňování softwaru pouze pro instalátor"
 
-#: update.rs:452
+#: update.rs:497
 msgid "Building the update boot image"
 msgstr "Sestavení zaváděcího obrazu aktualizace"
 
-#: update.rs:455
+#: update.rs:500
 msgid "Adding the one-time boot entry"
 msgstr "Přidání jednorázové položky spuštění"
 
-#: update.rs:490
+#: update.rs:535
 msgid "The update is genuine"
 msgstr "Aktualizace je pravá"
 
-#: update.rs:496
+#: update.rs:541
 msgid "Snapshot created"
 msgstr "Snímek byl vytvořen"
 
-#: update.rs:507
+#: update.rs:552
 msgid "Update area ready"
 msgstr "Oblast pro aktualizaci je připravena"
 
-#: update.rs:530
+#: update.rs:575
 msgid "Preparing the new system"
 msgstr "Příprava nového systému"
 
@@ -3756,19 +3892,19 @@ msgstr "Soubor aktualizace je poškozený (kontrolní součet nesouhlasí). Stá
 msgid "The update file could not be read completely."
 msgstr "Soubor aktualizace se nepodařilo přečíst celý."
 
-#: update.rs:418
+#: update.rs:463
 msgid "The update contains no kernel."
 msgstr "Aktualizace neobsahuje jádro."
 
-#: update.rs:472
+#: update.rs:517
 msgid "Updates must be installed by the system helper."
 msgstr "Aktualizace musí instalovat systémový pomocník."
 
-#: update.rs:482
+#: update.rs:527
 msgid "The chosen installation was not found."
 msgstr "Zvolená instalace nebyla nalezena."
 
-#: update.rs:484
+#: update.rs:529
 msgid "Only the running MAN installation can be updated."
 msgstr "Aktualizovat lze jen běžící instalaci MAN."
 

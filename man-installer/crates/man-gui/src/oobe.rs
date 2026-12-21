@@ -1197,7 +1197,7 @@ fn shortcut_key_page(ctx: &C) -> adw::NavigationPage {
     let (shortcut, _) = ctx.state.borrow().keys.clone().unwrap_or(("ctrl".into(), "super".into()));
     let demo = Rc::new(crate::keysui::demo(false));
     demo.set_key(crate::keysui::key_label(&shortcut, mac).split(' ').next().unwrap_or(""));
-    let mac_sub = if mac { tr("Like on a Mac: the key next to the space bar") } else { tr("Like on a Mac, with the key next to the space bar") };
+    let mac_sub = tr("Like on a Mac: the key next to the space bar");
     let keys: [(&str, &str); 3] = [
         ("ctrl", tr("Like Windows and Linux")),
         ("alt", if mac { tr("The key between Ctrl and Command") } else { mac_sub }),
@@ -1230,15 +1230,15 @@ fn shortcut_key_page(ctx: &C) -> adw::NavigationPage {
         keyctl.connect_key_pressed(move |_, key, _, mods| {
             if mods.contains(gdk::ModifierType::CONTROL_MASK) && !mods.contains(gdk::ModifierType::SHIFT_MASK) {
                 let text = match key.to_lower() {
-                    gdk::Key::c => Some(tr("Copied ✓")),
-                    gdk::Key::v => Some(tr("Pasted ✓")),
-                    gdk::Key::x => Some(tr("Cut ✓")),
-                    gdk::Key::z => Some(tr("Undone ✓")),
-                    gdk::Key::a => Some(tr("All selected ✓")),
+                    gdk::Key::c => Some(tr("Copied")),
+                    gdk::Key::v => Some(tr("Pasted")),
+                    gdk::Key::x => Some(tr("Cut")),
+                    gdk::Key::z => Some(tr("Undone")),
+                    gdk::Key::a => Some(tr("All selected")),
                     _ => None,
                 };
                 if let Some(t) = text {
-                    demo.pop(t);
+                    demo.pop(&format!("{t} ✓"));
                 }
             }
             glib::Propagation::Proceed
@@ -1313,7 +1313,7 @@ fn super_key_page(ctx: &C) -> adw::NavigationPage {
                 let now = glib::monotonic_time();
                 let double = now - last_tap.get() < 400_000;
                 last_tap.set(now);
-                demo.pop(if double { tr("Activities ✓") } else { tr("Launcher ✓") });
+                demo.pop(&format!("{} ✓", if double { tr("Activities") } else { tr("Launcher") }));
             }
         });
     }

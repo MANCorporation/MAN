@@ -1,0 +1,164 @@
+--- a/panels/common/cc-man-tweaks.c
++++ b/panels/common/cc-man-tweaks.c
+@@ -13,6 +13,7 @@
+ #include <glib/gi18n.h>
+ #include <glib/gstdio.h>
+ #include <gio/gdesktopappinfo.h>
++#include <gio/gunixsocketaddress.h>
+ #include <libgnome-desktop/gnome-xkb-info.h>
+ 
+ #include "cc-man-tweaks.h"
+@@ -1159,9 +1160,153 @@
+   show_xkb_dialog (GTK_WIDGET (row));
+ }
+ 
++/* MAN shortcut keys: which key does copy, paste, undo… (Ctrl, or Mac style Alt or
++ * Command) and which key is the Super key. man-keysd (MAN's man-keys package) owns
++ * them and listens on /run/man-keys.sock; without it the group is not shown. */
++#define KEYS_SOCKET "/run/man-keys.sock"
++static const char *key_ids[] = { "ctrl", "alt", "super", NULL };
++static const char *super_ids[] = { "super", "ctrl", "alt", NULL };
++
++typedef struct {
++  GtkWidget *shortcut_row;
++  GtkWidget *super_row;
++  gboolean updating;
++} KeysData;
++
++static char *
++keys_request (const char *request)
++{
++  g_autoptr(GSocketClient) client = g_socket_client_new ();
++  g_autoptr(GSocketAddress) address = g_unix_socket_address_new (KEYS_SOCKET);
++  g_autoptr(GSocketConnection) conn = NULL;
++  g_autoptr(GDataInputStream) in = NULL;
++  g_autofree char *line = g_strdup_printf ("%s\n", request);
++
++  g_socket_client_set_timeout (client, 10);
++  conn = g_socket_client_connect (client, G_SOCKET_CONNECTABLE (address), NULL, NULL);
++  if (conn == NULL)
++    return NULL;
++  if (!g_output_stream_write_all (g_io_stream_get_output_stream (G_IO_STREAM (conn)), line, strlen (line), NULL, NULL, NULL))
++    return NULL;
++  in = g_data_input_stream_new (g_io_stream_get_input_stream (G_IO_STREAM (conn)));
++  return g_data_input_stream_read_line_utf8 (in, NULL, NULL, NULL);
++}
++
++/* The string value of "key" in man-keysd's one-line JSON answer. */
++static char *
++keys_json_string (const char *json, const char *key)
++{
++  g_autofree char *needle = g_strdup_printf ("\"%s\": \"", key);
++  const char *start = json ? strstr (json, needle) : NULL;
++  const char *end;
++
++  if (start == NULL)
++    return NULL;
++  start += strlen (needle);
++  end = strchr (start, '"');
++  return end ? g_strndup (start, end - start) : NULL;
++}
++
++static guint
++keys_index (const char * const *ids, const char *id)
++{
++  for (guint i = 0; ids[i]; i++)
++    if (g_strcmp0 (ids[i], id) == 0)
++      return i;
++  return 0;
++}
++
++static void
++keys_selected_cb (AdwComboRow *row, GParamSpec *pspec, KeysData *d)
++{
++  guint s = adw_combo_row_get_selected (ADW_COMBO_ROW (d->shortcut_row));
++  guint u = adw_combo_row_get_selected (ADW_COMBO_ROW (d->super_row));
++  const char *shortcut, *superkey;
++  g_autofree char *request = NULL;
++  g_autofree char *reply = NULL;
++
++  if (d->updating || s >= 3 || u >= 3)
++    return;
++  shortcut = key_ids[s];
++  superkey = super_ids[u];
++  /* One key cannot do both: the other row moves to a free key. */
++  if (g_strcmp0 (shortcut, superkey) == 0)
++    {
++      if (GTK_WIDGET (row) == d->shortcut_row)
++        superkey = g_strcmp0 (shortcut, "super") == 0 ? "ctrl" : "super";
++      else
++        shortcut = g_strcmp0 (superkey, "ctrl") == 0 ? "super" : "ctrl";
++      d->updating = TRUE;
++      adw_combo_row_set_selected (ADW_COMBO_ROW (d->shortcut_row), keys_index (key_ids, shortcut));
++      adw_combo_row_set_selected (ADW_COMBO_ROW (d->super_row), keys_index (super_ids, superkey));
++      d->updating = FALSE;
++    }
++  request = g_strdup_printf ("set %s %s", shortcut, superkey);
++  reply = keys_request (request);
++  if (reply == NULL || !g_str_has_prefix (reply, "OK"))
++    g_warning ("MAN shortcut keys: %s", reply ? reply : "man-keysd did not answer");
++}
++
++static void
++add_shortcut_keys (AdwPreferencesPage *page)
++{
++  g_autofree char *info = keys_request ("info");
++  g_autofree char *shortcut = NULL;
++  g_autofree char *superkey = NULL;
++  gboolean mac;
++  GtkWidget *group;
++  KeysData *d;
++  const char *shortcut_labels[4];
++  const char *super_labels[4];
++
++  if (info == NULL || info[0] != '{')
++    return;
++  shortcut = keys_json_string (info, "shortcut");
++  superkey = keys_json_string (info, "super");
++  mac = strstr (info, "\"mac_keyboard\": true") != NULL || strstr (info, "\"apple\": true") != NULL;
++
++  shortcut_labels[0] = "Ctrl";
++  shortcut_labels[1] = mac ? _("Option (Mac style)") : _("Alt (Mac style)");
++  shortcut_labels[2] = mac ? _("Command") : _("Super (Mac style)");
++  shortcut_labels[3] = NULL;
++  super_labels[0] = mac ? _("Command") : _("Super (Windows key)");
++  super_labels[1] = "Ctrl";
++  super_labels[2] = mac ? _("Option") : "Alt";
++  super_labels[3] = NULL;
++
++  d = g_new0 (KeysData, 1);
++  group = adw_preferences_group_new ();
++  g_object_set_data_full (G_OBJECT (group), "man-keys", d, g_free);
++  adw_preferences_group_set_title (ADW_PREFERENCES_GROUP (group), _("Shortcut Keys"));
++  adw_preferences_group_set_description (ADW_PREFERENCES_GROUP (group),
++                                         _("Mac style: the key next to the space bar works like Command on a Mac. It switches apps with Tab, and in a terminal it copies and pastes too."));
++
++  d->shortcut_row = adw_combo_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (d->shortcut_row), _("Shortcut Key"));
++  adw_action_row_set_subtitle (ADW_ACTION_ROW (d->shortcut_row), _("The key for copy, paste, undo and every other shortcut"));
++  adw_combo_row_set_model (ADW_COMBO_ROW (d->shortcut_row), G_LIST_MODEL (gtk_string_list_new (shortcut_labels)));
++
++  d->super_row = adw_combo_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (d->super_row), _("Super Key"));
++  adw_action_row_set_subtitle (ADW_ACTION_ROW (d->super_row), _("Tap: launcher. Tap twice: Activities. With 1 to 9: desktops"));
++  adw_combo_row_set_model (ADW_COMBO_ROW (d->super_row), G_LIST_MODEL (gtk_string_list_new (super_labels)));
++
++  d->updating = TRUE;
++  adw_combo_row_set_selected (ADW_COMBO_ROW (d->shortcut_row), keys_index (key_ids, shortcut));
++  adw_combo_row_set_selected (ADW_COMBO_ROW (d->super_row), keys_index (super_ids, superkey));
++  d->updating = FALSE;
++  g_signal_connect (d->shortcut_row, "notify::selected", G_CALLBACK (keys_selected_cb), d);
++  g_signal_connect (d->super_row, "notify::selected", G_CALLBACK (keys_selected_cb), d);
++
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), d->shortcut_row);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), d->super_row);
++  adw_preferences_page_add (page, ADW_PREFERENCES_GROUP (group));
++}
++
+ void
+ cc_man_tweaks_add_keyboard (AdwPreferencesPage *page)
+ {
++  add_shortcut_keys (page);
+   GtkWidget *group = adw_preferences_group_new ();
+   GtkWidget *emacs = adw_switch_row_new ();
+   GtkWidget *xkb = adw_action_row_new ();
