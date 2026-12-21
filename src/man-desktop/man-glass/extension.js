@@ -223,45 +223,32 @@ row.spin spinbutton, row spinbutton.flat {
 // run parallel. Without glass the frame is solid MAN navy; with glass it turns to clear
 // navy glass (SEE_THROUGH_CSS below) and MAN Blur blurs behind it.
 // GTK 3: the title bar in MAN's frame colour (white text, soft round buttons), round
-// top corners. Only real title bars of CSD windows: menus, dialogs inside a window and
+// top corners. Only title bars of CSD windows (GTK's own and libhandy's): menus and
 // apps drawing their own title bar keep their look.
+const GTK3_BARS = ['window.csd headerbar', 'window.unified headerbar', 'window.csd > .titlebar:not(headerbar)'];
+const gtk3 = (suffix, rules) => `${GTK3_BARS.map(b => b + suffix).join(',\n')} {\n${rules}\n}\n`;
 const GTK3_CSS = `
 window.csd > decoration, window.csd { border-radius: 14px 14px 0 0; }
-window.csd > headerbar.titlebar, window.csd > .titlebar headerbar,
-window.csd > .titlebar:not(headerbar), window.csd > paned.titlebar > headerbar {
-  background: rgb(26, 34, 54);
+window.csd > headerbar.titlebar, window.csd > .titlebar:not(headerbar) { border-radius: 14px 14px 0 0; }
+${gtk3('', `  background: rgb(26, 34, 54);
   border-color: rgb(26, 34, 54);
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.14);
-  color: white;
-}
-window.csd > headerbar.titlebar, window.csd > .titlebar:not(headerbar) { border-radius: 14px 14px 0 0; }
-window.csd > headerbar.titlebar:backdrop, window.csd > .titlebar headerbar:backdrop,
-window.csd > paned.titlebar > headerbar:backdrop { background: rgb(36, 44, 66); color: rgba(255, 255, 255, 0.7); }
-window.csd > .titlebar label, window.csd > headerbar.titlebar label,
-window.csd > paned.titlebar > headerbar label { color: inherit; }
-window.csd > headerbar.titlebar button, window.csd > .titlebar headerbar button,
-window.csd > paned.titlebar > headerbar button {
-  background: rgba(255, 255, 255, 0.08);
+  color: white;`)}
+${gtk3(':backdrop', '  background: rgb(36, 44, 66);\n  color: rgba(255, 255, 255, 0.7);')}
+${gtk3(' label', '  color: inherit;')}
+${gtk3(' button', `  background: rgba(255, 255, 255, 0.08);
   border-color: transparent;
   box-shadow: none;
   color: white;
   -gtk-icon-shadow: none;
-  text-shadow: none;
-}
-window.csd > headerbar.titlebar button:hover, window.csd > .titlebar headerbar button:hover,
-window.csd > paned.titlebar > headerbar button:hover { background: rgba(255, 255, 255, 0.18); }
-window.csd > headerbar.titlebar button:active, window.csd > headerbar.titlebar button:checked,
-window.csd > .titlebar headerbar button:active, window.csd > .titlebar headerbar button:checked,
-window.csd > paned.titlebar > headerbar button:active, window.csd > paned.titlebar > headerbar button:checked {
-  background: rgba(255, 255, 255, 0.28);
-}
-window.csd > headerbar.titlebar entry, window.csd > .titlebar headerbar entry {
-  background: rgba(255, 255, 255, 0.10);
+  text-shadow: none;`)}
+${gtk3(' button:hover', '  background: rgba(255, 255, 255, 0.18);')}
+${gtk3(' button:active', '  background: rgba(255, 255, 255, 0.28);')}
+${gtk3(' button:checked', '  background: rgba(255, 255, 255, 0.28);')}
+${gtk3(' entry', `  background: rgba(255, 255, 255, 0.10);
   border-color: rgba(255, 255, 255, 0.12);
   color: white;
-  box-shadow: none;
-}
-`;
+  box-shadow: none;`)}`;
 
 const WINDOWS_CSS = `
 :root {
@@ -509,6 +496,7 @@ export default class ManGlass extends Extension {
         if (on === Boolean(this._liquidInjections))
             return;
         if (!on) {
+            this._releaseLiquid(false);
             this._liquidInjections.clear();
             this._liquidInjections = null;
             global.stage.disconnectObject(this._liquidStage ?? this);
@@ -538,16 +526,36 @@ export default class ManGlass extends Extension {
                 const target = liquidTarget(global.stage.get_event_actor(event));
                 if (!target)
                     return Clutter.EVENT_PROPAGATE;
+                this._releaseLiquid(false);
                 this._pressed = target;
+                // A button can go away while pressed (a menu item closing its menu).
+                this._pressedDestroy = target.connect('destroy', () => {
+                    this._pressed = null;
+                    this._pressedDestroy = 0;
+                });
                 target.set_pivot_point(0.5, 0.5);
                 target.ease({scale_x: 0.93, scale_y: 0.9, duration: 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
-            } else if (this._pressed) {
-                const target = this._pressed;
-                this._pressed = null;
-                target.ease({scale_x: 1, scale_y: 1, duration: 520, mode: Clutter.AnimationMode.EASE_OUT_ELASTIC});
+            } else {
+                this._releaseLiquid(true);
             }
             return Clutter.EVENT_PROPAGATE;
         }, this._liquidStage);
+    }
+
+    /// Lets the pressed button go: springing back, or at once.
+    _releaseLiquid(spring) {
+        const target = this._pressed;
+        if (!target)
+            return;
+        target.disconnect(this._pressedDestroy);
+        this._pressed = null;
+        this._pressedDestroy = 0;
+        if (spring) {
+            target.ease({scale_x: 1, scale_y: 1, duration: 520, mode: Clutter.AnimationMode.EASE_OUT_ELASTIC});
+        } else {
+            target.remove_all_transitions();
+            target.set_scale(1, 1);
+        }
     }
 
     // ── the desktop ──

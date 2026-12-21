@@ -323,7 +323,7 @@ if [ "$1" = configure ]; then
     systemctl enable man-glass-check.service >/dev/null 2>&1 || true
     /usr/libexec/man/man-glass-check || true
     # Flatpak apps read the MAN look (~/.config/gtk-4.0/gtk.css) like the other apps.
-    if command -v flatpak >/dev/null 2>&1; then flatpak override --system --filesystem=xdg-config/gtk-4.0:ro >/dev/null 2>&1 || true; fi
+    if command -v flatpak >/dev/null 2>&1; then flatpak override --system --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-config/gtk-3.0:ro >/dev/null 2>&1 || true; fi
     # The login screen's own settings (MAN Login on).
     if [ -x /usr/share/gdm/generate-config ]; then
         /usr/share/gdm/generate-config || true

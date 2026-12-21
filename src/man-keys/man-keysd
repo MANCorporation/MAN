@@ -108,7 +108,10 @@ def roles(s, u):
     main = []
     if s != 'ctrl':
         main.append(f'{CODE[s]} = layer(man_cmd)')
-    if u != 'super':
+    if u == 'ctrl':
+        # Like on a Mac: Control is Super, and Control with the arrows changes desktop.
+        main.append(f'{CODE[u]} = layer(man_super)')
+    elif u != 'super':
         main.append(f'{CODE[u]} = leftmeta')
     third = next(k for k in KEYS if k not in (s, u))
     # The third key takes over the job that moved, where one is free:
@@ -130,6 +133,10 @@ def keyd_text(s, u):
                   'left = home', 'right = end', 'up = C-home', 'down = C-end', 'f4 = A-f4',
                   '', '# Held after the first Tab: Alt+Tab goes on while the key is held.',
                   '[man_switch:A]', 'tab = A-tab']
+    if u == 'ctrl':
+        lines += ['', '# The Super key on Control (Mac style): Super, except the arrows',
+                  '# left and right, which change desktop as Control does on a Mac.', '[man_super:M]',
+                  'left = C-A-left', 'right = C-A-right']
     return '\n'.join(lines) + '\n'
 
 
