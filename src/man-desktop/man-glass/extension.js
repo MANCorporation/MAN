@@ -222,6 +222,47 @@ row.spin spinbutton, row spinbutton.flat {
 // content panel. Window corners 20 px, panels 12 px with an 8 px gap, so the corners
 // run parallel. Without glass the frame is solid MAN navy; with glass it turns to clear
 // navy glass (SEE_THROUGH_CSS below) and MAN Blur blurs behind it.
+// GTK 3: the title bar in MAN's frame colour (white text, soft round buttons), round
+// top corners. Only real title bars of CSD windows: menus, dialogs inside a window and
+// apps drawing their own title bar keep their look.
+const GTK3_CSS = `
+window.csd > decoration, window.csd { border-radius: 14px 14px 0 0; }
+window.csd > headerbar.titlebar, window.csd > .titlebar headerbar,
+window.csd > .titlebar:not(headerbar), window.csd > paned.titlebar > headerbar {
+  background: rgb(26, 34, 54);
+  border-color: rgb(26, 34, 54);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14);
+  color: white;
+}
+window.csd > headerbar.titlebar, window.csd > .titlebar:not(headerbar) { border-radius: 14px 14px 0 0; }
+window.csd > headerbar.titlebar:backdrop, window.csd > .titlebar headerbar:backdrop,
+window.csd > paned.titlebar > headerbar:backdrop { background: rgb(36, 44, 66); color: rgba(255, 255, 255, 0.7); }
+window.csd > .titlebar label, window.csd > headerbar.titlebar label,
+window.csd > paned.titlebar > headerbar label { color: inherit; }
+window.csd > headerbar.titlebar button, window.csd > .titlebar headerbar button,
+window.csd > paned.titlebar > headerbar button {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
+  box-shadow: none;
+  color: white;
+  -gtk-icon-shadow: none;
+  text-shadow: none;
+}
+window.csd > headerbar.titlebar button:hover, window.csd > .titlebar headerbar button:hover,
+window.csd > paned.titlebar > headerbar button:hover { background: rgba(255, 255, 255, 0.18); }
+window.csd > headerbar.titlebar button:active, window.csd > headerbar.titlebar button:checked,
+window.csd > .titlebar headerbar button:active, window.csd > .titlebar headerbar button:checked,
+window.csd > paned.titlebar > headerbar button:active, window.csd > paned.titlebar > headerbar button:checked {
+  background: rgba(255, 255, 255, 0.28);
+}
+window.csd > headerbar.titlebar entry, window.csd > .titlebar headerbar entry {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: white;
+  box-shadow: none;
+}
+`;
+
 const WINDOWS_CSS = `
 :root {
   --window-radius: 20px;
@@ -447,6 +488,7 @@ export default class ManGlass extends Extension {
         const on = this._active();
         const see = on && this._settings.get_boolean('see-through-windows');
         this._setWindows(on, see);
+        this._setGtk3();
         // Off, but see-through windows still open: their blur stays until they close.
         this._lingering = !on && this._glassWindows.size > 0;
         this._setBlur(on || this._lingering);
@@ -637,6 +679,35 @@ export default class ManGlass extends Extension {
         // MAN's style is always there; the glass layer only with glass on.
         const block = `${CSS_BEGIN}${CONTROLS_CSS}${WINDOWS_CSS}${see ? SEE_THROUGH_CSS : ''}${GLASS_CONTROLS_CSS(glass)}${CSS_END}\n`;
         const wanted = block + rest;
+        if (wanted === text)
+            return;
+        try {
+            GLib.mkdir_with_parents(dir, 0o755);
+            GLib.file_set_contents(path, wanted);
+        } catch (e) {
+            console.warn(`MAN Glass: ${path}: ${e.message}`);
+        }
+    }
+
+    /// GTK 3 apps (Connections, Disks, Verse…): MAN's navy frame on top, rounded like
+    /// the GTK 4 windows. GTK 3 has no colour variables or dark media query, so this is
+    /// a fixed layer, the same with glass on and off.
+    _setGtk3() {
+        const dir = GLib.build_filenamev([GLib.get_user_config_dir(), 'gtk-3.0']);
+        const path = GLib.build_filenamev([dir, 'gtk.css']);
+        let text = '';
+        try {
+            const [ok, bytes] = GLib.file_get_contents(path);
+            if (ok)
+                text = new TextDecoder().decode(bytes);
+        } catch {
+        }
+        const begin = text.indexOf(CSS_BEGIN);
+        const end = text.indexOf(CSS_END);
+        let rest = text;
+        if (begin >= 0 && end > begin)
+            rest = text.slice(0, begin) + text.slice(end + CSS_END.length).replace(/^\n/, '');
+        const wanted = `${CSS_BEGIN}${GTK3_CSS}${CSS_END}\n${rest}`;
         if (wanted === text)
             return;
         try {
