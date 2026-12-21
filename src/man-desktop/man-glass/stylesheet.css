@@ -2,8 +2,10 @@
    tint, a bright rim along the top edge (where light catches it) and a softer rim
    around. No shadows on blurred surfaces: MAN Blur blurs the whole painted area, so a
    shadow would show as a blurred box.
-   Only while Main.uiGroup has .man-glass (glass on). "#uiGroup.man-glass" outranks
-   MAN Blur's own surface colours, which are !important too.
+   MAN's style (.man-style) is always on: navy surfaces, rims, Quick Settings tiles.
+   With glass on (.man-glass) MAN Blur blurs behind them; with glass off (.man-glass-off,
+   end of this file) the same surfaces are solid navy: only the glass goes away.
+   "#uiGroup.man-style" outranks MAN Blur's own surface colours, which are !important too.
    The Activities view too: its dash, search field and workspace previews. */
 
 /* ── Top bar: nearly clear, like a menu bar of glass ── */
@@ -18,38 +20,38 @@
     background-color: rgba(10, 10, 14, 0.16) !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.22);
 }
-#uiGroup.man-glass #panel .panel-button,
-#uiGroup.man-glass #panel .panel-button StLabel,
-#uiGroup.man-glass #panel .panel-button StIcon,
-#uiGroup.man-glass #panel .clock {
+#uiGroup.man-style #panel .panel-button,
+#uiGroup.man-style #panel .panel-button StLabel,
+#uiGroup.man-style #panel .panel-button StIcon,
+#uiGroup.man-style #panel .clock {
     color: #ffffff !important;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
     icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
-#uiGroup.man-glass #panel .workspace-dot {
+#uiGroup.man-style #panel .workspace-dot {
     background-color: #ffffff !important;
 }
-#uiGroup.man-glass #panel .panel-button:hover,
-#uiGroup.man-glass #panel .panel-button:active,
-#uiGroup.man-glass #panel .panel-button:checked {
+#uiGroup.man-style #panel .panel-button:hover,
+#uiGroup.man-style #panel .panel-button:active,
+#uiGroup.man-style #panel .panel-button:checked {
     background-color: rgba(255, 255, 255, 0.16) !important;
 }
 
 /* ── Menus, Quick Settings, calendar, pop-ups, switchers, dialogs ── */
-#uiGroup.man-glass .popup-menu-content,
-#uiGroup.man-glass .candidate-popup-content,
-#uiGroup.man-glass .quick-settings,
-#uiGroup.man-glass .osd-window,
-#uiGroup.man-glass .resize-popup,
-#uiGroup.man-glass .switcher-list,
-#uiGroup.man-glass .workspace-switcher,
-#uiGroup.man-glass .modal-dialog,
-#uiGroup.man-glass .run-dialog,
-#uiGroup.man-glass .screenshot-ui-panel,
-#uiGroup.man-glass .notification-banner,
-#uiGroup.man-glass .app-folder-dialog,
-#uiGroup.man-glass .dash-label,
-#uiGroup.man-glass .man-desktop-osd {
+#uiGroup.man-style .popup-menu-content,
+#uiGroup.man-style .candidate-popup-content,
+#uiGroup.man-style .quick-settings,
+#uiGroup.man-style .osd-window,
+#uiGroup.man-style .resize-popup,
+#uiGroup.man-style .switcher-list,
+#uiGroup.man-style .workspace-switcher,
+#uiGroup.man-style .modal-dialog,
+#uiGroup.man-style .run-dialog,
+#uiGroup.man-style .screenshot-ui-panel,
+#uiGroup.man-style .notification-banner,
+#uiGroup.man-style .app-folder-dialog,
+#uiGroup.man-style .dash-label,
+#uiGroup.man-style .man-desktop-osd {
     /* MAN navy glass: the same as the bar, the launcher and the window frames. */
     background-color: rgba(14, 22, 40, 0.50) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
@@ -75,8 +77,8 @@
 }
 
 /* Submenus and Quick Settings' own menus sit on glass already: a lighter layer only. */
-#uiGroup.man-glass .popup-sub-menu,
-#uiGroup.man-glass .quick-toggle-menu {
+#uiGroup.man-style .popup-sub-menu,
+#uiGroup.man-style .quick-toggle-menu {
     background-color: rgba(255, 255, 255, 0.06) !important;
     border: 1px solid rgba(255, 255, 255, 0.10) !important;
     border-top-color: rgba(255, 255, 255, 0.24) !important;
@@ -89,14 +91,14 @@
 }
 
 /* Menu items: a glass highlight. */
-#uiGroup.man-glass .popup-menu-item:hover,
-#uiGroup.man-glass .popup-menu-item:focus,
-#uiGroup.man-glass .popup-menu-item:active {
+#uiGroup.man-style .popup-menu-item:hover,
+#uiGroup.man-style .popup-menu-item:focus,
+#uiGroup.man-style .popup-menu-item:active {
     background-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 /* Notifications in the calendar: glass cards on the glass. */
-#uiGroup.man-glass .message {
+#uiGroup.man-style .message {
     background-color: rgba(255, 255, 255, 0.07) !important;
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-top-color: rgba(255, 255, 255, 0.26);
@@ -107,27 +109,27 @@
     border-top-color: rgba(255, 255, 255, 1);
 }
 /* A banner is a single message: the banner itself is the glass. */
-#uiGroup.man-glass .notification-banner .message {
+#uiGroup.man-style .notification-banner .message {
     background-color: transparent !important;
     border-width: 0;
 }
 
 /* Quick Settings toggles and round buttons: glass pills with a rim; switched on
    they keep their accent colour, with the same shine. */
-#uiGroup.man-glass .quick-toggle,
-#uiGroup.man-glass .quick-settings .icon-button,
-#uiGroup.man-glass .modal-dialog .modal-dialog-button,
-#uiGroup.man-glass .message .button {
+#uiGroup.man-style .quick-toggle,
+#uiGroup.man-style .quick-settings .icon-button,
+#uiGroup.man-style .modal-dialog .modal-dialog-button,
+#uiGroup.man-style .message .button {
     background-color: rgba(255, 255, 255, 0.10);
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-top-color: rgba(255, 255, 255, 0.30);
 }
-#uiGroup.man-glass .quick-toggle:hover,
-#uiGroup.man-glass .quick-settings .icon-button:hover,
-#uiGroup.man-glass .modal-dialog .modal-dialog-button:hover {
+#uiGroup.man-style .quick-toggle:hover,
+#uiGroup.man-style .quick-settings .icon-button:hover,
+#uiGroup.man-style .modal-dialog .modal-dialog-button:hover {
     background-color: rgba(255, 255, 255, 0.18);
 }
-#uiGroup.man-glass .quick-toggle:checked {
+#uiGroup.man-style .quick-toggle:checked {
     background-color: -st-accent-color;
     border-top-color: rgba(255, 255, 255, 0.45);
 }
@@ -156,7 +158,7 @@
 #uiGroup.man-glass-off #dash.man-dock .dash-background {
     background-color: #38383b !important;
 }
-#uiGroup.man-glass .quick-toggle:checked:hover {
+#uiGroup.man-style .quick-toggle:checked:hover {
     background-color: -st-accent-color;
 }
 #uiGroup.man-glass-light .quick-toggle:checked {
@@ -164,66 +166,93 @@
 }
 
 /* ── Activities view ── */
-#uiGroup.man-glass #overviewGroup #dash .dash-background,
-#uiGroup.man-glass .overview-controls #dash .dash-background {
+#uiGroup.man-style #overviewGroup #dash .dash-background,
+#uiGroup.man-style .overview-controls #dash .dash-background {
     background-color: rgba(255, 255, 255, 0.10) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-top-color: rgba(255, 255, 255, 0.48) !important;
     box-shadow: none !important;
 }
-#uiGroup.man-glass #overviewGroup #dash .overview-tile .overview-icon,
-#uiGroup.man-glass #overviewGroup #dash .show-apps .overview-icon {
+#uiGroup.man-style #overviewGroup #dash .overview-tile .overview-icon,
+#uiGroup.man-style #overviewGroup #dash .show-apps .overview-icon {
     background-color: transparent !important;
 }
-#uiGroup.man-glass #overviewGroup #dash .overview-tile:hover .overview-icon,
-#uiGroup.man-glass #overviewGroup #dash .show-apps:hover .overview-icon {
+#uiGroup.man-style #overviewGroup #dash .overview-tile:hover .overview-icon,
+#uiGroup.man-style #overviewGroup #dash .show-apps:hover .overview-icon {
     background-color: rgba(255, 255, 255, 0.14) !important;
 }
-#uiGroup.man-glass .search-entry {
+#uiGroup.man-style .search-entry {
     background-color: rgba(14, 22, 40, 0.50) !important;
     border: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-top-color: rgba(255, 255, 255, 0.45) !important;
     box-shadow: none !important;
 }
-#uiGroup.man-glass .search-entry:focus {
+#uiGroup.man-style .search-entry:focus {
     background-color: rgba(255, 255, 255, 0.18) !important;
 }
-#uiGroup.man-glass .workspace-thumbnail {
+#uiGroup.man-style .workspace-thumbnail {
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-top-color: rgba(255, 255, 255, 0.5);
 }
-#uiGroup.man-glass .app-folder .overview-icon,
-#uiGroup.man-glass .app-well-app.app-folder .overview-icon {
+#uiGroup.man-style .app-folder .overview-icon,
+#uiGroup.man-style .app-well-app.app-folder .overview-icon {
     background-color: rgba(255, 255, 255, 0.10) !important;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-top-color: rgba(255, 255, 255, 0.40);
 }
-#uiGroup.man-glass .search-section-content,
-#uiGroup.man-glass .list-search-result:hover {
+#uiGroup.man-style .search-section-content,
+#uiGroup.man-style .list-search-result:hover {
     background-color: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-top-color: rgba(255, 255, 255, 0.30);
 }
 
 /* Quick Settings in MAN's style: outlined tiles, sliders in pills, round buttons. */
-#uiGroup.man-glass .quick-settings .quick-toggle {
+#uiGroup.man-style .quick-settings .quick-toggle {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-top-color: rgba(255, 255, 255, 0.32);
     border-radius: 18px;
     min-height: 52px;
 }
-#uiGroup.man-glass .quick-settings .quick-toggle:checked {
+#uiGroup.man-style .quick-settings .quick-toggle:checked {
     background-color: -st-accent-color;
     border-color: rgba(255, 255, 255, 0.30);
 }
-#uiGroup.man-glass .quick-settings .quick-slider {
+#uiGroup.man-style .quick-settings .quick-slider {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-top-color: rgba(255, 255, 255, 0.28);
     border-radius: 999px;
     padding: 4px 8px;
 }
-#uiGroup.man-glass .quick-settings .icon-button {
+#uiGroup.man-style .quick-settings .icon-button {
     border-radius: 999px;
+}
+
+/* ── Glass off: the same look, solid (nothing is blurred behind it) ── */
+#uiGroup.man-glass-off .popup-menu-content,
+#uiGroup.man-glass-off .candidate-popup-content,
+#uiGroup.man-glass-off .quick-settings,
+#uiGroup.man-glass-off .osd-window,
+#uiGroup.man-glass-off .resize-popup,
+#uiGroup.man-glass-off .switcher-list,
+#uiGroup.man-glass-off .workspace-switcher,
+#uiGroup.man-glass-off .modal-dialog,
+#uiGroup.man-glass-off .run-dialog,
+#uiGroup.man-glass-off .screenshot-ui-panel,
+#uiGroup.man-glass-off .notification-banner,
+#uiGroup.man-glass-off .app-folder-dialog,
+#uiGroup.man-glass-off .dash-label,
+#uiGroup.man-glass-off .man-desktop-osd,
+#uiGroup.man-glass-off .search-entry {
+    background-color: rgb(22, 30, 50) !important;
+    border-top-color: rgba(255, 255, 255, 0.26) !important;
+}
+#uiGroup.man-glass-off #overviewGroup #dash .dash-background,
+#uiGroup.man-glass-off .overview-controls #dash .dash-background {
+    background-color: rgb(28, 36, 58) !important;
+}
+#uiGroup.man-glass-off .search-entry:focus {
+    background-color: rgb(40, 48, 70) !important;
 }

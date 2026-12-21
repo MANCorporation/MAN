@@ -215,18 +215,19 @@ row.spin spinbutton, row spinbutton.flat {
 }
 `;
 
-// See-through windows (an option, off unless chosen in Settings): the app's own
-// colours get transparency and MAN Blur blurs behind the window.
-const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
-const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
-/* The window is a pane of clear glass (MAN Blur blurs what is behind it). On it float
-   solid white, rounded panels: one for a simple app, or a sidebar panel and a content
-   panel. Window corners 20 px, panels 12 px with an 8 px gap, so the corners run parallel. */
+// MAN's window style, always (glass on or off): a frame around the window with solid,
+// rounded panels floating on it: one for a simple app, or a sidebar panel and a
+// content panel. Window corners 20 px, panels 12 px with an 8 px gap, so the corners
+// run parallel. Without glass the frame is solid MAN navy; with glass it turns to clear
+// navy glass (SEE_THROUGH_CSS below) and MAN Blur blurs behind it.
+const WINDOWS_CSS = `
 :root {
   --window-radius: 20px;
   --man-panel-bg: rgb(255 255 255);
   --man-panel-edge: rgb(0 0 0 / 6%);
   --man-panel-shadow: rgb(0 0 0 / 10%);
+  --man-frame: rgb(26 34 54);
+  --man-frame-rim: rgb(255 255 255 / 16%);
   --headerbar-bg-color: transparent;
   --headerbar-backdrop-color: transparent;
   --headerbar-shade-color: transparent;
@@ -243,6 +244,7 @@ const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
     --man-panel-bg: rgb(30 32 38);
     --man-panel-edge: rgb(255 255 255 / 7%);
     --man-panel-shadow: rgb(0 0 0 / 35%);
+    --man-frame: rgb(18 24 40);
     --sidebar-bg-color: rgb(30 32 38);
     --sidebar-backdrop-color: rgb(30 32 38);
     --secondary-sidebar-bg-color: rgb(30 32 38);
@@ -250,14 +252,14 @@ const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
     --view-bg-color: rgb(30 32 38);
   }
 }
-/* The glass frame: the window itself is clear and the layer just inside it carries the
-   tint, so the frame has round corners (the window's own background stays square). */
+/* The frame: the window itself is clear and the layer just inside it carries the
+   colour, so the frame has round corners (the window's own background stays square). */
 window.background:not(.dialog):not(.messagedialog) {
   background-color: transparent;
 }
 window.background:not(.dialog):not(.messagedialog) > * {
-  background-color: rgb(14 22 40 / 46%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 42%), inset 0 0 0 1px rgb(255 255 255 / 12%);
+  background-color: var(--man-frame);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), inset 0 0 0 1px var(--man-frame-rim);
 }
 window.csd.background:not(.dialog):not(.messagedialog):not(.maximized):not(.tiled):not(.tiled-top):not(.tiled-bottom):not(.tiled-left):not(.tiled-right):not(.fullscreen) > * {
   border-radius: 20px;
@@ -291,6 +293,72 @@ headerbar, .top-bar, .bottom-bar, actionbar, searchbar > revealer > box {
   box-shadow: none;
 }
 `;
+
+// The glass layer for windows (glass on, and "see-through windows" in Settings): the
+// frame becomes clear navy glass and MAN Blur blurs behind it. Its first line marks a
+// gtk.css with see-through windows (apps that read it stay see-through until closed).
+const SEE_THROUGH_MARK = '/* MAN Glass: see-through windows */';
+const SEE_THROUGH_CSS = `${SEE_THROUGH_MARK}
+:root {
+  --man-frame: rgb(14 22 40 / 46%);
+  --man-frame-rim: rgb(255 255 255 / 12%);
+}
+window.background:not(.dialog):not(.messagedialog) > * {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 42%), inset 0 0 0 1px var(--man-frame-rim);
+}
+`;
+
+// The glass layer for controls (glass on): Liquid Glass like rust-glass draws it. A
+// coloured fringe at the rim (light splits a little at a glass edge: red bends more
+// than blue), a brighter top rim, a shine that follows the pointer's hover, and a
+// springy press: the capsule squeezes and bounces back. Off: the same capsules, solid.
+const BUTTONS = [
+  'button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close)',
+  'button.image-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close)',
+  'button.image-text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close)',
+  'headerbar button.text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close)',
+  'headerbar button.image-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close)',
+  'headerbar button.image-text-button:not(.suggested-action):not(.destructive-action):not(.minimize):not(.maximize):not(.close)',
+  'splitbutton > button',
+  'menubutton:not(.flat) > button',
+  'dropdown > button',
+  'button.suggested-action',
+  'button.destructive-action',
+];
+const LIQUID_CSS = `
+${BUTTONS.join(',\n')} {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms ease-out, box-shadow 260ms ease-out;
+  box-shadow: inset 0 1px 0 var(--man-glass-inner), inset 1px 0 0 rgb(255 90 110 / 14%), inset -1px 0 0 rgb(90 150 255 / 16%), inset 0 -1px 0 rgb(120 180 255 / 10%), 0 1px 3px var(--man-glass-drop);
+}
+${BUTTONS.map(b => `${b}:hover`).join(',\n')} {
+  box-shadow: inset 0 1px 0 var(--man-glass-rim), inset 1px 0 0 rgb(255 90 110 / 22%), inset -1px 0 0 rgb(90 150 255 / 26%), inset 0 -1px 0 rgb(120 180 255 / 16%), 0 2px 8px var(--man-glass-drop);
+}
+${BUTTONS.map(b => `${b}:active`).join(',\n')} {
+  transform: scale(0.94, 0.9);
+  transition: transform 90ms ease-out, background-color 90ms ease-out;
+}
+switch {
+  transition: background-color 260ms ease-out;
+}
+switch > slider {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), margin 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 100%), inset 1px 0 0 rgb(255 90 110 / 18%), inset -1px 0 0 rgb(90 150 255 / 22%), 0 1px 4px rgb(0 0 0 / 28%);
+}
+switch:active > slider {
+  transform: scale(1.18, 1);
+}
+scale > trough > slider {
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 100%), inset 1px 0 0 rgb(255 90 110 / 18%), inset -1px 0 0 rgb(90 150 255 / 22%), 0 1px 4px rgb(0 0 0 / 28%);
+}
+scale:active > trough > slider {
+  transform: scale(1.35, 1.1);
+}
+windowcontrols.end:not(.empty), windowcontrols.start:not(.empty) {
+  box-shadow: inset 0 1px 0 var(--man-glass-inner), inset 1px 0 0 rgb(255 90 110 / 12%), inset -1px 0 0 rgb(90 150 255 / 14%), 0 1px 3px var(--man-glass-drop);
+}
+`;
+const GLASS_CONTROLS_CSS = glass => glass ? LIQUID_CSS : '';
 
 function readLines(path) {
     try {
@@ -338,7 +406,7 @@ export default class ManGlass extends Extension {
         for (const win of this._glassWindows)
             win.disconnectObject(this);
         this._glassWindows = null;
-        for (const c of ['man-glass', 'man-glass-off', 'man-glass-light'])
+        for (const c of ['man-style', 'man-glass', 'man-glass-off', 'man-glass-light'])
             Main.uiGroup.remove_style_class_name(c);
         this._setAnimations(false);
         // The window colours stay as they are while the screen is locked (the Shell
@@ -372,6 +440,8 @@ export default class ManGlass extends Extension {
     // ── the desktop ──
 
     _setDesktop(on) {
+        // MAN's style for the desktop's surfaces stays with glass off (solid navy).
+        Main.uiGroup.add_style_class_name('man-style');
         if (on) {
             Main.uiGroup.add_style_class_name('man-glass');
             Main.uiGroup.remove_style_class_name('man-glass-off');
@@ -493,7 +563,8 @@ export default class ManGlass extends Extension {
         let rest = text;
         if (begin >= 0 && end > begin)
             rest = text.slice(0, begin) + text.slice(end + CSS_END.length).replace(/^\n/, '');
-        const block = glass ? `${CSS_BEGIN}${CONTROLS_CSS}${see ? SEE_THROUGH_CSS : ''}${CSS_END}\n` : '';
+        // MAN's style is always there; the glass layer only with glass on.
+        const block = `${CSS_BEGIN}${CONTROLS_CSS}${WINDOWS_CSS}${see ? SEE_THROUGH_CSS : ''}${GLASS_CONTROLS_CSS(glass)}${CSS_END}\n`;
         const wanted = block + rest;
         if (wanted === text)
             return;

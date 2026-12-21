@@ -250,6 +250,16 @@ export class Launcher {
     // to the launcher's rounded shape, through MAN Blur's own glass pipeline (the one the
     // bar uses). Without MAN Blur, a plain blur.
     async _attachGlass() {
+        // Glass off: nothing blurred, a solid navy launcher (.man-launcher-solid).
+        const on = Main.uiGroup.has_style_class_name('man-glass');
+        if (on)
+            this._panel.remove_style_class_name('man-launcher-solid');
+        else
+            this._panel.add_style_class_name('man-launcher-solid');
+        if (!on) {
+            this._detachGlass();
+            return;
+        }
         if (this._glass || this._glassLoading)
             return;
         this._glassLoading = true;
@@ -282,6 +292,15 @@ export class Launcher {
         this._glass = glass;
         this._frame.insert_child_below(glass, this._panel);
         this._placeClone();
+    }
+
+    _detachGlass() {
+        this._glassPipeline?.remove_pipeline_from_actor?.();
+        this._glassPipeline?.remove_connections?.();
+        this._glassPipeline = null;
+        this._glass?.destroy();
+        this._glass = null;
+        this._clone = null;
     }
 
     _placeClone() {
