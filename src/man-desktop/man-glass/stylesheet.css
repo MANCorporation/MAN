@@ -256,3 +256,25 @@
 #uiGroup.man-glass-off .search-entry:focus {
     background-color: rgb(40, 48, 70) !important;
 }
+
+/* ── Glass on: a colour fringe at the rim (light splits at a glass edge: red bends more
+   than blue, as rust-glass draws it), next to the bright top rim. ── */
+#uiGroup.man-glass .popup-menu-content,
+#uiGroup.man-glass .quick-settings,
+#uiGroup.man-glass .osd-window,
+#uiGroup.man-glass .switcher-list,
+#uiGroup.man-glass .workspace-switcher,
+#uiGroup.man-glass .modal-dialog,
+#uiGroup.man-glass .notification-banner,
+#uiGroup.man-glass .app-folder-dialog,
+#uiGroup.man-glass .man-desktop-osd,
+#uiGroup.man-glass .search-entry {
+    border-left-color: rgba(255, 150, 175, 0.30) !important;
+    border-right-color: rgba(130, 180, 255, 0.34) !important;
+    border-bottom-color: rgba(150, 200, 255, 0.18) !important;
+}
+#uiGroup.man-glass .quick-settings .quick-toggle,
+#uiGroup.man-glass .quick-settings .quick-slider {
+    border-left-color: rgba(255, 150, 175, 0.26);
+    border-right-color: rgba(130, 180, 255, 0.30);
+}

@@ -21,9 +21,11 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
+import St from 'gi://St';
 
+import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const BLUR_UUID = 'man-blur@man.invalid';
 const CAPABLE = '/var/lib/man/glass-capable';
@@ -341,7 +343,7 @@ switch {
   transition: background-color 260ms ease-out;
 }
 switch > slider {
-  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), margin 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 100%), inset 1px 0 0 rgb(255 90 110 / 18%), inset -1px 0 0 rgb(90 150 255 / 22%), 0 1px 4px rgb(0 0 0 / 28%);
 }
 switch:active > slider {
@@ -359,6 +361,21 @@ windowcontrols.end:not(.empty), windowcontrols.start:not(.empty) {
 }
 `;
 const GLASS_CONTROLS_CSS = glass => glass ? LIQUID_CSS : '';
+
+// The desktop's buttons that move like liquid glass when pressed.
+const LIQUID_CLASSES = ['quick-toggle', 'icon-button', 'panel-button', 'man-bar-logo', 'man-bar-pill',
+    'man-launcher-app', 'man-launcher-tab', 'popup-menu-item', 'modal-dialog-button', 'message', 'app-well-app',
+    'overview-tile', 'show-apps', 'man-player-button'];
+
+function liquidTarget(actor) {
+    for (let a = actor, depth = 0; a && depth < 6; a = a.get_parent(), depth++) {
+        if (!(a instanceof St.Widget))
+            continue;
+        if (LIQUID_CLASSES.some(c => a.has_style_class_name(c)))
+            return a;
+    }
+    return null;
+}
 
 function readLines(path) {
     try {
@@ -409,6 +426,7 @@ export default class ManGlass extends Extension {
         for (const c of ['man-style', 'man-glass', 'man-glass-off', 'man-glass-light'])
             Main.uiGroup.remove_style_class_name(c);
         this._setAnimations(false);
+        this._setLiquid(false);
         // The window colours stay as they are while the screen is locked (the Shell
         // disables extensions then); only a real "off" removes them.
         this._settings = null;
@@ -433,8 +451,61 @@ export default class ManGlass extends Extension {
         this._lingering = !on && this._glassWindows.size > 0;
         this._setBlur(on || this._lingering);
         this._setDesktop(on);
-        this._setAnimations(on && this._settings.get_boolean('animations') &&
-            this._interface.get_boolean('enable-animations'));
+        const animated = on && this._settings.get_boolean('animations') &&
+            this._interface.get_boolean('enable-animations');
+        this._setAnimations(animated);
+        this._setLiquid(animated);
+    }
+
+    // ── Liquid motion (like rust-glass's springs) ──
+    //
+    // With glass and animations on: a pressed button of the desktop (bar, Quick
+    // Settings, menus, the launcher) squeezes a little and springs back past its size,
+    // and menus spring open from the side they come from, as drops of glass.
+
+    _setLiquid(on) {
+        if (on === Boolean(this._liquidInjections))
+            return;
+        if (!on) {
+            this._liquidInjections.clear();
+            this._liquidInjections = null;
+            global.stage.disconnectObject(this._liquidStage ?? this);
+            this._liquidStage = null;
+            return;
+        }
+        this._liquidInjections = new InjectionManager();
+        this._liquidInjections.overrideMethod(BoxPointer.BoxPointer.prototype, 'open', original => function (animate, onComplete) {
+            original.call(this, animate, onComplete);
+            if (!animate)
+                return;
+            const side = this._arrowSide;
+            const px = side === St.Side.LEFT ? 0 : side === St.Side.RIGHT ? 1 : 0.5;
+            const py = side === St.Side.TOP ? 0 : side === St.Side.BOTTOM ? 1 : 0.5;
+            this.set_pivot_point(px, py);
+            this.set_scale(0.92, 0.84);
+            this.ease({scale_x: 1, scale_y: 1, duration: 420, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        });
+        this._liquidStage = {};
+        global.stage.connectObject('captured-event', (_stage, event) => {
+            const type = event.type();
+            if (type !== Clutter.EventType.BUTTON_PRESS && type !== Clutter.EventType.TOUCH_BEGIN &&
+                type !== Clutter.EventType.BUTTON_RELEASE && type !== Clutter.EventType.TOUCH_END)
+                return Clutter.EVENT_PROPAGATE;
+            const press = type === Clutter.EventType.BUTTON_PRESS || type === Clutter.EventType.TOUCH_BEGIN;
+            if (press) {
+                const target = liquidTarget(global.stage.get_event_actor(event));
+                if (!target)
+                    return Clutter.EVENT_PROPAGATE;
+                this._pressed = target;
+                target.set_pivot_point(0.5, 0.5);
+                target.ease({scale_x: 0.93, scale_y: 0.9, duration: 90, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            } else if (this._pressed) {
+                const target = this._pressed;
+                this._pressed = null;
+                target.ease({scale_x: 1, scale_y: 1, duration: 520, mode: Clutter.AnimationMode.EASE_OUT_ELASTIC});
+            }
+            return Clutter.EVENT_PROPAGATE;
+        }, this._liquidStage);
     }
 
     // ── the desktop ──

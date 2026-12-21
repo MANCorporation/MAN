@@ -136,7 +136,9 @@ def build_blur(stage, schemas):
         text, n = re.subn(r"('%s': \{.*?'unscaled_radius': <)30(>)" % pipeline, r'\g<1>%d\2' % BLUR_RADIUS, text, count=1, flags=re.S)
         assert n == 1, pipeline
     # MAN Glass: its two looks (used only while glass is on). Surfaces of the desktop:
-    # liquid glass (a light frost, edge refraction, shine). App windows: a bright,
+    # liquid glass like rust-glass draws it (a light frost; edge refraction with colour
+    # dispersion, red bending more than blue; a fresnel rim and specular glare lit from
+    # the upper left; colourful things under the edge light it up; an inner shadow). App windows: a bright,
     # slightly more colourful frost.
     man_pipelines = '''
                     'pipeline_man_glass': {
@@ -154,7 +156,17 @@ def build_blur(stage, schemas):
                                 'id': <'effect_man_glass_refraction'>,
                                 'params': <{
                                     'blur_radius': <14.0>,
-                                    'tint': <0.0>
+                                    'tint': <0.0>,
+                                    'strength': <1.0>,
+                                    'edge_size': <28.0>,
+                                    'rgb_fringing': <0.45>,
+                                    'gloss': <1.0>,
+                                    'fresnel_angle': <-35.0>,
+                                    'fresnel_width': <2.0>,
+                                    'specular_strength': <0.35>,
+                                    'edge_glow': <0.75>,
+                                    'edge_shadow': <0.35>,
+                                    'shadow': <0.35>
                                 }>
                             }>,
                             <{
