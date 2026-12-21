@@ -6,6 +6,7 @@ pub mod chronosui;
 pub mod disks;
 pub mod i18n;
 pub mod installer;
+pub mod keysui;
 pub mod langui;
 pub mod malscan;
 pub mod marquee;

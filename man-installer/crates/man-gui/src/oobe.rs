@@ -11,7 +11,7 @@ use man_common::*;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-const STEPS: [&str; 11] = ["language", "country", "how", "licenses", "network", "account", "customize", "privacy", "backup", "encryption", "preparing"];
+const STEPS: [&str; 13] = ["language", "country", "how", "licenses", "network", "account", "customize", "shortcut-key", "super-key", "privacy", "backup", "encryption", "preparing"];
 const MAN_WALLPAPER: &str = "/usr/share/backgrounds/man/wallpaper.jpg";
 /// Wallpaper thumbnails made at package installation (`man-oobe --generate-thumbnails`).
 const SYSTEM_THUMBS: &str = "/var/cache/man-oobe/thumbnails";
@@ -103,6 +103,8 @@ struct State {
     chronos_ready: bool,
     /// Profile picture (initials on a colour until one is chosen).
     picture: Option<crate::avatarui::Choice>,
+    /// Shortcut key and Super key (ctrl, alt or super each); None without man-keysd.
+    keys: Option<(String, String)>,
 }
 
 struct Ctx {
@@ -121,6 +123,8 @@ struct Ctx {
     backdrop_serial: Cell<u32>,
     thumbs: RefCell<Vec<Option<gdk::Texture>>>,
     thumb_pictures: RefCell<Vec<Option<gtk::Picture>>>,
+    /// What man-keysd found (None: no shortcut key pages).
+    keys_info: Option<crate::keysui::Info>,
 }
 
 type C = Rc<Ctx>;
@@ -1134,9 +1138,194 @@ fn customize_page(ctx: &C) -> adw::NavigationPage {
     hint.set_visible(false);
     {
         let ctx = ctx.clone();
-        next.connect_clicked(move |_| ctx.nav.push(&privacy_page(&ctx)));
+        next.connect_clicked(move |_| {
+            if ctx.keys_info.is_some() {
+                ctx.nav.push(&shortcut_key_page(&ctx));
+            } else {
+                ctx.nav.push(&privacy_page(&ctx));
+            }
+        });
     }
     setup_page("customize", tr("Customize"), &content, &next_bar(&next, &hint))
+}
+
+// ─────────────────────────── Shortcut key and Super key ───────────────────────────
+
+/// Three cards in a row, one per key; `on_pick` runs when one is chosen.
+fn key_cards(ctx: &C, keys: &[(&'static str, &'static str)], chosen: &str, disabled: Option<&str>, badge: impl Fn(&str) -> Option<&'static str>, on_pick: impl Fn(&str) + 'static) -> (gtk::Box, Vec<(String, gtk::ToggleButton)>) {
+    let mac = ctx.keys_info.as_ref().is_some_and(|i| i.mac_keyboard || i.apple);
+    let row = gtk::Box::builder().spacing(12).homogeneous(true).build();
+    let on_pick = Rc::new(on_pick);
+    let mut first: Option<gtk::ToggleButton> = None;
+    let mut cards = vec![];
+    for (key, subtitle) in keys {
+        let c = crate::keysui::card(key, mac, subtitle, badge(key));
+        if let Some(f) = &first {
+            c.set_group(Some(f));
+        } else {
+            first = Some(c.clone());
+        }
+        c.set_active(*key == chosen);
+        c.set_sensitive(Some(*key) != disabled);
+        cards.push((key.to_string(), c.clone()));
+        let (on_pick, key) = (on_pick.clone(), key.to_string());
+        c.connect_toggled(move |c| {
+            if c.is_active() {
+                on_pick(&key);
+            }
+        });
+        row.append(&c);
+    }
+    (row, cards)
+}
+
+fn try_entry(placeholder: &str) -> gtk::Entry {
+    let e = gtk::Entry::builder().placeholder_text(placeholder).build();
+    e.set_margin_start(36);
+    e.set_margin_end(36);
+    e
+}
+
+fn shortcut_key_page(ctx: &C) -> adw::NavigationPage {
+    let info = ctx.keys_info.clone().unwrap_or_default();
+    let mac = info.mac_keyboard || info.apple;
+    let content = vbox(18);
+    content.append(&heading(Some("input-keyboard-symbolic"), tr("Your Shortcut Key"), tr("The key you hold for copy, paste, undo and every other shortcut. You can change it at any time in Settings.")));
+    if let Some(b) = crate::keysui::detected_badge(&info) {
+        content.append(&b);
+    }
+    let (shortcut, _) = ctx.state.borrow().keys.clone().unwrap_or(("ctrl".into(), "super".into()));
+    let demo = Rc::new(crate::keysui::demo(false));
+    demo.set_key(crate::keysui::key_label(&shortcut, mac).split(' ').next().unwrap_or(""));
+    let mac_sub = if mac { tr("Like on a Mac: the key next to the space bar") } else { tr("Like on a Mac, with the key next to the space bar") };
+    let keys: [(&str, &str); 3] = [
+        ("ctrl", tr("Like Windows and Linux")),
+        ("alt", if mac { tr("The key between Ctrl and Command") } else { mac_sub }),
+        ("super", if mac { mac_sub } else { tr("Like on a Mac, with the Windows key") }),
+    ];
+    let (row, _) = {
+        let (ctx2, demo) = (ctx.clone(), demo.clone());
+        key_cards(ctx, &keys, &shortcut, None, |k| (k == "ctrl").then_some(tr("Classic")), move |k| {
+            let mut st = ctx2.state.borrow_mut();
+            let (_, mut sup) = st.keys.clone().unwrap_or(("ctrl".into(), "super".into()));
+            // The Super key cannot be the same key: move it to a free one.
+            if sup == k {
+                sup = if k == "super" { "ctrl".into() } else { "super".into() };
+            }
+            st.keys = Some((k.to_string(), sup.clone()));
+            drop(st);
+            demo.set_key(crate::keysui::key_label(k, mac).split(' ').next().unwrap_or(""));
+            crate::keysui::preview(k, &sup);
+        })
+    };
+    content.append(&row);
+    content.append(&demo.widget);
+    let entry = try_entry(tr("Try it here: type a word, then select it, copy it and paste it"));
+    content.append(&entry);
+    // When the person tries a shortcut, the demo shows it worked.
+    let keyctl = gtk::EventControllerKey::new();
+    keyctl.set_propagation_phase(gtk::PropagationPhase::Capture);
+    {
+        let demo = demo.clone();
+        keyctl.connect_key_pressed(move |_, key, _, mods| {
+            if mods.contains(gdk::ModifierType::CONTROL_MASK) && !mods.contains(gdk::ModifierType::SHIFT_MASK) {
+                let text = match key.to_lower() {
+                    gdk::Key::c => Some(tr("Copied ✓")),
+                    gdk::Key::v => Some(tr("Pasted ✓")),
+                    gdk::Key::x => Some(tr("Cut ✓")),
+                    gdk::Key::z => Some(tr("Undone ✓")),
+                    gdk::Key::a => Some(tr("All selected ✓")),
+                    _ => None,
+                };
+                if let Some(t) = text {
+                    demo.pop(t);
+                }
+            }
+            glib::Propagation::Proceed
+        });
+    }
+    content.add_controller(keyctl);
+    let next = pill(tr("_Next"), Some("suggested-action"));
+    let hint = label("", &["caption"]);
+    hint.set_visible(false);
+    {
+        let ctx = ctx.clone();
+        next.connect_clicked(move |_| ctx.nav.push(&super_key_page(&ctx)));
+    }
+    let page = setup_page("shortcut-key", tr("Shortcut Key"), &content, &next_bar(&next, &hint));
+    {
+        let ctx = ctx.clone();
+        page.connect_shown(move |_| {
+            if let Some((s, u)) = ctx.state.borrow().keys.clone() {
+                crate::keysui::preview(&s, &u);
+            }
+        });
+    }
+    page
+}
+
+fn super_key_page(ctx: &C) -> adw::NavigationPage {
+    let info = ctx.keys_info.clone().unwrap_or_default();
+    let mac = info.mac_keyboard || info.apple;
+    let content = vbox(18);
+    content.append(&heading(Some("view-app-grid-symbolic"), tr("Your Super Key"), tr("Tap it to open the launcher, tap it twice for Activities, and hold it with 1 to 9 to go to a desktop.")));
+    let (shortcut, superkey) = ctx.state.borrow().keys.clone().unwrap_or(("ctrl".into(), "super".into()));
+    let demo = Rc::new(crate::keysui::demo(true));
+    demo.set_key(crate::keysui::key_label(&superkey, mac).split(' ').next().unwrap_or(""));
+    let keys: [(&str, &str); 3] = [
+        ("super", if mac { tr("The Command key") } else { tr("The Windows key") }),
+        ("ctrl", if mac { tr("Like on a Mac: Control with the arrows moves between desktops") } else { tr("The Ctrl key") }),
+        ("alt", if mac { tr("The Option key") } else { tr("The Alt key") }),
+    ];
+    let (row, _) = {
+        let (ctx2, demo) = (ctx.clone(), demo.clone());
+        let used = shortcut.clone();
+        key_cards(ctx, &keys, &superkey, (shortcut != "ctrl").then_some(shortcut.as_str()),
+            move |k| (k == used && used != "ctrl").then_some(tr("Used for shortcuts")),
+            move |k| {
+                let mut st = ctx2.state.borrow_mut();
+                let (s, _) = st.keys.clone().unwrap_or(("ctrl".into(), "super".into()));
+                st.keys = Some((s.clone(), k.to_string()));
+                drop(st);
+                demo.set_key(crate::keysui::key_label(k, mac).split(' ').next().unwrap_or(""));
+                crate::keysui::preview(&s, k);
+            })
+    };
+    content.append(&row);
+    content.append(&demo.widget);
+    content.append(&label(tr("Try it: tap your Super key."), &["caption", "dim-label"]));
+    // A tap of the Super key on this page: the demo answers.
+    let keyctl = gtk::EventControllerKey::new();
+    keyctl.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let other = Rc::new(Cell::new(false));
+    let last_tap = Rc::new(Cell::new(0i64));
+    {
+        let other = other.clone();
+        keyctl.connect_key_pressed(move |_, key, _, _| {
+            other.set(!matches!(key, gdk::Key::Super_L | gdk::Key::Super_R | gdk::Key::Meta_L | gdk::Key::Meta_R));
+            glib::Propagation::Proceed
+        });
+    }
+    {
+        let demo = demo.clone();
+        keyctl.connect_key_released(move |_, key, _, _| {
+            if matches!(key, gdk::Key::Super_L | gdk::Key::Super_R | gdk::Key::Meta_L | gdk::Key::Meta_R) && !other.get() {
+                let now = glib::monotonic_time();
+                let double = now - last_tap.get() < 400_000;
+                last_tap.set(now);
+                demo.pop(if double { tr("Activities ✓") } else { tr("Launcher ✓") });
+            }
+        });
+    }
+    content.add_controller(keyctl);
+    let next = pill(tr("_Next"), Some("suggested-action"));
+    let hint = label("", &["caption"]);
+    hint.set_visible(false);
+    {
+        let ctx = ctx.clone();
+        next.connect_clicked(move |_| ctx.nav.push(&privacy_page(&ctx)));
+    }
+    setup_page("super-key", tr("Super Key"), &content, &next_bar(&next, &hint))
 }
 
 // ─────────────────────────── Privacy ───────────────────────────
@@ -1423,6 +1612,7 @@ fn build_config(ctx: &C) -> OobeConfig {
         language: s.language.clone(),
         country: s.country.clone(),
         encrypt_passphrase: (s.encrypt && ctx.encryption == Encryption::Available).then(|| s.passphrase.clone()),
+        keys: s.keys.clone(),
     }
 }
 
@@ -1536,7 +1726,7 @@ pub fn run(app: &adw::Application) {
     load_css();
     crate::langui::load_css();
     let provider = gtk::CssProvider::new();
-    provider.load_from_string(CSS);
+    provider.load_from_string(&format!("{CSS}{}", crate::keysui::CSS));
     let display = gdk::Display::default().expect("display");
     #[allow(deprecated)]
     gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -1587,6 +1777,7 @@ pub fn run(app: &adw::Application) {
 
     let wallpapers = read_wallpapers();
     let count = wallpapers.len();
+    let keys_info = crate::keysui::info();
     let ctx: C = Rc::new(Ctx {
         window: window.clone(),
         nav: nav.clone(),
@@ -1606,11 +1797,13 @@ pub fn run(app: &adw::Application) {
             accent: "blue".into(),
             location: false,
             automatic_timezone: false,
+            keys: keys_info.as_ref().map(|i| (i.shortcut.clone(), i.superkey.clone())),
             ..Default::default()
         }),
         backdrop_serial: Cell::new(0),
         thumbs: RefCell::new(vec![None; count]),
         thumb_pictures: RefCell::new(vec![None; count]),
+        keys_info: keys_info.clone(),
     });
     ctx.preload_thumbnails();
     ctx.apply_scheme();
@@ -1625,6 +1818,12 @@ pub fn run(app: &adw::Application) {
         window.connect_close_request(move |_| if ctx.state.borrow().finished { glib::Propagation::Proceed } else { glib::Propagation::Stop });
     }
     nav.add(&language_page(&ctx));
+    // For testing a page on its own: MAN_OOBE_PAGE=shortcut-key or super-key.
+    match std::env::var("MAN_OOBE_PAGE").as_deref() {
+        Ok("shortcut-key") if ctx.keys_info.is_some() => nav.push(&shortcut_key_page(&ctx)),
+        Ok("super-key") if ctx.keys_info.is_some() => nav.push(&super_key_page(&ctx)),
+        _ => {}
+    }
     ctx.update_dots();
     window.fullscreen();
     window.present();

@@ -316,6 +316,9 @@ pub struct OobeConfig {
     /// Country (ISO 3166 alpha-2): formats and, if none was set, time zone.
     #[serde(default)]
     pub country: String,
+    /// Shortcut key and Super key ("ctrl", "alt" or "super" each), saved with man-keys.
+    #[serde(default)]
+    pub keys: Option<(String, String)>,
 }
 
 /// Trusted public keys for signed `.upd` update files (`*.pub`, base64 ed25519).

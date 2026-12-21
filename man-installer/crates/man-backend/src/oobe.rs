@@ -205,6 +205,7 @@ pub fn apply(c: OobeConfig) -> Result<String> {
     step(2, total, "Applying your settings");
     apply_user_settings(&c)?;
     apply_language(&c)?;
+    apply_keys(&c);
     let gdm = "/etc/gdm3/daemon.conf";
     let text = read_to_string(gdm).unwrap_or_default();
     write_file(gdm, &gdm_config(&text, c.user.autologin.then_some(c.user.username.as_str()), Some("gnome")), 0o644)?;
@@ -224,6 +225,21 @@ pub fn apply(c: OobeConfig) -> Result<String> {
     } else {
         "MAN is ready.".into()
     })
+}
+
+/// The shortcut key and Super key (man-keys, from MAN's man-keys package). Not
+/// fatal: without man-keysd the keys stay as they are.
+fn apply_keys(c: &OobeConfig) {
+    const KEYS: [&str; 3] = ["ctrl", "alt", "super"];
+    let Some((s, u)) = &c.keys else { return };
+    if !KEYS.contains(&s.as_str()) || !KEYS.contains(&u.as_str()) || s == u {
+        return;
+    }
+    if Path::new("/usr/bin/man-keys").exists() {
+        if let Err(e) = run("man-keys", &["set", s, u]) {
+            info(&format!("Shortcut keys: {e}"));
+        }
+    }
 }
 
 /// At boot, before the login screen: remove the setup account.
