@@ -1,0 +1,261 @@
+#!/usr/bin/python3 -I
+# man-keysd: MAN's shortcut keys (Settings → Keyboard → Shortcut Key / Super Key, and the
+# two pages in MAN Setup). Runs as root and is the only program that talks to keyd: keyd's
+# own socket gives anyone who can reach it the whole system (its command() action runs as
+# root), so no user joins the keyd group. Instead this daemon listens on
+# /run/man-keys.sock and accepts a few fixed requests:
+#
+#   info                       → one line of JSON: the choice, what was detected
+#   set <shortcut> <super>     → choose the keys (each one of ctrl, alt, super)
+#   app terminal|normal        → the focused window is a terminal or not (from MAN Shell)
+#   preview <shortcut> <super> → use these keys now without saving (MAN Setup's pages)
+#
+# Only root and users with an active session on this computer's screen may ask (checked
+# with SO_PEERCRED and logind's state files).
+#
+# The three keys left of the space bar have three jobs, and the user picks two of them:
+#   shortcut key: copy, paste, undo, … Ctrl, or Mac style Alt (PC keyboards: the key next
+#                 to the space bar) or Command (Mac keyboards; the Super/Windows key on a PC).
+#                 Mac style: the key works as Ctrl for everything, except Tab (it switches
+#                 apps, like Alt+Tab), Space (opens the launcher), ←/→ (start/end of line),
+#                 ↑/↓ (start/end of the text), F4 (closes, like Alt+F4); in a terminal
+#                 C, V, X, A, F, T, W, N add Shift (a terminal's own copy, paste, …) and
+#                 "." stops the program (Ctrl+C in a terminal), as on a Mac.
+#   Super key:    the launcher (tap), the Activities view (tap twice), Super+1…9 desktops.
+#   the third key keeps its own job, or takes the job that moved (see roles()).
+# Right-hand keys are never changed (right Alt is AltGr in many keyboard layouts).
+#
+# keyd is changed only while the choice differs from the plain PC one (Ctrl, Super):
+# otherwise /etc/keyd/man.conf is removed and keyd leaves every keyboard alone.
+import json
+import os
+import socket
+import struct
+import subprocess
+import sys
+import threading
+
+CONF = '/etc/man/keys.conf'
+KEYD_CONF = '/etc/keyd/man.conf'
+SOCK = '/run/man-keys.sock'
+KEYD = '/usr/bin/keyd.rvaiya'
+KEYS = ('ctrl', 'alt', 'super')
+CODE = {'ctrl': 'leftcontrol', 'alt': 'leftalt', 'super': 'leftmeta'}
+TERMINAL = ['man_cmd.c = C-S-c', 'man_cmd.v = C-S-v', 'man_cmd.x = C-S-x', 'man_cmd.a = C-S-a',
+            'man_cmd.f = C-S-f', 'man_cmd.t = C-S-t', 'man_cmd.w = C-S-w', 'man_cmd.n = C-S-n',
+            'man_cmd.dot = C-c']
+
+lock = threading.Lock()
+state = {'shortcut': 'ctrl', 'super': 'super', 'terminal': False}
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def read_file(path):
+    try:
+        with open(path, errors='replace') as f:
+            return f.read()
+    except OSError:
+        return ''
+
+
+def apple_hardware():
+    """A Mac: Intel Macs say so in the firmware, Apple Silicon in the device tree."""
+    if read_file('/sys/class/dmi/id/sys_vendor').strip().startswith('Apple'):
+        return True
+    return 'apple,' in read_file('/proc/device-tree/compatible')
+
+
+def mac_keyboard():
+    """An Apple keyboard is connected (USB or Bluetooth vendor 05ac, or a Mac's own)."""
+    for block in read_file('/proc/bus/input/devices').split('\n\n'):
+        if 'Vendor=05ac' not in block:
+            continue
+        # Keyboards: an EV=… with key events and a keyboard-like name, not a trackpad.
+        name = next((l for l in block.splitlines() if l.startswith('N: ')), '')
+        handlers = next((l for l in block.splitlines() if l.startswith('H: ')), '')
+        if 'kbd' in handlers and 'Trackpad' not in name.split('/')[0] or 'Keyboard' in name:
+            return True
+    return False
+
+
+def default_keys():
+    """Command for Macs and Mac keyboards (with Ctrl as the Super key, as Ctrl+arrows
+    switch desktops on a Mac); Ctrl and Super everywhere else."""
+    if apple_hardware() or mac_keyboard():
+        return 'super', 'ctrl'
+    return 'ctrl', 'super'
+
+
+def load():
+    """(shortcut, super, chosen): chosen is False until someone picked the keys."""
+    vals = {}
+    for line in read_file(CONF).splitlines():
+        if '=' in line and not line.lstrip().startswith('#'):
+            k, v = line.split('=', 1)
+            vals[k.strip()] = v.strip()
+    s, u = vals.get('shortcut'), vals.get('super')
+    if s in KEYS and u in KEYS and s != u:
+        return s, u, True
+    s, u = default_keys()
+    return s, u, False
+
+
+def roles(s, u):
+    """[main] lines for keyd: what each left key does."""
+    main = []
+    if s != 'ctrl':
+        main.append(f'{CODE[s]} = layer(man_cmd)')
+    if u != 'super':
+        main.append(f'{CODE[u]} = leftmeta')
+    third = next(k for k in KEYS if k not in (s, u))
+    # The third key takes over the job that moved, where one is free:
+    #   Ctrl/Alt chosen: Alt is Super, so the Super key is Alt.
+    #   Alt/Ctrl chosen: Ctrl is Super, so the Super key is Ctrl.
+    if third == 'super':
+        main.append('leftmeta = ' + ('leftalt' if s == 'ctrl' else 'leftcontrol'))
+    return main
+
+
+def keyd_text(s, u):
+    if (s, u) == ('ctrl', 'super'):
+        return None
+    lines = ['# Made by MAN (man-keysd, Settings → Keyboard). Changes here are replaced.',
+             '[ids]', '*', '', '[main]', *roles(s, u)]
+    if s != 'ctrl':
+        lines += ['', '# The Mac style shortcut key: Ctrl, except these.', '[man_cmd:C]',
+                  'tab = swapm(man_switch, A-tab)', 'space = macro(leftmeta)',
+                  'left = home', 'right = end', 'up = C-home', 'down = C-end', 'f4 = A-f4',
+                  '', '# Held after the first Tab: Alt+Tab goes on while the key is held.',
+                  '[man_switch:A]', 'tab = A-tab']
+    return '\n'.join(lines) + '\n'
+
+
+def keyd(*args):
+    try:
+        r = subprocess.run([KEYD, *args], capture_output=True, text=True, timeout=10)
+        if r.returncode != 0:
+            log('keyd', *args, '→', r.returncode, r.stderr.strip())
+        return r.returncode == 0
+    except (OSError, subprocess.TimeoutExpired) as e:
+        log('keyd', *args, '→', e)
+        return False
+
+
+def apply(s, u):
+    """Write keyd's configuration for these keys and load it."""
+    text = keyd_text(s, u)
+    old = read_file(KEYD_CONF)
+    if text is None:
+        if os.path.exists(KEYD_CONF):
+            os.remove(KEYD_CONF)
+    elif text != old:
+        os.makedirs(os.path.dirname(KEYD_CONF), exist_ok=True)
+        tmp = KEYD_CONF + '.new'
+        with open(tmp, 'w') as f:
+            f.write(text)
+        os.replace(tmp, KEYD_CONF)
+    if (text or '') != old:
+        subprocess.run(['systemctl', 'start', 'keyd.service'], capture_output=True, timeout=20)
+        keyd('reload')
+    state.update(shortcut=s, super=u, terminal=False)
+
+
+def save(s, u):
+    os.makedirs(os.path.dirname(CONF), exist_ok=True)
+    tmp = CONF + '.new'
+    with open(tmp, 'w') as f:
+        f.write('# MAN shortcut keys (Settings → Keyboard): ctrl, alt or super each.\n'
+                f'shortcut={s}\nsuper={u}\n')
+    os.replace(tmp, CONF)
+
+
+def set_terminal(on):
+    if state['shortcut'] == 'ctrl' or on == state['terminal']:
+        return
+    keyd('bind', 'reset', *(TERMINAL if on else []))
+    state['terminal'] = on
+
+
+def allowed(conn):
+    """Root, or a user with an active session (the one at the screen)."""
+    try:
+        _pid, uid, _gid = struct.unpack('3i', conn.getsockopt(
+            socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize('3i')))
+    except OSError:
+        return False
+    if uid == 0:
+        return True
+    for line in read_file(f'/run/systemd/users/{uid}').splitlines():
+        if line.strip() == 'STATE=active':
+            return True
+    return False
+
+
+def handle(conn):
+    with conn:
+        conn.settimeout(5)
+        try:
+            data = b''
+            while b'\n' not in data and len(data) < 256:
+                chunk = conn.recv(256)
+                if not chunk:
+                    break
+                data += chunk
+        except OSError:
+            return
+        words = data.decode(errors='replace').split()
+        if not words or not allowed(conn):
+            conn.sendall(b'ERR not allowed\n')
+            return
+        reply = 'OK'
+        with lock:
+            cmd = words[0]
+            if cmd == 'info':
+                s, u, chosen = load()
+                reply = json.dumps({'shortcut': s, 'super': u, 'chosen': chosen,
+                                    'active_shortcut': state['shortcut'], 'active_super': state['super'],
+                                    'mac_keyboard': mac_keyboard(), 'apple': apple_hardware()})
+            elif cmd in ('set', 'preview') and len(words) == 3 and words[1] in KEYS \
+                    and words[2] in KEYS and words[1] != words[2]:
+                if cmd == 'set':
+                    save(words[1], words[2])
+                apply(words[1], words[2])
+            elif cmd == 'revert':
+                s, u, _ = load()
+                apply(s, u)
+            elif cmd == 'app' and len(words) == 2 and words[1] in ('terminal', 'normal'):
+                set_terminal(words[1] == 'terminal')
+            else:
+                reply = 'ERR bad request'
+        try:
+            conn.sendall((reply + '\n').encode())
+        except OSError:
+            pass
+
+
+def main():
+    if len(sys.argv) > 1 and sys.argv[1] == '--print':
+        s, u = sys.argv[2], sys.argv[3]
+        print(keyd_text(s, u) or '(no keyd configuration)', end='')
+        return
+    s, u, _ = load()
+    apply(s, u)
+    try:
+        os.unlink(SOCK)
+    except FileNotFoundError:
+        pass
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(SOCK)
+    os.chmod(SOCK, 0o666)
+    srv.listen(8)
+    log(f'man-keysd: shortcut={s} super={u}')
+    while True:
+        conn, _ = srv.accept()
+        threading.Thread(target=handle, args=(conn,), daemon=True).start()
+
+
+if __name__ == '__main__':
+    main()

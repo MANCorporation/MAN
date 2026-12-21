@@ -1,0 +1,34 @@
+#!/usr/bin/python3 -I
+# man-keys REQUEST…: ask man-keysd (see /usr/libexec/man/man-keysd), e.g.
+#   man-keys info | man-keys set alt super | man-keys preview super ctrl | man-keys revert
+import socket
+import sys
+
+import time
+
+for attempt in range(20):  # man-keysd may be (re)starting
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(30)
+    try:
+        s.connect('/run/man-keys.sock')
+        break
+    except OSError:
+        s.close()
+        if attempt == 19:
+            print('man-keys: man-keysd is not running', file=sys.stderr)
+            sys.exit(2)
+        time.sleep(0.25)
+try:
+    s.sendall((' '.join(sys.argv[1:]) + '\n').encode())
+    reply = b''
+    while not reply.endswith(b'\n'):
+        chunk = s.recv(4096)
+        if not chunk:
+            break
+        reply += chunk
+except OSError as e:
+    print(f'man-keys: {e}', file=sys.stderr)
+    sys.exit(2)
+text = reply.decode(errors='replace').strip()
+print(text)
+sys.exit(1 if text.startswith('ERR') or not text else 0)

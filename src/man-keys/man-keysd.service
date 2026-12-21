@@ -1,0 +1,12 @@
+[Unit]
+Description=MAN shortcut keys (Settings → Keyboard)
+After=keyd.service
+Wants=keyd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/man/man-keysd
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

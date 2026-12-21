@@ -11,6 +11,8 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {ManKeys} from './keys.js';
+
 // Once per Shell start: enabling again (after a screen lock) must not close the view.
 let liveStartHandled = false;
 
@@ -28,6 +30,8 @@ export default class ManLook extends Extension {
         this._liveSessionStartsOnDesktop();
         this._glassAlwaysLoaded();
         this._notificationsLikeMac();
+        this._keys = new ManKeys();
+        this._keys.enable();
     }
 
     // Notifications in the top right corner, sliding in from the side and back out,
@@ -157,6 +161,8 @@ export default class ManLook extends Extension {
     }
 
     disable() {
+        this._keys?.disable();
+        this._keys = null;
         Main.layoutManager.disconnectObject(this);
         if (this._overviewHeldBack)
             Main.sessionMode.hasOverview = true;
