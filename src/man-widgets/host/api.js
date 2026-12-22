@@ -112,20 +112,37 @@
             sizes.observe(e);
         sizes.observe(document.body);
     });
-    // Dragging the widget: held and moved anywhere that is not a control.
-    let from = null;
-    const still = e => e.target.closest?.('button,a,input,select,textarea,label,[contenteditable],[data-no-drag]');
+    // Dragging the widget: held and moved anywhere, also on a button (a click stays a click).
+    // Only what needs the mouse itself is left alone, and text that is being written.
+    let from = null, moved = false;
+    const own = e => e.target.closest?.('input,select,[data-no-drag]');
+    const text = e => e.target.closest?.('textarea,[contenteditable]');
+    const writing = e => text(e) && document.hasFocus() && text(e).contains(document.activeElement);
     window.addEventListener('mousedown', e => {
-        from = e.button === 0 && !still(e) ? [e.screenX, e.screenY] : null;
+        moved = false;
+        from = e.button === 0 && !own(e) && !writing(e)
+            ? {x: e.screenX, y: e.screenY, far: e.target.closest?.('button,a,label') ? 9 : 5, text: text(e)} : null;
     }, true);
     window.addEventListener('mousemove', e => {
         if (!from || !(e.buttons & 1))
             return;
-        if (Math.hypot(e.screenX - from[0], e.screenY - from[1]) > 5) {
+        if (Math.hypot(e.screenX - from.x, e.screenY - from.y) > from.far) {
+            // Moved, not written in: the next hold moves it again.
+            from.text?.blur();
+            getSelection().removeAllRanges();
             from = null;
+            moved = true;
             call('drag').catch(() => {});
         }
     }, true);
     window.addEventListener('mouseup', () => (from = null), true);
+    // What was held to move the widget is not pressed, and no text gets marked on the way.
+    window.addEventListener('click', e => {
+        if (moved) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+        }
+    }, true);
+    window.addEventListener('selectstart', e => (from || moved) && e.preventDefault(), true);
     window.addEventListener('dragstart', e => e.preventDefault());
 })();

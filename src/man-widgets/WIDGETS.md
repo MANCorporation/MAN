@@ -90,7 +90,8 @@ at the edge. Do not paint your own gloss or shadows over it.
 | `man.resize(height)` | changes the widget's height |
 | `man.openSettings()` | opens the settings window |
 
-The user drags a widget by any part that is not a button, link or field. Put
+The user drags a widget by any part of it, buttons too: held and moved is a drag, a
+click stays a click. Fields and text that is being written keep the mouse. Put
 `data-no-drag` on other things that need the mouse, like a drawing area.
 
 Keep your own buttons out of the top right corner (about 54 × 26): MAN's settings and

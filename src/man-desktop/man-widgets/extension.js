@@ -375,6 +375,8 @@ export default class ManWidgets extends Extension {
                 'shown', () => this._place(false),
                 'unmanaged', () => {
                     window.disconnectObject(this);
+                    if (this._drag?.window === window)
+                        this._endDrag(false);
                     if (this._windows.get(id) === window) {
                         this._dropPane(id);
                         this._windows.delete(id);
@@ -751,30 +753,38 @@ export default class ManWidgets extends Extension {
         const [px, py, mods] = global.get_pointer();
         if (!item || !window || this._drag || !(mods & Clutter.ModifierType.BUTTON1_MASK))
             return;
-        const cover = new St.Widget({reactive: true, x: 0, y: 0,
-            width: global.stage.width, height: global.stage.height});
-        Main.uiGroup.add_child(cover);
-        const grab = Main.pushModal(cover, {actionMode: Shell.ActionMode.NORMAL});
         const rect = window.get_frame_rect();
-        this._drag = {id, item, window, grab, cover, dx: px - rect.x, dy: py - rect.y,
+        this._drag = {id, item, window, px, py, dx: px - rect.x, dy: py - rect.y,
             fromX: rect.x, fromY: rect.y, from: item.place, order: this._items.map(i => i.id)};
         window.raise();
         const actor = window.get_compositor_private();
         actor?.set_pivot_point(0.5, 0.5);
         actor?.ease({scale_x: 1.04, scale_y: 1.04, opacity: 225, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
-        cover.connect('motion-event', (_a, event) => {
-            this._dragTo(...event.get_coords());
-            return Clutter.EVENT_STOP;
+        // The pointer is only followed, never taken: a widget that does not hear its button being
+        // let go keeps the pointer, and every later press goes to it instead of the others.
+        const follow = new Clutter.Timeline({actor: global.stage, duration: 1000, repeat_count: -1});
+        follow.connect('new-frame', () => {
+            const drag = this._drag;
+            const [x, y, now] = global.get_pointer();
+            if (x !== drag.px || y !== drag.py) {
+                drag.px = x;
+                drag.py = y;
+                this._dragTo(x, y);
+            }
+            if (!(now & Clutter.ModifierType.BUTTON1_MASK))
+                this._endDrag(true);
         });
-        cover.connect('button-release-event', () => {
-            this._endDrag(true);
-            return Clutter.EVENT_STOP;
-        });
-        cover.connect('key-press-event', (_a, event) => {
-            if (event.get_key_symbol() === Clutter.KEY_Escape)
-                this._endDrag(false);
-            return Clutter.EVENT_STOP;
-        });
+        this._drag.follow = follow;
+        const escape = global.display.grab_accelerator('Escape', Meta.KeyBindingFlags.NONE);
+        if (escape !== Meta.KeyBindingAction.NONE) {
+            Main.wm.allowKeybinding(Meta.external_binding_name_for_action(escape), Shell.ActionMode.ALL);
+            this._drag.escape = escape;
+            this._drag.pressed = global.display.connect('accelerator-activated', (_d, action) => {
+                if (action === escape)
+                    this._endDrag(false);
+            });
+        }
+        follow.start();
     }
 
     _dragTo(px, py) {
@@ -817,8 +827,11 @@ export default class ManWidgets extends Extension {
         if (!drag)
             return;
         this._drag = null;
-        Main.popModal(drag.grab);
-        drag.cover.destroy();
+        drag.follow.stop();
+        if (drag.pressed) {
+            global.display.disconnect(drag.pressed);
+            global.display.ungrab_accelerator(drag.escape);
+        }
         this._sidebar.remove_style_class_name('drop');
         const actor = drag.window.get_compositor_private();
         actor?.ease({scale_x: 1, scale_y: 1, opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});

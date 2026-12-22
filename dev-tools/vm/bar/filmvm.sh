@@ -27,6 +27,6 @@ setsid qemu-system-x86_64 -machine q35 -m 8192 -smp 8 -enable-kvm -cpu host -ker
   </dev/null >$SP/bf.qemu 2>&1 &
 echo $! > $SP/bf.pid
 for i in $(seq 40); do sleep 3; python3 -I ser.py bf.dbg "echo READY-\$((6*7))" 2 2>/dev/null | grep -q READY-42 && break; done
-timeout 200 python3 -I ser.py bf.dbg "mkdir -p /mnt/debs /mnt/bar; mount -t 9p -o trans=virtio debs /mnt/debs; mount -t 9p -o trans=virtio bar /mnt/bar; dpkg -i /mnt/debs/*.deb >/tmp/dpkg.log 2>&1; echo DPKG=\$?; echo 1 > /etc/film-slow; rm -f /etc/environment.d/91-film-slow.conf; systemctl isolate graphical.target" 190 | grep DPKG
+timeout 200 python3 -I ser.py bf.dbg "mkdir -p /mnt/debs /mnt/bar; mount -t 9p -o trans=virtio debs /mnt/debs; mount -t 9p -o trans=virtio bar /mnt/bar; dpkg -i /mnt/debs/*.deb >/tmp/dpkg.log 2>&1; echo DPKG=\$?; echo 1 > /etc/film-slow; rm -f /etc/environment.d/91-film-slow.conf; systemctl --no-block isolate graphical.target; echo STARTED" 190 | grep DPKG
 until timeout 10 python3 -I ser.py bf.dbg "pgrep -u alex gnome-shell >/dev/null && echo SHELL-UP" 3 2>/dev/null | grep -q "^SHELL-UP"; do sleep 5; done; sleep 30
 timeout 15 python3 -I ser.py bf.dbg "id -u alex; journalctl -b _COMM=gnome-shell | grep -iE 'JS ERROR|TypeError|man-bar|pills|pixbuf' | tail -8; echo" 8 | grep -v "^<" | tail -10
