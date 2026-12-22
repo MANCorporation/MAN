@@ -38,7 +38,7 @@
    'wwan',
 --- a/panels/man-bar/cc-man-bar-panel.c
 +++ b/panels/man-bar/cc-man-bar-panel.c
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,251 @@
 +/* -*- mode: C; c-file-style: "gnu"; indent-tabs-mode: nil; -*-
 + *
 + * SPDX-License-Identifier: GPL-2.0-or-later
@@ -270,6 +270,14 @@
 +    add (g, switch_row (self, "show-recording", _("Screen Recording"),
 +                        _("How long it has been recording. Click it to stop")));
 +  add (g, switch_row (self, "show-focus", _("Focus"), _("The Focus mode that is on")));
++  /* From man-desktop-shell 1.14. Words of Settings and of Files: translated already. */
++  if (g_settings_schema_has_key (schema, "show-drives"))
++    add (g, switch_row (self, "show-drives", dgettext (GETTEXT_PACKAGE, "Removable Media"), NULL));
++  if (g_settings_schema_has_key (schema, "show-trash"))
++    {
++      bind_textdomain_codeset ("nautilus", "UTF-8");
++      add (g, switch_row (self, "show-trash", dgettext ("nautilus", "Trash"), NULL));
++    }
 +
 +  g = group (page, NULL, NULL);
 +  reset = adw_button_row_new ();

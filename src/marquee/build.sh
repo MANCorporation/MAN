@@ -15,6 +15,12 @@ esac
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 git clone -q "$REPO" "$work/src"
 git -C "$work/src" checkout -q "$COMMIT"
+# tiny_http with one line fixed (tiny_http.patch); share-on-man.patch makes Cargo use it.
+cargo fetch -q --locked --manifest-path "$work/src/Cargo.toml"
+tiny=$(ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/tiny_http-0.12.0 | head -1)
+mkdir "$work/src/vendor" && cp -r "$tiny" "$work/src/vendor/tiny_http"
+rm -f "$work/src/vendor/tiny_http"/{Cargo.lock,.cargo-ok,.cargo_vcs_info.json}
+patch -s -d "$work/src/vendor/tiny_http" -p1 <"$here/tiny_http.patch"
 git -C "$work/src" apply "$here/share-on-man.patch"
 export CARGO_TARGET_DIR=${MARQUEE_TARGET:-$here/target}
 cargo build --release --locked --manifest-path "$work/src/Cargo.toml" $target

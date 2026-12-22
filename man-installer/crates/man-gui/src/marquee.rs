@@ -13,6 +13,7 @@ use std::rc::Rc;
 
 const APP_ID: &str = "com.man.Marquee";
 const MEDIA_CENTRE: &str = "/usr/libexec/marquee/marquee";
+const SHARE: &str = "/usr/libexec/marquee/marquee-share";
 const SERVICE: &str = "marquee-share.service";
 const ICON: &str = "marquee";
 
@@ -102,17 +103,30 @@ fn systemctl(args: &[&str]) -> bool {
     Command::new("systemctl").arg("--user").args(args).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
 }
 
-fn is_sharing() -> bool {
-    systemctl(&["is-active", "--quiet", SERVICE])
+/// `marquee-share` keeps the networks this computer shares on; true = the one it is on now is
+/// one of them (after `--trust` or `--untrust` changed that).
+fn network(command: &str) -> bool {
+    Command::new(SHARE).arg(command).stdout(Stdio::null()).status().is_ok_and(|s| s.success())
 }
 
-/// On also means at every login, until it is turned off here.
+/// On this network, now.
+fn is_sharing() -> bool {
+    systemctl(&["is-active", "--quiet", SERVICE]) && network("--status")
+}
+
+/// On means on this network, at every login too, until it is turned off here. On any other
+/// network nothing is shared until it is turned on there.
 fn set_sharing(on: bool) -> bool {
     if on {
-        systemctl(&["enable", "--now", SERVICE])
+        network("--trust") && systemctl(&["enable", "--now", SERVICE])
     } else {
-        systemctl(&["disable", "--now", SERVICE])
+        !network("--untrust")
     }
+}
+
+/// Nothing left to share anywhere.
+fn stop_service() {
+    systemctl(&["disable", "--now", SERVICE]);
 }
 
 /// This computer's address on the network. No packet is sent: connecting a UDP
@@ -161,7 +175,7 @@ impl Manager {
         // A failed start shows only a moment later.
         let this = self.clone();
         glib::timeout_add_seconds_local_once(1, move || {
-            if !is_sharing() && this.switch.is_active() {
+            if !is_sharing() {
                 this.toast(tr("Sharing could not start."));
             }
             this.sync_switch();
@@ -230,7 +244,7 @@ impl Manager {
             if this.store() {
                 // Nothing left to share: nothing announces this computer either.
                 if this.libraries.borrow().is_empty() {
-                    set_sharing(false);
+                    stop_service();
                 }
             }
             this.refresh();

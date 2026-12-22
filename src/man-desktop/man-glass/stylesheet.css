@@ -109,6 +109,19 @@
     border-top-color: rgba(255, 255, 255, 1);
 }
 /* A banner is a single message: the banner itself is the glass. */
+/* GNOME 51 gives it both classes, so the faint card style above would win and white text
+   would lie on whatever is behind. Navier than menus: it shows over any window. */
+#uiGroup.man-style .notification-banner.message {
+    background-color: rgba(14, 22, 40, 0.68) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-top-color: rgba(255, 255, 255, 0.42) !important;
+}
+#uiGroup.man-glass-light .notification-banner.message {
+    background-color: rgba(255, 255, 255, 0.60) !important;
+}
+#uiGroup.man-glass-off .notification-banner.message {
+    background-color: rgb(22, 30, 50) !important;
+}
 #uiGroup.man-style .notification-banner .message {
     background-color: transparent !important;
     border-width: 0;

@@ -1,6 +1,6 @@
 # man-desktop-shell: MAN's Dock, Blur, Window Tiling and system dialog look
 
-`build.py SOURCES debs/man-desktop-shell_1.6_all.deb` turns two GPL GNOME Shell programs (Blur, Window Tiling) into
+`build.py SOURCES debs/man-desktop-shell_1.14_all.deb` turns two GPL GNOME Shell programs (Blur, Window Tiling) into
 parts of MAN: names, settings schemas (`com.man.desktop.*`), D-Bus names and menus become MAN's,
 their preference windows are removed, and Settings has the options (`cc-man-tweaks.c`, Appearance
 and Multitasking). `check_no_names` fails the build if a name is left outside license files.
@@ -99,3 +99,8 @@ Also in 1.13: Copy Text in the screenshot tool (`src/man-copy-text/`), and Quick
 
 Security fixes between two .upd files come from `src/man-security-updates/` (its rules are at the top
 of the program), with a switch in Settings -> Updates (`man-security-updates.patch`).
+
+1.14: the bar shows plugged-in drives and the Trash next to the apps (`man-bar/places.js`; words from
+Files' own translations; Files empties the Trash and asks first; two switches in Settings -> MAN Bar).
+Notifications have their navy glass again: GNOME 51 gives a banner both `.notification-banner` and
+`.message`, and the faint card style won.

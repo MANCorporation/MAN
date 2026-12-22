@@ -1,6 +1,6 @@
 // MAN Bar: one floating bar at the bottom of the screen instead of the top bar and the
 // dock. Left: the MAN button (opens the app launchpad), then the apps (the Shell's own
-// dash: favourites and open apps). Right: pills for what is playing, alarms, timers,
+// dash: favourites and open apps), plugged-in drives and the Trash. Right: pills for what is playing, alarms, timers,
 // the stopwatch, screen recording, Focus,
 // the system menu (network, sound, battery) and the date and time.
 //
@@ -22,6 +22,7 @@ import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extension
 import {Launcher} from './launcher.js';
 import {DesktopsIndicator, Multitasking} from './multitasking.js';
 import {AutoHide} from './autohide.js';
+import {Places} from './places.js';
 import {ClockPills, MediaPill, RecordPill, hideDuplicatePlayers, setIconDir} from './pills.js';
 
 let iconSize = 32;
@@ -172,6 +173,8 @@ export default class ManBar extends Extension {
         this._dash = new BarDash();
         this._dash.y_align = Clutter.ActorAlign.CENTER;
         panel._leftBox.insert_child_at_index(this._dash, 4);
+        this._places = new Places();
+        panel._leftBox.insert_child_at_index(this._places.actor, 5);
         // Windows minimize into their app's icon in the bar (and come back out of it):
         // the Shell animates towards each window's icon geometry.
         this._dash._box.connectObject('notify::allocation', () => this._queueIconGeometry(), this);
@@ -304,7 +307,10 @@ export default class ManBar extends Extension {
                 box.add_child(this._dash);
             else
                 box.insert_child_above(this._dash, this._separator);
+            this._places.actor.get_parent()?.remove_child(this._places.actor);
+            box.insert_child_above(this._places.actor, this._dash);
         }
+        this._places.set(st.get_boolean('show-drives'), st.get_boolean('show-trash'), iconSize);
 
         // What the bar shows.
         this._logo.visible = st.get_boolean('show-man-button');
@@ -439,6 +445,8 @@ export default class ManBar extends Extension {
             this._dateParent.add_child(this._dateMenu);
             this._dateMenu = this._dateParent = null;
         }
+        this._places.destroy();
+        this._places = null;
         this._dash.destroy();
         this._desktops.destroy();
         this._desktops = null;

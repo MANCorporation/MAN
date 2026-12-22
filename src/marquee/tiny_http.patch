@@ -1,0 +1,15 @@
+diff -ru a/src/util/task_pool.rs b/src/util/task_pool.rs
+--- a/src/util/task_pool.rs	2026-12-22 14:08:26.934997818 +0100
++++ b/src/util/task_pool.rs	2026-12-22 14:08:26.934997818 +0100
+@@ -69,7 +69,10 @@
+     pub fn spawn(&self, code: Box<dyn FnMut() + Send>) {
+         let mut queue = self.sharing.todo.lock().unwrap();
+ 
+-        if self.sharing.waiting_tasks.load(Ordering::Acquire) == 0 {
++        // MAN: every waiting thread may already have a queued task coming (it counts as waiting
++        // until it wakes up). With "== 0" a burst of connections could leave one queued behind
++        // keep-alive connections forever.
++        if self.sharing.waiting_tasks.load(Ordering::Acquire) <= queue.len() {
+             self.add_thread(Some(code));
+         } else {
+             queue.push_back(code);

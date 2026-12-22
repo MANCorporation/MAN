@@ -1,42 +1,114 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 1450b22..22262e3 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -1697,8 +1697,6 @@ dependencies = [
+ [[package]]
+ name = "tiny_http"
+ version = "0.12.0"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "389915df6413a2e74fb181895f933386023c71110878cd0825588928e64cdc82"
+ dependencies = [
+  "ascii",
+  "chunked_transfer",
+diff --git a/Cargo.toml b/Cargo.toml
+index c572126..4a9c64e 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -31,3 +31,6 @@ path = "src/bin/share.rs"
+ [profile.release]
+ opt-level = 3
+ lto = "thin"
++
++[patch.crates-io]
++tiny_http = { path = "vendor/tiny_http" }
+diff --git a/src/app.rs b/src/app.rs
+index 1511248..e8f07f9 100644
+--- a/src/app.rs
++++ b/src/app.rs
+@@ -41,6 +41,8 @@ pub enum Key {
+     Space,
+     Backspace,
+     Channel,
++    Subtitles,
++    AudioTrack,
+     Quit,
+ }
+ 
+diff --git a/src/apps.rs b/src/apps.rs
+index 09dd577..046d95b 100644
+--- a/src/apps.rs
++++ b/src/apps.rs
+@@ -184,6 +184,8 @@ pub struct Stream {
+     pub height: u32,
+     pub fps: f32,
+     pub duration: f32,
++    pub audio_tracks: Vec<crate::ffmpeg::Track>,
++    pub subtitles: Vec<crate::ffmpeg::Track>,
+ }
+ 
+ fn fmt_input(f: &Value) -> Option<Input> {
+@@ -240,7 +242,7 @@ pub fn resolve_stream(url: &str, max_height: u32, status: &std::sync::Arc<std::s
+             continue;
+         };
+         let formats: Vec<Value> = j["requested_formats"].as_array().cloned().unwrap_or_else(|| vec![j.clone()]);
+-        let mut st = Stream { video: None, audio: None, width: 0, height: 0, fps: 0.0, duration: j["duration"].as_f64().unwrap_or(0.0) as f32 };
++        let mut st = Stream { video: None, audio: None, width: 0, height: 0, fps: 0.0, duration: j["duration"].as_f64().unwrap_or(0.0) as f32, audio_tracks: vec![], subtitles: vec![] };
+         for f in &formats {
+             let has_v = f["vcodec"].as_str().map(|v| v != "none").unwrap_or(false) || (f["vcodec"].is_null() && f["width"].is_number());
+             let has_a = f["acodec"].as_str().map(|a| a != "none").unwrap_or(false);
 diff --git a/src/bin/share.rs b/src/bin/share.rs
-index e16f02a..b49c4cf 100644
+index e16f02a..6de088e 100644
 --- a/src/bin/share.rs
 +++ b/src/bin/share.rs
-@@ -1,15 +1,17 @@
+@@ -1,15 +1,25 @@
  //! marquee-share: choose folders and videos on this computer and share them as libraries.
  //! Other computers running Marquee find it automatically (Network section) and can browse and play them.
  //!
 -//! Run it, pick your libraries in the page that opens (http://127.0.0.1:8765), and leave it running.
 +//! On MAN the libraries are managed in the Marquee app's own window, which writes the file this
 +//! program watches. There is no web page: nothing but that file can change what is shared.
++//! It shares only on the networks it was turned on for (networks.rs).
++//!
++//! `--trust`, `--untrust`, `--status`: share on the networks this computer is on now, or not.
++
++#[path = "../networks.rs"]
++mod networks;
  
  use serde::{Deserialize, Serialize};
  use serde_json::{json, Value};
- use std::io::{Read, Seek, SeekFrom};
+-use std::io::{Read, Seek, SeekFrom};
 -use std::net::{IpAddr, UdpSocket};
++use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 +use std::net::UdpSocket;
  use std::path::{Component, Path, PathBuf};
++use std::process::{Command, Stdio};
++use std::sync::mpsc::{channel, RecvTimeoutError};
  use std::sync::{Arc, Mutex};
  use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
 +use std::time::{Duration, SystemTime};
  
  const VIDEO: &[&str] = &["mp4", "m4v", "mov", "mkv", "avi", "webm", "mpg", "mpeg", "wmv", "ts", "flv", "ogv"];
  const AUDIO: &[&str] = &["mp3", "m4a", "m4b", "aac", "flac", "ogg", "oga", "opus", "wav", "aif", "aiff"];
-@@ -25,7 +27,6 @@ struct Lib {
+@@ -25,25 +35,91 @@ struct Lib {
  
  struct State {
      libs: Vec<Lib>,
 -    next_id: u32,
++    /// The networks this computer is on now and may share on.
++    networks: Vec<networks::Network>,
  }
  
  fn config_path() -> PathBuf {
-@@ -34,16 +35,26 @@ fn config_path() -> PathBuf {
+     dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("marquee-share").join("libraries.json")
+ }
  
- fn load() -> State {
-     let libs: Vec<Lib> = std::fs::read_to_string(config_path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+-fn load() -> State {
+-    let libs: Vec<Lib> = std::fs::read_to_string(config_path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
 -    let next_id = libs.iter().filter_map(|l| l.id.parse::<u32>().ok()).max().map(|m| m + 1).unwrap_or(0);
 -    State { libs, next_id }
-+    State { libs }
++fn load() -> Vec<Lib> {
++    std::fs::read_to_string(config_path()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
  }
  
 -fn save(s: &State) {
@@ -45,27 +117,83 @@ index e16f02a..b49c4cf 100644
 -        let _ = std::fs::create_dir_all(d);
 -    }
 -    let _ = std::fs::write(p, serde_json::to_string_pretty(&s.libs).unwrap_or_default());
-+fn modified() -> Option<SystemTime> {
-+    std::fs::metadata(config_path()).and_then(|m| m.modified()).ok()
++fn modified(file: &Path) -> Option<SystemTime> {
++    std::fs::metadata(file).and_then(|m| m.modified()).ok()
 +}
 +
 +/// Follows the libraries file: what the Marquee app saves is shared within seconds.
 +fn watch(state: Arc<Mutex<State>>) {
 +    std::thread::spawn(move || {
-+        let mut seen = modified();
++        let mut seen = modified(&config_path());
 +        loop {
 +            std::thread::sleep(Duration::from_secs(2));
-+            let now = modified();
++            let now = modified(&config_path());
 +            if now != seen {
 +                seen = now;
-+                *state.lock().unwrap() = load();
++                state.lock().unwrap().libs = load();
++            }
++        }
++    });
++}
++
++/// Keeps `networks` true: looks when the system says an address or route changed, and when the
++/// app changed the list. Nothing is asked in between.
++fn watch_networks(state: Arc<Mutex<State>>) {
++    let (tx, rx) = channel::<()>();
++    let changed = tx.clone();
++    std::thread::spawn(move || loop {
++        let child = Command::new("ip").args(["-4", "monitor", "address", "route"]).env("PATH", networks::PATH).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn();
++        if let Ok(mut child) = child {
++            let _ = tx.send(());
++            for _ in BufReader::new(child.stdout.take().unwrap()).lines().map_while(Result::ok) {
++                let _ = tx.send(());
++            }
++            let _ = child.wait();
++        }
++        std::thread::sleep(Duration::from_secs(10));
++        let _ = tx.send(());
++    });
++    std::thread::spawn(move || {
++        let mut seen = modified(&networks::file());
++        loop {
++            std::thread::sleep(Duration::from_secs(2));
++            let now = modified(&networks::file());
++            if now != seen {
++                seen = now;
++                let _ = changed.send(());
++            }
++        }
++    });
++    std::thread::spawn(move || {
++        // At once, and twice more, as a network that is just coming up may not be ready yet.
++        // Something new meanwhile starts this again at once.
++        let mut checks: &[u64] = &[];
++        loop {
++            let event = match checks.first() {
++                None => rx.recv().map_err(|_| RecvTimeoutError::Disconnected),
++                Some(wait) => rx.recv_timeout(Duration::from_secs(*wait)),
++            };
++            match event {
++                Ok(()) => {
++                    while rx.try_recv().is_ok() {}
++                    checks = &[2, 8];
++                }
++                Err(RecvTimeoutError::Timeout) => checks = &checks[1..],
++                Err(RecvTimeoutError::Disconnected) => return,
++            }
++            let now = networks::shared(&networks::current(), &networks::load());
++            let mut s = state.lock().unwrap();
++            if s.networks != now {
++                let names: Vec<&str> = now.iter().map(|n| n.name.as_str()).collect();
++                println!("Sharing on: {}", if names.is_empty() { "no network".into() } else { names.join(", ") });
++                s.networks = now;
 +            }
 +        }
 +    });
  }
  
  fn ext(p: &Path) -> String {
-@@ -109,7 +120,7 @@ fn header(k: &str, v: &str) -> Header {
+@@ -109,7 +185,7 @@ fn header(k: &str, v: &str) -> Header {
  }
  
  fn json_resp(v: Value) -> Response<std::io::Cursor<Vec<u8>>> {
@@ -74,7 +202,7 @@ index e16f02a..b49c4cf 100644
  }
  
  fn mime(p: &Path) -> &'static str {
-@@ -143,12 +154,16 @@ fn resolve(lib: &Lib, p: &str) -> Option<PathBuf> {
+@@ -143,12 +219,16 @@ fn resolve(lib: &Lib, p: &str) -> Option<PathBuf> {
      let mut out = base.clone();
      for c in Path::new(rel).components() {
          match c {
@@ -92,7 +220,7 @@ index e16f02a..b49c4cf 100644
  }
  
  fn list_lib(lib: &Lib, p: &str) -> Value {
-@@ -214,45 +229,11 @@ fn serve_file(req: Request, path: &Path) {
+@@ -214,45 +294,16 @@ fn serve_file(req: Request, path: &Path) {
      let _ = req.respond(Response::new(status, headers, body, Some(len as usize), None));
  }
  
@@ -120,7 +248,12 @@ index e16f02a..b49c4cf 100644
 -                files.push(json!({"name": name, "path": p}));
 -            }
 -        }
--    }
++fn handle(req: Request, state: Arc<Mutex<State>>, name: String) {
++    // A computer on a network the owner did not choose learns nothing, not even the name.
++    if !networks::allowed(&state.lock().unwrap().networks, req.remote_addr().map(|a| a.ip())) {
++        let _ = req.respond(Response::from_string("not shared on this network").with_status_code(403));
++        return;
+     }
 -    let by_name = |a: &Value, b: &Value| a["name"].as_str().unwrap_or("").to_lowercase().cmp(&b["name"].as_str().unwrap_or("").to_lowercase());
 -    dirs_v.sort_by(by_name);
 -    files.sort_by(by_name);
@@ -128,7 +261,6 @@ index e16f02a..b49c4cf 100644
 -}
 -
 -fn handle(mut req: Request, state: Arc<Mutex<State>>, name: String) {
-+fn handle(req: Request, state: Arc<Mutex<State>>, name: String) {
      let url = req.url().to_string();
      let path_only = url.split('?').next().unwrap_or("/").to_string();
      let method = req.method().clone();
@@ -139,7 +271,7 @@ index e16f02a..b49c4cf 100644
          (Method::Get, "/api/info") => {
              let _ = req.respond(json_resp(json!({"name": name, "version": 1})));
          }
-@@ -277,48 +258,14 @@ fn handle(mut req: Request, state: Arc<Mutex<State>>, name: String) {
+@@ -277,61 +328,30 @@ fn handle(mut req: Request, state: Arc<Mutex<State>>, name: String) {
              let rest = decode(&p["/media/".len()..]);
              let (lib_id, rel) = rest.split_once('/').unwrap_or((&rest, ""));
              let lib = state.lock().unwrap().libs.iter().find(|l| l.id == lib_id).cloned();
@@ -191,17 +323,50 @@ index e16f02a..b49c4cf 100644
          _ => {
              let _ = req.respond(Response::from_string("not found").with_status_code(404));
          }
-@@ -355,17 +302,11 @@ fn main() {
+     }
+ }
+ 
+-fn beacon(name: String, port: u16) {
++fn beacon(name: String, port: u16, state: Arc<Mutex<State>>) {
+     std::thread::spawn(move || {
+         let Ok(sock) = UdpSocket::bind(("0.0.0.0", 0)) else { return };
+         let _ = sock.set_broadcast(true);
+         let msg = format!("MARQUEE1\t{name}\t{port}");
+         loop {
+-            let _ = sock.send_to(msg.as_bytes(), ("255.255.255.255", 48765));
++            let networks = state.lock().unwrap().networks.clone();
++            for n in networks {
++                let _ = sock.send_to(msg.as_bytes(), (n.broadcast, 48765));
++            }
+             let _ = sock.send_to(msg.as_bytes(), ("127.0.0.1", 48765));
+             std::thread::sleep(std::time::Duration::from_secs(2));
+         }
+@@ -339,6 +359,9 @@ fn beacon(name: String, port: u16) {
+ }
+ 
+ fn main() {
++    if let Some(arg) = std::env::args().nth(1).filter(|a| ["--trust", "--untrust", "--status"].contains(&a.as_str())) {
++        std::process::exit(networks::command(&arg));
++    }
+     let mut server = None;
+     let mut port = 8765u16;
+     for p in 8765..8775 {
+@@ -353,19 +376,14 @@ fn main() {
+         std::process::exit(1);
+     };
      let name = std::env::var("MARQUEE_SHARE_NAME").unwrap_or_else(|_| hostname());
-     let state = Arc::new(Mutex::new(load()));
-     beacon(name.clone(), port);
+-    let state = Arc::new(Mutex::new(load()));
+-    beacon(name.clone(), port);
 -    let url = format!("http://127.0.0.1:{port}");
 -    println!("Marquee Share is running as “{name}”.\nManage your libraries at {url}\nPress Ctrl+C to stop sharing.");
 -    if std::env::var_os("MARQUEE_SHARE_NO_BROWSER").is_none() {
 -        let opener = if cfg!(target_os = "macos") { "open" } else { "xdg-open" };
 -        let _ = std::process::Command::new(opener).arg(&url).spawn();
 -    }
++    let state = Arc::new(Mutex::new(State { libs: load(), networks: vec![] }));
 +    watch(state.clone());
++    watch_networks(state.clone());
++    beacon(name.clone(), port, state.clone());
 +    println!("Marquee Share is running as “{name}”.");
      for req in server.incoming_requests() {
          let st = state.clone();
@@ -211,8 +376,277 @@ index e16f02a..b49c4cf 100644
  }
 -
 -const ADMIN_HTML: &str = include_str!("share_admin.html");
+diff --git a/src/ffmpeg.rs b/src/ffmpeg.rs
+index 18416a9..700f540 100644
+--- a/src/ffmpeg.rs
++++ b/src/ffmpeg.rs
+@@ -3,9 +3,9 @@
+ use serde_json::Value;
+ use std::collections::hash_map::DefaultHasher;
+ use std::hash::{Hash, Hasher};
+-use std::path::PathBuf;
++use std::path::{Path, PathBuf};
+ use std::process::{Command, Stdio};
+-use std::sync::atomic::{AtomicUsize, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ 
+ /// Finds a tool on PATH or in the usual package-manager locations (a Finder-launched app has a short PATH).
+ pub fn tool(name: &str) -> Option<PathBuf> {
+@@ -28,6 +28,196 @@ pub struct Probe {
+     pub fps: f32,
+     pub has_audio: bool,
+     pub has_video: bool,
++    pub audio: Vec<Track>,
++    pub subtitles: Vec<Track>,
++}
++
++/// A sound track or subtitles inside a video, or a subtitle file next to it.
++#[derive(Clone, Debug, PartialEq)]
++pub struct Track {
++    /// Its number among the tracks of its kind, as FFmpeg counts (`0:a:N`, `0:s:N`).
++    pub index: usize,
++    /// "Czech", "English (Commentary)", "Track 2".
++    pub name: String,
++    pub default: bool,
++    /// Subtitles made of pictures (Blu-ray, DVD) are laid over the video; text is drawn.
++    pub picture: bool,
++    /// A subtitle file next to the video.
++    pub file: Option<PathBuf>,
++}
++
++/// The language in English (the app's own language), or the code as it is.
++pub fn language(code: &str) -> String {
++    let base = code.split(['-', '_']).next().unwrap_or(code).to_ascii_lowercase();
++    let name = match base.as_str() {
++        "cs" | "ces" | "cze" => "Czech",
++        "sk" | "slk" | "slo" => "Slovak",
++        "en" | "eng" => "English",
++        "de" | "deu" | "ger" => "German",
++        "fr" | "fra" | "fre" => "French",
++        "es" | "spa" => "Spanish",
++        "it" | "ita" => "Italian",
++        "pt" | "por" => "Portuguese",
++        "pl" | "pol" => "Polish",
++        "hu" | "hun" => "Hungarian",
++        "ro" | "ron" | "rum" => "Romanian",
++        "bg" | "bul" => "Bulgarian",
++        "ru" | "rus" => "Russian",
++        "uk" | "ukr" => "Ukrainian",
++        "sr" | "srp" => "Serbian",
++        "hr" | "hrv" => "Croatian",
++        "sl" | "slv" => "Slovenian",
++        "nl" | "nld" | "dut" => "Dutch",
++        "sv" | "swe" => "Swedish",
++        "da" | "dan" => "Danish",
++        "no" | "nb" | "nn" | "nor" | "nob" | "nno" => "Norwegian",
++        "fi" | "fin" => "Finnish",
++        "et" | "est" => "Estonian",
++        "lv" | "lav" => "Latvian",
++        "lt" | "lit" => "Lithuanian",
++        "el" | "ell" | "gre" => "Greek",
++        "tr" | "tur" => "Turkish",
++        "he" | "heb" => "Hebrew",
++        "ar" | "ara" => "Arabic",
++        "fa" | "fas" | "per" => "Persian",
++        "hi" | "hin" => "Hindi",
++        "th" | "tha" => "Thai",
++        "vi" | "vie" => "Vietnamese",
++        "id" | "ind" => "Indonesian",
++        "ms" | "msa" | "may" => "Malay",
++        "ja" | "jpn" => "Japanese",
++        "ko" | "kor" => "Korean",
++        "zh" | "zho" | "chi" => "Chinese",
++        _ => return code.to_string(),
++    };
++    name.to_string()
++}
++
++fn track(s: &Value, index: usize) -> Track {
++    let tag = |k: &str| s.pointer(&format!("/tags/{k}")).and_then(|v| v.as_str()).map(str::trim).filter(|v| !v.is_empty());
++    let flag = |k: &str| s.pointer(&format!("/disposition/{k}")).and_then(|v| v.as_i64()) == Some(1);
++    let lang = tag("language").filter(|l| *l != "und").map(language);
++    let title = tag("title").map(|t| t.chars().take(40).collect::<String>());
++    let name = match (lang, title) {
++        (Some(l), Some(t)) if !t.to_lowercase().contains(&l.to_lowercase()) => format!("{l} ({t})"),
++        (_, Some(t)) => t,
++        (Some(l), None) if flag("forced") => format!("{l} (Forced)"),
++        (Some(l), None) => l,
++        (None, None) => format!("Track {}", index + 1),
++    };
++    let codec = s.get("codec_name").and_then(|c| c.as_str()).unwrap_or("");
++    Track { index, name, default: flag("default"), picture: matches!(codec, "hdmv_pgs_subtitle" | "dvd_subtitle" | "dvb_subtitle" | "xsub"), file: None }
++}
++
++const SUBTITLE_FILES: &[&str] = &["srt", "ass", "ssa", "vtt"];
++
++/// `Film.srt` and `Film.cs.srt` next to `Film.mkv`.
++pub fn subtitle_files(video: &Path) -> Vec<Track> {
++    let (Some(dir), Some(stem)) = (video.parent(), video.file_stem().and_then(|s| s.to_str())) else { return vec![] };
++    let mut found: Vec<Track> = std::fs::read_dir(dir)
++        .into_iter()
++        .flatten()
++        .flatten()
++        .filter_map(|e| {
++            let path = e.path();
++            let ext = path.extension()?.to_str()?.to_ascii_lowercase();
++            if !SUBTITLE_FILES.contains(&ext.as_str()) || !path.is_file() {
++                return None;
++            }
++            let rest = path.file_stem()?.to_str()?.strip_prefix(stem)?.to_string();
++            let name = match rest.strip_prefix('.') {
++                Some(code) if !code.is_empty() => language(code),
++                None if rest.is_empty() => "Subtitle File".to_string(),
++                _ => return None, // another video's: "Film 2.srt" next to "Film.mkv"
++            };
++            Some(Track { index: 0, name, default: false, picture: false, file: Some(path) })
++        })
++        .collect();
++    found.sort_by(|a, b| a.file.cmp(&b.file));
++    found
++}
++
++/// Old subtitle files are not UTF-8. The computer's language says which alphabet is likely.
++fn old_charset() -> &'static str {
++    let lang = ["LC_ALL", "LC_CTYPE", "LANG"].iter().filter_map(|k| std::env::var(k).ok()).find(|v| !v.is_empty()).unwrap_or_default();
++    match lang.get(..2).unwrap_or("") {
++        "cs" | "sk" | "pl" | "hu" | "sl" | "hr" | "ro" | "bs" | "sq" => "CP1250",
++        "ru" | "uk" | "be" | "bg" | "mk" | "sr" => "CP1251",
++        "el" => "CP1253",
++        "tr" | "az" => "CP1254",
++        "he" => "CP1255",
++        "ar" | "fa" | "ur" => "CP1256",
++        "lt" | "lv" | "et" => "CP1257",
++        "vi" => "CP1258",
++        "th" => "CP874",
++        "ja" => "CP932",
++        "zh" => "GB18030",
++        "ko" => "CP949",
++        _ => "CP1252",
++    }
++}
++
++/// Text subtitles as one small file of our own, which FFmpeg can draw from at any position.
++/// A track inside a video is copied out of it, which reads the whole video once.
++pub fn extract_subtitles(src: &str, t: &Track, stop: &AtomicBool) -> Result<PathBuf, String> {
++    let mut charsets = vec![None];
++    if let Some(file) = &t.file {
++        let bytes = std::fs::read(file).map_err(|e| e.to_string())?;
++        let marked = bytes.starts_with(&[0xff, 0xfe]) || bytes.starts_with(&[0xfe, 0xff]); // UTF-16: FFmpeg sees it
++        if !marked && std::str::from_utf8(&bytes).is_err() {
++            // The likely one first; Latin 1 accepts anything.
++            charsets = vec![Some(old_charset()), Some("CP1250"), Some("ISO-8859-1")];
++        }
++    }
++    let mut result = Err(String::new());
++    for charset in charsets {
++        result = copy_subtitles(src, t, charset, stop);
++        if result.is_ok() || stop.load(Ordering::SeqCst) {
++            break;
++        }
++    }
++    result
++}
++
++fn copy_subtitles(src: &str, t: &Track, charset: Option<&str>, stop: &AtomicBool) -> Result<PathBuf, String> {
++    static NUMBER: AtomicUsize = AtomicUsize::new(0);
++    let ffmpeg = tool("ffmpeg").ok_or("FFmpeg was not found.")?;
++    let base = dirs::runtime_dir().unwrap_or_else(std::env::temp_dir);
++    let out = base.join(format!("marquee-{}-{}.ass", std::process::id(), NUMBER.fetch_add(1, Ordering::SeqCst)));
++    let mut cmd = Command::new(ffmpeg);
++    cmd.args(["-v", "error", "-nostdin", "-y"]);
++    match &t.file {
++        Some(file) => {
++            if let Some(charset) = charset {
++                cmd.args(["-sub_charenc", charset]);
++            }
++            cmd.arg("-i").arg(file).args(["-map", "0:s:0"]);
++        }
++        None => {
++            // Pictures and sound are skipped while reading.
++            cmd.args(["-vn", "-an", "-i", src, "-map", &format!("0:s:{}", t.index)]);
++        }
++    }
++    cmd.args(["-c:s", "ass", "-f", "ass"]).arg(&out).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
++    let mut child = cmd.spawn().map_err(|e| e.to_string())?;
++    let ok = loop {
++        match child.try_wait() {
++            Ok(Some(status)) => break status.success(),
++            Ok(None) if stop.load(Ordering::SeqCst) => {
++                let _ = child.kill();
++                let _ = child.wait();
++                break false;
++            }
++            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(50)),
++            Err(_) => break false,
++        }
++    };
++    if ok {
++        Ok(out)
++    } else {
++        let _ = std::fs::remove_file(&out);
++        Err("These subtitles could not be read.".into())
++    }
+ }
+ 
+ fn parse_rate(s: &str) -> f32 {
+@@ -50,7 +240,7 @@ pub fn probe(src: &str) -> Result<Probe, String> {
+         .map_err(|e| e.to_string())?;
+     let v: Value = serde_json::from_slice(&out.stdout).map_err(|_| "This file could not be read.".to_string())?;
+     let streams = v.get("streams").and_then(|s| s.as_array()).cloned().unwrap_or_default();
+-    let mut p = Probe { duration: 0.0, width: 0, height: 0, fps: 0.0, has_audio: false, has_video: false };
++    let mut p = Probe { duration: 0.0, width: 0, height: 0, fps: 0.0, has_audio: false, has_video: false, audio: vec![], subtitles: vec![] };
+     p.duration = v.pointer("/format/duration").and_then(|d| d.as_str()).and_then(|d| d.parse().ok()).unwrap_or(0.0);
+     for s in &streams {
+         match s.get("codec_type").and_then(|c| c.as_str()) {
+@@ -62,7 +252,11 @@ pub fn probe(src: &str) -> Result<Probe, String> {
+                     s.get("r_frame_rate").and_then(|r| r.as_str()).map(parse_rate).unwrap_or(24.0)
+                 });
+             }
+-            Some("audio") => p.has_audio = true,
++            Some("audio") => {
++                p.has_audio = true;
++                p.audio.push(track(s, p.audio.len()));
++            }
++            Some("subtitle") => p.subtitles.push(track(s, p.subtitles.len())),
+             _ => {}
+         }
+     }
+@@ -128,3 +322,33 @@ pub fn thumbnail(src: &str) -> Option<Vec<u8>> {
+     }
+     None
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use serde_json::json;
++
++    #[test]
++    fn tracks_have_names_people_know() {
++        let t = |v: Value| track(&v, 1).name;
++        assert_eq!(t(json!({"tags": {"language": "cze"}})), "Czech");
++        assert_eq!(t(json!({"tags": {"language": "eng", "title": "Commentary"}})), "English (Commentary)");
++        assert_eq!(t(json!({"tags": {"language": "eng", "title": "English SDH"}})), "English SDH");
++        assert_eq!(t(json!({"tags": {"language": "eng"}, "disposition": {"forced": 1}})), "English (Forced)");
++        assert_eq!(t(json!({"tags": {"language": "und"}})), "Track 2");
++        assert_eq!(t(json!({})), "Track 2");
++        assert!(track(&json!({"codec_name": "hdmv_pgs_subtitle"}), 0).picture);
++    }
++
++    #[test]
++    fn finds_subtitle_files_of_this_video_only() {
++        let dir = std::env::temp_dir().join(format!("marquee-test-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        for f in ["Film.mkv", "Film.srt", "Film.cs.srt", "Film 2.srt", "Film.txt"] {
++            std::fs::write(dir.join(f), "x").unwrap();
++        }
++        let names: Vec<String> = subtitle_files(&dir.join("Film.mkv")).into_iter().map(|t| t.name).collect();
++        std::fs::remove_dir_all(&dir).unwrap();
++        assert_eq!(names, ["Czech", "Subtitle File"]);
++    }
++}
 diff --git a/src/main.rs b/src/main.rs
-index b4b5307..fd6eb63 100644
+index b4b5307..f861c95 100644
 --- a/src/main.rs
 +++ b/src/main.rs
 @@ -45,6 +45,8 @@ fn conf() -> Conf {
@@ -224,3 +658,515 @@ index b4b5307..fd6eb63 100644
          ..Default::default()
      }
  }
+@@ -88,6 +90,8 @@ impl Input {
+             (KeyCode::KpEnter, Key::Enter),
+             (KeyCode::Space, Key::Space),
+             (KeyCode::C, Key::Channel),
++            (KeyCode::S, Key::Subtitles),
++            (KeyCode::A, Key::AudioTrack),
+             (KeyCode::Escape, Key::Back),
+             (KeyCode::Backspace, Key::Backspace),
+             (KeyCode::Delete, Key::Backspace),
+@@ -110,6 +114,8 @@ fn parse_key(s: &str) -> Option<Key> {
+         "back" => Key::Back,
+         "space" => Key::Space,
+         "channel" => Key::Channel,
++        "subtitles" => Key::Subtitles,
++        "audio" => Key::AudioTrack,
+         _ => return None,
+     })
+ }
+diff --git a/src/networks.rs b/src/networks.rs
+new file mode 100644
+index 0000000..741fc51
+--- /dev/null
++++ b/src/networks.rs
+@@ -0,0 +1,206 @@
++//! Which networks this computer shares on: only those its owner turned sharing on for.
++//!
++//! A network is known by something another network cannot simply copy:
++//! - Wi-Fi with a password: NetworkManager's own id of the saved network (its password is needed);
++//! - cable and open Wi-Fi: that id and the hardware address of the router, because every cable
++//!   network is the same "Wired connection" to NetworkManager, and anyone can use an open
++//!   network's name. (A hardware address can be faked by someone who knows it. It keeps the
++//!   libraries out of hotels and cafés, not away from an attacker who prepared for this computer.)
++//!
++//! VPNs, phones' USB networks without a router and virtual machines' bridges are never shared on.
++
++use serde::{Deserialize, Serialize};
++use serde_json::Value;
++use std::net::{IpAddr, Ipv4Addr, UdpSocket};
++use std::path::PathBuf;
++use std::process::{Command, Stdio};
++use std::time::Duration;
++
++#[derive(Clone, Debug, PartialEq)]
++pub struct Network {
++    pub id: String,
++    pub name: String,
++    pub address: Ipv4Addr,
++    pub prefix: u8,
++    pub broadcast: Ipv4Addr,
++}
++
++impl Network {
++    pub fn contains(&self, ip: Ipv4Addr) -> bool {
++        let mask = u32::MAX.checked_shl(32 - self.prefix.min(32) as u32).unwrap_or(0);
++        self.prefix > 0 && u32::from(ip) & mask == u32::from(self.address) & mask
++    }
++}
++
++#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
++pub struct Trusted {
++    pub id: String,
++    pub name: String,
++}
++
++pub fn file() -> PathBuf {
++    dirs::config_dir().unwrap_or_else(|| PathBuf::from(".")).join("marquee-share").join("networks.json")
++}
++
++pub fn load() -> Vec<Trusted> {
++    std::fs::read_to_string(file()).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
++}
++
++fn save(list: &[Trusted]) -> std::io::Result<()> {
++    let path = file();
++    std::fs::create_dir_all(path.parent().unwrap())?;
++    let new = path.with_extension("json.new");
++    std::fs::write(&new, serde_json::to_string_pretty(list)?)?;
++    std::fs::rename(new, path)
++}
++
++/// `ip` is in sbin on some systems, which programs of the desktop do not look in.
++pub const PATH: &str = "/usr/bin:/usr/sbin:/bin:/sbin";
++
++fn run(program: &str, args: &[&str]) -> Option<String> {
++    let out = Command::new(program).args(args).env("LC_ALL", "C").env("PATH", PATH).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
++    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
++}
++
++fn ip_json(args: &[&str]) -> Vec<Value> {
++    let mut all = vec!["-j", "-4"];
++    all.extend(args);
++    run("ip", &all).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
++}
++
++/// `nmcli -t` puts a backslash before `:` and `\` inside a value.
++fn fields(line: &str) -> Vec<String> {
++    let mut out = vec![String::new()];
++    let mut chars = line.chars();
++    while let Some(c) = chars.next() {
++        match c {
++            '\\' => out.last_mut().unwrap().extend(chars.next()),
++            ':' => out.push(String::new()),
++            c => out.last_mut().unwrap().push(c),
++        }
++    }
++    out
++}
++
++fn router_address(device: &str) -> Option<String> {
++    let router = ip_json(&["route", "show", "default", "dev", device]).first()?["gateway"].as_str()?.to_string();
++    for _ in 0..10 {
++        let near = ip_json(&["neigh", "show", &router, "dev", device]);
++        if let Some(mac) = near.first().and_then(|n| n["lladdr"].as_str()) {
++            return Some(mac.to_lowercase());
++        }
++        // Not asked yet: any packet to the router makes the system look its address up.
++        if let Ok(s) = UdpSocket::bind(("0.0.0.0", 0)) {
++            let _ = s.send_to(&[0], (router.as_str(), 9));
++        }
++        std::thread::sleep(Duration::from_millis(100));
++    }
++    None
++}
++
++/// The networks this computer is on now (cable and Wi-Fi).
++pub fn current() -> Vec<Network> {
++    let active = run("nmcli", &["-c", "no", "-t", "-f", "UUID,TYPE,DEVICE,NAME", "connection", "show", "--active"]).unwrap_or_default();
++    let mut out = vec![];
++    for line in active.lines() {
++        let f = fields(line);
++        let [uuid, kind, device, name] = &f[..] else { continue };
++        let wifi = kind == "802-11-wireless";
++        if !wifi && kind != "802-3-ethernet" {
++            continue;
++        }
++        let secured = wifi
++            && run("nmcli", &["-c", "no", "-g", "802-11-wireless-security.key-mgmt", "connection", "show", uuid])
++                .is_some_and(|k| matches!(k.trim(), "wpa-psk" | "sae" | "wpa-eap" | "wpa-eap-suite-b-192"));
++        let id = if secured {
++            format!("wifi:{uuid}")
++        } else {
++            match router_address(device) {
++                Some(mac) => format!("net:{uuid}:{mac}"),
++                None => continue,
++            }
++        };
++        for link in ip_json(&["addr", "show", "dev", device]) {
++            for a in link["addr_info"].as_array().into_iter().flatten() {
++                let (Some(address), Some(prefix)) = (a["local"].as_str().and_then(|s| s.parse().ok()), a["prefixlen"].as_u64()) else { continue };
++                let broadcast = a["broadcast"].as_str().and_then(|s| s.parse().ok()).unwrap_or(Ipv4Addr::BROADCAST);
++                out.push(Network { id: id.clone(), name: name.clone(), address, prefix: prefix as u8, broadcast });
++            }
++        }
++    }
++    out
++}
++
++pub fn shared(now: &[Network], trusted: &[Trusted]) -> Vec<Network> {
++    now.iter().filter(|n| trusted.iter().any(|t| t.id == n.id)).cloned().collect()
++}
++
++/// This computer itself, and the computers directly on a network that is shared on.
++pub fn allowed(shared: &[Network], from: Option<IpAddr>) -> bool {
++    match from {
++        Some(IpAddr::V4(ip)) => ip.is_loopback() || shared.iter().any(|n| n.contains(ip)),
++        _ => false,
++    }
++}
++
++/// The app's window turns sharing on or off for the networks the computer is on now.
++/// Prints `trusted` or `untrusted`; exit code 0 = this network is shared on.
++pub fn command(arg: &str) -> i32 {
++    let now = current();
++    let mut list = load();
++    let before = list.clone();
++    match arg {
++        "--trust" => {
++            for n in &now {
++                if !list.iter().any(|t| t.id == n.id) {
++                    list.push(Trusted { id: n.id.clone(), name: n.name.clone() });
++                }
++            }
++        }
++        "--untrust" => list.retain(|t| !now.iter().any(|n| n.id == t.id)),
++        _ => {}
++    }
++    if list != before {
++        if let Err(e) = save(&list) {
++            eprintln!("marquee-share: {}: {e}", file().display());
++            return 2;
++        }
++    }
++    let on = !shared(&now, &list).is_empty();
++    println!("{}", if on { "trusted" } else { "untrusted" });
++    i32::from(!on)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn net(id: &str, address: [u8; 4], prefix: u8) -> Network {
++        Network { id: id.into(), name: id.into(), address: address.into(), prefix, broadcast: Ipv4Addr::BROADCAST }
++    }
++
++    #[test]
++    fn only_trusted_networks_and_only_their_computers() {
++        let now = [net("wifi:home", [192, 168, 1, 5], 24), net("net:cafe:aa", [10, 1, 2, 3], 16)];
++        let trusted = [Trusted { id: "wifi:home".into(), name: "Home".into() }];
++        let on = shared(&now, &trusted);
++        let from = |a: [u8; 4]| allowed(&on, Some(IpAddr::V4(a.into())));
++        assert!(from([192, 168, 1, 77]) && from([127, 0, 0, 1]));
++        assert!(!from([192, 168, 2, 77]) && !from([10, 1, 9, 9]) && !from([8, 8, 8, 8]));
++        assert!(!allowed(&on, None));
++        assert!(!allowed(&shared(&now, &[]), Some(IpAddr::V4([192, 168, 1, 77].into()))));
++        // Another router behind the same "Wired connection 1" is another network.
++        assert!(shared(&[net("net:u:bb", [10, 0, 0, 2], 24)], &[Trusted { id: "net:u:aa".into(), name: "".into() }]).is_empty());
++    }
++
++    #[test]
++    fn a_network_of_no_size_is_no_network() {
++        assert!(!net("x", [0, 0, 0, 0], 0).contains([8, 8, 8, 8].into()));
++        assert!(net("x", [10, 0, 0, 1], 32).contains([10, 0, 0, 1].into()));
++    }
++
++    #[test]
++    fn reads_nmcli() {
++        assert_eq!(fields(r"ab-c:802-3-ethernet:enp0s1:Home\: up\\stairs"), ["ab-c", "802-3-ethernet", "enp0s1", r"Home: up\stairs"]);
++    }
++}
+diff --git a/src/screens.rs b/src/screens.rs
+index f87d3fc..94ba2fd 100644
+--- a/src/screens.rs
++++ b/src/screens.rs
+@@ -126,6 +126,8 @@ impl App {
+                 Key::Right => v.seek_by(now, 10.0),
+                 Key::Up => v.seek_by(now, 60.0),
+                 Key::Down => v.seek_by(now, -60.0),
++                Key::Subtitles => v.next_subtitles(now),
++                Key::AudioTrack => v.next_audio(now),
+                 Key::Quit | Key::Backspace | Key::Channel => {}
+             },
+             Screen::External { child, .. } => {
+diff --git a/src/videoplayer.rs b/src/videoplayer.rs
+index 0c6d0fe..c22c23e 100644
+--- a/src/videoplayer.rs
++++ b/src/videoplayer.rs
+@@ -14,6 +14,7 @@ use rodio::buffer::SamplesBuffer;
+ use rodio::Sink;
+ use std::io::Read;
+ use std::net::TcpListener;
++use std::path::PathBuf;
+ use std::process::{Child, Command, Stdio};
+ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+ use std::sync::mpsc::{channel, sync_channel, Receiver};
+@@ -85,6 +86,31 @@ pub struct VideoPlayback {
+     restarts: u32,
+     last_restart: Option<Instant>,
+     audio_only: bool,
++    /// Which of the stream's sound tracks plays (`A`).
++    audio_track: usize,
++    /// Which of its subtitles are chosen (`S`), and those being shown.
++    subtitle: Option<usize>,
++    shown_subtitles: Shown,
++    /// Text subtitles being copied out of the video.
++    extracting: Option<(usize, Extracting)>,
++    extract_stop: Arc<AtomicBool>,
++    /// Text subtitles copied out earlier, by their number in the list.
++    extracted: Vec<(usize, PathBuf)>,
++    /// "Subtitles: Czech", for a moment.
++    message: Option<(String, f64)>,
++}
++
++type Extracting = Receiver<Result<PathBuf, String>>;
++
++/// The subtitles FFmpeg puts into the picture.
++#[derive(Clone, Default, PartialEq)]
++enum Shown {
++    #[default]
++    None,
++    /// A text file of ours.
++    Text(PathBuf),
++    /// Picture subtitles of the video itself (`0:s:N`).
++    Picture(usize),
+ }
+ 
+ fn even(v: f32) -> u32 {
+@@ -125,6 +151,100 @@ impl VideoPlayback {
+             restarts: 0,
+             last_restart: None,
+             audio_only: false,
++            audio_track: 0,
++            subtitle: None,
++            shown_subtitles: Shown::None,
++            extracting: None,
++            extract_stop: Arc::default(),
++            extracted: vec![],
++            message: None,
++        }
++    }
++
++    fn say(&mut self, now: f64, text: String) {
++        self.message = Some((text, now + 3.0));
++        self.controls_until = now + 3.0;
++    }
++
++    /// Starts the picture and sound again where they are, with other tracks.
++    fn apply_tracks(&mut self, now: f64) {
++        self.seek_target = Some((self.clock(), now + 0.35));
++    }
++
++    /// The next sound track.
++    pub fn next_audio(&mut self, now: f64) {
++        let Some(stream) = &self.stream else { return };
++        let count = stream.audio_tracks.len();
++        if count < 2 {
++            return self.say(now, "This video has no other sound track".into());
++        }
++        let next = (self.audio_track + 1) % count;
++        let name = stream.audio_tracks[next].name.clone();
++        self.audio_track = next;
++        self.say(now, format!("Sound: {name}"));
++        self.apply_tracks(now);
++    }
++
++    /// The next subtitles; after the last ones, off.
++    pub fn next_subtitles(&mut self, now: f64) {
++        let Some(stream) = &self.stream else { return };
++        if stream.subtitles.is_empty() || stream.video.is_none() {
++            return self.say(now, "This video has no subtitles".into());
++        }
++        let next = self.subtitle.map_or(0, |i| i + 1);
++        self.extract_stop.store(true, Ordering::SeqCst);
++        self.extracting = None;
++        let Some(track) = stream.subtitles.get(next).cloned() else {
++            self.subtitle = None;
++            self.show_subtitles(now, Shown::None);
++            return self.say(now, "Subtitles: Off".into());
++        };
++        self.subtitle = Some(next);
++        if track.picture {
++            self.show_subtitles(now, Shown::Picture(track.index));
++        } else if let Some((_, file)) = self.extracted.iter().find(|(i, _)| *i == next) {
++            self.show_subtitles(now, Shown::Text(file.clone()));
++        } else if let Source::Direct(src) = &self.source {
++            let (src, track, stop) = (src.clone(), track.clone(), Arc::new(AtomicBool::new(false)));
++            self.extract_stop = stop.clone();
++            let (tx, rx) = channel();
++            std::thread::spawn(move || {
++                if let Err(unsent) = tx.send(ffmpeg::extract_subtitles(&src, &track, &stop)) {
++                    if let Ok(file) = unsent.0 {
++                        let _ = std::fs::remove_file(file);
++                    }
++                }
++            });
++            self.extracting = Some((next, rx));
++        }
++        self.say(now, format!("Subtitles: {}", track.name));
++    }
++
++    fn show_subtitles(&mut self, now: f64, shown: Shown) {
++        if self.shown_subtitles != shown {
++            self.shown_subtitles = shown;
++            self.apply_tracks(now);
++        }
++    }
++
++    /// Text subtitles that are ready to be drawn.
++    fn check_extracting(&mut self, now: f64) {
++        let Some((index, rx)) = &self.extracting else { return };
++        let index = *index;
++        match rx.try_recv() {
++            Err(std::sync::mpsc::TryRecvError::Empty) => {}
++            Ok(Ok(file)) => {
++                self.extracting = None;
++                self.extracted.push((index, file.clone()));
++                self.show_subtitles(now, Shown::Text(file));
++            }
++            Ok(Err(e)) => {
++                self.extracting = None;
++                self.subtitle = None;
++                self.show_subtitles(now, Shown::None);
++                self.say(now, e);
++            }
++            Err(_) => self.extracting = None,
+         }
+     }
+ 
+@@ -184,6 +304,9 @@ impl VideoPlayback {
+             Source::Direct(s) => Some(s.clone()),
+             _ => None,
+         };
++        // The first start takes the sound track the video itself prefers.
++        let audio_track = self.stream.as_ref().map(|_| self.audio_track);
++        let subtitles = self.shown_subtitles.clone();
+         let (tx, rx) = channel();
+         self.starting_at = at;
+         std::thread::spawn(move || {
+@@ -201,6 +324,8 @@ impl VideoPlayback {
+                                 height: p.height,
+                                 fps: p.fps,
+                                 duration: p.duration,
++                                audio_tracks: p.audio,
++                                subtitles: p.subtitles.into_iter().chain(ffmpeg::subtitle_files(std::path::Path::new(path))).collect(),
+                             }
+                         }
+                         Source::Page(url) => apps::resolve_stream(url, quality.stream_height(), &status)?,
+@@ -210,7 +335,7 @@ impl VideoPlayback {
+                 if let Ok(mut s) = status.lock() {
+                     *s = "Buffering…".into();
+                 }
+-                let pipe = spawn_pipeline(&stream, at, quality, view, sink)?;
++                let pipe = spawn_pipeline(&stream, at, quality, view, sink, audio_track.unwrap_or_else(|| preferred(&stream)), &subtitles)?;
+                 Ok((stream, pipe))
+             })();
+             let _ = tx.send(res);
+@@ -257,6 +382,9 @@ impl VideoPlayback {
+                 Ok(Ok((stream, mut pipe))) => {
+                     self.starting = None;
+                     self.audio_only = stream.video.is_none();
++                    if self.stream.is_none() {
++                        self.audio_track = preferred(&stream);
++                    }
+                     self.stream = Some(stream);
+                     if pipe.audio_present.load(Ordering::SeqCst) {
+                         self.wall_start = None;
+@@ -285,6 +413,7 @@ impl VideoPlayback {
+                 return;
+             }
+         }
++        self.check_extracting(now);
+         if let Some((t, at)) = self.seek_target {
+             if now >= at {
+                 self.seek_target = None;
+@@ -401,6 +530,17 @@ impl VideoPlayback {
+             draw_circle(SCENE_W / 2.0, SCENE_H / 2.0, 84.0, Color::new(0.0, 0.0, 0.0, 0.5));
+             font.sym.draw("media-playback-start", SCENE_W / 2.0 + 4.0, SCENE_H / 2.0, 88.0, white(0.95));
+         }
++        if let Some((text, until)) = &self.message {
++            if now < *until || self.extracting.is_some() {
++                let text = if self.extracting.is_some() { format!("{text} (loading…)") } else { text.clone() };
++                let w = font.text_width(&text, 34.0, true) + 80.0;
++                let (x, y, h) = (SCENE_W / 2.0 - w / 2.0, 90.0, 64.0);
++                draw_rectangle(x, y, w, h, Color::new(0.02, 0.03, 0.08, 0.82));
++                draw_circle(x, y + h / 2.0, h / 2.0, Color::new(0.02, 0.03, 0.08, 0.82));
++                draw_circle(x + w, y + h / 2.0, h / 2.0, Color::new(0.02, 0.03, 0.08, 0.82));
++                font.text_centered(&text, SCENE_W / 2.0, y + h / 2.0, 34.0, true, WHITE);
++            }
++        }
+         let show = self.paused || now < self.controls_until || self.seek_target.is_some();
+         if !show {
+             return;
+@@ -420,6 +560,17 @@ impl VideoPlayback {
+         font.sym.draw(if self.paused { "media-playback-start" } else { "media-playback-pause" }, x0 + 40.0, y + h / 2.0, 30.0, WHITE);
+         font.text_right(&fmt_time((dur - clock).max(0.0)), x1 - 24.0, y + h / 2.0, 28.0, true, WHITE);
+         font.text_centered(&fmt_time(clock), (bx0 + (bx1 - bx0) * frac).clamp(bx0 + 30.0, bx1 - 30.0), y + h + 24.0, 26.0, true, white(0.95));
++        // What S and A can change in this video.
++        if let Some(s) = &self.stream {
++            let mut keys = vec![];
++            if !s.subtitles.is_empty() && s.video.is_some() {
++                keys.push(format!("S  Subtitles: {}", self.subtitle.and_then(|i| s.subtitles.get(i)).map_or("Off", |t| &t.name)));
++            }
++            if s.audio_tracks.len() > 1 {
++                keys.push(format!("A  Sound: {}", s.audio_tracks[self.audio_track.min(s.audio_tracks.len() - 1)].name));
++            }
++            font.text_mid(&keys.join("      "), x0, y - 22.0, 24.0, false, white(0.75));
++        }
+         // Picture size being decoded.
+         if let Some(p) = &self.pipe {
+             let (w, hh) = p.dims;
+@@ -433,10 +584,19 @@ impl VideoPlayback {
+ impl Drop for VideoPlayback {
+     fn drop(&mut self) {
+         self.kill();
++        self.extract_stop.store(true, Ordering::SeqCst);
++        for (_, file) in &self.extracted {
++            let _ = std::fs::remove_file(file);
++        }
+     }
+ }
+ 
+-fn spawn_pipeline(stream: &Stream, at: f32, quality: Quality, _view: (f32, f32), sink: Option<Arc<Sink>>) -> Result<Pipeline, String> {
++/// The sound track the video marks as its own, or the first.
++fn preferred(stream: &Stream) -> usize {
++    stream.audio_tracks.iter().position(|t| t.default).unwrap_or(0)
++}
++
++fn spawn_pipeline(stream: &Stream, at: f32, quality: Quality, _view: (f32, f32), sink: Option<Arc<Sink>>, audio_track: usize, subtitles: &Shown) -> Result<Pipeline, String> {
+     let ffmpeg_bin = ffmpeg::tool("ffmpeg").ok_or("ffmpeg was not found. Install FFmpeg to play videos in the app.")?;
+     let has_video = stream.video.is_some() && stream.width > 0;
+     let has_audio = stream.audio.is_some();
+@@ -486,10 +646,18 @@ fn spawn_pipeline(stream: &Stream, at: f32, quality: Quality, _view: (f32, f32),
+     }
+     let audio_idx = if same_input || inputs.len() == 1 { 0 } else { 1 };
+     if has_video {
+-        cmd.args(["-map", "0:v:0", "-an", "-sn", "-vf", &format!("fps={fps},scale={w}:{h}:flags=fast_bilinear"), "-pix_fmt", "rgba", "-f", "rawvideo", "pipe:1"]);
++        let fit = format!("fps={fps},scale={w}:{h}:flags=fast_bilinear");
++        match subtitles {
++            // Pictures the size of the film: laid over it before it is made smaller.
++            Shown::Picture(n) => cmd.args(["-filter_complex", &format!("[0:v:0][0:s:{n}]overlay=eof_action=pass,{fit}[v]"), "-map", "[v]"]),
++            // Text is drawn at the size it is shown in. The film starts at 0 after a jump, the text does not.
++            Shown::Text(file) => cmd.args(["-map", "0:v:0", "-vf", &format!("{fit},setpts=PTS+{at:.3}/TB,ass=filename='{}',setpts=PTS-{at:.3}/TB", file.display())]),
++            Shown::None => cmd.args(["-map", "0:v:0", "-vf", &fit]),
++        };
++        cmd.args(["-an", "-sn", "-pix_fmt", "rgba", "-f", "rawvideo", "pipe:1"]);
+     }
+     if has_audio {
+-        cmd.args(["-map", &format!("{audio_idx}:a:0"), "-vn", "-sn", "-ac", "2", "-ar", "44100", "-f", "f32le", &format!("tcp://127.0.0.1:{port}")]);
++        cmd.args(["-map", &format!("{audio_idx}:a:{audio_track}"), "-vn", "-sn", "-ac", "2", "-ar", "44100", "-f", "f32le", &format!("tcp://127.0.0.1:{port}")]);
+     }
+     cmd.stdin(Stdio::null()).stderr(Stdio::null());
+     cmd.stdout(if has_video { Stdio::piped() } else { Stdio::null() });
