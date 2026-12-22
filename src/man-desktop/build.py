@@ -261,6 +261,10 @@ schemas.mkdir(parents=True)
 build_blur(ext, schemas)
 build_tiling(ext, schemas, locale)
 shutil.copytree(HERE / 'man-look', ext / 'man-look@man.invalid')
+shutil.move(ext / 'man-look@man.invalid/com.man.desktop.copy-text.gschema.xml', schemas)
+# Quick Look (Space in Files): its name and icon in the bar.
+(root / 'usr/share/applications').mkdir(parents=True)
+(root / 'usr/share/applications/org.gnome.NautilusPreviewer.desktop').write_text('[Desktop Entry]\nType=Application\nName=Quick Look\nExec=/usr/bin/sushi %f\nIcon=org.gnome.Papers\nNoDisplay=true\n')
 shutil.copytree(HERE / 'man-dock', ext / 'man-dock@man.invalid')
 # MAN Bar: one bar at the bottom (MAN button, apps, status pills), MAN's desktop
 # since 1.8; the dock stays for the classic layout.

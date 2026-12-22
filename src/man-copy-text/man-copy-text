@@ -1,0 +1,117 @@
+#!/usr/bin/python3 -I
+"""man-copy-text FILE: prints the text in a picture as JSON ({"text": …}), for the desktop
+(man-look/copytext.js: the Copy Text button of the screenshot tool).
+man-copy-text --open [FILE]: the app "Copy Text": asks the desktop to do it.
+
+Everything is read on this computer (Tesseract). English is included; the data for the
+user's language (about 1.5 MB, a Debian package checked against languages.json) is fetched
+once, the first time it is needed.
+"""
+import hashlib, io, json, os, re, subprocess, sys, tarfile, tempfile, urllib.request
+from pathlib import Path
+
+SHARE = Path('/usr/share/man-copy-text')
+SYSTEM = Path('/usr/share/tesseract-ocr/5/tessdata')
+OWN = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share') / 'man-copy-text/tessdata'
+# snapshot.debian.org keeps this version when Debian has moved on.
+SOURCES = ('https://deb.debian.org/debian/', 'https://snapshot.debian.org/archive/debian/20261222T000000Z/')
+
+
+def user_language(table):
+    name = (os.environ.get('LC_ALL') or os.environ.get('LC_MESSAGES') or os.environ.get('LANG') or '').split('.')[0].split('@')[0]
+    return table.get(name) or table.get(name.split('_')[0])
+
+
+def fetch(entry):
+    """The language's data from its Debian package. False without internet."""
+    for base in SOURCES:
+        try:
+            with urllib.request.urlopen(base + entry['file'], timeout=12) as r:
+                data = r.read(entry['size'] + 1)
+        except OSError:
+            continue
+        if hashlib.sha256(data).hexdigest() != entry['sha256']:
+            continue
+        with tempfile.NamedTemporaryFile(suffix='.deb') as deb:
+            deb.write(data)
+            deb.flush()
+            tar = subprocess.run(['dpkg-deb', '--fsys-tarfile', deb.name], stdout=subprocess.PIPE, check=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(tar)) as t:
+            for m in t:
+                if m.isfile() and m.name.endswith(f"/{entry['code']}.traineddata"):
+                    part = OWN / f".{entry['code']}.part"
+                    part.write_bytes(t.extractfile(m).read())
+                    part.rename(OWN / f"{entry['code']}.traineddata")
+                    return True
+    return False
+
+
+def languages():
+    """('ces+eng', folder) for a Czech user."""
+    try:
+        entry = user_language(json.loads((SHARE / 'languages.json').read_text()))
+    except OSError:
+        entry = None
+    if not entry or (SYSTEM / f"{entry['code']}.traineddata").exists():
+        return (f"{entry['code']}+eng" if entry else 'eng'), SYSTEM
+    OWN.mkdir(parents=True, exist_ok=True)
+    if not (OWN / f"{entry['code']}.traineddata").exists():
+        try:
+            if not fetch(entry):
+                return 'eng', SYSTEM
+        except (OSError, subprocess.CalledProcessError, tarfile.TarError):
+            return 'eng', SYSTEM
+    for name in ('eng', 'osd'):
+        link = OWN / f'{name}.traineddata'
+        if not link.exists():
+            link.unlink(missing_ok=True)
+            link.symlink_to(SYSTEM / f'{name}.traineddata')
+    return f"{entry['code']}+eng", OWN
+
+
+def enlarge(path, folder):
+    """Letters on a screen are small for the reader: three times as big, on a plain background."""
+    import gi
+    gi.require_version('GdkPixbuf', '2.0')
+    from gi.repository import GdkPixbuf
+    p = GdkPixbuf.Pixbuf.new_from_file(str(path)).apply_embedded_orientation()
+    w, h = p.get_width(), p.get_height()
+    k = max(1, min(3, 9000 // max(w, h, 1)))
+    flat = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, w * k, h * k)
+    flat.fill(0xffffffff)
+    p.composite(flat, 0, 0, w * k, h * k, 0, 0, k, k, GdkPixbuf.InterpType.BILINEAR, 255)
+    out = Path(folder) / 'big.png'
+    flat.savev(str(out), 'png', ['compression'], ['1'])
+    return out
+
+
+def read(path):
+    lang, data = languages()
+    with tempfile.TemporaryDirectory(dir=os.environ.get('XDG_RUNTIME_DIR')) as folder:
+        big = enlarge(path, folder)
+        r = subprocess.run(['tesseract', str(big), '-', '-l', lang, '--tessdata-dir', str(data), '--psm', '3', '--dpi', '288'],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90, env={**os.environ, 'OMP_THREAD_LIMIT': '4'})
+    if r.returncode:
+        raise RuntimeError(r.stderr.decode(errors='replace').strip()[-300:])
+    text = r.stdout.decode(errors='replace').replace('\f', '')
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(l.rstrip() for l in text.splitlines())).strip()
+
+
+def main():
+    args = sys.argv[1:]
+    if args[:1] == ['--open']:
+        call = ['FromFile', os.path.abspath(args[1])] if len(args) > 1 else ['Select']
+        return subprocess.run(['gdbus', 'call', '--session', '--dest', 'org.gnome.Shell', '--object-path', '/com/man/CopyText',
+                               '--method', 'com.man.CopyText.' + call[0], *call[1:]], stdout=subprocess.DEVNULL).returncode
+    if len(args) != 1:
+        print(__doc__, file=sys.stderr)
+        return 2
+    try:
+        print(json.dumps({'text': read(args[0])}))
+    except Exception as e:  # whatever is wrong with a picture, the desktop gets an answer
+        print(json.dumps({'error': str(e)}))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

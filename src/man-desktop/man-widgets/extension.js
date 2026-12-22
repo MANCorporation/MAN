@@ -74,6 +74,7 @@ export default class ManWidgets extends Extension {
         this._pages = 1;
         this._load();
 
+        this._leaving = false;
         this._buildSidebar();
         this._settings.connectObject('changed', (_s, key) => {
             if (key === 'layout')
@@ -87,7 +88,7 @@ export default class ManWidgets extends Extension {
             'window-created', (_d, window) => this._adopt(window), this);
         Main.uiGroup.connectObject('notify::style-class', () => this._style(), this);
         // Logging out takes the desktop apart piece by piece: stay out of it.
-        global.connectObject('shutdown', () => (this._leaving = true), this);
+        this._sidebar.connect('destroy', () => (this._leaving = true));
         this._desktopMenu();
 
         this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
@@ -111,7 +112,6 @@ export default class ManWidgets extends Extension {
         Gio.bus_unown_name(this._name);
         this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
-        global.disconnectObject(this);
         global.display.disconnectObject(this);
         Main.uiGroup.disconnectObject(this);
         for (const window of this._windows.values())

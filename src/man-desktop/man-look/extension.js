@@ -11,6 +11,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {CopyText} from './copytext.js';
 import {ManKeys} from './keys.js';
 
 // Once per Shell start: enabling again (after a screen lock) must not close the view.
@@ -30,8 +31,11 @@ export default class ManLook extends Extension {
         this._liveSessionStartsOnDesktop();
         this._glassAlwaysLoaded();
         this._notificationsLikeMac();
+        this._quickLookCentred();
         this._keys = new ManKeys();
         this._keys.enable();
+        this._copyText = new CopyText();
+        this._copyText.enable();
     }
 
     // Notifications in the top right corner, sliding in from the side and back out,
@@ -85,6 +89,27 @@ export default class ManLook extends Extension {
                     },
                 });
             });
+    }
+
+    // Quick Look (Space in Files) changes its size with every file: it stays in the middle.
+    _quickLookCentred() {
+        global.display.connectObject('window-created', (_d, window) => {
+            const centre = () => {
+                if (window.get_wm_class() !== 'org.gnome.NautilusPreviewer' || window.is_maximized() || window.is_fullscreen())
+                    return;
+                const area = window.get_work_area_current_monitor(), rect = window.get_frame_rect();
+                window.move_frame(false, area.x + Math.max(0, (area.width - rect.width) >> 1),
+                    area.y + Math.max(0, (area.height - rect.height) >> 1));
+            };
+            let size = '';
+            window.connectObject('size-changed', () => {
+                const rect = window.get_frame_rect();
+                if (`${rect.width}x${rect.height}` !== size) {
+                    size = `${rect.width}x${rect.height}`;
+                    centre();
+                }
+            }, this);
+        }, this);
     }
 
     // MAN Glass decides itself whether the glass look is on (Settings > Appearance >
@@ -161,6 +186,11 @@ export default class ManLook extends Extension {
     }
 
     disable() {
+        global.display.disconnectObject(this);
+        for (const actor of global.get_window_actors())
+            actor.meta_window?.disconnectObject(this);
+        this._copyText?.disable();
+        this._copyText = null;
         this._keys?.disable();
         this._keys = null;
         Main.layoutManager.disconnectObject(this);
