@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="com.man.desktop.widgets.side">
+    <value nick="right" value="0"/>
+    <value nick="left" value="1"/>
+  </enum>
+  <schema id="com.man.desktop.widgets" path="/com/man/desktop/widgets/">
+    <key name="show-sidebar" type="b">
+      <default>true</default>
+      <summary>Show the sidebar</summary>
+    </key>
+    <key name="sidebar-side" enum="com.man.desktop.widgets.side">
+      <default>'right'</default>
+      <summary>Which edge of the screen the sidebar is at</summary>
+    </key>
+    <key name="reserve-space" type="b">
+      <default>false</default>
+      <summary>Maximized windows stop at the sidebar instead of covering it</summary>
+    </key>
+    <key name="layout" type="s">
+      <default>''</default>
+      <summary>The widgets in use and where they are (JSON, written by MAN Widgets; empty: MAN's first set)</summary>
+    </key>
+  </schema>
+</schemalist>

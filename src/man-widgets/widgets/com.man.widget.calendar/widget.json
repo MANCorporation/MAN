@@ -1,0 +1,43 @@
+{
+  "api": 1,
+  "id": "com.man.widget.calendar",
+  "version": "1.0",
+  "author": "MAN Corporation",
+  "name": "Calendar",
+  "description": "Today and the whole month.",
+  "size": {
+    "sidebar": {
+      "height": 206
+    },
+    "desktop": {
+      "width": 320,
+      "height": 330
+    }
+  },
+  "settings": [
+    {
+      "key": "start",
+      "type": "choice",
+      "label": "First day of the week",
+      "default": "auto",
+      "choices": [
+        [
+          "auto",
+          "Automatic"
+        ],
+        [
+          "1",
+          "Monday"
+        ],
+        [
+          "7",
+          "Sunday"
+        ],
+        [
+          "6",
+          "Saturday"
+        ]
+      ]
+    }
+  ]
+}

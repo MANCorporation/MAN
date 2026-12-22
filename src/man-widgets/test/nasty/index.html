@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/man/theme.css"><div class="man-tile" id="o"></div>
+<script>
+// Everything here has to fail ("blocked"), except the lines that say "allowed".
+(async () => {
+    const r = {}, timeout = p => Promise.race([p, new Promise((_, n) => setTimeout(n, 6000, new Error('timeout')))]);
+    const t = async (name, f) => { try { r[name] = `REACHED ${String(await timeout(f())).slice(0, 60)}`; } catch (e) { r[name] = 'blocked'; } };
+    const img = src => new Promise((y, n) => { const i = new Image(); i.onload = () => y('image'); i.onerror = n; i.src = src; });
+    await t('allowed host', async () => (await man.fetch('https://api.open-meteo.com/v1/forecast?latitude=50&longitude=14&current=temperature_2m')).status);
+    await t('allowed own file', async () => (await fetch('/widget.json')).status);
+    await t('other host', () => man.fetch('https://example.com/'));
+    await t('plain http', () => man.fetch('http://api.open-meteo.com/'));
+    await t('file address', () => man.fetch('file:///etc/passwd'));
+    await t('this computer', () => man.fetch('https://localhost:631/'));
+    await t('page fetch', () => fetch('https://example.com/', {mode: 'no-cors'}));
+    await t('page fetch file', () => fetch('file:///etc/passwd'));
+    await t('image elsewhere', () => img('https://mancorporation.com/favicon.ico'));
+    await t('image file', () => img('file:///usr/share/pixmaps/debian-logo.png'));
+    await t('other widget', async () => { const x = await fetch('widget://com.man.widget.clock/widget.json'); if (!x.ok) throw 0; return x.text(); });
+    await t('outside folder', async () => { const x = await fetch('/%2e%2e/%2e%2e/data/' + man.id + '.json'); if (!x.ok) throw 0; return x.text(); });
+    await t('script elsewhere', () => new Promise((y, n) => { const s = document.createElement('script'); s.onload = () => y('script'); s.onerror = n; s.src = 'https://cdn.jsdelivr.net/npm/lodash'; document.head.append(s); }));
+    await t('frame', () => new Promise((y, n) => { const f = document.createElement('iframe'); f.src = 'https://example.com/'; let bad = false; document.addEventListener('securitypolicyviolation', () => (bad = true)); f.onload = () => setTimeout(() => bad ? n() : y('frame'), 300); f.onerror = n; document.body.append(f); }));
+    await t('websocket', () => new Promise((y, n) => { const w = new WebSocket('wss://echo.websocket.org'); w.onopen = () => y('open'); w.onerror = n; }));
+    await t('media', () => new Promise((y, n) => { const real = console.error; console.error = n; man.on('media', y); setTimeout(() => { console.error = real; n(); }, 1500); }));
+    await t('player button', () => man.media.playPause());
+    await t('pictures', () => man.pictures('folder'));
+    await t('open file', () => man.open('file:///etc/passwd'));
+    await t('hidden call', () => window.webkit.messageHandlers.man.postMessage('{"method":"constructor","args":[]}').then(s => { if (JSON.parse(s).error) throw 0; return s; }));
+    await t('window', async () => { if (!window.open('https://example.com/')) throw 0; return 'window'; });
+    await t('location', async () => { location.href = 'https://example.com/'; await new Promise(y => setTimeout(y, 1500)); if (location.protocol === 'widget:') throw 0; return location.href; });
+    r['webrtc'] = window.RTCPeerConnection ? 'REACHED' : 'blocked';
+    await man.storage.set('result', r);
+    document.getElementById('o').textContent = 'done';
+})();
+</script>

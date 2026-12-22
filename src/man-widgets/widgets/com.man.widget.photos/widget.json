@@ -1,0 +1,34 @@
+{
+  "api": 1,
+  "id": "com.man.widget.photos",
+  "version": "1.0",
+  "author": "MAN Corporation",
+  "name": "Photos",
+  "description": "Your pictures, one after another.",
+  "size": {
+    "sidebar": {
+      "height": 142
+    },
+    "desktop": {
+      "width": 420,
+      "height": 300
+    }
+  },
+  "settings": [
+    {
+      "key": "folder",
+      "type": "folder",
+      "label": "Folder",
+      "default": null
+    },
+    {
+      "key": "seconds",
+      "type": "number",
+      "label": "Seconds for each picture",
+      "default": 15,
+      "min": 5,
+      "max": 600,
+      "step": 5
+    }
+  ]
+}

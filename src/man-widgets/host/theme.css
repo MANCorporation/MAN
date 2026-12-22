@@ -1,0 +1,47 @@
+/* MAN's look for widgets: <link rel="stylesheet" href="/man/theme.css">, then class="man-tile". */
+:root {
+    --man-accent: #3584e4;
+    --man-fg: #ffffff;
+    --man-dim: rgb(255 255 255 / 66%);
+    --man-line: rgb(255 255 255 / 14%);
+    color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+body {
+    font: 13px/1.35 "Adwaita Sans", "Inter", "Noto Sans", system-ui, sans-serif;
+    color: var(--man-fg);
+    -webkit-user-select: none;
+    cursor: default;
+    padding: 1px;
+}
+html[data-place=desktop] body { font-size: 16px; }
+/* Aero: dark glass, a bright rim, and light on the upper half. */
+.man-tile {
+    position: relative;
+    height: 100%;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-top-color: rgb(255 255 255 / 48%);
+    background:
+        radial-gradient(130% 62% at 50% 0%, rgb(255 255 255 / 22%), rgb(255 255 255 / 7%) 70%, transparent 71%),
+        linear-gradient(rgb(28 42 74 / 72%), rgb(8 13 26 / 82%));
+    overflow: hidden;
+    padding: 10px 12px;
+}
+html[data-place=desktop] .man-tile {
+    background:
+        radial-gradient(130% 62% at 50% 0%, rgb(255 255 255 / 20%), rgb(255 255 255 / 6%) 70%, transparent 71%),
+        linear-gradient(rgb(24 38 70 / 86%), rgb(8 13 26 / 90%));
+    padding: 16px 18px; border-radius: 20px; }
+.man-dim { color: var(--man-dim); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+    border: 1px solid var(--man-line);
+    border-top-color: rgb(255 255 255 / 36%);
+    border-radius: 99px;
+    background: linear-gradient(rgb(255 255 255 / 24%), rgb(255 255 255 / 8%) 55%, rgb(255 255 255 / 4%));
+    padding: 5px 12px;
+}
+button:hover { background-color: rgb(255 255 255 / 14%); }
+button:active { background: rgb(255 255 255 / 8%); }

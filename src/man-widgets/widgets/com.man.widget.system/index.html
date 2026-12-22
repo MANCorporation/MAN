@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+.man-tile { display: flex; flex-direction: column; justify-content: space-between; }
+#dials { display: flex; justify-content: space-around; direction: ltr; }
+#dials svg { width: 47%; max-height: 8.500em; overflow: visible; }
+.needle { transform-origin: 50px 50px; transition: transform 1.200s cubic-bezier(.3, 1.200, .4, 1); }
+text { fill: #fff; text-anchor: middle; font-size: 13px; font-weight: 600; }
+.name { font-size: 9.500px; font-weight: 400; opacity: .75; }
+#foot { display: flex; justify-content: space-between; font-size: .85em; }
+</style>
+<div class="man-tile"><div id="dials"></div><div id="foot" class="man-dim"><span id="disk"></span><span id="battery"></span></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const arc = (a, b, r) => {
+    const p = d => [50 + r * Math.sin(d * Math.PI / 180), 50 - r * Math.cos(d * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
+    return `M${p(a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${p(b)}`;
+};
+const dial = (id, name) => `<svg viewBox="0 0 100 92"><defs><radialGradient id="f${id}" cy="30%"><stop stop-color="#2d4579"/><stop offset="1" stop-color="#060b18"/></radialGradient></defs>
+<circle cx="50" cy="50" r="42" fill="url(#f${id})" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<g fill="none" stroke-width="5"><path d="${arc(-130, 50, 33)}" stroke="#4fc3a1"/><path d="${arc(52, 95, 33)}" stroke="#ffc94a"/><path d="${arc(97, 130, 33)}" stroke="#f0545a"/></g>
+<path class="needle" id="${id}" d="M48.500 56L50 20l1.500 36Z" fill="#fff" stroke="#fff" stroke-linejoin="round" style="transform:rotate(-130deg)"/><circle cx="50" cy="50" r="4.500" fill="var(--man-accent)" stroke="#fff"/>
+<text x="50" y="76" id="${id}t"></text><text x="50" y="87" class="name">${name}</text></svg>`;
+$('dials').innerHTML = dial('cpu', 'CPU') + dial('ram', 'RAM');
+const percent = v => v.toLocaleString(man.locale, {style: 'percent', maximumFractionDigits: 0});
+man.on('system', s => {
+    for (const [id, v] of [['cpu', s.cpu], ['ram', s.memory.used / s.memory.total]]) {
+        $(id).style.transform = `rotate(${-130 + 260 * v}deg)`;
+        $(id + 't').textContent = percent(v);
+    }
+    const free = (s.disk.total - s.disk.used) / 1e9;
+    $('disk').textContent = man.t('%s GB free', Math.round(free).toLocaleString(man.locale));
+    $('battery').textContent = s.battery ? `${s.battery.charging ? '⚡' : '🔋'} ${percent(s.battery.level)}` : '';
+});
+</script>

@@ -1,0 +1,51 @@
+{
+  "api": 1,
+  "id": "com.man.widget.weather",
+  "version": "1.0",
+  "author": "MAN Corporation",
+  "name": "Weather",
+  "description": "The weather now and in the coming days.",
+  "size": {
+    "sidebar": {
+      "height": 150
+    },
+    "desktop": {
+      "width": 340,
+      "height": 250
+    }
+  },
+  "permissions": {
+    "network": [
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ]
+  },
+  "settings": [
+    {
+      "key": "place",
+      "type": "place",
+      "label": "Place",
+      "default": null
+    },
+    {
+      "key": "unit",
+      "type": "choice",
+      "label": "Temperature",
+      "default": "auto",
+      "choices": [
+        [
+          "auto",
+          "Automatic"
+        ],
+        [
+          "celsius",
+          "°C"
+        ],
+        [
+          "fahrenheit",
+          "°F"
+        ]
+      ]
+    }
+  ]
+}

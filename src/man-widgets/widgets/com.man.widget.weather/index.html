@@ -1,0 +1,81 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+.man-tile { display: flex; flex-direction: column; justify-content: space-between; }
+#now { display: flex; align-items: center; justify-content: space-between; }
+#temp { font-size: 2.7em; font-weight: 300; line-height: 1; }
+#icon svg { width: 4.4em; height: 4.4em; margin: -.4em; }
+#place { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#days { display: flex; justify-content: space-between; text-align: center; font-size: .85em; }
+#days svg { width: 2em; height: 2em; display: block; margin: 0 auto; }
+#more { display: none; }
+[data-place=desktop] #more { display: block; }
+#ask { height: 100%; display: none; flex-direction: column; gap: 10px; align-items: center; justify-content: center; text-align: center; }
+.none .man-tile { display: none; }
+.none #ask { display: flex; }
+</style>
+<div class="man-tile" id="tile"><div id="now"><div><div id="place"></div><div id="temp"></div></div><div id="icon"></div></div>
+<div id="more" class="man-dim"></div><div id="days"></div></div>
+<div class="man-tile" id="ask" style="display:none"><span data-t="Where are you?"></span><button data-t="Choose a Place"></button></div>
+<script>
+const $ = id => document.getElementById(id);
+const sun = '<circle cx="24" cy="24" r="9" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="3" stroke-linecap="round">' +
+    [...Array(8).keys()].map(i => `<path d="M24 8v-3" transform="rotate(${i * 45} 24 24)"/>`).join('') + '</g>';
+const moon = '<path d="M30 33A14 14 0 0 1 20 9a15 15 0 1 0 19 19 14 14 0 0 1-9 5Z" fill="#dfe6ff"/>';
+const cloud = (c = '#eef3ff') => `<path d="M14 36a8 8 0 0 1 0-16 11 11 0 0 1 21-2 9 9 0 0 1 0 18Z" fill="${c}"/>`;
+const drops = (color, w = 2.5) => `<g stroke="${color}" stroke-width="${w}" stroke-linecap="round"><path d="M17 39l-2 5M25 39l-2 5M33 39l-2 5"/></g>`;
+function picture(code, day) {
+    let s;
+    if (code === 0) s = day ? sun : moon;
+    else if (code <= 2) s = `<g transform="translate(9 -5) scale(.85)">${day ? sun : moon}</g><g transform="translate(-1 5)">${cloud()}</g>`;
+    else if (code <= 48) s = cloud(code >= 45 ? '#b9c4da' : '#dce4f5');
+    else if (code >= 95) s = `<g transform="translate(0 -5)">${cloud('#a9b6d2')}</g><path d="M26 28l-7 9h6l-3 9 9-12h-6l3-6Z" fill="#ffd24a"/>`;
+    else if (code >= 71 && code <= 77 || code === 85 || code === 86) s = `<g transform="translate(0 -5)">${cloud()}</g><g fill="#fff"><circle cx="16" cy="40" r="2"/><circle cx="24" cy="43" r="2"/><circle cx="32" cy="40" r="2"/></g>`;
+    else s = `<g transform="translate(0 -5)">${cloud('#c4cfe6')}</g>${drops('#6db7ff')}`;
+    return `<svg viewBox="0 0 48 48">${s}</svg>`;
+}
+const fahrenheit = () => man.settings.unit === 'fahrenheit' || man.settings.unit === 'auto' && /-(US|LR|BS|BZ|KY|PW)$/.test(man.locale);
+const degrees = v => `${Math.round(v).toLocaleString(man.locale)}°`;
+let timer;
+function draw(data) {
+    $('place').textContent = man.settings.place.name;
+    $('temp').textContent = degrees(data.current.temperature_2m);
+    $('icon').innerHTML = picture(data.current.weather_code, data.current.is_day);
+    $('more').textContent = `${degrees(data.daily.temperature_2m_max[0])} / ${degrees(data.daily.temperature_2m_min[0])} · 💧 ${data.current.relative_humidity_2m}% · ${Math.round(data.current.wind_speed_10m)} ${data.current_units.wind_speed_10m}`;
+    const n = man.place === 'desktop' ? 5 : 3;
+    $('days').innerHTML = data.daily.time.slice(1, n + 1).map((d, i) => `<span>${new Date(d + 'T12:00').toLocaleDateString(man.locale, {weekday: 'short'})}${picture(data.daily.weather_code[i + 1], 1)}${degrees(data.daily.temperature_2m_max[i + 1])}</span>`).join('');
+}
+async function load() {
+    clearTimeout(timer);
+    const p = man.settings.place;
+    $('tile').style.display = p ? '' : 'none';
+    $('ask').style.display = p ? 'none' : 'flex';
+    if (!p)
+        return;
+    const key = [p.latitude, p.longitude, fahrenheit()].join();
+    const saved = await man.storage.get('last');
+    if (saved?.key === key)
+        draw(saved.data);
+    let wait = 20 * 60000;
+    if (saved?.key !== key || Date.now() - saved.at > wait) {
+        try {
+            const r = await man.fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&timezone=auto&forecast_days=6` +
+                '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+                (fahrenheit() ? '&temperature_unit=fahrenheit&wind_speed_unit=mph' : ''));
+            const data = r.json();
+            if (r.ok) {
+                draw(data);
+                man.storage.set('last', {key, at: Date.now(), data});
+            }
+        } catch {
+            wait = 60000;
+        }
+    }
+    timer = setTimeout(load, wait);
+}
+$('ask').querySelector('button').onclick = () => man.openSettings();
+man.on('settings', load);
+man.on('place', load);
+load();
+</script>

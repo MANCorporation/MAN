@@ -1,0 +1,703 @@
+// MAN Widgets: a sidebar of glass at the edge of the screen, as in Windows Vista, and
+// widgets in it or anywhere on the desktop.
+//
+// The widgets themselves are small web pages drawn by man-widgets-host (src/man-widgets),
+// a separate program: nothing a widget does runs inside the desktop. This part starts the
+// host, puts its windows on the desktop layer (under every app window, not in the window
+// list or the Activities view), draws the sidebar, and does the dragging: into the
+// sidebar, out of it, up and down in it.
+//
+// com.man.Widgets on the session bus is how the host and MAN's widget gallery talk to it.
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as Background from 'resource:///org/gnome/shell/ui/background.js';
+import * as BackgroundMenu from 'resource:///org/gnome/shell/ui/backgroundMenu.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+const HOST = '/usr/libexec/man/man-widgets-host';
+const LOCALES = '/usr/share/man-widgets/locales';
+const TITLE = 'man-widget:';
+const WIDTH = 212;      // the sidebar
+const GAP = 8;          // between widgets
+const SLIDE = 260;
+
+const IFACE = `<node><interface name="com.man.Widgets">
+  <method name="GetState"><arg type="s" direction="out"/></method>
+  <method name="Add"><arg type="s" name="widget" direction="in"/><arg type="s" name="id" direction="out"/></method>
+  <method name="Remove"><arg type="s" name="id" direction="in"/></method>
+  <method name="RemoveAllOf"><arg type="s" name="widget" direction="in"/></method>
+  <method name="SetPlace"><arg type="s" name="id" direction="in"/><arg type="s" name="place" direction="in"/></method>
+  <method name="StartDrag"><arg type="s" name="id" direction="in"/></method>
+  <method name="Reload"><arg type="s" name="widget" direction="in"/></method>
+  <signal name="StateChanged"><arg type="s" name="state"/></signal>
+  <signal name="ReloadRequested"><arg type="s" name="widget"/></signal>
+</interface></node>`;
+
+// The first set, for accounts that never had widgets.
+const FIRST = ['com.man.widget.clock', 'com.man.widget.weather', 'com.man.widget.calendar', 'com.man.widget.music'];
+
+let words = null;
+/// MAN Widgets' own words in the user's language (JSON files, shared with the host).
+function t(text) {
+    if (!words) {
+        words = {};
+        for (const name of GLib.get_language_names()) {
+            const lang = name.split('.')[0];
+            if (lang === 'C' || lang.startsWith('en'))
+                break;
+            try {
+                const [ok, bytes] = GLib.file_get_contents(`${LOCALES}/${lang}.json`);
+                if (ok) {
+                    words = JSON.parse(new TextDecoder().decode(bytes));
+                    break;
+                }
+            } catch {
+            }
+        }
+    }
+    return words[text] ?? text;
+}
+
+export default class ManWidgets extends Extension {
+    enable() {
+        this._settings = new Gio.Settings({schema_id: 'com.man.desktop.widgets'});
+        this._windows = new Map();   // widget id → Meta.Window
+        this._sizes = new Map();     // widget id → last height in the sidebar
+        this._page = 0;
+        this._pages = 1;
+        this._load();
+
+        this._buildSidebar();
+        this._settings.connectObject('changed', (_s, key) => {
+            if (key === 'layout')
+                return;
+            this._place();
+            this._changed();
+        }, this);
+        Main.layoutManager.connectObject('monitors-changed', () => this._place(), this);
+        global.display.connectObject(
+            'workareas-changed', () => this._queuePlace(),
+            'window-created', (_d, window) => this._adopt(window), this);
+        Main.uiGroup.connectObject('notify::style-class', () => this._style(), this);
+        // Logging out takes the desktop apart piece by piece: stay out of it.
+        global.connectObject('shutdown', () => (this._leaving = true), this);
+        this._desktopMenu();
+
+        this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
+        this._dbus.export(Gio.DBus.session, '/com/man/Widgets');
+        this._name = Gio.bus_own_name_on_connection(Gio.DBus.session, 'com.man.Widgets',
+            Gio.BusNameOwnerFlags.NONE, null, null);
+        this._crashes = [];
+        this._syncHost();
+        this._place();
+    }
+
+    disable() {
+        this._endDrag(false);
+        for (const key of ['_placeId', '_restartId']) {
+            if (this[key])
+                GLib.source_remove(this[key]);
+            this[key] = 0;
+        }
+        this._stopHost();
+        this._dbus.unexport();
+        Gio.bus_unown_name(this._name);
+        this._settings.disconnectObject(this);
+        Main.layoutManager.disconnectObject(this);
+        global.disconnectObject(this);
+        global.display.disconnectObject(this);
+        Main.uiGroup.disconnectObject(this);
+        for (const window of this._windows.values())
+            window.disconnectObject(this);
+        this._windows.clear();
+        this._injections.clear();
+        this._injections = null;
+        this._dropBackground();
+        if (this._tracked)
+            Main.layoutManager.untrackChrome(this._sidebar);
+        this._tracked = false;
+        this._sidebar.destroy();
+        this._sidebar = this._settings = this._dbus = null;
+        words = null;
+    }
+
+    // ── what is where ──
+
+    _load() {
+        const text = this._settings.get_string('layout');
+        let list = null;
+        try {
+            list = JSON.parse(text);
+        } catch {
+        }
+        if (Array.isArray(list)) {
+            this._items = list.filter(i => typeof i?.id === 'string' && typeof i?.widget === 'string');
+        } else {
+            // The live session and small computers start without widgets.
+            const small = GLib.get_user_name() === 'MANInstaller' || this._memoryGiB() < 3.5;
+            this._items = small ? [] : FIRST.map(widget => ({id: this._newId(), widget, place: 'sidebar'}));
+            if (small)
+                this._settings.set_boolean('show-sidebar', false);
+            else
+                this._save();
+        }
+    }
+
+    _memoryGiB() {
+        try {
+            const [, bytes] = GLib.file_get_contents('/proc/meminfo');
+            return Number(/MemTotal:\s+(\d+)/.exec(new TextDecoder().decode(bytes))[1]) / 1048576;
+        } catch {
+            return 8;
+        }
+    }
+
+    _newId() {
+        return GLib.uuid_string_random().slice(0, 8);
+    }
+
+    _save() {
+        this._settings.set_string('layout', JSON.stringify(
+            this._items.map(({id, widget, place, x, y}) => ({id, widget, place, x, y}))));
+    }
+
+    _item(id) {
+        return this._items.find(i => i.id === id);
+    }
+
+    _state() {
+        const sidebar = this._settings.get_boolean('show-sidebar');
+        return JSON.stringify({
+            sidebar,
+            width: WIDTH,
+            instances: this._items.map(i => ({
+                id: i.id, widget: i.widget, place: i.place,
+                hidden: i.place === 'sidebar' && (!sidebar || i.page !== this._page && i.page !== undefined),
+            })),
+        });
+    }
+
+    /// Tells the host (and the gallery) and starts or stops the host as needed.
+    _changed() {
+        const state = this._state();
+        if (state !== this._lastState) {
+            this._lastState = state;
+            this._dbus?.emit_signal('StateChanged', new GLib.Variant('(s)', [state]));
+        }
+        this._syncHost();
+    }
+
+    // ── the bus ──
+
+    GetState() {
+        return this._state();
+    }
+
+    Add(widget) {
+        const item = {id: this._newId(), widget,
+            place: this._settings.get_boolean('show-sidebar') ? 'sidebar' : 'desktop'};
+        if (item.place === 'desktop') {
+            const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+            const n = this._items.filter(i => i.place === 'desktop').length % 8;
+            item.x = area.x + 60 + n * 40;
+            item.y = area.y + 60 + n * 40;
+        }
+        this._items.push(item);
+        this._layoutPages();
+        if (item.place === 'sidebar')
+            this._page = item.page;
+        this._save();
+        this._place();
+        this._changed();
+        return item.id;
+    }
+
+    Remove(id) {
+        this._items = this._items.filter(i => i.id !== id);
+        this._sizes.delete(id);
+        this._save();
+        this._place();
+        this._changed();
+    }
+
+    RemoveAllOf(widget) {
+        for (const item of this._items.filter(i => i.widget === widget))
+            this.Remove(item.id);
+    }
+
+    SetPlace(id, place) {
+        const item = this._item(id);
+        if (!item || !['sidebar', 'desktop'].includes(place) || item.place === place)
+            return;
+        const rect = this._windows.get(id)?.get_frame_rect();
+        item.place = place;
+        if (place === 'desktop') {
+            const left = this._settings.get_string('sidebar-side') === 'left';
+            const box = this._box();
+            item.x = left ? box.x + box.width + 40 : box.x - 340;
+            item.y = rect?.y ?? box.y + 60;
+        } else if (!this._settings.get_boolean('show-sidebar')) {
+            this._settings.set_boolean('show-sidebar', true);
+        }
+        this._save();
+        this._place();
+        this._changed();
+    }
+
+    Reload(widget) {
+        this._dbus.emit_signal('ReloadRequested', new GLib.Variant('(s)', [widget]));
+    }
+
+    // ── the host ──
+
+    _syncHost() {
+        if (this._items.length && !this._client && !this._restartId)
+            this._startHost();
+        else if (!this._items.length && this._client)
+            this._stopHost();
+    }
+
+    _startHost() {
+        if (!GLib.file_test(HOST, GLib.FileTest.IS_EXECUTABLE))
+            return;
+        try {
+            const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.NONE});
+            // Started this way, the host's windows can be told from any other program's.
+            this._client = Meta.WaylandClient.new_subprocess(global.context, launcher, [HOST]);
+        } catch (e) {
+            console.warn(`MAN Widgets: ${e.message}`);
+            return;
+        }
+        const client = this._client;
+        client.get_subprocess().wait_async(null, () => {
+            if (this._client !== client)
+                return;
+            this._client = null;
+            // It ended by itself: again, but not for ever.
+            const now = GLib.get_monotonic_time() / 1e6;
+            this._crashes = this._crashes.filter(at => now - at < 120);
+            this._crashes.push(now);
+            if (this._crashes.length > 4) {
+                console.warn('MAN Widgets: the widgets keep stopping; not started again until the next login');
+                return;
+            }
+            this._restartId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+                this._restartId = 0;
+                this._syncHost();
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+    }
+
+    _stopHost() {
+        const client = this._client;
+        this._client = null;
+        client?.get_subprocess()?.send_signal(15);
+    }
+
+    // ── its windows ──
+
+    _adopt(window) {
+        const client = this._client;
+        let ours = false;
+        try {
+            ours = client?.owns_window(window) ?? false;
+        } catch {
+        }
+        if (!ours)
+            return;
+        const take = () => {
+            const title = window.get_title() ?? '';
+            if (!title.startsWith(TITLE))
+                return false;
+            const id = title.slice(TITLE.length);
+            window.set_type(Meta.WindowType.DESKTOP);
+            window.hide_from_window_list();
+            window.stick();
+            this._windows.set(id, window);
+            window.connectObject(
+                'size-changed', () => this._queuePlace(),
+                'unmanaged', () => {
+                    window.disconnectObject(this);
+                    if (this._windows.get(id) === window)
+                        this._windows.delete(id);
+                }, this);
+            const actor = window.get_compositor_private();
+            if (actor) {
+                actor.opacity = 0;
+                actor.ease({opacity: 255, duration: SLIDE, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            }
+            this._place(false);
+            return true;
+        };
+        if (!take()) {
+            const watch = {};
+            window.connectObject('notify::title', () => {
+                if (take())
+                    window.disconnectObject(watch);
+            }, 'unmanaged', () => window.disconnectObject(watch), watch);
+        }
+    }
+
+    _queuePlace() {
+        this._placeId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._placeId = 0;
+            this._place();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _scale() {
+        return St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    }
+
+    /// The sidebar's rectangle: full height, above (or below) the bar.
+    _box() {
+        const layout = Main.layoutManager;
+        const monitor = layout.primaryMonitor;
+        const area = layout.getWorkAreaForMonitor(layout.primaryIndex);
+        const width = WIDTH * this._scale();
+        const left = this._settings.get_string('sidebar-side') === 'left';
+        return {x: left ? monitor.x : monitor.x + monitor.width - width, y: area.y, width, height: area.height};
+    }
+
+    _height(item) {
+        const window = this._windows.get(item.id);
+        // Its real height once it is drawn in its sidebar size.
+        if (window && this._drag?.id !== item.id) {
+            const rect = window.get_frame_rect();
+            if (rect.height > 1 && Math.abs(rect.width - (WIDTH - 24) * this._scale()) <= 2)
+                this._sizes.set(item.id, rect.height);
+        }
+        return this._sizes.get(item.id) ?? 150 * this._scale();
+    }
+
+    /// Fills the sidebar page by page, in the order of the list.
+    _layoutPages() {
+        const scale = this._scale();
+        const box = this._box();
+        const top = box.y + 52 * scale;
+        const bottom = box.y + box.height - 8 * scale;
+        let y = top, page = 0;
+        for (const item of this._items) {
+            if (item.place !== 'sidebar') {
+                delete item.page;
+                continue;
+            }
+            const height = this._height(item);
+            if (y > top && y + height > bottom) {
+                page++;
+                y = top;
+            }
+            item.page = page;
+            item.top = y;
+            y += height + GAP * scale;
+        }
+        this._pages = page + 1;
+        this._page = Math.min(this._page, page);
+    }
+
+    _place(animate = true) {
+        if (!this._sidebar || this._leaving || !Main.layoutManager.primaryMonitor)
+            return;
+        const scale = this._scale();
+        const show = this._settings.get_boolean('show-sidebar');
+        const box = this._box();
+        this._sidebar.set_position(box.x, box.y);
+        this._sidebar.set_size(box.width, box.height);
+        this._sidebar.visible = show;
+        const left = this._settings.get_string('sidebar-side') === 'left';
+        if (left)
+            this._sidebar.add_style_class_name('left');
+        else
+            this._sidebar.remove_style_class_name('left');
+        this._shine.x_align = left ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
+        this._syncBackground(box);
+        // Room for the sidebar next to maximized windows, if wanted.
+        const reserve = show && this._settings.get_boolean('reserve-space');
+        if (reserve !== Boolean(this._tracked)) {
+            if (reserve)
+                Main.layoutManager.trackChrome(this._sidebar, {affectsStruts: true, affectsInputRegion: false});
+            else
+                Main.layoutManager.untrackChrome(this._sidebar);
+            this._tracked = reserve;
+        }
+
+        this._layoutPages();
+        const paged = this._pages > 1;
+        this._previous.visible = this._next.visible = paged;
+        this._previous.reactive = this._page > 0;
+        this._previous.opacity = this._page > 0 ? 255 : 90;
+        this._next.reactive = this._page < this._pages - 1;
+        this._next.opacity = this._page < this._pages - 1 ? 255 : 90;
+        this._hint.visible = !this._items.some(i => i.place === 'sidebar');
+
+        for (const item of this._items) {
+            const window = this._windows.get(item.id);
+            if (!window || this._drag?.id === item.id)
+                continue;
+            const rect = window.get_frame_rect();
+            if (item.place === 'sidebar') {
+                if (item.page === this._page)
+                    this._move(window, box.x + Math.round((box.width - rect.width) / 2), Math.round(item.top), animate);
+            } else {
+                const [x, y] = this._onScreen(item.x ?? 100, item.y ?? 100, rect.width, rect.height);
+                this._move(window, x, y, animate && scale > 0);
+            }
+        }
+        this._changed();
+    }
+
+    /// Widgets stay reachable when a screen goes away or gets smaller; the saved place
+    /// is kept, so they return with the screen.
+    _onScreen(x, y, width, height) {
+        const monitors = Main.layoutManager.monitors;
+        const cx = x + width / 2, cy = y + height / 2;
+        if (!monitors.some(m => cx >= m.x && cx < m.x + m.width && cy >= m.y && cy < m.y + m.height)) {
+            const m = Main.layoutManager.primaryMonitor;
+            x = Math.max(m.x, Math.min(x, m.x + m.width - width));
+            y = Math.max(m.y, Math.min(y, m.y + m.height - height));
+        }
+        return [Math.round(x), Math.round(y)];
+    }
+
+    /// Moves a window at once and lets its picture slide there.
+    _move(window, x, y, animate) {
+        const rect = window.get_frame_rect();
+        if (rect.x === x && rect.y === y)
+            return;
+        window.move_frame(false, x, y);
+        const actor = window.get_compositor_private();
+        if (!actor || !animate)
+            return;
+        actor.remove_transition('translation-x');
+        actor.remove_transition('translation-y');
+        actor.translation_x += rect.x - x;
+        actor.translation_y += rect.y - y;
+        actor.ease({translation_x: 0, translation_y: 0, duration: SLIDE, mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
+    }
+
+    // ── the sidebar ──
+
+    _buildSidebar() {
+        this._sidebar = new St.Widget({
+            name: 'manSidebar', style_class: 'man-sidebar', reactive: true, clip_to_allocation: true,
+            layout_manager: new Clutter.BinLayout(),
+        });
+        this._shine = new St.Widget({style_class: 'man-sidebar-shine', x_expand: true, y_expand: true,
+            y_align: Clutter.ActorAlign.FILL});
+        this._sidebar.add_child(this._shine);
+        const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true});
+        const head = new St.BoxLayout({style_class: 'man-sidebar-head', x_expand: true});
+        const button = (icon, name, action) => {
+            const b = new St.Button({style_class: 'man-sidebar-button', can_focus: true, accessible_name: name,
+                child: new St.Icon({icon_name: icon})});
+            b.connect('clicked', action);
+            return b;
+        };
+        head.add_child(button('list-add-symbolic', t('Add Widgets'), () => this._openGallery()));
+        head.add_child(new St.Widget({x_expand: true}));
+        this._previous = button('go-previous-symbolic', t('Previous'), () => this._turn(-1));
+        this._next = button('go-next-symbolic', t('Next'), () => this._turn(1));
+        head.add_child(this._previous);
+        head.add_child(this._next);
+        head.add_child(button('window-close-symbolic', t('Hide Sidebar'),
+            () => this._settings.set_boolean('show-sidebar', false)));
+        column.add_child(head);
+        this._hint = new St.Label({style_class: 'man-sidebar-hint', text: t('Click + to add widgets, or drag one here.'),
+            x_expand: true, y_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._hint.clutter_text.line_wrap = true;
+        column.add_child(this._hint);
+        this._sidebar.add_child(column);
+        this._sidebar.connect('scroll-event', (_a, event) => {
+            const direction = event.get_scroll_direction();
+            if (direction === Clutter.ScrollDirection.UP)
+                this._turn(-1);
+            else if (direction === Clutter.ScrollDirection.DOWN)
+                this._turn(1);
+            return Clutter.EVENT_STOP;
+        });
+        // On the desktop, over the wallpaper: every window is in front of it.
+        Main.layoutManager._backgroundGroup.add_child(this._sidebar);
+        this._style();
+    }
+
+    _turn(by) {
+        const page = Math.max(0, Math.min(this._pages - 1, this._page + by));
+        if (page === this._page)
+            return;
+        this._page = page;
+        this._place(false);
+    }
+
+    /// The glass: the wallpaper behind the sidebar, blurred (only with Glass Effects on;
+    /// nothing but the wallpaper can be behind it, so it is drawn once, not live).
+    _syncBackground(box) {
+        const monitor = Main.layoutManager.primaryMonitor;
+        const glass = Main.uiGroup.has_style_class_name('man-glass') && this._sidebar.visible;
+        const key = glass ? [monitor.x, monitor.y, monitor.width, monitor.height, box.x, box.y].join() : '';
+        if (key === (this._backgroundKey ?? ''))
+            return;
+        this._dropBackground();
+        this._backgroundKey = key;
+        if (!glass)
+            return;
+        // In a layer of its own: BinLayout would centre a child as big as the screen.
+        this._glass = new St.Widget({x_expand: true, y_expand: true, clip_to_allocation: true,
+            layout_manager: new Clutter.FixedLayout()});
+        const picture = new St.Widget({width: monitor.width, height: monitor.height,
+            x: monitor.x - box.x, y: monitor.y - box.y, layout_manager: new Clutter.FixedLayout()});
+        picture.add_effect(new Shell.BlurEffect({mode: Shell.BlurMode.ACTOR, brightness: 0.85,
+            radius: 48 * this._scale()}));
+        this._glass.add_child(picture);
+        this._sidebar.insert_child_at_index(this._glass, 0);
+        this._background = new Background.BackgroundManager({container: picture,
+            monitorIndex: Main.layoutManager.primaryIndex, controlPosition: false});
+    }
+
+    _dropBackground() {
+        this._background?.destroy();
+        this._glass?.destroy();
+        this._background = this._glass = null;
+        this._backgroundKey = '';
+    }
+
+    _style() {
+        if (Main.uiGroup.has_style_class_name('man-glass'))
+            this._sidebar.remove_style_class_name('no-glass');
+        else
+            this._sidebar.add_style_class_name('no-glass');
+        this._queuePlace();
+    }
+
+    _openGallery() {
+        try {
+            const app = Shell.AppSystem.get_default().lookup_app('com.man.WidgetGallery.desktop');
+            app?.activate();
+        } catch (e) {
+            console.warn(`MAN Widgets: ${e.message}`);
+        }
+    }
+
+    /// Right click on the desktop: Add Widgets…, Show Sidebar.
+    _desktopMenu() {
+        this._injections = new InjectionManager();
+        const self = this;
+        this._injections.overrideMethod(BackgroundMenu.BackgroundMenu.prototype, 'open', original => function (...args) {
+            self._fillMenu(this);
+            original.apply(this, args);
+        });
+    }
+
+    _fillMenu(menu) {
+        for (const item of menu._manWidgetItems ?? [])
+            item.destroy();
+        const add = new PopupMenu.PopupMenuItem(t('Add Widgets…'));
+        add.connect('activate', () => this._openGallery());
+        const shown = this._settings.get_boolean('show-sidebar');
+        const toggle = new PopupMenu.PopupMenuItem(shown ? t('Hide Sidebar') : t('Show Sidebar'));
+        toggle.connect('activate', () => this._settings.set_boolean('show-sidebar', !shown));
+        menu.addMenuItem(add, 0);
+        menu.addMenuItem(toggle, 1);
+        const line = new PopupMenu.PopupSeparatorMenuItem();
+        menu.addMenuItem(line, 2);
+        menu._manWidgetItems = [add, toggle, line];
+    }
+
+    // ── dragging ──
+
+    /// The host noticed the pointer moving with its button held on a widget.
+    StartDrag(id) {
+        const item = this._item(id);
+        const window = this._windows.get(id);
+        const [px, py, mods] = global.get_pointer();
+        if (!item || !window || this._drag || !(mods & Clutter.ModifierType.BUTTON1_MASK))
+            return;
+        const cover = new St.Widget({reactive: true, x: 0, y: 0,
+            width: global.stage.width, height: global.stage.height});
+        Main.uiGroup.add_child(cover);
+        const grab = Main.pushModal(cover, {actionMode: Shell.ActionMode.NORMAL});
+        const rect = window.get_frame_rect();
+        this._drag = {id, item, window, grab, cover, dx: px - rect.x, dy: py - rect.y,
+            fromX: rect.x, fromY: rect.y, from: item.place, order: this._items.map(i => i.id)};
+        window.raise();
+        const actor = window.get_compositor_private();
+        actor?.set_pivot_point(0.5, 0.5);
+        actor?.ease({scale_x: 1.04, scale_y: 1.04, opacity: 225, duration: 140, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        cover.connect('motion-event', (_a, event) => {
+            this._dragTo(...event.get_coords());
+            return Clutter.EVENT_STOP;
+        });
+        cover.connect('button-release-event', () => {
+            this._endDrag(true);
+            return Clutter.EVENT_STOP;
+        });
+        cover.connect('key-press-event', (_a, event) => {
+            if (event.get_key_symbol() === Clutter.KEY_Escape)
+                this._endDrag(false);
+            return Clutter.EVENT_STOP;
+        });
+    }
+
+    _dragTo(px, py) {
+        const {item, window} = this._drag;
+        const rect = window.get_frame_rect();
+        window.move_frame(false, Math.round(px - this._drag.dx), Math.round(py - this._drag.dy));
+        const box = this._box();
+        const over = this._sidebar.visible && px >= box.x && px < box.x + box.width &&
+            py >= box.y && py < box.y + box.height;
+        if (over)
+            this._sidebar.add_style_class_name('drop');
+        else
+            this._sidebar.remove_style_class_name('drop');
+        // The others make room where it would land.
+        const middle = py - this._drag.dy + rect.height / 2;
+        this._items = this._items.filter(i => i !== item);
+        if (over) {
+            let at = this._items.findIndex(i => i.place === 'sidebar' && i.page === this._page &&
+                middle < i.top + this._height(i) / 2);
+            if (at < 0) {
+                const last = this._items.findLastIndex(i => i.place === 'sidebar' && i.page <= this._page);
+                at = last + 1;
+            }
+            this._items.splice(at, 0, item);
+            item.place = 'sidebar';
+        } else {
+            this._items.push(item);
+            item.place = 'desktop';
+            item.x = Math.round(px - this._drag.dx);
+            item.y = Math.round(py - this._drag.dy);
+        }
+        // Its size changes between sidebar and desktop: keep the pointer on it.
+        this._drag.dx = Math.min(this._drag.dx, Math.max(24, rect.width - 12));
+        this._drag.dy = Math.min(this._drag.dy, Math.max(24, rect.height - 12));
+        this._place();
+    }
+
+    _endDrag(keep) {
+        const drag = this._drag;
+        if (!drag)
+            return;
+        this._drag = null;
+        Main.popModal(drag.grab);
+        drag.cover.destroy();
+        this._sidebar.remove_style_class_name('drop');
+        const actor = drag.window.get_compositor_private();
+        actor?.ease({scale_x: 1, scale_y: 1, opacity: 255, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        if (!keep) {
+            drag.item.place = drag.from;
+            drag.item.x = drag.fromX;
+            drag.item.y = drag.fromY;
+            this._items.sort((a, b) => drag.order.indexOf(a.id) - drag.order.indexOf(b.id));
+        }
+        this._save();
+        this._place();
+    }
+}

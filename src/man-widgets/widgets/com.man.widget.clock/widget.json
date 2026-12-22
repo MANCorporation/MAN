@@ -1,0 +1,45 @@
+{
+  "api": 1,
+  "id": "com.man.widget.clock",
+  "version": "1.0",
+  "author": "MAN Corporation",
+  "name": "Clock",
+  "description": "An analog clock of glass.",
+  "size": {
+    "sidebar": {
+      "height": 188
+    },
+    "desktop": {
+      "width": 300,
+      "height": 300
+    }
+  },
+  "settings": [
+    {
+      "key": "face",
+      "type": "choice",
+      "label": "Face",
+      "default": "glass",
+      "choices": [
+        [
+          "glass",
+          "Glass"
+        ],
+        [
+          "light",
+          "Light"
+        ],
+        [
+          "numbers",
+          "Digital"
+        ]
+      ]
+    },
+    {
+      "key": "seconds",
+      "type": "switch",
+      "label": "Second hand",
+      "default": true
+    }
+  ]
+}

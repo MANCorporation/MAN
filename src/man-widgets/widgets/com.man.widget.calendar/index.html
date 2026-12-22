@@ -1,0 +1,51 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+.man-tile { display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 5px; }
+h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-inline-start: 5px !important; font-size: 1.05em; margin: 0; font-weight: 600; text-transform: capitalize; }
+header button { padding: 0; width: 1.8em; height: 1.8em; line-height: 1; }
+#grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; margin-top: 6px; text-align: center; align-items: center; font-variant-numeric: tabular-nums; font-size: .92em; }
+.week { color: var(--man-dim); font-size: .85em; }
+.other { opacity: .32; }
+.today { background: var(--man-accent); border-radius: 99px; font-weight: 700; aspect-ratio: 1; height: min(100%, 2em); display: grid; place-items: center; justify-self: center;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%); }
+[dir=rtl] header button { transform: scaleX(-1); }
+</style>
+<div class="man-tile"><header><button id="back">‹</button><button id="on">›</button><h1 id="month"></h1></header><div id="grid"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let shift = 0, timer;
+function first() {
+    if (man.settings.start !== 'auto')
+        return Number(man.settings.start);
+    try {
+        const l = new Intl.Locale(man.locale).maximize();
+        return (l.getWeekInfo?.() ?? l.weekInfo)?.firstDay ?? 1;
+    } catch {
+        return 1;
+    }
+}
+function draw() {
+    const now = new Date(), m = new Date(now.getFullYear(), now.getMonth() + shift, 1), start = first();
+    $('month').textContent = m.toLocaleDateString(man.locale, {month: 'long', year: 'numeric'});
+    const lead = (m.getDay() - start % 7 + 7) % 7;
+    let html = '';
+    for (let i = 0; i < 7; i++)
+        html += `<span class="week">${new Date(2024, 0, 7 + start % 7 + i).toLocaleDateString(man.locale, {weekday: 'narrow'})}</span>`;
+    const days = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    for (let i = 0; i < Math.ceil((lead + days) / 7) * 7; i++) {
+        const d = new Date(m.getFullYear(), m.getMonth(), 1 - lead + i);
+        html += `<span class="${d.toDateString() === now.toDateString() ? 'today' : d.getMonth() !== m.getMonth() ? 'other' : ''}">${d.toLocaleDateString(man.locale, {day: 'numeric'}).replace(/[^\p{N}]/gu, '')}</span>`;
+    }
+    $('grid').innerHTML = html;
+    clearTimeout(timer);
+    timer = setTimeout(draw, Math.min(600000, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now + 500));
+}
+$('back').onclick = () => (shift--, draw());
+$('on').onclick = () => (shift++, draw());
+$('month').ondblclick = () => (shift = 0, draw());
+man.on('settings', draw);
+draw();
+</script>

@@ -1,0 +1,53 @@
+/* MAN Widgets: the sidebar, a full-height strip of dark glass like Windows Vista's. */
+.man-sidebar {
+    background-gradient-direction: horizontal;
+    background-gradient-start: rgba(8, 14, 28, 0.30);
+    background-gradient-end: rgba(8, 14, 28, 0.62);
+    border-left: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 0;
+}
+.man-sidebar.left {
+    background-gradient-start: rgba(8, 14, 28, 0.62);
+    background-gradient-end: rgba(8, 14, 28, 0.30);
+    border-left: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.28);
+}
+.man-sidebar.no-glass {
+    background-gradient-start: rgba(14, 22, 40, 0.90);
+    background-gradient-end: rgba(14, 22, 40, 0.96);
+}
+.man-sidebar.drop {
+    background-gradient-start: rgba(80, 140, 230, 0.34);
+    background-gradient-end: rgba(40, 90, 180, 0.60);
+}
+/* The light that falls along the glass edge. */
+.man-sidebar-shine {
+    background-gradient-direction: horizontal;
+    background-gradient-start: rgba(255, 255, 255, 0.16);
+    background-gradient-end: rgba(255, 255, 255, 0);
+    width: 22px;
+}
+.man-sidebar.left .man-sidebar-shine {
+    background-gradient-start: rgba(255, 255, 255, 0);
+    background-gradient-end: rgba(255, 255, 255, 0.16);
+}
+.man-sidebar-head {
+    spacing: 4px;
+    padding: 8px 10px;
+}
+.man-sidebar-button {
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 99px;
+    padding: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.man-sidebar-button:hover, .man-sidebar-button:focus { background-color: rgba(255, 255, 255, 0.24); color: #ffffff; }
+.man-sidebar-button:active { background-color: rgba(255, 255, 255, 0.12); }
+.man-sidebar-button StIcon { icon-size: 14px; }
+.man-sidebar-hint {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 10pt;
+    text-align: center;
+    padding: 0 16px;
+}

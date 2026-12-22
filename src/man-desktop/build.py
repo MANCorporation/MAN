@@ -11,7 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-VERSION = '1.12'
+VERSION = '1.13'
 BLUR_RADIUS = 60
 HOST = Path(os.environ.get('HOSTBIN', HERE.parent.parent / 'tools/hostbin/root'))
 
@@ -270,6 +270,9 @@ shutil.move(ext / 'man-bar@man.invalid/com.man.desktop.bar.gschema.xml', schemas
 shutil.copytree(HERE / 'man-focus', ext / 'man-focus@man.invalid')
 shutil.move(ext / 'man-focus@man.invalid/com.man.focus.gschema.xml', schemas)
 shutil.move(ext / 'man-dock@man.invalid/com.man.desktop.dock.gschema.xml', schemas)
+# MAN Widgets: the sidebar; its widgets are drawn by the package man-widgets.
+shutil.copytree(HERE / 'man-widgets', ext / 'man-widgets@man.invalid')
+shutil.move(ext / 'man-widgets@man.invalid/com.man.desktop.widgets.gschema.xml', schemas)
 # MAN Login: login and lock screens; the login screen reads the users' pictures
 # from /var/lib/man-login, written by the helper through pkexec.
 shutil.copytree(HERE / 'man-login', ext / 'man-login@man.invalid')

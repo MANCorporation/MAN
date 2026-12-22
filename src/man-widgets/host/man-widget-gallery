@@ -1,0 +1,316 @@
+#!/usr/bin/gjs -m
+// MAN's widget gallery: add widgets, get more from mancorporation.com, install .widget
+// files, and the sidebar's options. The desktop (extension man-widgets) does the rest.
+import Adw from 'gi://Adw?version=1';
+import GLib from 'gi://GLib';
+import Gdk from 'gi://Gdk?version=4.0';
+import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk?version=4.0';
+import Soup from 'gi://Soup?version=3.0';
+import system from 'system';
+
+Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async', 'communicate_utf8_finish');
+Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
+Gio._promisify(Gio.DBusConnection.prototype, 'call', 'call_finish');
+Gio._promisify(Gtk.FileDialog.prototype, 'open', 'open_finish');
+Gio._promisify(Adw.AlertDialog.prototype, 'choose', 'choose_finish');
+
+const SYSTEM = '/usr/share/man-widgets';
+const TOOL = '/usr/bin/man-widget';
+const ONLINE = GLib.getenv('MAN_WIDGETS_URL') ?? 'https://mancorporation.com/widgets/';
+
+const json = path => {
+    try {
+        return JSON.parse(new TextDecoder().decode(GLib.file_get_contents(path)[1]));
+    } catch {
+        return null;
+    }
+};
+function words(dir) {
+    for (const name of GLib.get_language_names()) {
+        const lang = name.split('.')[0];
+        if (lang === 'C' || lang.startsWith('en'))
+            break;
+        const found = json(`${dir}/${lang}.json`);
+        if (found)
+            return found;
+    }
+    return {};
+}
+const common = words(`${SYSTEM}/locales`);
+const t = (s, ...values) => {
+    let i = 0;
+    return (common[s] ?? s).replace(/%s/g, () => values[i++] ?? '');
+};
+
+async function tool(...args) {
+    const p = Gio.Subprocess.new([TOOL, ...args], Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+    const [out, err] = await p.communicate_utf8_async(null, null);
+    if (!p.get_successful())
+        throw new Error(err.trim() || t('Something went wrong'));
+    return out;
+}
+const desktop = (method, types, args) => Gio.DBus.session.call('com.man.Widgets', '/com/man/Widgets', 'com.man.Widgets', method,
+    types ? new GLib.Variant(types, args) : null, null, Gio.DBusCallFlags.NONE, -1, null);
+
+class Gallery {
+    constructor(app) {
+        this.app = app;
+        this.session = new Soup.Session({timeout: 20, user_agent: 'MAN-Widgets/1'});
+        this.settings = new Gio.Settings({schema_id: 'com.man.desktop.widgets'});
+        this.window = new Adw.ApplicationWindow({application: app, title: t('Widgets'), default_width: 760, default_height: 600,
+            width_request: 360, height_request: 300});
+        const css = new Gtk.CssProvider();
+        css.load_from_string(`
+            .widget-card { padding: 16px 12px 12px; border-radius: 16px; }
+            .widget-card image { filter: drop-shadow(0 3px 5px rgb(0 0 0 / 25%)); }`);
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 900);
+
+        this.stack = new Adw.ViewStack();
+        this.mine = this.grid();
+        this.stack.add_titled_with_icon(this.page(this.mine), 'mine', t('On This Computer'), 'view-grid-symbolic');
+        this.more = this.grid();
+        this.moreStack = new Gtk.Stack();
+        this.moreStack.add_named(new Adw.Spinner({halign: Gtk.Align.CENTER, valign: Gtk.Align.CENTER, width_request: 48, height_request: 48}), 'wait');
+        this.moreStack.add_named(this.page(this.more), 'list');
+        this.status = new Adw.StatusPage({icon_name: 'folder-download-symbolic'});
+        this.moreStack.add_named(this.status, 'status');
+        this.stack.add_titled_with_icon(this.moreStack, 'more', t('Get More'), 'folder-download-symbolic');
+        this.stack.add_titled_with_icon(this.options(), 'options', t('Sidebar'), 'sidebar-show-right-symbolic');
+        this.stack.connect('notify::visible-child-name', () => {
+            if (this.stack.visible_child_name === 'more' && !this.online)
+                this.loadOnline();
+        });
+
+        const header = new Adw.HeaderBar({title_widget: new Adw.ViewSwitcher({stack: this.stack, policy: Adw.ViewSwitcherPolicy.WIDE})});
+        const open = new Gtk.Button({icon_name: 'document-open-symbolic', tooltip_text: t('Install from a File…')});
+        open.connect('clicked', () => this.choose());
+        header.pack_start(open);
+        this.toasts = new Adw.ToastOverlay({child: this.stack});
+        const view = new Adw.ToolbarView({content: this.toasts});
+        view.add_top_bar(header);
+        this.window.content = view;
+        this.load();
+    }
+
+    grid() {
+        return new Gtk.FlowBox({selection_mode: Gtk.SelectionMode.NONE, homogeneous: true, min_children_per_line: 1, max_children_per_line: 4,
+            column_spacing: 12, row_spacing: 12, margin_top: 18, margin_bottom: 18, margin_start: 18, margin_end: 18, valign: Gtk.Align.START});
+    }
+
+    page(child) {
+        return new Gtk.ScrolledWindow({child: new Adw.Clamp({child, maximum_size: 980}), hscrollbar_policy: Gtk.PolicyType.NEVER, vexpand: true});
+    }
+
+    toast(title) {
+        this.toasts.add_toast(new Adw.Toast({title: GLib.markup_escape_text(title, -1)}));
+    }
+
+    card(info, tr, picture, buttons) {
+        const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 6, css_classes: ['card', 'widget-card']});
+        box.append(picture);
+        const label = (text, classes, lines) => box.append(new Gtk.Label({label: text, css_classes: classes, wrap: true, lines,
+            ellipsize: 3, justify: Gtk.Justification.CENTER, max_width_chars: 20}));
+        label(tr(info.name), ['heading'], 1);
+        label(tr(info.description ?? ''), ['caption', 'dim-label'], 3);
+        const row = new Gtk.Box({spacing: 6, halign: Gtk.Align.CENTER, valign: Gtk.Align.END, vexpand: true, margin_top: 6});
+        for (const b of buttons)
+            row.append(b);
+        box.append(row);
+        return box;
+    }
+
+    async load() {
+        const list = JSON.parse(await tool('list'));
+        this.installed = new Map(list.map(i => [i.id, i]));
+        this.mine.remove_all();
+        for (const info of list) {
+            const own = {...common, ...words(`${info.dir}/locales`)};
+            const tr = s => own[s] ?? s;
+            const icon = `${info.dir}/${info.icon ?? 'icon.svg'}`;
+            const image = GLib.file_test(icon, GLib.FileTest.EXISTS) ? Gtk.Image.new_from_file(icon) : Gtk.Image.new_from_icon_name('application-x-addon-symbolic');
+            image.pixel_size = 72;
+            const add = new Gtk.Button({label: t('Add'), css_classes: ['suggested-action', 'pill']});
+            add.connect('clicked', async () => {
+                try {
+                    await desktop('Add', '(s)', [info.id]);
+                    this.toast(t('%s was added', tr(info.name)));
+                } catch {
+                    this.toast(t('The desktop does not answer. Log out and in again.'));
+                }
+            });
+            const buttons = [add];
+            if (!info.builtin) {
+                const remove = new Gtk.Button({icon_name: 'user-trash-symbolic', tooltip_text: t('Uninstall'), css_classes: ['circular'], valign: Gtk.Align.CENTER});
+                remove.connect('clicked', async () => {
+                    await tool('remove', info.id).catch(e => this.toast(e.message));
+                    this.load();
+                });
+                buttons.push(remove);
+            }
+            this.mine.append(this.card(info, tr, image, buttons));
+        }
+    }
+
+    // ── from the internet ──
+
+    async get(name, limit) {
+        const uri = GLib.Uri.parse_relative(GLib.Uri.parse(ONLINE, GLib.UriFlags.NONE), name, GLib.UriFlags.NONE);
+        if (!uri.to_string().startsWith(ONLINE))
+            throw new Error(t('Something went wrong'));
+        const message = Soup.Message.new_from_uri('GET', uri);
+        message.add_flags(Soup.MessageFlags.NO_REDIRECT);
+        const bytes = await this.session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, null);
+        if (message.get_status() !== 200) {
+            const error = new Error(`HTTP ${message.get_status()}`);
+            error.missing = message.get_status() === 404;
+            throw error;
+        }
+        if (bytes.get_size() > limit)
+            throw new Error(t('Something went wrong'));
+        return bytes;
+    }
+
+    async loadOnline() {
+        this.moreStack.visible_child_name = 'wait';
+        try {
+            const index = JSON.parse(new TextDecoder().decode((await this.get('index.json', 4 << 20)).toArray()));
+            this.online = index.widgets.filter(w => typeof w.id === 'string' && typeof w.file === 'string' && /^[0-9a-f]{64}$/.test(w.sha256));
+        } catch (e) {
+            this.online = null;
+            this.status.title = e.missing ? t('Nothing here yet') : t('No connection');
+            this.status.description = e.missing ? t('New widgets will show up here.') : t('Connect to the internet and try again.');
+            this.moreStack.visible_child_name = 'status';
+            return;
+        }
+        this.more.remove_all();
+        const lang = GLib.get_language_names()[0].split('.')[0];
+        for (const info of this.online) {
+            const tr = s => info.locales?.[lang]?.[s] ?? info.locales?.[lang.split('_')[0]]?.[s] ?? s;
+            const image = new Gtk.Image({icon_name: 'application-x-addon-symbolic', pixel_size: 72});
+            if (info.icon) {
+                this.get(info.icon, 1 << 20).then(b => (image.paintable = Gdk.Texture.new_from_bytes(b))).catch(() => {});
+            }
+            const have = this.installed?.get(info.id);
+            const button = new Gtk.Button({label: !have ? t('Install') : have.version === info.version ? t('Installed') : t('Update'),
+                sensitive: have?.version !== info.version, css_classes: ['pill']});
+            button.connect('clicked', async () => {
+                button.sensitive = false;
+                try {
+                    const bytes = await this.get(info.file, 50 << 20);
+                    if (GLib.compute_checksum_for_bytes(GLib.ChecksumType.SHA256, bytes) !== info.sha256)
+                        throw new Error(t('The download is damaged.'));
+                    const [file, stream] = Gio.File.new_tmp('man-XXXXXX.widget');
+                    stream.close(null);
+                    file.replace_contents(bytes.toArray(), null, false, 0, null);
+                    try {
+                        if (await this.install(file.get_path()))
+                            button.label = t('Installed');
+                        else
+                            button.sensitive = true;
+                    } finally {
+                        file.delete(null);
+                    }
+                } catch (e) {
+                    this.toast(e.message);
+                    button.sensitive = true;
+                }
+            });
+            this.more.append(this.card(info, tr, image, [button]));
+        }
+        this.moreStack.visible_child_name = 'list';
+    }
+
+    // ── installing ──
+
+    async choose() {
+        const filter = new Gtk.FileFilter({name: t('Widgets')});
+        filter.add_pattern('*.widget');
+        const filters = new Gio.ListStore();
+        filters.append(filter);
+        const file = await new Gtk.FileDialog({title: t('Install from a File…'), filters}).open(this.window, null).catch(() => null);
+        if (file)
+            this.install(file.get_path());
+    }
+
+    /// Shows what the widget wants to do, and installs it if the user agrees.
+    async install(path) {
+        let info;
+        try {
+            info = JSON.parse(await tool('info', path));
+        } catch (e) {
+            const dialog = new Adw.AlertDialog({heading: t('This widget cannot be installed'), body: t(e.message)});
+            dialog.add_response('ok', t('Close'));
+            dialog.present(this.window);
+            return false;
+        }
+        const p = info.permissions ?? {};
+        const wants = [];
+        if (p.network?.length)
+            wants.push(t('Use the internet: %s', p.network.join(', ')));
+        if (p.media)
+            wants.push(t('See and control what is playing'));
+        if (p.system)
+            wants.push(t('See how busy this computer is'));
+        if (info.settings?.some(s => s.type === 'folder'))
+            wants.push(t('See the pictures in a folder you choose'));
+        const by = info.author ? t('By %s', info.author) : '';
+        const dialog = new Adw.AlertDialog({heading: t('Install “%s”?', info.name),
+            body: [by, wants.length ? `${t('This widget can:')}\n${wants.map(w => `• ${w}`).join('\n')}` : t('It needs no special access.'),
+                t('Only install widgets from people you trust.')].filter(Boolean).join('\n\n')});
+        dialog.add_response('cancel', t('Cancel'));
+        dialog.add_response('install', t('Install'));
+        dialog.set_response_appearance('install', Adw.ResponseAppearance.SUGGESTED);
+        dialog.default_response = 'install';
+        if (await dialog.choose(this.window, null) !== 'install')
+            return false;
+        try {
+            await tool('install', path);
+        } catch (e) {
+            this.toast(e.message);
+            return false;
+        }
+        await this.load();
+        this.stack.visible_child_name = 'mine';
+        desktop('Add', '(s)', [info.id]).catch(() => {});
+        this.toast(t('%s was added', info.name));
+        return true;
+    }
+
+    // ── the sidebar ──
+
+    options() {
+        const page = new Adw.PreferencesPage();
+        const group = new Adw.PreferencesGroup({description: t('Drag a widget out of the sidebar to put it anywhere on the desktop, and back in to dock it.')});
+        page.add(group);
+        const row = (title, subtitle, key) => {
+            const r = new Adw.SwitchRow({title, subtitle});
+            this.settings.bind(key, r, 'active', Gio.SettingsBindFlags.DEFAULT);
+            group.add(r);
+        };
+        row(t('Show the Sidebar'), '', 'show-sidebar');
+        const side = new Adw.ComboRow({title: t('Side of the Screen'), model: Gtk.StringList.new([t('Right'), t('Left')])});
+        side.selected = this.settings.get_enum('sidebar-side');
+        side.connect('notify::selected', () => this.settings.set_enum('sidebar-side', side.selected));
+        group.add(side);
+        row(t('Keep Windows off the Sidebar'), t('Maximized windows stop at the sidebar'), 'reserve-space');
+        return page;
+    }
+}
+
+const app = new Adw.Application({application_id: 'com.man.WidgetGallery', flags: Gio.ApplicationFlags.HANDLES_OPEN});
+let gallery = null;
+const show = () => {
+    if (!gallery) {
+        gallery = new Gallery(app);
+        gallery.window.connect('destroy', () => (gallery = null));
+    }
+    gallery.window.present();
+};
+app.connect('activate', show);
+app.connect('open', (_a, files) => {
+    show();
+    if (files[0]?.get_path())
+        gallery.install(files[0].get_path()).catch(logError);
+});
+app.run([system.programInvocationName, ...system.programArgs]);

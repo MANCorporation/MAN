@@ -1,0 +1,285 @@
+#!/usr/bin/python3 -I
+"""man-widget: make, check, pack and install MAN widgets (see /usr/share/doc/man-widgets/WIDGETS.md).
+
+  man-widget new FOLDER          start a new widget
+  man-widget run FOLDER          put it on the desktop; it reloads when a file changes
+  man-widget check FOLDER|FILE   look for mistakes
+  man-widget pack FOLDER         make FOLDER's .widget file
+  man-widget install FILE        install a .widget file (add --json for programs)
+  man-widget info FILE           what is in a .widget file, as JSON
+  man-widget remove ID           remove an installed widget
+  man-widget list                installed widgets, as JSON
+"""
+import json, os, re, shutil, stat, subprocess, sys, tempfile, time, zipfile
+from pathlib import Path
+
+SYSTEM = Path('/usr/share/man-widgets/widgets')
+USER = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local/share') / 'man-widgets/widgets'
+API = 1
+MAX_FILE, MAX_ALL, MAX_COUNT = 20 << 20, 50 << 20, 2000
+ID = re.compile(r'^[a-z0-9]+(\.[a-z0-9_-]+)+$')
+HOST = re.compile(r'^(\*\.)?([a-z0-9-]+\.)+[a-z]{2,}$')
+TYPES = ('text', 'switch', 'choice', 'number', 'folder', 'place')
+
+
+class Bad(Exception):
+    pass
+
+
+def need(ok, message):
+    if not ok:
+        raise Bad(message)
+
+
+def check_info(info, exists):
+    need(isinstance(info, dict), 'widget.json: not an object')
+    need(info.get('api') == API, f'widget.json: "api" must be {API}' if not isinstance(info.get('api'), int) or info['api'] < API
+         else 'This widget needs a newer MAN.')
+    need(isinstance(info.get('id'), str) and ID.match(info['id']) and len(info['id']) < 100,
+         'widget.json: "id" must look like com.example.my-widget (small letters)')
+    for key in ('name', 'version'):
+        need(isinstance(info.get(key), str) and 0 < len(info[key]) < 80, f'widget.json: "{key}" is missing')
+    for key in ('description', 'author'):
+        need(isinstance(info.get(key, ''), str) and len(info.get(key, '')) < 500, f'widget.json: "{key}" must be text')
+    main = info.get('main', 'index.html')
+    need(isinstance(main, str) and re.match(r'^[\w./-]+$', main) and exists(main), f'{main} is missing')
+    size = info.get('size', {})
+    need(isinstance(size, dict) and all(isinstance(v, dict) for v in size.values()), 'widget.json: "size" is wrong')
+    p = info.get('permissions', {})
+    need(isinstance(p, dict), 'widget.json: "permissions" must be an object')
+    unknown = set(p) - {'network', 'media', 'system'}
+    need(not unknown, f'widget.json: unknown permission: {", ".join(sorted(unknown))}')
+    net = p.get('network', [])
+    need(isinstance(net, list) and all(isinstance(h, str) and HOST.match(h) for h in net),
+         'widget.json: "network" must be a list of hosts like "api.example.com"')
+    settings = info.get('settings', [])
+    need(isinstance(settings, list), 'widget.json: "settings" must be a list')
+    for s in settings:
+        need(isinstance(s, dict) and isinstance(s.get('key'), str) and isinstance(s.get('label'), str) and s.get('type') in TYPES,
+             f'widget.json: each setting needs "key", "label" and "type" ({", ".join(TYPES)})')
+        need(s['type'] != 'choice' or isinstance(s.get('choices'), list) and all(isinstance(c, list) and len(c) == 2 for c in s['choices']),
+             f'widget.json: "{s["key"]}" needs "choices": [["value", "Label"], …]')
+    return info
+
+
+def read_dir(folder):
+    folder = Path(folder)
+    try:
+        info = json.loads((folder / 'widget.json').read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        raise Bad(f'{folder}/widget.json is missing')
+    except ValueError as e:
+        raise Bad(f'widget.json: {e}')
+    return check_info(info, lambda n: (folder / n).is_file())
+
+
+def members(z):
+    """The files of a package, after looking at every name, type and size."""
+    out, total = [], 0
+    infos = z.infolist()
+    need(len(infos) <= MAX_COUNT, 'too many files')
+    for i in infos:
+        if i.is_dir():
+            continue
+        name = i.filename
+        parts = name.split('/')
+        need(not name.startswith('/') and '\\' not in name and '\0' not in name and not any(p in ('', '.', '..') for p in parts),
+             f'a file name that is not allowed: {name!r}')
+        kind = stat.S_IFMT(i.external_attr >> 16)
+        need(kind in (0, stat.S_IFREG), f'{name}: links are not allowed')
+        total += i.file_size
+        need(i.file_size <= MAX_FILE and total <= MAX_ALL, 'the widget is too big')
+        out.append(i)
+    return out
+
+
+def read_package(path):
+    try:
+        z = zipfile.ZipFile(path)
+    except (zipfile.BadZipFile, OSError):
+        raise Bad('This is not a widget file.')
+    files = members(z)
+    names = {i.filename for i in files}
+    need('widget.json' in names, 'This is not a widget file.')
+    try:
+        with z.open('widget.json') as f:
+            info = json.loads(f.read(1 << 20))
+    except ValueError as e:
+        raise Bad(f'widget.json: {e}')
+    return z, files, check_info(info, lambda n: n in names)
+
+
+def tell_desktop(method, *args):
+    subprocess.run(['gdbus', 'call', '--session', '--dest', 'com.man.Widgets', '--object-path', '/com/man/Widgets',
+                    '--method', f'com.man.Widgets.{method}', *args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def install(path):
+    z, files, info = read_package(path)
+    need(not (SYSTEM / info['id']).exists(), 'A widget of MAN has this id already.')
+    USER.mkdir(parents=True, exist_ok=True)
+    new = Path(tempfile.mkdtemp(prefix='.new-', dir=USER))
+    try:
+        left = MAX_ALL
+        for i in files:
+            target = new / i.filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(i) as src, open(target, 'xb') as dst:
+                # What is read counts, not the size the file claims.
+                while block := src.read(65536):
+                    left -= len(block)
+                    need(left >= 0, 'the widget is too big')
+                    dst.write(block)
+        os.chmod(new, 0o755)
+        final = USER / info['id']
+        if final.is_symlink():
+            final.unlink()
+        elif final.exists():
+            shutil.rmtree(final)
+        new.rename(final)
+    except BaseException:
+        shutil.rmtree(new, ignore_errors=True)
+        raise
+    tell_desktop('Reload', info['id'])
+    return info
+
+
+def installed():
+    out, seen = [], set()
+    for base in (SYSTEM, USER):
+        for d in sorted(base.glob('*')) if base.is_dir() else []:
+            if d.name.startswith('.') or d.name in seen:
+                continue
+            try:
+                info = read_dir(d)
+                if info['id'] == d.name:
+                    seen.add(d.name)
+                    out.append({**info, 'dir': str(d), 'builtin': base == SYSTEM})
+            except (Bad, OSError):
+                pass
+    return out
+
+
+def pack(folder):
+    folder = Path(folder)
+    info = read_dir(folder)
+    out = Path(f"{info['id']}-{info['version']}.widget")
+    count = 0
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(folder.rglob('*')):
+            rel = f.relative_to(folder)
+            if f.is_file() and not f.is_symlink() and not any(p.startswith('.') for p in rel.parts) and f.suffix != '.widget':
+                z.write(f, rel.as_posix())
+                count += 1
+    read_package(out)
+    print(f'{out} ({count} files, {out.stat().st_size // 1024 + 1} KB)')
+
+
+def new(folder):
+    folder = Path(folder)
+    need(not folder.exists(), f'{folder} exists already')
+    folder.mkdir(parents=True)
+    name = re.sub(r'[^a-z0-9]+', '-', folder.name.lower()).strip('-') or 'widget'
+    (folder / 'widget.json').write_text(json.dumps({
+        'api': API, 'id': f'com.example.{name}', 'name': folder.name, 'description': 'What it does, in one sentence.',
+        'author': 'Your name', 'version': '1.0',
+        'size': {'sidebar': {'height': 120}, 'desktop': {'width': 280, 'height': 200}},
+        'permissions': {}, 'settings': [{'key': 'who', 'type': 'text', 'label': 'Say hello to', 'default': 'MAN'}],
+    }, indent=2) + '\n')
+    (folder / 'index.html').write_text('''<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<div class="man-tile">
+  <h2 id="hello"></h2>
+  <span class="man-dim" id="time"></span>
+</div>
+<script>
+const hello = () => (document.getElementById('hello').textContent = `Hello, ${man.settings.who}!`);
+const tick = () => (document.getElementById('time').textContent = new Date().toLocaleTimeString(man.locale));
+man.on('settings', hello);
+hello();
+tick();
+setInterval(tick, 1000);
+</script>
+''')
+    print(f'{folder} is ready. Try it: man-widget run {folder}')
+
+
+def run(folder):
+    """A link to the folder in the place of an installed copy, reloaded on every change."""
+    folder = Path(folder).resolve()
+    info = read_dir(folder)
+    need(not (SYSTEM / info['id']).exists(), 'A widget of MAN has this id already.')
+    link = USER / info['id']
+    USER.mkdir(parents=True, exist_ok=True)
+    need(link.is_symlink() or not link.exists(), f'{info["id"]} is installed; remove it first: man-widget remove {info["id"]}')
+    link.unlink(missing_ok=True)
+    link.symlink_to(folder)
+    tell_desktop('Add', info['id'])
+    print(f'{info["name"]} is on the desktop. Change its files and it reloads. Ctrl+C takes it away.')
+    state = lambda: [(str(f), f.stat().st_mtime_ns) for f in sorted(folder.rglob('*')) if f.is_file()]
+    last = state()
+    try:
+        while True:
+            time.sleep(0.5)
+            try:
+                now = state()
+            except FileNotFoundError:
+                continue
+            if now != last:
+                last = now
+                try:
+                    read_dir(folder)
+                    tell_desktop('Reload', info['id'])
+                    print('reloaded')
+                except Bad as e:
+                    print(e)
+    except KeyboardInterrupt:
+        print()
+    finally:
+        tell_desktop('RemoveAllOf', info['id'])
+        link.unlink(missing_ok=True)
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '--json']
+    as_json = '--json' in sys.argv
+    if not args or args[0] in ('-h', '--help', 'help'):
+        print(__doc__)
+        return 0
+    command, what = args[0], args[1] if len(args) > 1 else None
+    try:
+        if command == 'list':
+            print(json.dumps(installed(), ensure_ascii=False))
+            return 0
+        need(what, __doc__)
+        if command == 'new':
+            new(what)
+        elif command == 'run':
+            run(what)
+        elif command == 'check':
+            info = read_dir(what) if Path(what).is_dir() else read_package(what)[2]
+            print(f'{info["name"]} {info["version"]}: no mistakes found')
+        elif command == 'pack':
+            pack(what)
+        elif command == 'info':
+            print(json.dumps(read_package(what)[2], ensure_ascii=False))
+        elif command == 'install':
+            info = install(what)
+            print(json.dumps(info, ensure_ascii=False) if as_json else f'{info["name"]} {info["version"]} is installed')
+        elif command == 'remove':
+            need(ID.match(what), 'not a widget id')
+            target = USER / what
+            need(target.exists() or target.is_symlink(), f'{what} is not installed')
+            tell_desktop('RemoveAllOf', what)
+            target.unlink() if target.is_symlink() else shutil.rmtree(target)
+        else:
+            raise Bad(__doc__)
+    except (Bad, OSError, zipfile.BadZipFile, RuntimeError, NotImplementedError) as e:
+        print(e, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

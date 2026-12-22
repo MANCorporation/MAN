@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+.man-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+#cover { flex: 1; min-height: 0; aspect-ratio: 1; border-radius: 10px; background: center/cover rgb(255 255 255 / 8%); border: 1px solid rgb(255 255 255 / 22%); display: grid; place-items: center; }
+#cover svg { width: 40%; opacity: .5; }
+.has #cover svg { display: none; }
+.line { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title { font-weight: 600; }
+#artist { min-height: 1.35em; font-size: .92em; }
+nav { display: flex; gap: 8px; align-items: center; direction: ltr; }
+nav button { width: 2.3em; height: 2.3em; padding: 0; display: grid; place-items: center; }
+#play { width: 2.9em; height: 2.9em; }
+nav svg { width: 1.1em; height: 1.1em; fill: #fff; }
+.idle nav { opacity: .35; pointer-events: none; }
+</style>
+<div class="man-tile idle" id="tile">
+  <div id="cover"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 18V6l11-2v11a3 3 0 1 1-2-2.800V7l-7 1.300V18a3 3 0 1 1-2-2.800Z"/></svg></div>
+  <div id="title" class="line"></div><div id="artist" class="line man-dim"></div>
+  <nav><button id="back"><svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM20 5v14L9 12z"/></svg></button>
+  <button id="play"><svg viewBox="0 0 24 24"><path id="sign"/></svg></button>
+  <button id="next"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM4 5v14l11-7z"/></svg></button></nav>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+function draw(m) {
+    $('tile').className = `man-tile ${m ? '' : 'idle'} ${m?.cover ? 'has' : ''}`;
+    $('cover').style.backgroundImage = m?.cover ? `url("${m.cover}")` : '';
+    $('title').textContent = m ? m.title || '–' : man.t('Nothing playing');
+    $('artist').textContent = m?.artist ?? '';
+    $('sign').setAttribute('d', m?.playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 4.500v15L20 12z');
+}
+draw(null);
+man.on('media', draw);
+$('play').onclick = () => man.media.playPause();
+$('next').onclick = () => man.media.next();
+$('back').onclick = () => man.media.previous();
+$('cover').ondblclick = () => man.media.open();
+</script>

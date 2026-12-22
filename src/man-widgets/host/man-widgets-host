@@ -1,0 +1,839 @@
+#!/usr/bin/gjs -m
+// man-widgets-host: runs MAN's widgets, each a small web page in a window of its own.
+// Started by the desktop (extension man-widgets), which places the windows.
+//
+// A widget is a guest. It runs in WebKit's sandbox, from its own origin (widget://ID/),
+// can go nowhere else, and reaches the computer only through the calls in Api below,
+// which look at what its widget.json asked for (shown to the user at installation).
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import GObject from 'gi://GObject';
+import Gdk from 'gi://Gdk?version=3.0';
+import Gtk from 'gi://Gtk?version=3.0';
+import Soup from 'gi://Soup?version=3.0';
+import WebKit2 from 'gi://WebKit2?version=4.1';
+import system from 'system';
+
+Gio._promisify(Soup.Session.prototype, 'send_async', 'send_finish');
+Gio._promisify(Gio.InputStream.prototype, 'read_bytes_async', 'read_bytes_finish');
+Gio._promisify(Gio.DBusConnection.prototype, 'call', 'call_finish');
+
+const SYSTEM = '/usr/share/man-widgets';
+const USER = GLib.build_filenamev([GLib.get_user_data_dir(), 'man-widgets', 'widgets']);
+const DATA = GLib.build_filenamev([GLib.get_user_data_dir(), 'man-widgets', 'data']);
+const HERE = GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]);
+const MAX_BODY = 4 * 1024 * 1024;
+const RTL = ['ar', 'fa', 'he', 'ur', 'ps', 'sd', 'ug', 'yi', 'ckb'];
+const PICTURES = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif'};
+
+const read = path => {
+    const [, bytes] = GLib.file_get_contents(path);
+    return bytes;
+};
+const text = path => new TextDecoder().decode(read(path));
+const json = path => {
+    try {
+        return JSON.parse(text(path));
+    } catch {
+        return null;
+    }
+};
+const shared = name => {
+    const own = GLib.build_filenamev([HERE, name]);
+    return GLib.file_test(own, GLib.FileTest.EXISTS) ? own : GLib.build_filenamev([SYSTEM, 'host', name]);
+};
+const API = text(shared('api.js'));
+
+// ── languages ──
+
+const languages = GLib.get_language_names().map(l => l.split('.')[0]).filter((l, i, a) => l !== 'C' && a.indexOf(l) === i);
+function words(dir) {
+    for (const lang of languages) {
+        if (lang.startsWith('en'))
+            break;
+        const found = json(GLib.build_filenamev([dir, `${lang}.json`]));
+        if (found)
+            return found;
+    }
+    return {};
+}
+const common = words(`${SYSTEM}/locales`);
+const t = s => common[s] ?? s;
+const locale = (languages[0] ?? 'en').replace('@latin', '').replace('_', '-');
+const rtl = RTL.includes(locale.split('-')[0]);
+
+// ── packages ──
+
+const ID = /^[a-z0-9]+(\.[a-z0-9_-]+)+$/i;
+function findPackage(id) {
+    if (!ID.test(id))
+        return null;
+    // MAN's own come first: a download cannot take their place.
+    for (const base of [`${SYSTEM}/widgets`, USER]) {
+        const dir = GLib.build_filenamev([base, id]);
+        const info = json(GLib.build_filenamev([dir, 'widget.json']));
+        if (info?.id === id)
+            return {dir, info, builtin: base !== USER, words: {...common, ...words(GLib.build_filenamev([dir, 'locales']))}};
+    }
+    return null;
+}
+
+// ── the network ──
+
+const session = new Soup.Session({timeout: 20, user_agent: 'MAN-Widgets/1', max_conns: 12});
+
+function hostAllowed(uri, hosts) {
+    const host = uri.get_host()?.toLowerCase();
+    if (uri.get_scheme() !== 'https' || !host)
+        return false;
+    return hosts.some(h => host === h.toLowerCase() || h.startsWith('*.') && host.endsWith(h.slice(1).toLowerCase()));
+}
+
+async function download(url, hosts, options = {}) {
+    let uri = GLib.Uri.parse(url, GLib.UriFlags.NONE);
+    const method = String(options.method ?? 'GET').toUpperCase();
+    if (!['GET', 'POST', 'HEAD', 'PUT', 'DELETE'].includes(method))
+        throw new Error('method not allowed');
+    // Redirections by hand: every address has to be allowed.
+    for (let i = 0; i < 6; i++) {
+        if (hosts && !hostAllowed(uri, hosts))
+            throw new Error(`${uri.get_host()} is not in "network" of widget.json (https only)`);
+        const message = Soup.Message.new_from_uri(method, uri);
+        message.add_flags(Soup.MessageFlags.NO_REDIRECT);
+        for (const [k, v] of Object.entries(options.headers ?? {}))
+            message.get_request_headers().replace(k, String(v));
+        if (options.body !== undefined)
+            message.set_request_body_from_bytes(options.headers?.['Content-Type'] ?? 'application/json',
+                new TextEncoder().encode(String(options.body)));
+        const stream = await session.send_async(message, GLib.PRIORITY_DEFAULT, null);
+        const status = message.get_status();
+        const next = status >= 300 && status < 400 ? message.get_response_headers().get_one('Location') : null;
+        if (next) {
+            stream.close(null);
+            uri = GLib.Uri.parse_relative(uri, next, GLib.UriFlags.NONE);
+            continue;
+        }
+        const parts = [];
+        let size = 0;
+        for (;;) {
+            const bytes = await stream.read_bytes_async(65536, GLib.PRIORITY_DEFAULT, null);
+            if (!bytes.get_size())
+                break;
+            size += bytes.get_size();
+            if (size > MAX_BODY)
+                throw new Error('the answer is too big');
+            parts.push(bytes.toArray());
+        }
+        stream.close(null);
+        const all = new Uint8Array(size);
+        let at = 0;
+        for (const p of parts) {
+            all.set(p, at);
+            at += p.length;
+        }
+        return {status, bytes: all, type: message.get_response_headers().get_content_type()[0]};
+    }
+    throw new Error('too many redirections');
+}
+
+// ── what the computer is doing ──
+
+class SystemInfo {
+    constructor() {
+        this.last = null;
+        this.value = null;
+    }
+
+    read() {
+        const cpu = text('/proc/stat').split('\n')[0].trim().split(/\s+/).slice(1).map(Number);
+        const total = cpu.slice(0, 8).reduce((a, b) => a + b, 0), idle = cpu[3] + cpu[4];
+        const load = this.last ? 1 - (idle - this.last.idle) / Math.max(1, total - this.last.total) : 0;
+        this.last = {total, idle};
+        const mem = Object.fromEntries(text('/proc/meminfo').split('\n').map(l => l.split(/:\s+/)).map(([k, v]) => [k, parseInt(v) * 1024]));
+        const disk = Gio.File.new_for_path(GLib.get_home_dir()).query_filesystem_info('filesystem::size,filesystem::free', null);
+        const size = Number(disk.get_attribute_uint64('filesystem::size')), free = Number(disk.get_attribute_uint64('filesystem::free'));
+        let battery = null;
+        try {
+            const base = '/sys/class/power_supply';
+            const e = Gio.File.new_for_path(base).enumerate_children('standard::name', 0, null);
+            for (let i; (i = e.next_file(null));) {
+                const dir = `${base}/${i.get_name()}`;
+                if (GLib.file_test(`${dir}/capacity`, GLib.FileTest.EXISTS) && text(`${dir}/type`).trim() === 'Battery') {
+                    battery = {level: Number(text(`${dir}/capacity`)) / 100, charging: text(`${dir}/status`).trim() === 'Charging'};
+                    break;
+                }
+            }
+        } catch {
+        }
+        this.value = {cpu: Math.max(0, Math.min(1, load)),
+            memory: {used: mem.MemTotal - mem.MemAvailable, total: mem.MemTotal},
+            disk: {used: size - free, total: size}, battery};
+        return this.value;
+    }
+}
+const computer = new SystemInfo();
+
+// What is playing: any player on the session bus (MPRIS), the playing one first.
+class Media {
+    constructor(changed) {
+        this.changed = changed;
+        this.value = null;
+        this.art = ['', ''];
+        this.bus = Gio.DBus.session;
+        const again = () => this.queue();
+        this.bus.signal_subscribe(null, 'org.freedesktop.DBus.Properties', 'PropertiesChanged', '/org/mpris/MediaPlayer2', null, 0, again);
+        this.bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus', 'NameOwnerChanged', null, 'org.mpris.MediaPlayer2',
+            Gio.DBusSignalFlags.MATCH_ARG0_NAMESPACE, again);
+        this.queue();
+    }
+
+    queue() {
+        this.timer ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, 120, () => {
+            this.timer = 0;
+            this.update().catch(e => console.warn(`media: ${e.message}`));
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    async call(name, path, iface, method, args) {
+        const r = await this.bus.call(name, path, iface, method, args, null, Gio.DBusCallFlags.NO_AUTO_START, 1500, null);
+        return r.recursiveUnpack();
+    }
+
+    async update() {
+        const [names] = await this.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'ListNames', null);
+        let best = null;
+        for (const name of names.filter(n => n.startsWith('org.mpris.MediaPlayer2.') && !n.includes('.Sandboxed.'))) {
+            try {
+                const [p] = await this.call(name, '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties', 'GetAll',
+                    new GLib.Variant('(s)', ['org.mpris.MediaPlayer2.Player']));
+                const playing = p.PlaybackStatus === 'Playing';
+                if (p.PlaybackStatus !== 'Stopped' && (!best || playing && !best.playing))
+                    best = {name, playing, p};
+            } catch {
+            }
+        }
+        this.player = best?.name ?? null;
+        const m = best?.p.Metadata ?? {};
+        const next = best ? {
+            title: String(m['xesam:title'] ?? ''), artist: [].concat(m['xesam:artist'] ?? []).join(', '),
+            album: String(m['xesam:album'] ?? ''), playing: best.playing,
+            canNext: best.p.CanGoNext !== false, canPrevious: best.p.CanGoPrevious !== false, cover: '',
+        } : null;
+        const art = String(m['mpris:artUrl'] ?? '');
+        if (next)
+            next.cover = art === this.art[0] ? this.art[1] : '';
+        this.set(next);
+        if (next && art && art !== this.art[0]) {
+            const cover = await this.cover(art).catch(() => '');
+            this.art = [art, cover];
+            if (cover && this.value?.title === next.title)
+                this.set({...this.value, cover});
+        }
+    }
+
+    async cover(url) {
+        if (url.startsWith('data:image/'))
+            return url;
+        let bytes, type;
+        if (url.startsWith('file://')) {
+            const file = Gio.File.new_for_uri(url);
+            const info = file.query_info('standard::content-type,standard::size', 0, null);
+            type = info.get_content_type();
+            if (info.get_size() > MAX_BODY)
+                return '';
+            bytes = read(file.get_path());
+        } else {
+            ({bytes, type} = await download(url, null));
+        }
+        return type?.startsWith('image/') ? `data:${type};base64,${GLib.base64_encode(bytes)}` : '';
+    }
+
+    set(value) {
+        if (JSON.stringify(value) === JSON.stringify(this.value))
+            return;
+        this.value = value;
+        this.changed(value);
+    }
+
+    async command(name) {
+        if (this.player)
+            await this.call(this.player, '/org/mpris/MediaPlayer2', name === 'Raise' ? 'org.mpris.MediaPlayer2' : 'org.mpris.MediaPlayer2.Player', name, null);
+    }
+}
+
+// ── one widget ──
+
+class Widget {
+    constructor(app, item, pack) {
+        this.app = app;
+        this.id = item.id;
+        this.pack = pack;
+        this.info = pack.info;
+        this.place = item.place;
+        this.watching = new Set();
+        this.file = GLib.build_filenamev([DATA, `${this.id}.json`]);
+        const saved = json(this.file);
+        this.saved = {settings: saved?.settings ?? {}, storage: saved?.storage ?? {}};
+
+        const content = new WebKit2.UserContentManager();
+        content.register_script_message_handler_with_reply('man', null);
+        content.connect('script-message-with-reply-received::man', (_m, value, reply) => {
+            this.answer(value.to_string()).then(s => {
+                const context = value.get_context();
+                reply.return_value(context.evaluate(JSON.stringify(s), -1));
+            }).catch(logError);
+            return true;
+        });
+        const config = {id: this.id, widget: this.info.id, place: this.place, locale, rtl, accent: app.accent,
+            settings: this.settings(), words: pack.words};
+        content.add_script(new WebKit2.UserScript(API.replace('/*CONFIG*/null', () => JSON.stringify(config)),
+            WebKit2.UserContentInjectedFrames.TOP_FRAME, WebKit2.UserScriptInjectionTime.START, null, null));
+
+        const settings = new WebKit2.Settings({
+            enable_webrtc: false, enable_media_stream: false, enable_html5_local_storage: false, enable_html5_database: false,
+            enable_offline_web_application_cache: false, enable_dns_prefetching: false, enable_back_forward_navigation_gestures: false,
+            javascript_can_open_windows_automatically: false, enable_page_cache: false,
+            hardware_acceleration_policy: WebKit2.HardwareAccelerationPolicy.NEVER,  // small pages: half the memory
+            enable_developer_extras: app.dev, enable_write_console_messages_to_stdout: app.dev,
+        });
+        // MAN's own widgets share one process; every downloaded one has its own.
+        const related = pack.builtin ? app.builtinView() : null;
+        this.view = new WebKit2.WebView({
+            ...related ? {related_view: related} : {web_context: app.context(pack)},
+            user_content_manager: content, settings});
+        this.view.set_background_color(new Gdk.RGBA({red: 0, green: 0, blue: 0, alpha: 0}));
+        this.view.connect('decide-policy', (_v, decision, type) => {
+            if (type === WebKit2.PolicyDecisionType.RESPONSE)
+                return false;
+            const url = decision.get_navigation_action().get_request().get_uri();
+            const own = type === WebKit2.PolicyDecisionType.NAVIGATION_ACTION && url.startsWith(`widget://${this.info.id}/`);
+            if (own)
+                return false;
+            decision.ignore();
+            // A click on a link opens the browser.
+            if (decision.get_navigation_action().is_user_gesture() && /^https?:/.test(url))
+                this.app.browse(url);
+            return true;
+        });
+        this.view.connect('permission-request', (_v, request) => {
+            request.deny();
+            return true;
+        });
+        this.view.connect('context-menu', () => {
+            this.menu();
+            return true;
+        });
+        this.view.connect('web-process-terminated', () => {
+            // Once more after a while; then it stays empty until the next login.
+            if (!this.failed)
+                GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 3, () => (this.load(), GLib.SOURCE_REMOVE));
+            this.failed = true;
+        });
+
+        this.window = new Gtk.Window({title: `man-widget:${this.id}`, decorated: false, resizable: false, app_paintable: true});
+        this.window.set_visual(this.window.get_screen().get_rgba_visual());
+        this.window.connect('draw', (_w, cr) => {
+            cr.setOperator(1);
+            cr.setSourceRGBA(0, 0, 0, 0);
+            cr.paint();
+            cr.setOperator(2);
+            cr.$dispose();
+            return false;
+        });
+        this.window.connect('delete-event', () => true);
+        const overlay = new Gtk.Overlay();
+        overlay.add(this.view);
+        overlay.add_overlay(this.tools());
+        this.window.add(overlay);
+        this.window.connect('enter-notify-event', () => this.hover(true));
+        this.window.connect('leave-notify-event', (_w, event) => {
+            if (event.get_crossing_detail?.()?.[1] !== Gdk.NotifyType.INFERIOR)
+                this.hover(false);
+        });
+        this.size();
+        overlay.show_all();
+        this.buttons.hide();
+        this.load();
+        this.show(item.hidden);
+    }
+
+    load() {
+        const main = /^[\w./-]+$/.test(this.info.main ?? '') ? this.info.main : 'index.html';
+        this.view.load_uri(`widget://${this.info.id}/${main}`);
+    }
+
+    /// The small buttons in the corner while the pointer is over the widget.
+    tools() {
+        this.buttons = new Gtk.Box({halign: Gtk.Align.END, valign: Gtk.Align.START, margin: 5, spacing: 3, no_show_all: true});
+        this.buttons.get_style_context().add_class('man-widget-tools');
+        const add = (icon, tip, action) => {
+            const b = new Gtk.Button({image: new Gtk.Image({icon_name: icon, pixel_size: 12}), tooltip_text: tip, can_focus: false});
+            b.connect('clicked', action);
+            b.show_all();
+            this.buttons.add(b);
+        };
+        if (this.info.settings?.length)
+            add('emblem-system-symbolic', t('Settings'), () => this.openSettings());
+        add('window-close-symbolic', t('Remove'), () => this.app.call('Remove', '(s)', [this.id]));
+        return this.buttons;
+    }
+
+    hover(on) {
+        this.buttons.visible = on;
+    }
+
+    menu() {
+        const menu = new Gtk.Menu({attach_widget: this.window});
+        const add = (label, action) => {
+            const i = new Gtk.MenuItem({label});
+            i.connect('activate', action);
+            menu.append(i);
+        };
+        if (this.info.settings?.length)
+            add(t('Settings…'), () => this.openSettings());
+        add(this.place === 'sidebar' ? t('Put on the Desktop') : t('Put in the Sidebar'),
+            () => this.app.call('SetPlace', '(ss)', [this.id, this.place === 'sidebar' ? 'desktop' : 'sidebar']));
+        add(t('Remove'), () => this.app.call('Remove', '(s)', [this.id]));
+        menu.show_all();
+        menu.popup_at_pointer(null);
+        this._menu = menu;
+    }
+
+    size(height = 0) {
+        const s = this.info.size?.[this.place] ?? {};
+        const clamp = (v, low, high, fallback) => Math.round(Math.max(low, Math.min(high, Number(v) || fallback)));
+        const width = this.place === 'sidebar' ? this.app.width - 24 : clamp(s.width, 120, 900, 300);
+        this.view.set_size_request(width, clamp(height || s.height, 40, 900, this.place === 'sidebar' ? 120 : 220));
+        this.window.resize(1, 1);
+    }
+
+    show(hidden) {
+        this.hidden = hidden;
+        if (hidden)
+            this.window.hide();
+        else
+            this.window.show();
+    }
+
+    update(item) {
+        if (item.place !== this.place) {
+            this.place = item.place;
+            this.size();
+            this.emit('place', this.place);
+        }
+        if (item.hidden !== this.hidden)
+            this.show(item.hidden);
+    }
+
+    emit(name, value) {
+        this.view.evaluate_javascript(`window.man?._host(${JSON.stringify(name)}, ${JSON.stringify(value)})`, -1, null, null, null, null);
+    }
+
+    settings() {
+        const all = {};
+        for (const s of this.info.settings ?? [])
+            all[s.key] = this.saved.settings[s.key] ?? s.default ?? null;
+        return all;
+    }
+
+    save() {
+        this.saveId ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
+            this.saveId = 0;
+            if (!this.gone) {
+                GLib.mkdir_with_parents(DATA, 0o700);
+                GLib.file_set_contents(this.file, JSON.stringify(this.saved));
+            }
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    setSetting(key, value) {
+        this.saved.settings[key] = value;
+        this.save();
+        this.emit('settings', this.settings());
+    }
+
+    openSettings() {
+        if (this.dialog)
+            return this.dialog.present();
+        this.dialog = settingsWindow(this);
+        this.dialog.connect('destroy', () => (this.dialog = null));
+        this.dialog.show_all();
+        return undefined;
+    }
+
+    // ── what a widget may ask for ──
+
+    async answer(message) {
+        try {
+            const {method, args} = JSON.parse(message);
+            if (!Object.hasOwn(Widget.calls, method))
+                throw new Error(`no such call: ${method}`);
+            return JSON.stringify({value: await Widget.calls[method].apply(this, args) ?? null});
+        } catch (e) {
+            if (this.pack.builtin || this.app.dev)
+                console.warn(`${this.info.id}: ${e.message}\n${e.stack}`);
+            return JSON.stringify({error: e.message});
+        }
+    }
+
+    needs(permission) {
+        if (!this.info.permissions?.[permission])
+            throw new Error(`"${permission}" is not in "permissions" of widget.json`);
+    }
+
+    /// The folder chosen by the user in a setting of type "folder".
+    folder(key) {
+        const setting = this.info.settings?.find(s => s.key === key && s.type === 'folder');
+        if (!setting)
+            throw new Error(`"${key}" is not a folder setting`);
+        // MAN's own starts with Pictures; a downloaded widget sees nothing until the user picks a folder.
+        return this.saved.settings[key] || (this.pack.builtin ? GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) : '') || '';
+    }
+
+    static calls = {
+        drag() {
+            this.app.call('StartDrag', '(s)', [this.id]);
+        },
+        resize(height) {
+            this.size(height);
+        },
+        openSettings() {
+            this.openSettings();
+        },
+        storageGet(key) {
+            return Object.hasOwn(this.saved.storage, key) ? this.saved.storage[key] : null;
+        },
+        storageSet(key, value) {
+            const next = {...this.saved.storage, [String(key)]: value};
+            if (JSON.stringify(next).length > 1048576)
+                throw new Error('storage is full (1 MB)');
+            this.saved.storage = next;
+            this.save();
+        },
+        async fetch(url, options) {
+            const r = await download(url, this.info.permissions?.network ?? [], options);
+            return {status: r.status, body: new TextDecoder().decode(r.bytes)};
+        },
+        watch(name) {
+            this.needs(name);
+            this.watching.add(name);
+            return this.app.watch(name);
+        },
+        async media(name) {
+            this.needs('media');
+            if (!['PlayPause', 'Next', 'Previous', 'Raise'].includes(name))
+                throw new Error('no such command');
+            await this.app.media?.command(name);
+        },
+        pictures(key) {
+            const names = [];
+            if (!this.folder(key))
+                return names;
+            const e = Gio.File.new_for_path(this.folder(key)).enumerate_children('standard::name,standard::type', 0, null);
+            for (let i; names.length < 2000 && (i = e.next_file(null));) {
+                if (i.get_file_type() === Gio.FileType.REGULAR && PICTURES[i.get_name().split('.').pop().toLowerCase()])
+                    names.push(i.get_name());
+            }
+            return names.sort();
+        },
+        /// One picture, made small (a camera's photo has 50 times the pixels of a widget).
+        async picture(key, name) {
+            if (String(name).includes('/'))
+                throw new Error('a file name, not a path');
+            const {default: GdkPixbuf} = await import('gi://GdkPixbuf');
+            const path = GLib.build_filenamev([this.folder(key), String(name)]);
+            const small = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 900, 900, true).apply_embedded_orientation();
+            const [, bytes] = small.save_to_bufferv('jpeg', ['quality'], ['86']);
+            return `data:image/jpeg;base64,${GLib.base64_encode(bytes)}`;
+        },
+        async findPlace(name) {
+            const url = `https://geocoding-api.open-meteo.com/v1/search?count=6&language=${locale.split('-')[0]}&name=${encodeURIComponent(name)}`;
+            const r = await download(url, this.info.permissions?.network ?? []);
+            return (JSON.parse(new TextDecoder().decode(r.bytes)).results ?? [])
+                .map(p => ({name: p.name, region: [p.admin1, p.country].filter(Boolean).join(', '), latitude: p.latitude, longitude: p.longitude}));
+        },
+        open(url) {
+            if (!/^https?:\/\//.test(url) || GLib.get_monotonic_time() - (this.opened ?? 0) < 1e6)
+                throw new Error('only web addresses, one at a time');
+            this.opened = GLib.get_monotonic_time();
+            this.app.browse(url);
+        },
+    };
+
+    destroy(forget) {
+        this.gone = true;
+        this.dialog?.destroy();
+        this.window.destroy();
+        if (forget)
+            GLib.unlink(this.file);
+    }
+}
+
+// ── a widget's settings, from "settings" in its widget.json ──
+
+function settingsWindow(widget) {
+    const w = s => widget.pack.words[s] ?? s;
+    const window = new Gtk.Window({title: w(widget.info.name), default_width: 380, resizable: false, window_position: Gtk.WindowPosition.CENTER});
+    const bar = new Gtk.HeaderBar({show_close_button: true, title: w(widget.info.name)});
+    window.set_titlebar(bar);
+    const grid = new Gtk.Grid({margin: 20, row_spacing: 12, column_spacing: 16});
+    window.add(grid);
+    (widget.info.settings ?? []).forEach((s, row) => {
+        const value = widget.settings()[s.key];
+        const set = v => widget.setSetting(s.key, v);
+        let control;
+        if (s.type === 'switch') {
+            control = new Gtk.Switch({active: !!value, halign: Gtk.Align.END, valign: Gtk.Align.CENTER, hexpand: true});
+            control.connect('notify::active', () => set(control.active));
+        } else if (s.type === 'choice') {
+            control = new Gtk.ComboBoxText({hexpand: true});
+            for (const [id, label] of s.choices ?? [])
+                control.append(String(id), w(label));
+            control.set_active_id(String(value));
+            control.connect('changed', () => set(control.get_active_id()));
+        } else if (s.type === 'number') {
+            control = Gtk.SpinButton.new_with_range(s.min ?? 0, s.max ?? 100, s.step ?? 1);
+            control.set_value(Number(value) || 0);
+            control.connect('value-changed', () => set(control.get_value()));
+        } else if (s.type === 'folder') {
+            control = new Gtk.FileChooserButton({title: w(s.label), action: Gtk.FileChooserAction.SELECT_FOLDER, hexpand: true});
+            if (widget.folder(s.key))
+                control.set_filename(widget.folder(s.key));
+            control.connect('file-set', () => set(control.get_filename()));
+        } else if (s.type === 'place') {
+            control = placeEntry(widget, value, set);
+        } else {
+            control = new Gtk.Entry({text: String(value ?? ''), hexpand: true});
+            control.connect('changed', () => set(control.text));
+        }
+        grid.attach(new Gtk.Label({label: w(s.label), xalign: 0}), 0, row, 1, 1);
+        grid.attach(control, 1, row, 1, 1);
+    });
+    return window;
+}
+
+/// A town, found by its name while typing.
+function placeEntry(widget, value, set) {
+    const entry = new Gtk.SearchEntry({text: value?.name ?? '', placeholder_text: t('Town or city'), hexpand: true});
+    const store = new Gtk.ListStore();
+    store.set_column_types([GObject.TYPE_STRING, GObject.TYPE_STRING]);
+    const completion = new Gtk.EntryCompletion({model: store, minimum_key_length: 2});
+    completion.set_text_column(0);
+    completion.set_match_func(() => true);
+    entry.set_completion(completion);
+    let asked = 0;
+    entry.connect('search-changed', async () => {
+        const n = ++asked;
+        if (entry.text.length < 2)
+            return;
+        const found = await Widget.calls.findPlace.call(widget, entry.text).catch(() => []);
+        if (n !== asked)
+            return;
+        store.clear();
+        for (const p of found)
+            store.set(store.append(), [0, 1], [p.region ? `${p.name}, ${p.region}` : p.name, JSON.stringify(p)]);
+        completion.complete();
+    });
+    completion.connect('match-selected', (_c, model, iter) => {
+        asked++;
+        const place = JSON.parse(model.get_value(iter, 1));
+        entry.text = place.name;
+        asked++;
+        set(place);
+        return true;
+    });
+    return entry;
+}
+
+// ── the program ──
+
+class Host {
+    constructor() {
+        this.dev = system.programArgs.includes('--dev');
+        this.widgets = new Map();
+        this.contexts = new Map();
+        this.width = 212;
+        this.interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this.readAccent();
+        this.interface.connect('changed::accent-color', () => {
+            this.readAccent();
+            for (const w of this.widgets.values())
+                w.emit('accent', this.accent);
+        });
+        this.style();
+        this.bus = Gio.DBus.session;
+        this.bus.signal_subscribe('com.man.Widgets', 'com.man.Widgets', 'StateChanged', '/com/man/Widgets', null, 0,
+            (_c, _s, _p, _i, _n, args) => this.sync(JSON.parse(args.deepUnpack()[0])));
+        this.bus.signal_subscribe('com.man.Widgets', 'com.man.Widgets', 'ReloadRequested', '/com/man/Widgets', null, 0,
+            (_c, _s, _p, _i, _n, args) => this.reload(args.deepUnpack()[0]));
+        this.bus.call('com.man.Widgets', '/com/man/Widgets', 'com.man.Widgets', 'GetState', null, null, 0, -1, null)
+            .then(r => this.sync(JSON.parse(r.deepUnpack()[0]))).catch(logError);
+    }
+
+    readAccent() {
+        this.accent = {blue: '#3584e4', teal: '#2190a4', green: '#3a944a', yellow: '#c88800', orange: '#ed5b00', red: '#e62d42',
+            pink: '#d56199', purple: '#9141ac', slate: '#6f8396'}[this.interface.get_string('accent-color')] ?? '#3584e4';
+    }
+
+    style() {
+        const css = new Gtk.CssProvider();
+        css.load_from_data(`
+            .man-widget-tools button { min-width: 18px; min-height: 18px; padding: 2px; border-radius: 99px; color: white;
+                border: 1px solid rgba(255,255,255,0.35); box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
+                background-color: rgba(10,16,32,0.72); background-image: linear-gradient(to bottom, rgba(255,255,255,0.28), rgba(255,255,255,0.04)); }
+            .man-widget-tools button:hover { background-color: rgba(70,120,210,0.9); }`);
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, 900);
+    }
+
+    call(method, types, args) {
+        this.bus.call('com.man.Widgets', '/com/man/Widgets', 'com.man.Widgets', method, new GLib.Variant(types, args), null, 0, -1, null).catch(logError);
+    }
+
+    browse(url) {
+        Gtk.show_uri_on_window(null, url, Gdk.CURRENT_TIME);
+    }
+
+    /// A web context: MAN's own widgets together, each downloaded widget alone.
+    context(pack) {
+        const key = pack.builtin ? '' : pack.info.id;
+        let context = this.contexts.get(key);
+        if (context)
+            return context;
+        context = new WebKit2.WebContext({website_data_manager: WebKit2.WebsiteDataManager.new_ephemeral()});
+        context.set_sandbox_enabled(true);
+        context.set_cache_model(WebKit2.CacheModel.DOCUMENT_VIEWER);
+        context.register_uri_scheme('widget', request => this.serve(request));
+        const security = context.get_security_manager();
+        security.register_uri_scheme_as_secure('widget');
+        security.register_uri_scheme_as_cors_enabled('widget');
+        this.contexts.set(key, context);
+        return context;
+    }
+
+    builtinView() {
+        const first = [...this.widgets.values()].find(w => w.pack.builtin && !w.gone);
+        return first?.view ?? null;
+    }
+
+    serve(request) {
+        try {
+            const uri = GLib.Uri.parse(request.get_uri(), GLib.UriFlags.NONE);
+            // A widget sees its own files only.
+            const page = request.get_web_view()?.get_uri() ?? '';
+            const id = uri.get_host();
+            if (page && !page.startsWith(`widget://${id}/`))
+                throw new Error('not its own file');
+            const pack = findPackage(id);
+            const path = uri.get_path().replace(/^\/+/, '');
+            let file;
+            if (path === 'man/theme.css') {
+                file = shared('theme.css');
+            } else {
+                const root = Gio.File.new_for_path(pack.dir);
+                const found = root.resolve_relative_path(path);
+                if (!found.has_prefix(root))
+                    throw new Error('outside the widget');
+                file = found.get_path();
+                if (GLib.file_test(file, GLib.FileTest.IS_SYMLINK))
+                    throw new Error('a link');
+            }
+            const bytes = new GLib.Bytes(read(file));
+            const type = {html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json',
+                svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2',
+                mp3: 'audio/mpeg', ogg: 'audio/ogg'}[file.split('.').pop()] ?? 'application/octet-stream';
+            const response = WebKit2.URISchemeResponse.new(Gio.MemoryInputStream.new_from_bytes(bytes), bytes.get_size());
+            response.set_content_type(type);
+            const images = (pack.info.permissions?.network ?? []).filter(h => /^[\w*.-]+$/.test(h)).map(h => `https://${h}`).join(' ');
+            const own = `widget://${id}`;
+            const headers = Soup.MessageHeaders.new(Soup.MessageHeadersType.RESPONSE);
+            headers.append('Content-Security-Policy', `default-src 'none'; script-src ${own} 'unsafe-inline'; style-src ${own} 'unsafe-inline'; ` +
+                `font-src ${own} data:; media-src ${own} data: blob:; connect-src ${own}; img-src ${own} data: blob: ${images}; ` +
+                `worker-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'`);
+            response.set_http_headers(headers);
+            request.finish_with_response(response);
+        } catch (e) {
+            request.finish_error(new GLib.Error(Gio.io_error_quark(), Gio.IOErrorEnum.NOT_FOUND, e.message));
+        }
+    }
+
+    sync(state) {
+        this.width = state.width ?? this.width;
+        const seen = new Set();
+        for (const item of state.instances) {
+            seen.add(item.id);
+            const widget = this.widgets.get(item.id);
+            if (widget) {
+                widget.update(item);
+                continue;
+            }
+            const pack = findPackage(item.widget);
+            if (!pack) {
+                console.warn(`${item.widget} is not installed`);
+                continue;
+            }
+            try {
+                this.widgets.set(item.id, new Widget(this, item, pack));
+            } catch (e) {
+                logError(e, item.widget);
+            }
+        }
+        for (const [id, widget] of this.widgets) {
+            if (!seen.has(id)) {
+                this.widgets.delete(id);
+                widget.destroy(true);
+            }
+        }
+        this.last = state;
+    }
+
+    reload(id) {
+        for (const [key, widget] of this.widgets) {
+            if (widget.info.id === id) {
+                if (widget.saveId)
+                    GLib.file_set_contents(widget.file, JSON.stringify(widget.saved));
+                this.widgets.delete(key);
+                widget.destroy(false);
+            }
+        }
+        if (this.last)
+            this.sync(this.last);
+    }
+
+    /// Starts looking after "media" or "system" for the first widget that wants it.
+    watch(name) {
+        const tell = value => {
+            for (const w of this.widgets.values()) {
+                if (w.watching.has(name) && !w.hidden)
+                    w.emit(name, value);
+            }
+        };
+        if (name === 'media') {
+            this.media ??= new Media(value => {
+                for (const w of this.widgets.values()) {
+                    if (w.watching.has('media'))
+                        w.emit('media', value);
+                }
+            });
+            return this.media.value;
+        }
+        this.systemTimer ||= GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 2, () => {
+            const wanted = [...this.widgets.values()].filter(w => w.watching.has('system'));
+            if (!wanted.length) {
+                this.systemTimer = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            if (wanted.some(w => !w.hidden))
+                tell(computer.read());
+            return GLib.SOURCE_CONTINUE;
+        });
+        return computer.read();
+    }
+}
+
+GLib.set_prgname('com.man.Widgets');
+GLib.set_application_name('MAN Widgets');
+Gtk.init(null);
+globalThis.host = new Host();
+Gtk.main();

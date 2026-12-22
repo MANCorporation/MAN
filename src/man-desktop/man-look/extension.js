@@ -92,7 +92,7 @@ export default class ManLook extends Extension {
     // it existed would never load it: add it once.
     _glassAlwaysLoaded() {
         const enabled = global.settings.get_strv('enabled-extensions');
-        const add = ['man-glass@man.invalid', 'man-focus@man.invalid']
+        const add = ['man-glass@man.invalid', 'man-focus@man.invalid', 'man-widgets@man.invalid']
             .filter(u => !enabled.includes(u) && Main.extensionManager.lookup(u));
         if (add.length)
             global.settings.set_strv('enabled-extensions', [...enabled, ...add]);
