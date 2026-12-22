@@ -24,6 +24,7 @@
         if (!root())
             return;
         root().dataset.place = man.place;
+        root().dataset.glass = config.glass ? 'on' : 'off';
         root().style.setProperty('--man-accent', config.accent);
     };
     const man = {
@@ -71,9 +72,31 @@
                 man.settings = Object.freeze(value);
             else if (name === 'accent')
                 config.accent = value;
+            else if (name === 'glass')
+                config.glass = value;
             look();
             emit(name, value);
         },
+    };
+    // Real glass: the desktop draws it behind the first element with class "man-tile" or
+    // "man-glass" that shows, in its shape. Told again when that changes.
+    let told = '';
+    const glass = () => {
+        let shape = null;
+        for (const e of document.querySelectorAll('.man-tile, .man-glass')) {
+            const r = e.getBoundingClientRect();
+            if (r.width < 8 || r.height < 8)
+                continue;
+            const css = getComputedStyle(e).borderTopLeftRadius;
+            const radius = css.endsWith('%') ? parseFloat(css) / 100 * r.width : parseFloat(css) || 0;
+            shape = [r.x, r.y, r.width, r.height, Math.min(radius, r.width / 2, r.height / 2)].map(n => Math.round(n * 10) / 10);
+            break;
+        }
+        const now = JSON.stringify(shape);
+        if (now === told)
+            return;
+        told = now;
+        call('glass', shape).catch(() => {});
     };
     window.man = man;
     look();
@@ -83,6 +106,11 @@
         root().dir = config.rtl ? 'rtl' : 'ltr';
         for (const e of document.querySelectorAll('[data-t]'))
             e.textContent = man.t(e.dataset.t);
+        glass();
+        const sizes = new ResizeObserver(glass);
+        for (const e of document.querySelectorAll('.man-tile, .man-glass'))
+            sizes.observe(e);
+        sizes.observe(document.body);
     });
     // Dragging the widget: held and moved anywhere that is not a control.
     let from = null;

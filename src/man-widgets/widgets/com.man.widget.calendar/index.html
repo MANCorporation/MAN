@@ -3,17 +3,19 @@
 <link rel="stylesheet" href="/man/theme.css">
 <style>
 .man-tile { display: flex; flex-direction: column; }
-header { display: flex; align-items: center; gap: 5px; }
-h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-inline-start: 5px !important; font-size: 1.05em; margin: 0; font-weight: 600; text-transform: capitalize; }
-header button { padding: 0; width: 1.8em; height: 1.8em; line-height: 1; }
-#grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; margin-top: 6px; text-align: center; align-items: center; font-variant-numeric: tabular-nums; font-size: .92em; }
-.week { color: var(--man-dim); font-size: .85em; }
-.other { opacity: .32; }
-.today { background: var(--man-accent); border-radius: 99px; font-weight: 700; aspect-ratio: 1; height: min(100%, 2em); display: grid; place-items: center; justify-self: center;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 50%); }
+header { display: flex; align-items: center; gap: 2px; }
+h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.12em; margin: 0 4px 0 0; font-weight: 600; }
+h1::first-letter { text-transform: uppercase; }
+header button { padding: 0; width: 1.75em; height: 1.75em; display: grid; place-items: center; background: none; color: var(--man-dim); }
+header button:hover { background: var(--man-fill); color: var(--man-fg); }
+header svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; margin: 5px -5px -3px; text-align: center; align-items: center; font-variant-numeric: tabular-nums; font-size: .92em; }
+.week { color: var(--man-dim); font-size: .82em; font-weight: 600; }
+.other { opacity: .28; }
+.today { background: var(--man-accent); border-radius: 99px; font-weight: 700; width: 2em; height: 2em; display: grid; place-items: center; place-self: center; }
 [dir=rtl] header button { transform: scaleX(-1); }
 </style>
-<div class="man-tile"><header><button id="back">‹</button><button id="on">›</button><h1 id="month"></h1></header><div id="grid"></div></div>
+<div class="man-tile"><header><h1 id="month"></h1><button id="back"><svg viewBox="0 0 24 24"><path d="M14.500 6l-6 6 6 6"/></svg></button><button id="on"><svg viewBox="0 0 24 24"><path d="M9.500 6l6 6-6 6"/></svg></button></header><div id="grid"></div></div>
 <script>
 const $ = id => document.getElementById(id);
 let shift = 0, timer;

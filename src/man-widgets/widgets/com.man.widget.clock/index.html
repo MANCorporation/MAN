@@ -2,47 +2,52 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="/man/theme.css">
 <style>
-svg { width: 100%; height: 100%; display: block; }
-.hand { transform-origin: 100px 100px; }
-#digital { height: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; }
-#time { font-size: 3.4em; font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
-body[data-face=numbers] svg { display: none; }
+#dial { height: 100%; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; }
+#dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ticks { stroke: currentColor; stroke-linecap: round; }
+#dial text { fill: currentColor; font-size: 15px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+/* The hands turn on layers of their own: nothing else is drawn again. */
+.hand { position: absolute; left: 50%; bottom: 50%; border-radius: 99px; background: currentColor; transform-origin: 50% 100%; will-change: transform; }
+#h { width: 4.2%; height: 25%; margin-left: -2.1%; }
+#m { width: 3%; height: 37%; margin-left: -1.5%; }
+#s { transition: transform .2s var(--man-spring); width: 1.2%; height: 41%; margin-left: -.6%; background: var(--man-accent); }
+#pin { position: absolute; inset: 47%; border-radius: 50%; background: var(--man-accent); }
+body[data-face=light] #dial { background: rgb(246 248 252 / 90%); color: #1a2338; }
+#digital { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#time { font-size: 3.3em; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+body[data-face=numbers] #dial { display: none; }
 body[data-face=numbers] #digital { display: flex; }
-.light { display: none; }
-body[data-face=light] .light { display: inline; }
-body[data-face=light] .hands { stroke: #1b2540; }
-body[data-face=light] #ticks { stroke: #1b2540; }
 </style>
-<svg viewBox="0 0 200 200">
-  <defs>
-    <radialGradient id="glass" cy="30%"><stop stop-color="#2c4680" stop-opacity=".78"/><stop offset="1" stop-color="#070d1e" stop-opacity=".9"/></radialGradient>
-    <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#8fa4cf" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/></linearGradient>
-    <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
-    <radialGradient id="paper" cy="30%"><stop stop-color="#fff"/><stop offset="1" stop-color="#d3dcec"/></radialGradient>
-  </defs>
-  <circle cx="100" cy="100" r="93" fill="url(#glass)" stroke="url(#rim)" stroke-width="6"/>
-  <circle class="light" cx="100" cy="100" r="90" fill="url(#paper)"/>
-  <g id="ticks" stroke="#fff" stroke-linecap="round"></g>
-  <g class="hands" stroke="#fff" stroke-linecap="round">
-    <line id="h" class="hand" x1="100" y1="106" x2="100" y2="55" stroke-width="7"/>
-    <line id="m" class="hand" x1="100" y1="108" x2="100" y2="31" stroke-width="4.5"/>
-  </g>
-  <line id="s" class="hand" x1="100" y1="116" x2="100" y2="27" stroke="var(--man-accent)" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="100" cy="100" r="5" fill="var(--man-accent)" stroke="#fff" stroke-width="1.5"/>
-  <path d="M16 88A85 85 0 0 1 184 88Q100 118 16 88Z" fill="url(#shine)"/>
-</svg>
+<div id="dial" class="man-glass">
+  <svg viewBox="0 0 200 200"><g id="ticks"></g><g id="numbers"></g></svg>
+  <div id="h" class="hand"></div><div id="m" class="hand"></div><div id="s" class="hand"></div><div id="pin"></div>
+</div>
 <div id="digital" class="man-tile"><div id="time"></div><div id="date" class="man-dim"></div></div>
 <script>
 const $ = id => document.getElementById(id);
-$('ticks').innerHTML = [...Array(60).keys()].map(i => `<line x1="100" x2="100" y1="${i % 5 ? 18 : 17}" y2="${i % 5 ? 20 : 27}"
-  stroke-width="${i % 5 ? 1 : 3}" opacity="${i % 5 ? .5 : .95}" transform="rotate(${i * 6} 100 100)"/>`).join('');
+$('ticks').innerHTML = [...Array(60).keys()].filter(i => i % 15).map(i => `<line x1="100" x2="100" y1="12" y2="${i % 5 ? 14 : 19}"
+  stroke-width="${i % 5 ? 1.2 : 2.6}" opacity="${i % 5 ? .28 : .8}" transform="rotate(${i * 6} 100 100)"/>`).join('');
+$('numbers').innerHTML = [[12, 100, 21], [3, 179, 100.5], [6, 100, 180], [9, 21, 100.5]].map(([n, x, y]) =>
+    `<text x="${x}" y="${y}">${n.toLocaleString(man.locale)}</text>`).join('');
 let timer;
+// Always onwards: from 59 to 0 a hand goes on, not all the way back.
+const at = {};
+let drawn;
+function turn(id, degrees) {
+    const before = at[id] ?? degrees;
+    at[id] = before + ((degrees - before) % 360 + 540) % 360 - 180;
+    $(id).style.transform = `rotate(${at[id]}deg)`;
+}
 function tick() {
     clearTimeout(timer);
     const now = new Date(), s = now.getSeconds(), m = now.getMinutes() + s / 60, h = now.getHours() % 12 + m / 60;
-    $('s').style.transform = `rotate(${s * 6}deg)`;
-    $('m').style.transform = `rotate(${m * 6}deg)`;
-    $('h').style.transform = `rotate(${h * 30}deg)`;
+    turn('s', s * 6);
+    // A second does not show on these two; every change is a picture to draw.
+    if (!(now - drawn < 9500)) {
+        drawn = now;
+        turn('m', m * 6);
+        turn('h', h * 30);
+    }
     $('time').textContent = now.toLocaleTimeString(man.locale, {hour: 'numeric', minute: '2-digit'});
     $('date').textContent = now.toLocaleDateString(man.locale, {weekday: 'long', day: 'numeric', month: 'long'});
     const step = man.settings.seconds && man.settings.face !== 'numbers' ? 1000 : 10000;

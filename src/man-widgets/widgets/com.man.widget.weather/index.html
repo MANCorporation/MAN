@@ -4,20 +4,19 @@
 <style>
 .man-tile { display: flex; flex-direction: column; justify-content: space-between; }
 #now { display: flex; align-items: center; justify-content: space-between; }
-#temp { font-size: 2.7em; font-weight: 300; line-height: 1; }
-#icon svg { width: 4.4em; height: 4.4em; margin: -.4em; }
+#temp { font-size: 2.9em; font-weight: 300; letter-spacing: -.03em; line-height: 1.05; }
+#icon svg { width: 4.2em; height: 4.2em; margin: -.2em -.3em; display: block; }
 #place { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#days { display: flex; justify-content: space-between; text-align: center; font-size: .85em; }
+#days { display: flex; justify-content: space-between; text-align: center; font-size: .85em; border-top: 1px solid var(--man-line); padding-top: .5em; }
 #days svg { width: 2em; height: 2em; display: block; margin: 0 auto; }
 #more { display: none; }
 [data-place=desktop] #more { display: block; }
-#ask { height: 100%; display: none; flex-direction: column; gap: 10px; align-items: center; justify-content: center; text-align: center; }
-.none .man-tile { display: none; }
-.none #ask { display: flex; }
+#ask { display: none; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; }
+#ask svg { width: 3em; height: 3em; }
 </style>
 <div class="man-tile" id="tile"><div id="now"><div><div id="place"></div><div id="temp"></div></div><div id="icon"></div></div>
 <div id="more" class="man-dim"></div><div id="days"></div></div>
-<div class="man-tile" id="ask" style="display:none"><span data-t="Where are you?"></span><button data-t="Choose a Place"></button></div>
+<div class="man-tile" id="ask" style="display:none"><div id="hello"></div><span data-t="Where are you?"></span><button data-t="Choose a Place"></button></div>
 <script>
 const $ = id => document.getElementById(id);
 const sun = '<circle cx="24" cy="24" r="9" fill="#ffd24a"/><g stroke="#ffd24a" stroke-width="3" stroke-linecap="round">' +
@@ -74,6 +73,7 @@ async function load() {
     }
     timer = setTimeout(load, wait);
 }
+$('hello').innerHTML = picture(1, 1);
 $('ask').querySelector('button').onclick = () => man.openSettings();
 man.on('settings', load);
 man.on('place', load);

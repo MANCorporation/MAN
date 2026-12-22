@@ -287,7 +287,7 @@ class Widget {
             }).catch(logError);
             return true;
         });
-        const config = {id: this.id, widget: this.info.id, place: this.place, locale, rtl, accent: app.accent,
+        const config = {id: this.id, widget: this.info.id, place: this.place, locale, rtl, accent: app.accent, glass: app.glass,
             settings: this.settings(), words: pack.words};
         content.add_script(new WebKit2.UserScript(API.replace('/*CONFIG*/null', () => JSON.stringify(config)),
             WebKit2.UserContentInjectedFrames.TOP_FRAME, WebKit2.UserScriptInjectionTime.START, null, null));
@@ -319,6 +319,13 @@ class Widget {
             if (decision.get_navigation_action().is_user_gesture() && /^https?:/.test(url))
                 this.app.browse(url);
             return true;
+        });
+        // What changed while the page was loading (it starts with what was true before that).
+        this.view.connect('load-changed', (_v, event) => {
+            if (event !== WebKit2.LoadEvent.FINISHED)
+                return;
+            this.emit('glass', this.app.glass);
+            this.emit('accent', this.app.accent);
         });
         this.view.connect('permission-request', (_v, request) => {
             request.deny();
@@ -507,6 +514,9 @@ class Widget {
         resize(height) {
             this.size(height);
         },
+        glass(shape) {
+            this.app.call('SetGlass', '(ss)', [this.id, JSON.stringify(shape ?? null)]);
+        },
         openSettings() {
             this.openSettings();
         },
@@ -663,6 +673,7 @@ class Host {
         this.widgets = new Map();
         this.contexts = new Map();
         this.width = 212;
+        this.glass = false;
         this.interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         this.readAccent();
         this.interface.connect('changed::accent-color', () => {
@@ -689,9 +700,9 @@ class Host {
         const css = new Gtk.CssProvider();
         css.load_from_data(`
             .man-widget-tools button { min-width: 18px; min-height: 18px; padding: 2px; border-radius: 99px; color: white;
-                border: 1px solid rgba(255,255,255,0.35); box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
-                background-color: rgba(10,16,32,0.72); background-image: linear-gradient(to bottom, rgba(255,255,255,0.28), rgba(255,255,255,0.04)); }
-            .man-widget-tools button:hover { background-color: rgba(70,120,210,0.9); }`);
+                border: 1px solid rgba(255,255,255,0.14); box-shadow: none; text-shadow: none; -gtk-icon-shadow: none;
+                background: rgba(24,32,52,0.92); transition: background-color 120ms; }
+            .man-widget-tools button:hover { background: rgba(62,72,98,0.96); }`);
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, 900);
     }
 
@@ -768,6 +779,12 @@ class Host {
 
     sync(state) {
         this.width = state.width ?? this.width;
+        const glass = Boolean(state.glass);
+        if (glass !== this.glass) {
+            this.glass = glass;
+            for (const w of this.widgets.values())
+                w.emit('glass', glass);
+        }
         const seen = new Set();
         for (const item of state.instances) {
             seen.add(item.id);

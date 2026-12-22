@@ -2,18 +2,25 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="/man/theme.css">
 <style>
-.man-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-#cover { flex: 1; min-height: 0; aspect-ratio: 1; border-radius: 10px; background: center/cover rgb(255 255 255 / 8%); border: 1px solid rgb(255 255 255 / 22%); display: grid; place-items: center; }
-#cover svg { width: 40%; opacity: .5; }
+.man-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+#cover { flex: 1; min-height: 0; aspect-ratio: 1; margin-bottom: 7px; border-radius: 10px; background: center/cover var(--man-fill); display: grid; place-items: center; transition: background-image .3s; }
+.has #cover { box-shadow: 0 6px 18px rgb(0 0 0 / 38%); }
+#cover svg { width: 38%; opacity: .55; }
 .has #cover svg { display: none; }
 .line { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #title { font-weight: 600; }
 #artist { min-height: 1.35em; font-size: .92em; }
-nav { display: flex; gap: 8px; align-items: center; direction: ltr; }
-nav button { width: 2.3em; height: 2.3em; padding: 0; display: grid; place-items: center; }
-#play { width: 2.9em; height: 2.9em; }
-nav svg { width: 1.1em; height: 1.1em; fill: #fff; }
-.idle nav { opacity: .35; pointer-events: none; }
+nav { display: flex; gap: 6px; align-items: center; direction: ltr; margin-top: 4px; }
+nav button { width: 2.3em; height: 2.3em; padding: 0; display: grid; place-items: center; background: none; }
+nav button:hover { background: var(--man-fill); }
+#play { width: 2.7em; height: 2.7em; background: var(--man-fill); }
+#play:hover { background: var(--man-fill-more); }
+nav svg { width: 1.25em; height: 1.25em; }
+/* Nothing playing: one line, no empty player. */
+.idle { flex-direction: row; gap: 11px; text-align: start; }
+.idle :is(nav, #artist) { display: none; }
+.idle #cover { flex: none; width: 2.700em; margin: 0; }
+.idle #title { font-weight: 400; color: var(--man-dim); }
 </style>
 <div class="man-tile idle" id="tile">
   <div id="cover"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 18V6l11-2v11a3 3 0 1 1-2-2.800V7l-7 1.300V18a3 3 0 1 1-2-2.800Z"/></svg></div>
@@ -24,8 +31,12 @@ nav svg { width: 1.1em; height: 1.1em; fill: #fff; }
 </div>
 <script>
 const $ = id => document.getElementById(id);
+const FULL = {sidebar: 236, desktop: 360};
+let playing = null;
 function draw(m) {
+    playing = m;
     $('tile').className = `man-tile ${m ? '' : 'idle'} ${m?.cover ? 'has' : ''}`;
+    man.resize(m ? FULL[man.place] : man.place === 'desktop' ? 84 : 62);
     $('cover').style.backgroundImage = m?.cover ? `url("${m.cover}")` : '';
     $('title').textContent = m ? m.title || '–' : man.t('Nothing playing');
     $('artist').textContent = m?.artist ?? '';
@@ -33,6 +44,7 @@ function draw(m) {
 }
 draw(null);
 man.on('media', draw);
+man.on('place', () => draw(playing));
 $('play').onclick = () => man.media.playPause();
 $('next').onclick = () => man.media.next();
 $('back').onclick = () => man.media.previous();

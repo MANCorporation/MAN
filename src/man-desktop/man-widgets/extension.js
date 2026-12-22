@@ -1,5 +1,5 @@
-// MAN Widgets: a sidebar of glass at the edge of the screen, as in Windows Vista, and
-// widgets in it or anywhere on the desktop.
+// MAN Widgets: a floating sidebar of MAN's liquid glass, in line with the MAN Bar, and
+// widgets in it or anywhere on the desktop, each of the same glass (glass.js).
 //
 // The widgets themselves are small web pages drawn by man-widgets-host (src/man-widgets),
 // a separate program: nothing a widget does runs inside the desktop. This part starts the
@@ -15,17 +15,25 @@ import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
-import * as Background from 'resource:///org/gnome/shell/ui/background.js';
 import * as BackgroundMenu from 'resource:///org/gnome/shell/ui/backgroundMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {Glass} from './glass.js';
+
 const HOST = '/usr/libexec/man/man-widgets-host';
 const LOCALES = '/usr/share/man-widgets/locales';
 const TITLE = 'man-widget:';
-const WIDTH = 212;      // the sidebar
-const GAP = 8;          // between widgets
+const PAGE = 188;       // a widget in the sidebar
+const PAD = 8;          // around them; also the space between them
+const WIDTH = PAGE + 2 * PAD;
+const HEAD = 44;        // the row of buttons
+// As the MAN Bar floats (man-bar/stylesheet.css): 10 px from the sides, 8 px above and
+// below, corners of 20 px. The widgets in it have 12: the corners share a centre.
+const SIDE = 10;
+const EDGE = 8;
+const RADIUS = 20;
 const SLIDE = 260;
 
 const IFACE = `<node><interface name="com.man.Widgets">
@@ -35,6 +43,7 @@ const IFACE = `<node><interface name="com.man.Widgets">
   <method name="RemoveAllOf"><arg type="s" name="widget" direction="in"/></method>
   <method name="SetPlace"><arg type="s" name="id" direction="in"/><arg type="s" name="place" direction="in"/></method>
   <method name="StartDrag"><arg type="s" name="id" direction="in"/></method>
+  <method name="SetGlass"><arg type="s" name="id" direction="in"/><arg type="s" name="shape" direction="in"/></method>
   <method name="Reload"><arg type="s" name="widget" direction="in"/></method>
   <signal name="StateChanged"><arg type="s" name="state"/></signal>
   <signal name="ReloadRequested"><arg type="s" name="widget"/></signal>
@@ -70,6 +79,9 @@ export default class ManWidgets extends Extension {
         this._settings = new Gio.Settings({schema_id: 'com.man.desktop.widgets'});
         this._windows = new Map();   // widget id → Meta.Window
         this._sizes = new Map();     // widget id → last height in the sidebar
+        this._shapes = new Map();    // widget id → its glass [x, y, width, height, radius] in its window
+        this._panes = new Map();     // widget id → Glass behind it
+        this._shown = this._settings.get_boolean('show-sidebar');
         this._page = 0;
         this._pages = 1;
         this._load();
@@ -79,16 +91,25 @@ export default class ManWidgets extends Extension {
         this._settings.connectObject('changed', (_s, key) => {
             if (key === 'layout')
                 return;
+            if (key === 'show-sidebar')
+                return this._showSidebar(this._settings.get_boolean(key));
             this._place();
             this._changed();
         }, this);
-        Main.layoutManager.connectObject('monitors-changed', () => this._place(), this);
+        Main.layoutManager.connectObject('monitors-changed', () => {
+            this._glass?.forget();
+            for (const pane of this._panes.values())
+                pane.forget();
+            this._place();
+        }, this);
         global.display.connectObject(
             'workareas-changed', () => this._queuePlace(),
             'window-created', (_d, window) => this._adopt(window), this);
         Main.uiGroup.connectObject('notify::style-class', () => this._style(), this);
         // Logging out takes the desktop apart piece by piece: stay out of it.
         this._sidebar.connect('destroy', () => (this._leaving = true));
+        global.connectObject('shutdown', () => (this._leaving = true), this);
+        Main.uiGroup.connectObject('destroy', () => (this._leaving = true), this);
         this._desktopMenu();
 
         this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
@@ -102,7 +123,7 @@ export default class ManWidgets extends Extension {
 
     disable() {
         this._endDrag(false);
-        for (const key of ['_placeId', '_restartId']) {
+        for (const key of ['_placeId', '_restartId', '_turnId']) {
             if (this[key])
                 GLib.source_remove(this[key]);
             this[key] = 0;
@@ -113,16 +134,20 @@ export default class ManWidgets extends Extension {
         this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         global.display.disconnectObject(this);
+        global.disconnectObject(this);
         Main.uiGroup.disconnectObject(this);
-        for (const window of this._windows.values())
+        for (const [id, window] of this._windows) {
+            this._dropPane(id);
+            window.get_compositor_private()?.disconnectObject(this);
             window.disconnectObject(this);
+        }
         this._windows.clear();
         this._injections.clear();
         this._injections = null;
-        this._dropBackground();
-        if (this._tracked)
-            Main.layoutManager.untrackChrome(this._sidebar);
-        this._tracked = false;
+        this._glass?.destroy();
+        this._glass = null;
+        this._strut?.destroy();
+        this._strut = null;
         this._sidebar.destroy();
         this._sidebar = this._settings = this._dbus = null;
         words = null;
@@ -173,10 +198,11 @@ export default class ManWidgets extends Extension {
     }
 
     _state() {
-        const sidebar = this._settings.get_boolean('show-sidebar');
+        const sidebar = this._shown;
         return JSON.stringify({
             sidebar,
-            width: WIDTH,
+            width: PAGE + 24,       // what man-widgets-host counts from
+            glass: this._glassOn(),
             instances: this._items.map(i => ({
                 id: i.id, widget: i.widget, place: i.place,
                 hidden: i.place === 'sidebar' && (!sidebar || i.page !== this._page && i.page !== undefined),
@@ -222,6 +248,7 @@ export default class ManWidgets extends Extension {
     Remove(id) {
         this._items = this._items.filter(i => i.id !== id);
         this._sizes.delete(id);
+        this._shapes.delete(id);
         this._save();
         this._place();
         this._changed();
@@ -256,6 +283,20 @@ export default class ManWidgets extends Extension {
         this._save();
         this._place();
         this._changed();
+    }
+
+    /// The page says which part of it is glass (host/api.js): [x, y, width, height, radius].
+    SetGlass(id, shape) {
+        let box = null;
+        try {
+            box = JSON.parse(shape);
+        } catch {
+        }
+        if (Array.isArray(box) && box.length === 5 && box.every(n => Number.isFinite(n) && n >= 0 && n < 4000))
+            this._shapes.set(id, box);
+        else
+            this._shapes.delete(id);
+        this._syncPane(id);
     }
 
     Reload(widget) {
@@ -334,13 +375,19 @@ export default class ManWidgets extends Extension {
                 'shown', () => this._place(false),
                 'unmanaged', () => {
                     window.disconnectObject(this);
-                    if (this._windows.get(id) === window)
+                    if (this._windows.get(id) === window) {
+                        this._dropPane(id);
                         this._windows.delete(id);
+                    }
                 }, this);
             const actor = window.get_compositor_private();
             if (actor) {
                 actor.opacity = 0;
                 actor.ease({opacity: 255, duration: SLIDE, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+                // While it slides, the wallpaper in its glass stays where it is.
+                actor.connectObject('notify::translation-x', () => this._syncPane(id),
+                    'notify::translation-y', () => this._syncPane(id), this);
+                window.connectObject('position-changed', () => this._syncPane(id), this);
             }
             this._place(false);
             return true;
@@ -366,14 +413,16 @@ export default class ManWidgets extends Extension {
         return St.ThemeContext.get_for_stage(global.stage).scale_factor;
     }
 
-    /// The sidebar's rectangle: full height, above (or below) the bar.
+    /// The sidebar's rectangle: it floats, with its edge in line with the end of the bar.
     _box() {
         const layout = Main.layoutManager;
         const monitor = layout.primaryMonitor;
         const area = layout.getWorkAreaForMonitor(layout.primaryIndex);
-        const width = WIDTH * this._scale();
+        const scale = this._scale();
+        const width = WIDTH * scale, side = SIDE * scale, edge = EDGE * scale;
         const left = this._settings.get_string('sidebar-side') === 'left';
-        return {x: left ? monitor.x : monitor.x + monitor.width - width, y: area.y, width, height: area.height};
+        return {x: left ? monitor.x + side : monitor.x + monitor.width - width - side,
+            y: area.y + edge, width, height: area.height - 2 * edge};
     }
 
     _height(item) {
@@ -381,7 +430,7 @@ export default class ManWidgets extends Extension {
         // Its real height once it is drawn in its sidebar size.
         if (window && this._drag?.id !== item.id) {
             const rect = window.get_frame_rect();
-            if (rect.height > 1 && Math.abs(rect.width - (WIDTH - 24) * this._scale()) <= 2)
+            if (rect.height > 1 && Math.abs(rect.width - PAGE * this._scale()) <= 2)
                 this._sizes.set(item.id, rect.height);
         }
         return this._sizes.get(item.id) ?? 150 * this._scale();
@@ -391,8 +440,8 @@ export default class ManWidgets extends Extension {
     _layoutPages() {
         const scale = this._scale();
         const box = this._box();
-        const top = box.y + 52 * scale;
-        const bottom = box.y + box.height - 8 * scale;
+        const top = box.y + HEAD * scale;
+        const bottom = box.y + box.height - PAD * scale;
         let y = top, page = 0;
         for (const item of this._items) {
             if (item.place !== 'sidebar') {
@@ -406,7 +455,7 @@ export default class ManWidgets extends Extension {
             }
             item.page = page;
             item.top = y;
-            y += height + GAP * scale;
+            y += height + PAD * scale;
         }
         this._pages = page + 1;
         this._page = Math.min(this._page, page);
@@ -415,27 +464,24 @@ export default class ManWidgets extends Extension {
     _place(animate = true) {
         if (!this._sidebar || this._leaving || !Main.layoutManager.primaryMonitor)
             return;
-        const scale = this._scale();
-        const show = this._settings.get_boolean('show-sidebar');
+        const show = this._shown;
         const box = this._box();
         this._sidebar.set_position(box.x, box.y);
         this._sidebar.set_size(box.width, box.height);
         this._sidebar.visible = show;
-        const left = this._settings.get_string('sidebar-side') === 'left';
-        if (left)
-            this._sidebar.add_style_class_name('left');
-        else
-            this._sidebar.remove_style_class_name('left');
-        this._shine.x_align = left ? Clutter.ActorAlign.END : Clutter.ActorAlign.START;
         this._syncBackground(box);
-        // Room for the sidebar next to maximized windows, if wanted.
+        // Room for the sidebar next to maximized windows, if wanted: an invisible strip from
+        // the edge (the sidebar itself floats and does not touch it).
         const reserve = show && this._settings.get_boolean('reserve-space');
-        if (reserve !== Boolean(this._tracked)) {
-            if (reserve)
-                Main.layoutManager.trackChrome(this._sidebar, {affectsStruts: true});
-            else
-                Main.layoutManager.untrackChrome(this._sidebar);
-            this._tracked = reserve;
+        if (reserve && !this._strut) {
+            this._strut = new St.Widget({reactive: false});
+            this._placeStrut();
+            Main.layoutManager.addChrome(this._strut, {affectsStruts: true});
+        } else if (reserve) {
+            this._placeStrut();
+        } else {
+            this._strut?.destroy();
+            this._strut = null;
         }
 
         this._layoutPages();
@@ -456,11 +502,21 @@ export default class ManWidgets extends Extension {
                 if (item.page === this._page)
                     this._move(window, box.x + Math.round((box.width - rect.width) / 2), Math.round(item.top), animate);
             } else {
-                const [x, y] = this._onScreen(item.x ?? 100, item.y ?? 100, rect.width, rect.height);
-                this._move(window, x, y, animate && scale > 0);
+                const [x, y] = this._beside(...this._onScreen(item.x ?? 100, item.y ?? 100, rect.width, rect.height),
+                    rect.width, rect.height, show ? box : null);
+                this._move(window, x, y, animate);
             }
+            this._syncPane(item.id);
         }
         this._changed();
+    }
+
+    _placeStrut() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        const width = (WIDTH + SIDE) * this._scale();
+        const left = this._settings.get_string('sidebar-side') === 'left';
+        this._strut.set_position(left ? monitor.x : monitor.x + monitor.width - width, monitor.y);
+        this._strut.set_size(width, monitor.height);
     }
 
     /// Widgets stay reachable when a screen goes away or gets smaller; the saved place
@@ -474,6 +530,14 @@ export default class ManWidgets extends Extension {
             y = Math.max(m.y, Math.min(y, m.y + m.height - height));
         }
         return [Math.round(x), Math.round(y)];
+    }
+
+    /// Not under the sidebar: next to it for as long as it is there.
+    _beside(x, y, width, height, box) {
+        if (!box || x + width <= box.x || x >= box.x + box.width || y + height <= box.y || y >= box.y + box.height)
+            return [x, y];
+        const gap = EDGE * this._scale();
+        return [this._settings.get_string('sidebar-side') === 'left' ? box.x + box.width + gap : box.x - gap - width, y];
     }
 
     /// Moves a window at once and lets its picture slide there.
@@ -497,12 +561,13 @@ export default class ManWidgets extends Extension {
 
     _buildSidebar() {
         this._sidebar = new St.Widget({
-            name: 'manSidebar', style_class: 'man-sidebar', reactive: true, clip_to_allocation: true,
+            name: 'manSidebar', style_class: 'man-sidebar', reactive: true,
             layout_manager: new Clutter.BinLayout(),
         });
-        this._shine = new St.Widget({style_class: 'man-sidebar-shine', x_expand: true, y_expand: true,
-            y_align: Clutter.ActorAlign.FILL});
-        this._sidebar.add_child(this._shine);
+        // The glass (glass.js) goes under this tint, which has the bar's colour and rim.
+        this._pane = new St.Widget({x_expand: true, y_expand: true, layout_manager: new Clutter.FixedLayout()});
+        this._sidebar.add_child(this._pane);
+        this._sidebar.add_child(new St.Widget({style_class: 'man-sidebar-tint', x_expand: true, y_expand: true}));
         const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true});
         const head = new St.BoxLayout({style_class: 'man-sidebar-head', x_expand: true});
         const button = (icon, name, action) => {
@@ -542,44 +607,101 @@ export default class ManWidgets extends Extension {
         const page = Math.max(0, Math.min(this._pages - 1, this._page + by));
         if (page === this._page)
             return;
-        this._page = page;
-        this._place(false);
+        // The page fades out, the next one fades in (_adopt).
+        if (this._turnId)
+            return;
+        for (const item of this._items.filter(i => i.place === 'sidebar' && i.page === this._page))
+            this._fade(this._windows.get(item.id)?.get_compositor_private());
+        this._turnId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, SLIDE / 2, () => {
+            this._turnId = 0;
+            this._page = Math.min(page, this._pages - 1);
+            this._place(false);
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
-    /// The glass: the wallpaper behind the sidebar, blurred (only with Glass Effects on;
-    /// nothing but the wallpaper can be behind it, so it is drawn once, not live).
+    _fade(actor) {
+        actor?.ease({opacity: 0, duration: SLIDE / 2, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+    }
+
+    /// Slides in from its edge of the screen, and out.
+    _showSidebar(show) {
+        const away = (this._settings.get_string('sidebar-side') === 'left' ? -1 : 1) * 40 * this._scale();
+        this._sidebar.remove_all_transitions();
+        if (show) {
+            this._shown = true;
+            this._sidebar.set({opacity: 0, translation_x: away});
+            this._place(false);
+            this._sidebar.ease({opacity: 255, translation_x: 0, duration: SLIDE, mode: Clutter.AnimationMode.EASE_OUT_CUBIC});
+            return;
+        }
+        for (const item of this._items.filter(i => i.place === 'sidebar'))
+            this._fade(this._windows.get(item.id)?.get_compositor_private());
+        this._sidebar.ease({opacity: 0, translation_x: away, duration: SLIDE, mode: Clutter.AnimationMode.EASE_IN_CUBIC,
+            onStopped: () => {
+                if (!this._settings || this._leaving || this._settings.get_boolean('show-sidebar'))
+                    return;
+                this._shown = false;
+                this._place(false);
+            }});
+    }
+
+    // ── the glass ──
+
+    _glassOn() {
+        // Logging out: the desktop is already gone while a last idle call asks.
+        return !this._leaving && Main.uiGroup.has_style_class_name('man-glass');
+    }
+
     _syncBackground(box) {
-        const monitor = Main.layoutManager.primaryMonitor;
-        const glass = Main.uiGroup.has_style_class_name('man-glass') && this._sidebar.visible;
-        const key = glass ? [monitor.x, monitor.y, monitor.width, monitor.height, box.x, box.y].join() : '';
-        if (key === (this._backgroundKey ?? ''))
+        if (!this._glassOn() || !this._sidebar.visible) {
+            this._glass?.destroy();
+            this._glass = null;
             return;
-        this._dropBackground();
-        this._backgroundKey = key;
-        if (!glass)
-            return;
-        // In a layer of its own: BinLayout would centre a child as big as the screen.
-        this._glass = new St.Widget({x_expand: true, y_expand: true, clip_to_allocation: true,
-            layout_manager: new Clutter.FixedLayout()});
-        const picture = new St.Widget({width: monitor.width, height: monitor.height,
-            x: monitor.x - box.x, y: monitor.y - box.y, layout_manager: new Clutter.FixedLayout()});
-        picture.add_effect(new Shell.BlurEffect({mode: Shell.BlurMode.ACTOR, brightness: 0.85,
-            radius: 48 * this._scale()}));
-        this._glass.add_child(picture);
-        this._sidebar.insert_child_at_index(this._glass, 0);
-        this._background = new Background.BackgroundManager({container: picture,
-            monitorIndex: Main.layoutManager.primaryIndex, controlPosition: false});
+        }
+        this._glass ??= new Glass(this._pane);
+        this._glass.place({x: 0, y: 0, width: box.width, height: box.height, radius: RADIUS * this._scale(),
+            screenX: box.x, screenY: box.y, monitor: Main.layoutManager.primaryIndex});
     }
 
-    _dropBackground() {
-        this._background?.destroy();
-        this._glass?.destroy();
-        this._background = this._glass = null;
-        this._backgroundKey = '';
+    /// The glass behind a widget on the desktop: inside its window's actor, so it moves,
+    /// grows and fades with it. In the sidebar the widget lies on the sidebar's glass.
+    _syncPane(id) {
+        if (this._leaving)
+            return;
+        const window = this._windows.get(id);
+        const actor = window?.get_compositor_private();
+        const shape = this._shapes.get(id);
+        if (!actor || !shape || !this._glassOn() ||
+            // Held, it keeps its glass until it is dropped into the sidebar.
+            (this._item(id)?.place !== 'desktop' && this._drag?.id !== id)) {
+            this._dropPane(id);
+            return;
+        }
+        let pane = this._panes.get(id);
+        if (!pane?.actor) {
+            pane = new Glass(actor);
+            this._panes.set(id, pane);
+        }
+        const scale = this._scale();
+        const [x, y, width, height, radius] = shape.map(n => n * scale);
+        const frame = window.get_frame_rect(), buffer = window.get_buffer_rect();
+        // On which screen: a widget across two shows the wallpaper of the one with its middle.
+        const cx = frame.x + frame.width / 2, cy = frame.y + frame.height / 2;
+        const monitor = Main.layoutManager.monitors.findIndex(m =>
+            cx >= m.x && cx < m.x + m.width && cy >= m.y && cy < m.y + m.height);
+        pane.place({x: frame.x - buffer.x + x, y: frame.y - buffer.y + y, width, height, radius,
+            screenX: frame.x + x + actor.translation_x, screenY: frame.y + y + actor.translation_y,
+            monitor: monitor < 0 ? Main.layoutManager.primaryIndex : monitor});
+    }
+
+    _dropPane(id) {
+        this._panes.get(id)?.destroy();
+        this._panes.delete(id);
     }
 
     _style() {
-        if (Main.uiGroup.has_style_class_name('man-glass'))
+        if (this._glassOn())
             this._sidebar.remove_style_class_name('no-glass');
         else
             this._sidebar.add_style_class_name('no-glass');
@@ -709,8 +831,10 @@ export default class ManWidgets extends Extension {
             // Dropped half behind the bar or off the screen: back to where all of it shows.
             const rect = drag.window.get_frame_rect();
             const area = Main.layoutManager.getWorkAreaForMonitor(drag.window.get_monitor());
-            drag.item.x = Math.max(area.x, Math.min(drag.item.x, area.x + area.width - rect.width));
-            drag.item.y = Math.max(area.y, Math.min(drag.item.y, area.y + area.height - rect.height));
+            // With the same space around it as the bar and the sidebar have.
+            const side = SIDE * this._scale(), edge = EDGE * this._scale();
+            drag.item.x = Math.max(area.x + side, Math.min(drag.item.x, area.x + area.width - rect.width - side));
+            drag.item.y = Math.max(area.y + edge, Math.min(drag.item.y, area.y + area.height - rect.height - edge));
         }
         this._save();
         this._place();

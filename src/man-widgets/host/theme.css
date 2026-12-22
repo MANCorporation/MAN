@@ -1,47 +1,54 @@
-/* MAN's look for widgets: <link rel="stylesheet" href="/man/theme.css">, then class="man-tile". */
+/* MAN's look for widgets: <link rel="stylesheet" href="/man/theme.css">, then class="man-tile".
+   The glass itself (frost, bent light, the lit rim) is drawn by the desktop behind the tile,
+   the same as the MAN Bar's; here are only its tint, its edge and what lies on it. */
 :root {
     --man-accent: #3584e4;
     --man-fg: #ffffff;
-    --man-dim: rgb(255 255 255 / 66%);
-    --man-line: rgb(255 255 255 / 14%);
+    --man-dim: rgb(255 255 255 / 72%);
+    --man-line: rgb(255 255 255 / 12%);
+    --man-fill: rgb(255 255 255 / 10%);
+    --man-fill-more: rgb(255 255 255 / 18%);
+    --man-spring: cubic-bezier(.3, 1.35, .5, 1);
+    --man-tint: rgb(14 22 40 / 58%);
     color-scheme: dark;
 }
+html[data-glass=off] { --man-tint: rgb(16 22 36 / 94%); }
 * { box-sizing: border-box; }
+/* Glass is off on slow computers: things change at once there. */
+html[data-glass=off] * { transition: none !important; }
 html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
 body {
     font: 13px/1.35 "Adwaita Sans", "Inter", "Noto Sans", system-ui, sans-serif;
     color: var(--man-fg);
     -webkit-user-select: none;
     cursor: default;
-    padding: 1px;
 }
 html[data-place=desktop] body { font-size: 16px; }
-/* Aero: dark glass, a bright rim, and light on the upper half. */
-.man-tile {
+/* On the desktop: glass of its own, with the bar's tint and rim (a colour fringe left and right). */
+.man-tile, .man-glass {
     position: relative;
-    height: 100%;
-    border-radius: 14px;
-    border: 1px solid rgb(255 255 255 / 20%);
-    border-top-color: rgb(255 255 255 / 48%);
-    background:
-        radial-gradient(130% 62% at 50% 0%, rgb(255 255 255 / 22%), rgb(255 255 255 / 7%) 70%, transparent 71%),
-        linear-gradient(rgb(28 42 74 / 72%), rgb(8 13 26 / 82%));
+    background: var(--man-tint);
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-color: rgb(255 255 255 / 42%) rgb(130 180 255 / 34%) rgb(255 255 255 / 14%) rgb(255 150 175 / 30%);
     overflow: hidden;
-    padding: 10px 12px;
 }
-html[data-place=desktop] .man-tile {
-    background:
-        radial-gradient(130% 62% at 50% 0%, rgb(255 255 255 / 20%), rgb(255 255 255 / 6%) 70%, transparent 71%),
-        linear-gradient(rgb(24 38 70 / 86%), rgb(8 13 26 / 90%));
-    padding: 16px 18px; border-radius: 20px; }
+.man-tile { height: 100%; border-radius: 22px; padding: 16px 18px; }
+html[data-glass=off] :is(.man-tile, .man-glass) { border-color: rgb(255 255 255 / 24%) rgb(255 255 255 / 10%) rgb(255 255 255 / 10%); }
+/* In the sidebar: a lighter layer on the sidebar's glass, like the tiles of Quick Settings. */
+html[data-place=sidebar] :is(.man-tile, .man-glass) {
+    background: rgb(255 255 255 / 6%);
+    border-color: rgb(255 255 255 / 16%) rgb(255 255 255 / 8%) rgb(255 255 255 / 8%);
+}
+html[data-place=sidebar] .man-tile { border-radius: 12px; padding: 11px 13px; }
 .man-dim { color: var(--man-dim); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button {
-    border: 1px solid var(--man-line);
-    border-top-color: rgb(255 255 255 / 36%);
+    border: 1px solid transparent;
     border-radius: 99px;
-    background: linear-gradient(rgb(255 255 255 / 24%), rgb(255 255 255 / 8%) 55%, rgb(255 255 255 / 4%));
-    padding: 5px 12px;
+    background: var(--man-fill);
+    padding: 5px 13px;
+    transition: background-color .14s, transform .25s var(--man-spring);
 }
-button:hover { background-color: rgb(255 255 255 / 14%); }
-button:active { background: rgb(255 255 255 / 8%); }
+button:hover { background: var(--man-fill-more); }
+button:active { transform: scale(.94); }
+button svg { fill: currentColor; display: block; }

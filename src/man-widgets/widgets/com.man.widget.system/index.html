@@ -3,30 +3,33 @@
 <link rel="stylesheet" href="/man/theme.css">
 <style>
 .man-tile { display: flex; flex-direction: column; justify-content: space-between; }
-#dials { display: flex; justify-content: space-around; direction: ltr; }
-#dials svg { width: 47%; max-height: 8.500em; overflow: visible; }
-.needle { transform-origin: 50px 50px; transition: transform 1.200s cubic-bezier(.3, 1.200, .4, 1); }
-text { fill: #fff; text-anchor: middle; font-size: 13px; font-weight: 600; }
-.name { font-size: 9.500px; font-weight: 400; opacity: .75; }
-#foot { display: flex; justify-content: space-between; font-size: .85em; }
+#dials { flex: 1; min-height: 0; display: flex; justify-content: space-around; align-items: center; direction: ltr; }
+#dials svg { width: 44%; max-height: 100%; }
+circle { fill: none; stroke-width: 9; stroke: var(--man-fill); }
+.value { stroke: var(--man-accent); stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50px 50px; stroke-dasharray: 0 264; }
+/* Only when it jumps: small changes are not worth redrawing for. */
+.value.jump { transition: stroke-dasharray .35s cubic-bezier(.3, .9, .4, 1); }
+.value.high { stroke: #ff7a59; }
+text { fill: #fff; text-anchor: middle; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.name { font-size: 11.500px; font-weight: 500; opacity: .64; }
+#foot { display: flex; justify-content: space-between; font-size: .85em; margin-top: 6px; }
+#foot:not(:has(#battery:not(:empty))) { justify-content: center; }
 </style>
 <div class="man-tile"><div id="dials"></div><div id="foot" class="man-dim"><span id="disk"></span><span id="battery"></span></div></div>
 <script>
 const $ = id => document.getElementById(id);
-const arc = (a, b, r) => {
-    const p = d => [50 + r * Math.sin(d * Math.PI / 180), 50 - r * Math.cos(d * Math.PI / 180)].map(v => v.toFixed(1)).join(' ');
-    return `M${p(a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${p(b)}`;
-};
-const dial = (id, name) => `<svg viewBox="0 0 100 92"><defs><radialGradient id="f${id}" cy="30%"><stop stop-color="#2d4579"/><stop offset="1" stop-color="#060b18"/></radialGradient></defs>
-<circle cx="50" cy="50" r="42" fill="url(#f${id})" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
-<g fill="none" stroke-width="5"><path d="${arc(-130, 50, 33)}" stroke="#4fc3a1"/><path d="${arc(52, 95, 33)}" stroke="#ffc94a"/><path d="${arc(97, 130, 33)}" stroke="#f0545a"/></g>
-<path class="needle" id="${id}" d="M48.500 56L50 20l1.500 36Z" fill="#fff" stroke="#fff" stroke-linejoin="round" style="transform:rotate(-130deg)"/><circle cx="50" cy="50" r="4.500" fill="var(--man-accent)" stroke="#fff"/>
-<text x="50" y="76" id="${id}t"></text><text x="50" y="87" class="name">${name}</text></svg>`;
+const ROUND = 2 * Math.PI * 42;
+const dial = (id, name) => `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle class="value" id="${id}" cx="50" cy="50" r="42"/>
+<text x="50" y="55" id="${id}t"></text><text x="50" y="71" class="name">${name}</text></svg>`;
 $('dials').innerHTML = dial('cpu', 'CPU') + dial('ram', 'RAM');
+const before = {};
 const percent = v => v.toLocaleString(man.locale, {style: 'percent', maximumFractionDigits: 0});
 man.on('system', s => {
     for (const [id, v] of [['cpu', s.cpu], ['ram', s.memory.used / s.memory.total]]) {
-        $(id).style.transform = `rotate(${-130 + 260 * v}deg)`;
+        $(id).classList.toggle('jump', Math.abs(v - (before[id] ?? 0)) > .08);
+        before[id] = v;
+        $(id).style.strokeDasharray = `${Math.max(.1, v * ROUND)} ${ROUND}`;
+        $(id).classList.toggle('high', v > .9);
         $(id + 't').textContent = percent(v);
     }
     const free = (s.disk.total - s.disk.used) / 1e9;

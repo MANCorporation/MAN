@@ -2,12 +2,14 @@
 <meta charset="utf-8">
 <link rel="stylesheet" href="/man/theme.css">
 <style>
-#frame { position: relative; height: 100%; border-radius: 12px; overflow: hidden; border: 3px solid rgb(255 255 255 / 85%); background: linear-gradient(#22345f, #0b1226); display: grid; place-items: center; text-align: center; }
-#frame div { position: absolute; inset: 0; background: center/cover; opacity: 0; transition: opacity 1.200s; }
+#frame { padding: 0; display: grid; place-items: center; text-align: center; }
+#frame div { position: absolute; inset: -1px; background: center/cover; opacity: 0; transition: opacity 1.200s; }
 #frame div.on { opacity: 1; }
-#frame span { padding: 10px; }
+/* The rim, over the picture. */
+#frame::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 0 0 1px rgb(255 255 255 / 16%); }
+#frame span { padding: 10px; color: var(--man-dim); }
 </style>
-<div id="frame"><span id="none"></span><div id="a"></div><div id="b"></div></div>
+<div id="frame" class="man-tile"><span id="none"></span><div id="a"></div><div id="b"></div></div>
 <script>
 const $ = id => document.getElementById(id);
 let names = [], at = 0, front = 'a', timer, run = 0;

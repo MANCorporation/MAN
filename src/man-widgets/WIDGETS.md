@@ -56,9 +56,19 @@ Double-click a `.widget` file to install it.
 <div class="man-tile">…</div>
 ```
 
-gives you MAN's glass tile, fonts and buttons. The page is see-through, so any shape works.
-`<html>` has `data-place="sidebar"` or `"desktop"` for your CSS, and `var(--man-accent)` is
-the user's accent colour.
+gives you a tile of MAN's liquid glass, with its fonts and buttons. The desktop draws the
+real glass behind the tile, the same as the MAN Bar's: the wallpaper frosted, light bent
+at the edge. Do not paint your own gloss or shadows over it.
+
+- `man-tile` fills the widget. For another shape, put `man-glass` on any element: the glass
+  takes its size and its `border-radius` (`50%` makes it round). One per widget.
+- The page is see-through everywhere else, so a widget needs no tile at all.
+- `<html>` has `data-place="sidebar"` or `"desktop"`, and `data-glass="on"` or `"off"` (off on
+  slow computers: the tile is solid then).
+- Colours: `var(--man-accent)` is the user's, `--man-dim` for less important text,
+  `--man-fill` and `--man-fill-more` for areas on the glass, `--man-line` for thin lines.
+- For lively movement, `transition: transform .3s var(--man-spring)`. Move things with
+  `transform` and `opacity`: that stays smooth.
 
 ## The `man` object
 
