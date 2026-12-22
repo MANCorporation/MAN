@@ -38,6 +38,9 @@ from MAN's own packages (`man-installer`, `man-system-tools`), it consists of:
 | BusyBox (ISO start-up, `iso/init` uses it) | GPL-2.0-only | Debian `busybox` 1:1.37.0-6 |
 | Firmware (Wi-Fi, Bluetooth, GPU, sound, CPU microcode) | vendors' redistribution licenses, unmodified | Debian `firmware-*`, `/usr/share/doc/firmware-*/copyright` |
 | Noto fonts | SIL Open Font License 1.1 | Debian `fonts-noto-*` |
+| Tesseract and its language files (Copy Text; more languages are fetched from `tessdata_fast` when first used) | Apache-2.0 | Debian `tesseract-ocr`, https://github.com/tesseract-ocr |
+| Leptonica (used by Tesseract) | BSD-2-Clause | Debian `libleptonica6` |
+| debsecan (Security Updates) | GPL-2.0-or-later | Debian `debsecan` |
 | Flatpak apps installed by users | their own licenses | Flathub |
 
 MAN Setup shows the main licenses before first use, and every installed

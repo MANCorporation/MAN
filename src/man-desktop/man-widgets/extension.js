@@ -324,6 +324,7 @@ export default class ManWidgets extends Extension {
             this._windows.set(id, window);
             window.connectObject(
                 'size-changed', () => this._queuePlace(),
+                'shown', () => this._place(false),
                 'unmanaged', () => {
                     window.disconnectObject(this);
                     if (this._windows.get(id) === window)
@@ -424,7 +425,7 @@ export default class ManWidgets extends Extension {
         const reserve = show && this._settings.get_boolean('reserve-space');
         if (reserve !== Boolean(this._tracked)) {
             if (reserve)
-                Main.layoutManager.trackChrome(this._sidebar, {affectsStruts: true, affectsInputRegion: false});
+                Main.layoutManager.trackChrome(this._sidebar, {affectsStruts: true});
             else
                 Main.layoutManager.untrackChrome(this._sidebar);
             this._tracked = reserve;
@@ -471,7 +472,8 @@ export default class ManWidgets extends Extension {
     /// Moves a window at once and lets its picture slide there.
     _move(window, x, y, animate) {
         const rect = window.get_frame_rect();
-        if (rect.x === x && rect.y === y)
+        // No size yet: Mutter does not move it before it is shown.
+        if (!rect.width || (rect.x === x && rect.y === y))
             return;
         window.move_frame(false, x, y);
         const actor = window.get_compositor_private();

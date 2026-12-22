@@ -1,0 +1,111 @@
+Description: MAN: Security Updates switch in Settings → Updates (man-security-updates
+ installs fixes for the programs that come with MAN once a day).
+Author: MAN Corporation
+Forwarded: not-needed
+
+diff -ruN a/panels/man-updates/cc-man-updates-panel.c b/panels/man-updates/cc-man-updates-panel.c
+--- a/panels/man-updates/cc-man-updates-panel.c	2026-12-22 13:03:16.701451536 +0100
++++ b/panels/man-updates/cc-man-updates-panel.c	2026-12-22 13:13:29.826567201 +0100
+@@ -76,6 +76,8 @@
+   GtkWidget      *notes_label;
+   GtkWidget      *auto_row;
+   GtkWidget      *beta_row;
++  GtkWidget      *security_row;
++  gboolean        security_setting;   /* the row is being set, not switched by the user */
+   GtkWidget      *last_row;
+   GtkWidget      *progress;
+   GtkWidget      *button;
+@@ -1274,6 +1276,69 @@
+ 
+ /* Switching the channel changes what is offered: look again (unless an
+  * update is already on its way). */
++/* ── Security updates (man-security-updates) ── */
++
++#define SECURITY_TOOL "/usr/libexec/man/man-security-updates"
++
++static void
++security_status_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++  g_autoptr(CcManUpdatesPanel) self = user_data;
++  g_autoptr(JsonParser) parser = json_parser_new ();
++  g_autofree char *text = NULL;
++  JsonObject *o;
++
++  if (!g_subprocess_communicate_utf8_finish (G_SUBPROCESS (source), result, &text, NULL, NULL) || !text ||
++      !json_parser_load_from_data (parser, text, -1, NULL) ||
++      !JSON_NODE_HOLDS_OBJECT (json_parser_get_root (parser)) || !self->security_row)
++    return;
++  o = json_node_get_object (json_parser_get_root (parser));
++  self->security_setting = TRUE;
++  adw_switch_row_set_active (ADW_SWITCH_ROW (self->security_row), obj_bool (o, "enabled"));
++  self->security_setting = FALSE;
++  adw_action_row_set_subtitle (ADW_ACTION_ROW (self->security_row),
++                               obj_bool (o, "restart") ? _("Fixes were installed. Restart the computer to finish.")
++                                                       : _("Once a day MAN installs fixes for the programs that come with it"));
++  gtk_widget_set_sensitive (self->security_row, TRUE);
++}
++
++static void
++security_refresh (CcManUpdatesPanel *self)
++{
++  g_autoptr(GSubprocess) proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, NULL,
++                                                  SECURITY_TOOL, "status", NULL);
++
++  if (proc)
++    g_subprocess_communicate_utf8_async (proc, NULL, NULL, security_status_cb, g_object_ref (self));
++}
++
++static void
++security_switched_done_cb (GObject *source, GAsyncResult *result, gpointer user_data)
++{
++  g_autoptr(CcManUpdatesPanel) self = user_data;
++
++  /* Password not given: the switch goes back to what is set. */
++  g_subprocess_wait_finish (G_SUBPROCESS (source), result, NULL);
++  if (self->security_row)
++    security_refresh (self);
++}
++
++static void
++security_switched_cb (CcManUpdatesPanel *self)
++{
++  g_autoptr(GSubprocess) proc = NULL;
++
++  if (self->security_setting)
++    return;
++  gtk_widget_set_sensitive (self->security_row, FALSE);
++  proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDERR_SILENCE, NULL, "pkexec", SECURITY_TOOL,
++                           adw_switch_row_get_active (ADW_SWITCH_ROW (self->security_row)) ? "on" : "off", NULL);
++  if (proc)
++    g_subprocess_wait_async (proc, NULL, security_switched_done_cb, g_object_ref (self));
++  else
++    security_refresh (self);
++}
++
+ static void
+ beta_changed_cb (CcManUpdatesPanel *self)
+ {
+@@ -1456,6 +1521,7 @@
+   stop_download (self);
+   stop_countdown (self);
+   self->prep_bar = NULL;
++  self->security_row = NULL;
+   g_clear_object (&self->cancellable);
+   g_clear_object (&self->settings);
+   G_OBJECT_CLASS (cc_man_updates_panel_parent_class)->dispose (object);
+@@ -1566,6 +1632,15 @@
+   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->beta_row), _("Beta Updates"));
+   adw_action_row_set_subtitle (ADW_ACTION_ROW (self->beta_row), _("Get TEST versions of MAN before they are released. They can have bugs."));
+   adw_preferences_group_add (ADW_PREFERENCES_GROUP (auto_group), self->beta_row);
++  self->security_row = adw_switch_row_new ();
++  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->security_row), _("Security Updates"));
++  adw_action_row_set_subtitle (ADW_ACTION_ROW (self->security_row), _("Once a day MAN installs fixes for the programs that come with it"));
++  gtk_widget_set_sensitive (self->security_row, FALSE);
++  gtk_widget_set_visible (self->security_row, g_file_test (SECURITY_TOOL, G_FILE_TEST_IS_EXECUTABLE));
++  g_signal_connect_swapped (self->security_row, "notify::active", G_CALLBACK (security_switched_cb), self);
++  adw_preferences_group_add (ADW_PREFERENCES_GROUP (auto_group), self->security_row);
++  if (gtk_widget_get_visible (self->security_row))
++    security_refresh (self);
+   adw_preferences_group_add (ADW_PREFERENCES_GROUP (auto_group), self->last_row);
+   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), ADW_PREFERENCES_GROUP (auto_group));
+   if (self->settings)

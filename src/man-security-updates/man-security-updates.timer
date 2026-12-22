@@ -1,0 +1,11 @@
+[Unit]
+Description=Security fixes once a day (MAN)
+ConditionPathExists=!/usr/bin/man-installer
+
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=1d
+RandomizedDelaySec=30min
+
+[Install]
+WantedBy=timers.target

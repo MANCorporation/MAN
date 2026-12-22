@@ -88,3 +88,14 @@ menu of the panel's menu manager). A middle click on the pill plays or pauses as
 When an app has its own MPRIS player (like Verse), the one WebKit makes by itself for its
 page (`org.mpris.MediaPlayer2.APP.Sandboxed.instance-N`) is not shown, so the song
 shows once, with the app's own title and buttons.
+
+1.13: **MAN Widgets** (`man-widgets/`, MAN's own): the sidebar of glass and the places of the widgets.
+The widgets themselves are windows of `src/man-widgets/` (package man-widgets, API in `WIDGETS.md`);
+this part keeps their windows out of every list, lays the sidebar out in pages and does the dragging.
+Pitfalls: `trackChrome` throws on parameters it does not know (GNOME 51 has only `trackFullscreen` and
+`affectsStruts`); a GTK window with `resizable: false` never gets smaller again, so the host uses size
+hints; WebKit 2.54 without compositing forgets see-through pages when a part of them changes.
+Also in 1.13: Copy Text in the screenshot tool (`src/man-copy-text/`), and Quick Look stays centred.
+
+Security fixes between two .upd files come from `src/man-security-updates/` (its rules are at the top
+of the program), with a switch in Settings -> Updates (`man-security-updates.patch`).

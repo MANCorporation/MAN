@@ -14,6 +14,8 @@ import Soup from 'gi://Soup?version=3.0';
 import WebKit2 from 'gi://WebKit2?version=4.1';
 import system from 'system';
 
+GLib.setenv('WEBKIT_SKIA_ENABLE_CPU_RENDERING', '1', true);
+
 Gio._promisify(Soup.Session.prototype, 'send_async', 'send_finish');
 Gio._promisify(Gio.InputStream.prototype, 'read_bytes_async', 'read_bytes_finish');
 Gio._promisify(Gio.DBusConnection.prototype, 'call', 'call_finish');
@@ -294,7 +296,9 @@ class Widget {
             enable_webrtc: false, enable_media_stream: false, enable_html5_local_storage: false, enable_html5_database: false,
             enable_offline_web_application_cache: false, enable_dns_prefetching: false, enable_back_forward_navigation_gestures: false,
             javascript_can_open_windows_automatically: false, enable_page_cache: false,
-            hardware_acceleration_policy: WebKit2.HardwareAccelerationPolicy.NEVER,  // small pages: half the memory
+            // WebKit 2.54 without compositing forgets the rest of a see-through page when a part of it
+            // changes (a clock without its face). Composed, but painted by the processor (below): less memory.
+            hardware_acceleration_policy: WebKit2.HardwareAccelerationPolicy.ALWAYS,
             enable_developer_extras: app.dev, enable_write_console_messages_to_stdout: app.dev,
         });
         // MAN's own widgets share one process; every downloaded one has its own.
@@ -331,7 +335,7 @@ class Widget {
             this.failed = true;
         });
 
-        this.window = new Gtk.Window({title: `man-widget:${this.id}`, decorated: false, resizable: false, app_paintable: true});
+        this.window = new Gtk.Window({title: `man-widget:${this.id}`, decorated: false, app_paintable: true});
         this.window.set_visual(this.window.get_screen().get_rgba_visual());
         this.window.connect('draw', (_w, cr) => {
             cr.setOperator(1);
@@ -404,8 +408,12 @@ class Widget {
         const s = this.info.size?.[this.place] ?? {};
         const clamp = (v, low, high, fallback) => Math.round(Math.max(low, Math.min(high, Number(v) || fallback)));
         const width = this.place === 'sidebar' ? this.app.width - 24 : clamp(s.width, 120, 900, 300);
-        this.view.set_size_request(width, clamp(height || s.height, 40, 900, this.place === 'sidebar' ? 120 : 220));
-        this.window.resize(1, 1);
+        const tall = clamp(height || s.height, 40, 900, this.place === 'sidebar' ? 120 : 220);
+        this.view.set_size_request(width, tall);
+        // Not "resizable: false": such a window grows with its content but never gets smaller again.
+        this.window.set_geometry_hints(null, new Gdk.Geometry({min_width: width, min_height: tall,
+            max_width: width, max_height: tall}), Gdk.WindowHints.MIN_SIZE | Gdk.WindowHints.MAX_SIZE);
+        this.window.resize(width, tall);
     }
 
     show(hidden) {

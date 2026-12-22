@@ -1,0 +1,9 @@
+# Nothing is upgraded by itself (below 100): man-security-updates names each package and
+# version. What a fix needs in addition comes from stable first.
+Package: *
+Pin: release n=trixie*
+Pin-Priority: 90
+
+Package: *
+Pin: release n=sid
+Pin-Priority: 50

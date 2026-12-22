@@ -29,7 +29,7 @@ function first() {
 }
 function draw() {
     const now = new Date(), m = new Date(now.getFullYear(), now.getMonth() + shift, 1), start = first();
-    $('month').textContent = m.toLocaleDateString(man.locale, {month: 'long', year: 'numeric'});
+    $('month').textContent = m.toLocaleDateString(man.locale, m.getFullYear() === now.getFullYear() ? {month: 'long'} : {month: 'short', year: 'numeric'});
     const lead = (m.getDay() - start % 7 + 7) % 7;
     let html = '';
     for (let i = 0; i < 7; i++)
