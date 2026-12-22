@@ -1,10 +1,10 @@
 #!/bin/bash
-# In the ARM64 builder: stamp the ARM (vdb) and Apple (vdc) images "10 TEST 12" (base 10.10).
+# In the ARM64 builder: stamp the ARM (vdb) and Apple (vdc) images: t16-stamp.sh "10 TEST 13" [10.10]
 mkdir -p /mnt/a /mnt/m
 for d in a:vdb m:vdc; do
     T=/mnt/${d%%:*}; mount /dev/${d##*:} $T
     mount --bind /dev $T/dev; mount -t proc proc $T/proc; mount -t sysfs sys $T/sys
-    chroot $T sh -c "man-set-version '10 TEST 12' 10.10 | tail -1; grep '^VERSION=' /usr/lib/os-release"
+    chroot $T sh -c "man-set-version '$1' ${2:-10.10} | tail -1; grep '^VERSION=' /usr/lib/os-release"
     rm -rf $T/var/log/journal/*/* 2>/dev/null
     sleep 1; umount $T/sys $T/proc $T/dev; umount $T
 done

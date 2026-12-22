@@ -1,0 +1,44 @@
+{
+  "api": 1,
+  "id": "com.man.gallery.countdown",
+  "version": "1.0",
+  "author": "MAN Corporation",
+  "name": "Countdown",
+  "description": "Days left until something you look forward to.",
+  "icon": "icon.svg",
+  "size": {
+    "sidebar": {
+      "height": 140
+    },
+    "desktop": {
+      "width": 240,
+      "height": 190
+    }
+  },
+  "settings": [
+    {
+      "key": "what",
+      "type": "text",
+      "label": "What for",
+      "default": ""
+    },
+    {
+      "key": "day",
+      "type": "number",
+      "label": "Day",
+      "default": 1,
+      "min": 1,
+      "max": 31,
+      "step": 1
+    },
+    {
+      "key": "month",
+      "type": "number",
+      "label": "Month",
+      "default": 1,
+      "min": 1,
+      "max": 12,
+      "step": 1
+    }
+  ]
+}

@@ -155,7 +155,7 @@ class Gallery {
     // ── from the internet ──
 
     async get(name, limit) {
-        const uri = GLib.Uri.parse_relative(GLib.Uri.parse(ONLINE, GLib.UriFlags.NONE), name, GLib.UriFlags.NONE);
+        const uri = GLib.Uri.parse(ONLINE, GLib.UriFlags.NONE).parse_relative(name, GLib.UriFlags.NONE);
         if (!uri.to_string().startsWith(ONLINE))
             throw new Error(t('Something went wrong'));
         const message = Soup.Message.new_from_uri('GET', uri);
@@ -178,6 +178,8 @@ class Gallery {
             this.online = index.widgets.filter(w => typeof w.id === 'string' && typeof w.file === 'string' && /^[0-9a-f]{64}$/.test(w.sha256));
         } catch (e) {
             this.online = null;
+            if (!e.missing)
+                console.warn(`Get More: ${e.message}`);
             this.status.title = e.missing ? t('Nothing here yet') : t('No connection');
             this.status.description = e.missing ? t('New widgets will show up here.') : t('Connect to the internet and try again.');
             this.moreStack.visible_child_name = 'status';

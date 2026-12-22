@@ -243,6 +243,13 @@ export default class ManWidgets extends Extension {
             const box = this._box();
             item.x = left ? box.x + box.width + 40 : box.x - 340;
             item.y = rect?.y ?? box.y + 60;
+            // Not exactly on top of another one: a step aside, like new windows.
+            const taken = () => this._items.some(i => i !== item && i.place === 'desktop' &&
+                Math.abs(i.x - item.x) < 24 && Math.abs(i.y - item.y) < 24);
+            for (let n = 0; n < 12 && taken(); n++) {
+                item.x += left ? 40 : -40;
+                item.y += 40;
+            }
         } else if (!this._settings.get_boolean('show-sidebar')) {
             this._settings.set_boolean('show-sidebar', true);
         }
@@ -698,6 +705,12 @@ export default class ManWidgets extends Extension {
             drag.item.x = drag.fromX;
             drag.item.y = drag.fromY;
             this._items.sort((a, b) => drag.order.indexOf(a.id) - drag.order.indexOf(b.id));
+        } else if (drag.item.place === 'desktop') {
+            // Dropped half behind the bar or off the screen: back to where all of it shows.
+            const rect = drag.window.get_frame_rect();
+            const area = Main.layoutManager.getWorkAreaForMonitor(drag.window.get_monitor());
+            drag.item.x = Math.max(area.x, Math.min(drag.item.x, area.x + area.width - rect.width));
+            drag.item.y = Math.max(area.y, Math.min(drag.item.y, area.y + area.height - rect.height));
         }
         this._save();
         this._place();

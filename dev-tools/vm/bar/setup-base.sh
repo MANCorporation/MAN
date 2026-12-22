@@ -14,7 +14,7 @@ grep -h AutomaticLogin /etc/gdm3/custom.conf /etc/gdm3/daemon.conf /etc/gdm/cust
 cp -r "$S/film@man.invalid" /usr/share/gnome-shell/extensions/
 install -d -o alex -g alex /home/alex/Pictures /home/alex/Music /home/alex/Documents
 runuser -u alex -- dbus-run-session sh -c "
-gsettings set org.gnome.shell enabled-extensions \"['man-look@man.invalid', 'man-bar@man.invalid', 'man-blur@man.invalid', 'man-login@man.invalid', 'man-glass@man.invalid', 'man-focus@man.invalid', 'film@man.invalid']\"
+gsettings set org.gnome.shell enabled-extensions \"['man-look@man.invalid', 'man-bar@man.invalid', 'man-blur@man.invalid', 'man-login@man.invalid', 'man-glass@man.invalid', 'man-focus@man.invalid', 'man-widgets@man.invalid', 'film@man.invalid']\"
 gsettings set org.gnome.desktop.session idle-delay 0
 gsettings set org.gnome.desktop.screensaver lock-enabled false
 gsettings set com.man.desktop.glass mode on

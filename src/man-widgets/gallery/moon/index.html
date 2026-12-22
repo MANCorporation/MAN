@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+body { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+svg { flex: 1; min-height: 0; width: 100%; filter: drop-shadow(0 0 10px rgb(200 215 255 / 45%)); }
+#text { text-shadow: 0 1px 4px #000; }
+</style>
+<svg viewBox="0 0 200 200">
+  <defs><radialGradient id="g" cx="40%" cy="35%"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#c9ccd8"/></radialGradient><clipPath id="c"><circle cx="100" cy="100" r="90"/></clipPath></defs>
+  <g id="turn"><circle cx="100" cy="100" r="90" fill="#141b31" stroke="#fff" stroke-opacity=".25"/>
+  <path id="lit" fill="url(#g)"/>
+  <g clip-path="url(#c)" fill="#7f88a6" opacity=".28"><circle cx="72" cy="66" r="21"/><circle cx="112" cy="54" r="13"/><circle cx="131" cy="84" r="17"/><circle cx="62" cy="112" r="25"/><circle cx="106" cy="134" r="10"/><circle cx="86" cy="158" r="7"/></g></g>
+</svg>
+<div id="text"></div>
+<script>
+const MONTH = 29.530588853;
+function draw() {
+    // Days since the new moon of 6 January 2000, 18:14 UTC.
+    const age = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 % MONTH + MONTH) % MONTH;
+    const phase = age / MONTH, bright = (1 - Math.cos(2 * Math.PI * phase)) / 2;
+    const rx = Math.abs(Math.cos(2 * Math.PI * phase)) * 90;
+    // The lit half's round edge, then the shadow's edge back up. Growing: lit on the right.
+    const right = phase < .5, more = bright > .5;
+    document.getElementById('lit').setAttribute('d', `M100 10A90 90 0 0 ${right ? 1 : 0} 100 190A${rx} 90 0 0 ${right === more ? 1 : 0} 100 10Z`);
+    document.getElementById('turn').setAttribute('transform', man.settings.south ? 'rotate(180 100 100)' : '');
+    const full = new Date(Date.now() + ((.5 - phase + 1) % 1) * MONTH * 864e5);
+    document.getElementById('text').textContent = `${bright.toLocaleString(man.locale, {style: 'percent'})} · 🌕 ${full.toLocaleDateString(man.locale, {day: 'numeric', month: 'short'})}`;
+}
+man.on('settings', draw);
+draw();
+setInterval(draw, 36e5);
+</script>

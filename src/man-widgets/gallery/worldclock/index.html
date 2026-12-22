@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+.man-tile { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }
+.row { display: flex; align-items: center; gap: 8px; }
+.city { flex: 1; min-width: 0; }
+.city div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.city .man-dim { font-size: .8em; }
+.time { font-size: 1.35em; font-weight: 300; font-variant-numeric: tabular-nums; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #ffd35a; box-shadow: 0 0 6px #ffd35a; }
+.dot.night { background: #7d93d6; box-shadow: none; }
+</style>
+<div class="man-tile" id="list"></div>
+<script>
+const names = Object.fromEntries([["Europe/London", "London"], ["Europe/Prague", "Prague"], ["Europe/Kyiv", "Kyiv"], ["America/New_York", "New York"], ["America/Los_Angeles", "Los Angeles"], ["America/Sao_Paulo", "São Paulo"], ["Africa/Lagos", "Lagos"], ["Asia/Dubai", "Dubai"], ["Asia/Kolkata", "Delhi"], ["Asia/Shanghai", "Shanghai"], ["Asia/Seoul", "Seoul"], ["Asia/Tokyo", "Tokyo"], ["Australia/Sydney", "Sydney"]]);
+const list = document.getElementById('list');
+let timer;
+function draw() {
+    clearTimeout(timer);
+    const now = new Date();
+    const today = now.toDateString();
+    list.replaceChildren(...[man.settings.a, man.settings.b, man.settings.c].map(zone => {
+        const there = new Date(now.toLocaleString('en-US', {timeZone: zone}));
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = '<span class="dot"></span><div class="city"><div></div><div class="man-dim"></div></div><span class="time"></span>';
+        row.querySelector('.dot').classList.toggle('night', there.getHours() < 6 || there.getHours() >= 20);
+        row.querySelector('.city div').textContent = names[zone] ?? zone;
+        row.querySelector('.man-dim').textContent = there.toDateString() === today ? '' : now.toLocaleDateString(man.locale, {timeZone: zone, weekday: 'long'});
+        row.querySelector('.time').textContent = now.toLocaleTimeString(man.locale, {timeZone: zone, hour: 'numeric', minute: '2-digit'});
+        return row;
+    }));
+    timer = setTimeout(draw, 60000 - Date.now() % 60000 + 20);
+}
+man.on('settings', draw);
+draw();
+</script>

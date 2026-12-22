@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/man/theme.css">
+<style>
+.man-tile { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#days { font-size: 3.6em; font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; }
+#what { font-weight: 600; margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+<div class="man-tile"><div id="days"></div><div id="what"></div><div id="date" class="man-dim"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+let timer;
+// The next time that day of the year comes; the day itself counts as 0.
+function draw() {
+    clearTimeout(timer);
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const {day, month, what} = man.settings;
+    let year = today.getFullYear(), next;
+    do next = new Date(year++, month - 1, day); while ((next < today || next.getMonth() !== month - 1) && year < today.getFullYear() + 9);
+    const days = Math.round((next - today) / 864e5);
+    $('days').textContent = days ? days.toLocaleString(man.locale) : '🎉';
+    $('what').textContent = what || (day === 1 && month === 1 ? next.getFullYear() : '');
+    $('date').textContent = next.toLocaleDateString(man.locale, {day: 'numeric', month: 'long', year: 'numeric'});
+    timer = setTimeout(draw, Math.min(36e5, new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1) - now + 500));
+}
+man.on('settings', draw);
+draw();
+</script>
