@@ -18,7 +18,7 @@ Docs: [ISO.md](ISO.md), [UPDATES.md](UPDATES.md), `man-installer/README.md`,
 ## License
 
 MAN's own code, artwork and documentation are **proprietary — Copyright (c)
-2026 MAN Corporation, all rights reserved** ([LICENSE](LICENSE)).
+2026 MAN Corporation (Kristián Trnka), all rights reserved** ([LICENSE](LICENSE)).
 Third-party software keeps its own license: MAN's patches in `src/` are
 under the GPL of the program they change, and the Rust libraries, the
 operating system components and the libraries bundled with DUHACH! are
