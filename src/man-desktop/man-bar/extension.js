@@ -16,6 +16,7 @@ import St from 'gi://St';
 
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as Panel from 'resource:///org/gnome/shell/ui/panel.js';
 import {ControlsState} from 'resource:///org/gnome/shell/ui/overviewControls.js';
 import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -133,6 +134,29 @@ export default class ManBar extends Extension {
         layout.panelBox.add_style_class_name('man-bar-box');
         panel.add_style_class_name('man-bar');
         layout.panelBox.connectObject('notify::height', () => this._place(), this);
+        // GNOME gives each side of the bar at most half of it, for the clock in the middle.
+        // Here the middle is mostly empty: the apps may use all the room up to the right side.
+        this._injections.overrideMethod(Panel.Panel.prototype, 'vfunc_allocate', original =>
+            function (box) {
+                if (this !== panel || this._centerBox.get_preferred_width(-1)[1] > 0) {
+                    original.call(this, box);
+                    return;
+                }
+                this.set_allocation(box);
+                const width = box.x2 - box.x1;
+                const right = Math.min(this._rightBox.get_preferred_width(-1)[1], width);
+                const left = Math.min(this._leftBox.get_preferred_width(-1)[1], width - right);
+                const rtl = this.get_text_direction() === Clutter.TextDirection.RTL;
+                const child = new Clutter.ActorBox({y1: 0, y2: box.y2 - box.y1});
+                const place = (actor, x, w) => {
+                    child.x1 = rtl ? width - x - w : x;
+                    child.x2 = child.x1 + w;
+                    actor.allocate(child);
+                };
+                place(this._leftBox, 0, left);
+                place(this._centerBox, left, 0);
+                place(this._rightBox, width - right, right);
+            });
 
         // Left: the MAN button and the apps.
         this._activities = panel.statusArea.activities?.container ?? null;
