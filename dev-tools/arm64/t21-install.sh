@@ -1,7 +1,7 @@
 #!/bin/bash
 # t21-install.sh DEBDIR "10 TEST 14" BASE DISK...: what TEST 14 adds, into image disks, and the
 # stamp; from a build machine (ARM64 builder: vdb = ARM, vdc = Apple; PC: an x86 VM, image = vdb).
-# man-satchel 0.4.0, Settings man27, Files man2, man-desktop-shell 1.17. Not Atelier, not the SDK.
+# man-satchel 0.4.0, Settings man27, Files man2, man-desktop-shell 1.18. Not Atelier, not the SDK.
 export DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 debs=$1 version=$2 base=$3; shift 3
 for disk; do
