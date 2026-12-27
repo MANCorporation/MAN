@@ -126,7 +126,7 @@ impl Ctx {
         for s in snaps {
             let (kind, icon_name) = kind_label(&s.kind);
             let row = adw::ActionRow::builder()
-                .title(glib::markup_escape_text(&s.description))
+                .title(glib::markup_escape_text(&crate::i18n::snapshot_name(&s.description)))
                 .subtitle(format!("{}  ·  {}", format_date(&s.created), kind))
                 .build();
             row.add_prefix(&icon(icon_name));
@@ -209,6 +209,7 @@ fn run_request(ctx: &C, req: Request, after_rollback: bool) {
         ctx.set_busy(false);
         match res {
             Ok(msg) => {
+                let msg = crate::i18n::tr_dyn(&msg);
                 if after_rollback {
                     ask_restart(&ctx, &msg);
                 } else {
@@ -251,7 +252,7 @@ fn ask_create(ctx: &C) {
 fn ask_delete(ctx: &C, s: &SnapshotInfo) {
     let dialog = adw::AlertDialog::new(
         Some(tr("Delete Snapshot?")),
-        Some(&trf("“{description}” from {date} will be deleted permanently.", &[("description", &s.description), ("date", &format_date(&s.created))])),
+        Some(&trf("“{description}” from {date} will be deleted permanently.", &[("description", &crate::i18n::snapshot_name(&s.description)), ("date", &format_date(&s.created))])),
     );
     dialog.add_response("cancel", tr("_Cancel"));
     dialog.add_response("delete", tr("_Delete"));
@@ -271,7 +272,7 @@ fn ask_restore(ctx: &C, s: &SnapshotInfo) {
         Some(tr("Restore This Snapshot?")),
         Some(&trf(
             "The system will return to “{description}” from {date} after a restart. Your personal files in Home are not changed.\n\nThe current system is saved as a snapshot first, so this can be undone.",
-            &[("description", &s.description), ("date", &format_date(&s.created))],
+            &[("description", &crate::i18n::snapshot_name(&s.description)), ("date", &format_date(&s.created))],
         )),
     );
     dialog.add_response("cancel", tr("_Cancel"));

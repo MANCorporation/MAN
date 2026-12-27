@@ -2,7 +2,7 @@
 # build-deb.sh: debs/man-widgets_VERSION_all.deb (the widget host, gallery, man-widget and MAN's own
 # widgets). The sidebar itself is the desktop part man-desktop/man-widgets in man-desktop-shell.
 set -e
-cd "$(dirname "$0")"; V=${1:-1.2}; R=$(mktemp -d); trap 'rm -rf "$R"' EXIT
+cd "$(dirname "$0")"; V=${1:-1.3}; R=$(mktemp -d); trap 'rm -rf "$R"' EXIT
 install -d $R/DEBIAN $R/usr/{bin,libexec/man,share/{applications,mime/packages,man-widgets/{host,widgets,locales},icons/hicolor/scalable/apps,doc/man-widgets}}
 install -m755 host/man-widget host/man-widget-gallery $R/usr/bin/
 install -m755 host/man-widgets-host $R/usr/libexec/man/
@@ -13,6 +13,7 @@ install -m644 data/com.man.WidgetGallery.desktop data/com.man.Widgets.desktop $R
 install -m644 data/man-widgets.xml $R/usr/share/mime/packages/
 install -m644 data/com.man.WidgetGallery.svg $R/usr/share/icons/hicolor/scalable/apps/
 install -m644 WIDGETS.md $R/usr/share/doc/man-widgets/
+python3 desktop-names.py $R/usr/share/applications/com.man.WidgetGallery.desktop
 chmod -R u=rwX,go=rX $R/usr
 cat > $R/DEBIAN/control <<C
 Package: man-widgets

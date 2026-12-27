@@ -1180,6 +1180,58 @@ msgstr "挂载、卸载或弹出"
 msgid "Info"
 msgstr "信息"
 
+#: i18n.rs:47
+msgid "MAN is ready."
+msgstr "MAN 已准备就绪。"
+
+#: i18n.rs:48
+msgid "MAN is ready. After the restart, your disk is encrypted in the background while you use the computer."
+msgstr "MAN 已准备就绪。重新启动后，磁盘会在您使用电脑时在后台加密。"
+
+#: i18n.rs:49
+msgid "MAN was installed on {disk} ({path})."
+msgstr "MAN 已安装到 {disk}（{path}）。"
+
+#: i18n.rs:50
+msgid "Snapshot “{name}” created."
+msgstr "已创建快照“{name}”。"
+
+#: i18n.rs:51
+msgid "Snapshot deleted."
+msgstr "已删除快照。"
+
+#: i18n.rs:52
+msgid "Snapshot settings saved."
+msgstr "已保存快照设置。"
+
+#: i18n.rs:53
+msgid "The system will be restored to “{name}” when you restart."
+msgstr "重新启动时，系统将恢复到“{name}”。"
+
+#: i18n.rs:54
+msgid "MAN {version} is ready to install. Restart the computer to finish."
+msgstr "MAN {version} 已准备好安装。请重新启动电脑以完成。"
+
+#: i18n.rs:55
+msgid "“{disk}” is erased."
+msgstr "已抹掉“{disk}”。"
+
+#: i18n.rs:56
+msgid "Daily snapshot"
+msgstr "每日快照"
+
+#: i18n.rs:57
+msgid "Fresh installation"
+msgstr "全新安装"
+
+#: i18n.rs:65
+msgid "Before update"
+msgstr "更新前"
+
+#: i18n.rs:66
+msgid "Before reinstall"
+msgstr "重新安装前"
+
 #: installer.rs:89
 msgid "No EFI system partition"
 msgstr "没有 EFI 系统分区"
@@ -1836,135 +1888,135 @@ msgstr "搜索国家/地区"
 msgid "MAN Flagged This Program as Malware"
 msgstr "MAN 已将此程序标记为恶意软件"
 
-#: marquee.rs:72
+#: marquee.rs:73
 msgid "Music"
 msgstr "音乐"
 
-#: marquee.rs:73
+#: marquee.rs:74
 msgid "Photos"
 msgstr "照片"
 
-#: marquee.rs:74
+#: marquee.rs:75
 msgid "Movies"
 msgstr "影片"
 
-#: marquee.rs:153
+#: marquee.rs:167
 msgid "Sharing as “{name}” at {address}"
 msgstr "正在以“{name}”的名称在 {address} 共享"
 
-#: marquee.rs:154
+#: marquee.rs:168
 msgid "Sharing as “{name}”. This computer is not connected to a network yet."
 msgstr "正在以“{name}”的名称共享。这台电脑尚未连接到网络。"
 
-#: marquee.rs:155
+#: marquee.rs:169
 msgid "Other computers cannot see your libraries."
 msgstr "其他电脑看不到您的资料库。"
 
-#: marquee.rs:165
+#: marquee.rs:179
 msgid "Sharing could not start."
 msgstr "无法开始共享。"
 
-#: marquee.rs:178
+#: marquee.rs:192
 msgid "The libraries could not be saved."
 msgstr "无法保存资料库。"
 
-#: marquee.rs:196
+#: marquee.rs:210
 msgid "Stop Sharing"
 msgstr "停止共享"
 
-#: marquee.rs:216
+#: marquee.rs:230
 msgid "Stop Sharing “{name}”?"
 msgstr "停止共享“{name}”?"
 
-#: marquee.rs:217
+#: marquee.rs:231
 msgid "The files stay on this computer. Other computers just cannot see this library any more."
 msgstr "文件仍保留在这台电脑上,只是其他电脑将不再能看到此资料库。"
 
-#: marquee.rs:220
+#: marquee.rs:234
 msgid "_Stop Sharing"
 msgstr "_停止共享"
 
-#: marquee.rs:254
+#: marquee.rs:268
 msgid "“{name}” is shared on this network."
 msgstr "“{name}”已在此网络上共享。"
 
-#: marquee.rs:263
+#: marquee.rs:277
 msgid "Edit Library"
 msgstr "编辑资料库"
 
-#: marquee.rs:263
+#: marquee.rs:277
 msgid "New Library"
 msgstr "新建资料库"
 
-#: marquee.rs:274
+#: marquee.rs:288
 msgid "Folders and Files"
 msgstr "文件夹和文件"
 
-#: marquee.rs:276
+#: marquee.rs:290
 msgid "Add Folder…"
 msgstr "添加文件夹…"
 
-#: marquee.rs:277
+#: marquee.rs:291
 msgid "Add Files…"
 msgstr "添加文件…"
 
-#: marquee.rs:286
+#: marquee.rs:300
 msgid "C_reate"
 msgstr "_创建"
 
-#: marquee.rs:312
+#: marquee.rs:326
 msgid "Nothing added yet"
 msgstr "尚未添加任何内容"
 
-#: marquee.rs:320
+#: marquee.rs:334
 msgid "Remove"
 msgstr "移除"
 
-#: marquee.rs:413
+#: marquee.rs:427
 msgid "Shared Libraries"
 msgstr "共享资料库"
 
-#: marquee.rs:415
+#: marquee.rs:429
 msgid "Create Library"
 msgstr "创建资料库"
 
-#: marquee.rs:420
+#: marquee.rs:434
 msgid "Share Your Media"
 msgstr "共享您的媒体"
 
-#: marquee.rs:421
+#: marquee.rs:435
 msgid "Choose folders or files, and other computers on this network can play them in Marquee."
 msgstr "选择文件夹或文件,此网络上的其他电脑即可在 Marquee 中播放。"
 
-#: marquee.rs:426
+#: marquee.rs:440
 msgid "Anyone on this network can play what you share here, without a password, so share only on networks you trust. On the other computer, open Marquee and go to Network."
 msgstr "此网络上的任何人都可以无需密码播放您在此共享的内容,因此请只在您信任的网络上共享。在另一台电脑上,打开 Marquee 并前往 Network。"
 
-#: marquee.rs:427
+#: marquee.rs:441
 msgid "Share on This Network"
 msgstr "在此网络上共享"
 
-#: marquee.rs:430
+#: marquee.rs:444
 msgid "Libraries"
 msgstr "库"
 
-#: marquee.rs:501
+#: marquee.rs:515
 msgid "Create _Shared Library"
 msgstr "_创建共享资料库"
 
-#: marquee.rs:501
+#: marquee.rs:515
 msgid "Shared _Libraries"
 msgstr "_共享资料库"
 
-#: marquee.rs:504
+#: marquee.rs:518
 msgid "_Open Marquee"
 msgstr "_打开 Marquee"
 
-#: marquee.rs:513
+#: marquee.rs:527
 msgid "Welcome to Marquee"
 msgstr "欢迎使用 Marquee"
 
-#: marquee.rs:513
+#: marquee.rs:527
 msgid "Would you like to open Marquee, or share your movies, music and photos with other computers on this network?"
 msgstr "您想打开 Marquee,还是与此网络上的其他电脑共享您的影片、音乐和照片?"
 
@@ -2688,17 +2740,9 @@ msgstr "正在检查这台电脑…"
 msgid "Daily"
 msgstr "每日"
 
-#: snapshots.rs:85
-msgid "Before update"
-msgstr "更新前"
-
 #: snapshots.rs:86
 msgid "Before restore"
 msgstr "还原前"
-
-#: snapshots.rs:87
-msgid "Before reinstall"
-msgstr "重新安装前"
 
 #: snapshots.rs:88
 msgid "Manual"
@@ -2724,35 +2768,35 @@ msgstr "删除快照"
 msgid "{free} free of {size}. System, home and snapshots share this space; snapshots only use space for what changed since they were taken."
 msgstr "共 {size}，可用 {free}。系统、主文件夹和快照共用此空间；快照只占用自创建以来发生变化的部分。"
 
-#: snapshots.rs:229
+#: snapshots.rs:230
 msgid "Create Snapshot"
 msgstr "创建快照"
 
-#: snapshots.rs:229
+#: snapshots.rs:230
 msgid "Save the current state of the system. Your personal files in Home are not included."
 msgstr "保存系统的当前状态。不包括主文件夹中的个人文件。"
 
-#: snapshots.rs:230
+#: snapshots.rs:231
 msgid "Description, for example “Before installing drivers”"
 msgstr "描述，例如“安装驱动程序前”"
 
-#: snapshots.rs:245
+#: snapshots.rs:246
 msgid "Manual snapshot"
 msgstr "手动快照"
 
-#: snapshots.rs:253
+#: snapshots.rs:254
 msgid "Delete Snapshot?"
 msgstr "删除快照？"
 
-#: snapshots.rs:254
+#: snapshots.rs:255
 msgid "“{description}” from {date} will be deleted permanently."
 msgstr "{date} 的“{description}”将被永久删除。"
 
-#: snapshots.rs:271
+#: snapshots.rs:272
 msgid "Restore This Snapshot?"
 msgstr "还原此快照？"
 
-#: snapshots.rs:272
+#: snapshots.rs:273
 msgid ""
 "The system will return to “{description}” from {date} after a restart. Your personal files in Home are not changed.\n"
 "\n"
@@ -2762,91 +2806,91 @@ msgstr ""
 "\n"
 "当前系统会先保存为快照，因此可以撤消。"
 
-#: snapshots.rs:291
+#: snapshots.rs:292
 msgid "Restart to Finish Restoring"
 msgstr "重新启动以完成还原"
 
-#: snapshots.rs:292
+#: snapshots.rs:293
 msgid "Restart _Later"
 msgstr "稍后重新启动(_L)"
 
-#: snapshots.rs:293
+#: snapshots.rs:294
 msgid "Restart _Now"
 msgstr "立即重新启动(_N)"
 
-#: snapshots.rs:306
+#: snapshots.rs:307
 msgid "Snapshots"
 msgstr "快照"
 
-#: snapshots.rs:317
+#: snapshots.rs:318
 msgid "Restore Points"
 msgstr "还原点"
 
-#: snapshots.rs:318
+#: snapshots.rs:319
 msgid "Snapshots save the state of the operating system. Restoring one brings the system back to that moment, which helps after a bad update or configuration change. Your personal files in Home are never touched."
 msgstr "快照保存操作系统的状态。还原快照会使系统回到那一时刻，有助于在更新或配置更改出错后恢复。您的个人文件绝不会被改动。"
 
-#: snapshots.rs:325
+#: snapshots.rs:326
 msgid "Automatic Snapshots"
 msgstr "自动快照"
 
-#: snapshots.rs:326
+#: snapshots.rs:327
 msgid "Daily Snapshots"
 msgstr "每日快照"
 
-#: snapshots.rs:326
+#: snapshots.rs:327
 msgid "Once a day while the computer is on"
 msgstr "电脑开机时每天一次"
 
-#: snapshots.rs:328
+#: snapshots.rs:329
 msgid "Daily Snapshots to Keep"
 msgstr "保留的每日快照数"
 
-#: snapshots.rs:329
+#: snapshots.rs:330
 msgid "Before Software Updates"
 msgstr "软件更新前"
 
-#: snapshots.rs:329
+#: snapshots.rs:330
 msgid "Taken automatically when packages are installed, upgraded or removed"
 msgstr "在安装、升级或删除软件包时自动创建"
 
-#: snapshots.rs:331
+#: snapshots.rs:332
 msgid "Update Snapshots to Keep"
 msgstr "保留的更新快照数"
 
-#: snapshots.rs:337
+#: snapshots.rs:338
 msgid "Storage"
 msgstr "存储"
 
-#: snapshots.rs:338
+#: snapshots.rs:339
 msgid "Disk Space"
 msgstr "磁盘空间"
 
-#: snapshots.rs:342
+#: snapshots.rs:343
 msgid "If MAN Does Not Start"
 msgstr "如果 MAN 无法启动"
 
-#: snapshots.rs:343
+#: snapshots.rs:344
 msgid "Choose “Restore a MAN snapshot” in the boot menu to bring back a working system."
 msgstr "在启动菜单中选择“Restore a MAN snapshot”即可恢复正常工作的系统。"
 
-#: snapshots.rs:351
+#: snapshots.rs:352
 msgid "Snapshots Are Not Available"
 msgstr "快照不可用"
 
-#: snapshots.rs:352
+#: snapshots.rs:353
 msgid "Snapshots work on MAN installed with the Btrfs layout created by the MAN installer. This system (for example a live session) does not use it."
 msgstr "快照适用于以 MAN 安装程序的 Btrfs 布局安装的 MAN。此系统（例如 Live 会话）未使用该布局。"
 
-#: snapshots.rs:358
+#: snapshots.rs:359
 msgid "A restore is waiting: restart the computer to finish it"
 msgstr "有一个还原正在等待：请重新启动电脑以完成"
 
-#: snapshots.rs:359
+#: snapshots.rs:360
 msgid "Restart Now"
 msgstr "立即重新启动"
 
-#: snapshots.rs:402
+#: snapshots.rs:403
 msgid "Please wait until the current operation finishes."
 msgstr "请等待当前操作完成。"
 

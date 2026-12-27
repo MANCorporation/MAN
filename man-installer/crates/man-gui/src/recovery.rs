@@ -270,7 +270,7 @@ fn snapshots_page(ctx: &C) -> adw::NavigationPage {
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).build();
     list.add_css_class("boxed-list");
     for s in ctx.info.borrow().snapshots.iter() {
-        let row = adw::ActionRow::builder().title(glib::markup_escape_text(&s.description)).subtitle(date_of(&s.created)).activatable(true).build();
+        let row = adw::ActionRow::builder().title(glib::markup_escape_text(&crate::i18n::snapshot_name(&s.description))).subtitle(date_of(&s.created)).activatable(true).build();
         row.add_suffix(&icon("go-next-symbolic"));
         let (ctx, s) = (ctx.clone(), s.clone());
         row.connect_activated(move |_| confirm_restore(&ctx, &s));
@@ -283,7 +283,7 @@ fn snapshots_page(ctx: &C) -> adw::NavigationPage {
 fn confirm_restore(ctx: &C, s: &SnapshotInfo) {
     let when = date_of(&s.created);
     let dialog = adw::AlertDialog::new(
-        Some(&trf("Restore “{name}”?", &[("name", &s.description)])),
+        Some(&trf("Restore “{name}”?", &[("name", &crate::i18n::snapshot_name(&s.description))])),
         Some(&trf("Your system goes back to how it was on {date}. Your files stay. The system as it is now is kept as a snapshot, so you can come back to it.", &[("date", &when)])),
     );
     dialog.add_response("cancel", tr("_Cancel"));

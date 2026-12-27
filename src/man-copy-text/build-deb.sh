@@ -2,11 +2,12 @@
 # build-deb.sh: debs/man-copy-text_VERSION_all.deb. The button in the screenshot tool, the shortcut and
 # the notification are in man-desktop/man-look/copytext.js; words in man-widgets/locales.
 set -e
-cd "$(dirname "$0")"; V=${1:-1.0}; R=$(mktemp -d); trap 'rm -rf "$R"' EXIT
+cd "$(dirname "$0")"; V=${1:-1.1}; R=$(mktemp -d); trap 'rm -rf "$R"' EXIT
 install -Dm755 man-copy-text $R/usr/libexec/man/man-copy-text
 install -Dm644 languages.json $R/usr/share/man-copy-text/languages.json
 install -Dm644 com.man.CopyText.desktop $R/usr/share/applications/com.man.CopyText.desktop
 install -Dm644 com.man.CopyText.svg $R/usr/share/icons/hicolor/scalable/apps/com.man.CopyText.svg
+python3 ../man-widgets/desktop-names.py $R/usr/share/applications/com.man.CopyText.desktop
 mkdir -p $R/DEBIAN debs; chmod -R u=rwX,go=rX $R
 cat > $R/DEBIAN/control <<C
 Package: man-copy-text

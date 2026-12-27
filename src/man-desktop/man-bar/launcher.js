@@ -15,6 +15,12 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Util from 'resource:///org/gnome/shell/misc/util.js';
 
+/** Lower case without accents, so that "kopir" finds "Kopírovat text". */
+function plain(text) {
+    return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[łđøı]/g, c => ({'ł': 'l', 'đ': 'd', 'ø': 'o', 'ı': 'i'})[c]).normalize('NFC');
+}
+
 const ICON_SIZE = 64;
 const TILE_WIDTH = 118;
 const BROWSER_ID = 'org.gnome.Epiphany.desktop';
@@ -716,14 +722,14 @@ export class Launcher {
         this._content.destroy_all_children();
         this._first = null;
         const all = this._apps();
-        const query = this._entry.text.trim().toLowerCase();
+        const query = plain(this._entry.text.trim());
 
         if (query) {
-            const found = all.filter(a => a.name.toLowerCase().includes(query) ||
-                (a.info.get_keywords?.() ?? []).some(k => k.toLowerCase().includes(query)) ||
-                (a.info.get_generic_name() ?? '').toLowerCase().includes(query));
-            found.sort((a, b) => Number(!a.name.toLowerCase().startsWith(query)) -
-                Number(!b.name.toLowerCase().startsWith(query)));
+            const found = all.filter(a => plain(a.name).includes(query) ||
+                (a.info.get_keywords?.() ?? []).some(k => plain(k).includes(query)) ||
+                plain(a.info.get_generic_name() ?? '').includes(query));
+            found.sort((a, b) => Number(!plain(a.name).startsWith(query)) -
+                Number(!plain(b.name).startsWith(query)));
             if (found.length) {
                 this._content.add_child(new St.Label({text: t('Applications'), style_class: 'man-launcher-section'}));
                 this._addGrid(found.map(a => a.app));
@@ -764,7 +770,7 @@ export class Launcher {
                 continue;
             for (const id of info.list_actions()) {
                 const title = info.get_action_name(id);
-                if (n === 5 || !title?.toLowerCase().includes(query))
+                if (n === 5 || !plain(title ?? '').includes(query))
                     continue;
                 n++;
                 this._content.add_child(this._webRow(info.get_icon(), title, name, () => {

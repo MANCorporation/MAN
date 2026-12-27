@@ -1697,7 +1697,7 @@ fn preparing_page(ctx: &C) -> adw::NavigationPage {
                     ctx.state.borrow_mut().finished = true;
                     visual.set_visible_child_name("done");
                     title.set_label(tr("All Done!"));
-                    detail.set_label(&message);
+                    detail.set_label(&tr_dyn(&message));
                     back.set_visible(false);
                     show.set_visible(false);
                     revealer.set_reveal_child(true);

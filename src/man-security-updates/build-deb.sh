@@ -1,7 +1,7 @@
 #!/bin/bash
 # build-deb.sh: debs/man-security-updates_VERSION_all.deb
 set -e
-cd "$(dirname "$0")"; V=${1:-1.0}; R=$(mktemp -d); trap 'rm -rf "$R"' EXIT; S=$R/usr/share/man-security-updates
+cd "$(dirname "$0")"; V=${1:-1.1}; R=$(mktemp -d); trap 'rm -rf "$R"' EXIT; S=$R/usr/share/man-security-updates
 install -Dm755 man-security-updates $R/usr/libexec/man/man-security-updates
 install -Dm644 sources/debian.sources $S/sources/debian.sources; install -Dm644 preferences/debian.pref $S/preferences/debian.pref
 install -Dm644 security-updates.conf $R/etc/man/security-updates.conf
