@@ -113,6 +113,9 @@ fn watch(store: &Store) -> Result<()> {
     use rustix::event::{poll, PollFd, PollFlags, Timespec};
     use rustix::fs::inotify;
     let failed = |e: rustix::io::Errno| Problem::new(format!("The Satchels folder cannot be watched: {e}"), "Restart the computer.");
+    if let Err(p) = store.refresh() {
+        eprintln!("satchel: {p}");
+    }
     loop {
         std::fs::create_dir_all(&store.folder).map_err(|e| Problem::new(format!("{}: {e}", store.folder.display()), "Check your home folder."))?;
         let i = inotify::init(inotify::CreateFlags::CLOEXEC | inotify::CreateFlags::NONBLOCK).map_err(failed)?;
@@ -123,6 +126,7 @@ fn watch(store: &Store) -> Result<()> {
             if let Err(p) = sync(store, false) {
                 eprintln!("satchel: {p}");
             }
+            store.dress();
             let mut buf = [std::mem::MaybeUninit::uninit(); 4096];
             let mut wait = None;
             // Until something happens, then until it is quiet for a moment.

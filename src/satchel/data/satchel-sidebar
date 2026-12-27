@@ -1,4 +1,10 @@
 #!/bin/sh
+# Gives the Satchels folder its icon, once: who picks another one keeps it.
+own="${XDG_CONFIG_HOME:-$HOME/.config}/satchel/folder-icon"
+if [ ! -e "$own" ]; then
+  mkdir -p "$HOME/Satchels" "$(dirname "$own")"
+  gio set "$HOME/Satchels" metadata::custom-icon file:///usr/share/icons/hicolor/scalable/places/folder-satchels.svg 2>/dev/null && : > "$own"
+fi
 # Pins the Satchels folder in the Files sidebar, once: who unpins it keeps it so.
 mark="${XDG_CONFIG_HOME:-$HOME/.config}/satchel/pinned"
 [ -e "$mark" ] && exit 0

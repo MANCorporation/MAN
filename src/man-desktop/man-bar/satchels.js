@@ -75,7 +75,7 @@ class Satchel {
             return;
         this.actor.accessible_name = `${name}: ${pill.text}`;
         this._icon.gicon = pill.icon ? new Gio.ThemedIcon({name: pill.icon})
-            : icon ? Gio.FileIcon.new(Gio.File.new_for_path(icon)) : new Gio.ThemedIcon({name: 'application-x-executable-symbolic'});
+            : icon ? Gio.FileIcon.new(Gio.File.new_for_path(icon)) : new Gio.ThemedIcon({name: 'satchel-app-symbolic'});
         this._label.text = pill.text;
         this._label.visible = !!pill.text;
         const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(pill.color ?? '');

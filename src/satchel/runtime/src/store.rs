@@ -278,7 +278,7 @@ impl Store {
         let esc = |s: &str| s.replace('\\', "\\\\");
         let m = &c.manifest;
         let keywords: String = m.keywords.iter().map(|k| format!("{};", esc(k).replace(';', "\\;"))).collect();
-        let icon = self.icon(c).map(|p| esc(&p.to_string_lossy())).unwrap_or_else(|| "application-x-executable".into());
+        let icon = self.icon(c).map(|p| esc(&p.to_string_lossy())).unwrap_or_else(|| "satchel-app".into());
         let groups = satchel_format::CATEGORIES.iter().find(|(n, _)| *n == m.category).map_or("", |(_, g)| g);
         let mut text = format!(
             "[Desktop Entry]\nType=Application\nName={}\nComment={}\nExec=satchel-run {id} %F\nIcon={icon}\nKeywords={keywords}\nCategories={groups}\nStartupWMClass={id}\nX-Satchel={id}\n",
@@ -298,11 +298,32 @@ impl Store {
                 text += &format!("\n[Desktop Action {}]\nName={}\nExec=satchel-run {id} --action {}\n", a.id, esc(&a.name), a.id);
             }
         }
+        if fs::read_to_string(self.launcher(id)).is_ok_and(|now| now == text) {
+            return Ok(());
+        }
         write_whole(&self.launcher(id), text.as_bytes())?;
         if !kinds.is_empty() {
             let _ = Command::new("update-desktop-database").arg("-q").arg(&self.launchers).status();
         }
         Ok(())
+    }
+
+    /// After an update of MAN: what is written about each app is as this version writes it.
+    pub fn refresh(&self) -> Result<()> {
+        let _lock = self.lock()?;
+        for (id, c) in self.all() {
+            self.write_launcher(&id, &c)?;
+        }
+        Ok(())
+    }
+
+    /// Files shows each app's file as the app's icon. Without one it is a Satchel, by its type.
+    pub fn dress(&self) {
+        for c in self.all().values() {
+            if let Some(icon) = self.icon(c) {
+                let _ = Command::new("gio").arg("set").arg(&c.file).args(["metadata::custom-icon", &uri(&icon)]).stderr(std::process::Stdio::null()).status();
+            }
+        }
     }
 
     /// Unpacked apps that are no longer current and not running.
@@ -388,11 +409,16 @@ fn quoted(s: &str) -> String {
     o + "\""
 }
 
+fn uri(p: &Path) -> String {
+    let plain = |b: &u8| b.is_ascii_alphanumeric() || b"/-._~@".contains(b);
+    p.as_os_str().as_encoded_bytes().iter().fold("file://".into(), |s, b| if plain(b) { s + &(*b as char).to_string() } else { format!("{s}%{b:02X}") })
+}
+
 /// A notification from MAN itself, or from an app the user allowed.
 pub fn notify(app: &str, icon: Option<&Path>, title: &str, body: &str) {
     let clean = |s: &str, n: usize| -> String { s.chars().filter(|c| !c.is_control() || *c == '\n').take(n).collect() };
     let body = clean(body, 500).replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-    let icon = icon.map(|i| i.to_string_lossy().into_owned()).unwrap_or_else(|| "application-vnd.man.satchel".into());
+    let icon = icon.map(|i| i.to_string_lossy().into_owned()).unwrap_or_else(|| "satchel-app".into());
     let _ = Command::new("gdbus")
         .args(["call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify"])
         .args([quoted(app), "uint32 0".into(), quoted(&icon), quoted(&clean(title, 100)), quoted(&body), "@as []".into(), "@a{sv} {}".into(), "int32 -1".into()])

@@ -8,6 +8,7 @@ def check(name, ok, more=''):
 W = pathlib.Path(tempfile.mkdtemp(prefix='satchel-')); home = W / 'home'; home.mkdir(); (W / 'rt').mkdir(mode=0o700); b = W / 'bin'; b.mkdir()
 shutil.copy2(ROOT / 'target/debug/satchel-run', b); shutil.copy2(SDK / 'target/debug/satchel', b)
 (b / 'satchel-ask').write_text(f'#!/bin/sh\necho "$@" >> {W}/asked\nprintf allow\n'); (b / 'gdbus').write_text(f'#!/bin/sh\necho "$@" >> {W}/notes\n')
+(b / 'gio').write_text(f'#!/bin/sh\necho "$@" >> {W}/gio\n')
 for f in b.iterdir(): f.chmod(0o755)
 real = os.environ['HOME']
 env = {'HOME': str(home), 'PATH': f'{b}:' + os.environ['PATH'], 'XDG_RUNTIME_DIR': str(W / 'rt'), 'USER': 'dev', 'LANG': 'C.UTF-8', 'CARGO_HOME': os.environ.get('CARGO_HOME', real + '/.cargo'), 'RUSTUP_HOME': os.environ.get('RUSTUP_HOME', real + '/.rustup'), 'SATCHEL_SDK': str(SDK)}
@@ -34,6 +35,7 @@ try:
     watcher = subprocess.Popen([b / 'satchel-run', '--watch'], env=env, stdout=subprocess.DEVNULL); S = home / 'Satchels'; check('the folder is made', wait(S.is_dir)); time.sleep(.3)
     L = home / '.local/share/applications/satchel-com.dev.teatime.desktop'; apps = home / '.local/share/satchel/apps'
     t = time.time(); shutil.copy(satch, S); check('dropped in: appears in the launcher', wait(L.exists)); print(f'      after {time.time() - t:.2f} s'); print(L.read_text())
+    check('Files shows its icon', wait(lambda: (W / 'gio').exists() and 'Tea Time.satch metadata::custom-icon file:///' in (W / 'gio').read_text()))
     r = run('satchel-run', 'com.dev.teatime'); check('opens; asked once who made it', 'Hello from Tea Time!' in r.stdout and (W / 'asked').read_text().startswith('first '), r)
     run('satchel-run', 'com.dev.teatime'); check('not asked a second time', len((W / 'asked').read_text().splitlines()) == 1)
     v = subprocess.run(['desktop-file-validate', L], capture_output=True, text=True) if shutil.which('desktop-file-validate') else None; check('launcher entry is valid', not v or v.returncode == 0, v)

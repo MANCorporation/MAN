@@ -113,7 +113,7 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
     let app_icon = match (&q.picture, icon.is_empty()) {
         (Some(p), _) => gtk::Image::from_paintable(Some(p)),
         (None, false) => gtk::Image::from_file(&icon),
-        (None, true) => gtk::Image::from_icon_name("application-x-executable"),
+        (None, true) => gtk::Image::from_icon_name("satchel-app"),
     };
     app_icon.set_pixel_size(72);
     picture.set_child(Some(&app_icon));
