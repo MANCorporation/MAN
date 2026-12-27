@@ -1,0 +1,11 @@
+#!/bin/sh
+# Pins the Satchels folder in the Files sidebar, once: who unpins it keeps it so.
+mark="${XDG_CONFIG_HOME:-$HOME/.config}/satchel/pinned"
+[ -e "$mark" ] && exit 0
+mkdir -p "$HOME/Satchels" "$(dirname "$mark")" "$HOME/.config/gtk-3.0"
+list="$HOME/.config/gtk-3.0/bookmarks"
+uri=$(python3 -Ic 'import pathlib; print((pathlib.Path.home() / "Satchels").as_uri())')
+# A last line without its end must not run into the new one.
+[ -s "$list" ] && [ -n "$(tail -c1 "$list")" ] && echo >> "$list"
+grep -qxF -e "$uri" -e "$uri Satchels" "$list" 2>/dev/null || echo "$uri Satchels" >> "$list"
+: > "$mark"

@@ -106,7 +106,7 @@ fn arguments(app: &Path, data: &Path, meeting: &Path, manifest: &Manifest, secco
     let me = std::env::current_exe().map_err(|e| io("Starting the app", e))?;
     a.bind("--ro-bind", &me, "/run/satchel-init");
 
-    a.add(&["--perms", "0700", "--dir", "/run/user/app"]);
+    a.add(&["--perms", "0700", "--size", "67108864", "--tmpfs", "/run/user/app"]);
     if let Some(w) = std::env::var_os("WAYLAND_DISPLAY").filter(|w| !w.is_empty()) {
         a.bind("--ro-bind-try", &runtime_dir()?.join(w), "/run/user/app/wayland-0");
         a.env("WAYLAND_DISPLAY", "wayland-0");
@@ -120,6 +120,8 @@ fn arguments(app: &Path, data: &Path, meeting: &Path, manifest: &Manifest, secco
     a.env("HOME", "/home/app");
     a.env("PATH", "/usr/bin");
     a.env("GDK_BACKEND", "wayland");
+    // Settings in the app's own folder; there is no settings service in here.
+    a.env("GSETTINGS_BACKEND", "keyfile");
     a.env("LD_LIBRARY_PATH", &format!("/app/lib/{ARCH}"));
     a.env("SATCHEL", "1");
     a.env("SATCHEL_ID", &manifest.id);

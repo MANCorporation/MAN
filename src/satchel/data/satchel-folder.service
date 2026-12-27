@@ -1,0 +1,14 @@
+[Unit]
+Description=Looks after the Satchels folder
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStartPre=-/usr/libexec/man/satchel-sidebar
+ExecStart=/usr/bin/satchel-run --watch
+Restart=on-failure
+RestartSec=2
+Slice=background.slice
+
+[Install]
+WantedBy=graphical-session.target
