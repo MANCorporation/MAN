@@ -81,10 +81,11 @@ export default class ManWidgets extends Extension {
         this._sizes = new Map();     // widget id → last height in the sidebar
         this._shapes = new Map();    // widget id → its glass [x, y, width, height, radius] in its window
         this._panes = new Map();     // widget id → Glass behind it
-        this._shown = this._settings.get_boolean('show-sidebar');
         this._page = 0;
         this._pages = 1;
+        // First: loading turns the sidebar off where there are no widgets.
         this._load();
+        this._shown = this._settings.get_boolean('show-sidebar');
 
         this._leaving = false;
         this._buildSidebar();

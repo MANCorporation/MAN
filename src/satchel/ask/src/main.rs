@@ -1,7 +1,8 @@
 //! MAN's question windows for Satchels. They run outside the sandbox, so an app
 //! can neither draw over them nor press their buttons.
 //!
-//! satchel-ask permission internet|notifications REASON
+//! satchel-ask permission WHAT REASON
+//! satchel-ask add FILE.satch | thumbnail FILE.satch OUT.png SIZE
 //! satchel-ask first FINGERPRINT | url ADDRESS | open TYPES | save NAME
 //!
 //! Prints "allow" or "deny", or the chosen path. Exit code 1: closed without an answer.
@@ -32,28 +33,53 @@ struct Question {
     note: String,
     yes: &'static str,
     no: &'static str,
+    /// Another icon than the asking app's.
+    picture: Option<gtk::gdk::Texture>,
+}
+
+/// The icon inside a .satch, drawn at this size.
+fn pixels(o: satchel_format::Opened, size: i32) -> Option<gtk::gdk_pixbuf::Pixbuf> {
+    let (_, bytes) = o.icon().ok()??;
+    let s = gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(bytes));
+    gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(&s, size, size, true, gio::Cancellable::NONE).ok()
+}
+
+fn picture(o: satchel_format::Opened, size: i32) -> Option<gtk::gdk::Texture> {
+    let png = pixels(o, size)?.save_to_bufferv("png", &[]).ok()?;
+    gtk::gdk::Texture::from_bytes(&glib::Bytes::from_owned(png)).ok()
 }
 
 fn question(kind: &str, arg: &str, more: &str) -> Option<Question> {
     let (name, developer) = (var("SATCHEL_ASK_NAME"), var("SATCHEL_ASK_DEVELOPER"));
     let says = |s: &str| if s.is_empty() { String::new() } else { format!("The app says: “{s}”") };
     Some(match (kind, arg) {
-        ("permission", "internet") => Question {
-            icon: "network-wireless-symbolic",
-            title: format!("Allow “{name}” to use the internet?"),
-            says: says(more),
-            note: "You can change this later in Settings.".into(),
-            yes: "Allow",
-            no: "Don’t Allow",
-        },
-        ("permission", "notifications") => Question {
-            icon: "preferences-system-notifications-symbolic",
-            title: format!("Allow “{name}” to send notifications?"),
-            says: says(more),
-            note: "You can change this later in Settings.".into(),
-            yes: "Allow",
-            no: "Don’t Allow",
-        },
+        ("permission", what) => {
+            let (icon, does) = match what {
+                "internet" => ("network-wireless-symbolic", "use the internet"),
+                "notifications" => ("preferences-system-notifications-symbolic", "send notifications"),
+                "microphone" => ("audio-input-microphone-symbolic", "use the microphone"),
+                "camera" => ("camera-photo-symbolic", "use the camera"),
+                "shortcuts" => ("input-keyboard-symbolic", "react to its own keys everywhere"),
+                _ => return None,
+            };
+            Question { icon, title: format!("Allow “{name}” to {does}?"), says: says(more), note: "You can change this later in Settings.".into(), yes: "Allow", no: "Don’t Allow", picture: None }
+        }
+        ("add", file) => {
+            let o = satchel_format::Opened::open(std::path::Path::new(file)).ok()?;
+            let m = &o.header.manifest;
+            let p = &m.permissions;
+            let asks: Vec<&str> = [(p.internet.is_some(), "internet"), (p.notifications.is_some(), "notifications"), (p.microphone.is_some(), "microphone"), (p.camera.is_some(), "camera"), (p.shortcuts.is_some(), "own keys")].iter().filter(|a| a.0).map(|a| a.1).collect();
+            let asks = if asks.is_empty() { "It asks for nothing.".into() } else { format!("It may ask for: {}.", asks.join(", ")) };
+            Question {
+                icon: "list-add-symbolic",
+                title: format!("Add “{}” to your Satchels?", m.name),
+                says: if m.summary.is_empty() { format!("Version {}", m.version) } else { m.summary.clone() },
+                note: format!("It says it was made by {}. MAN cannot check this.\n{asks}\nIt runs in a sandbox and cannot see your files.", m.developer),
+                yes: "Add",
+                no: "Cancel",
+                picture: picture(o, 144),
+            }
+        }
         ("first", key) => Question {
             icon: "security-medium-symbolic",
             title: format!("Open “{name}” for the first time?"),
@@ -61,6 +87,7 @@ fn question(kind: &str, arg: &str, more: &str) -> Option<Question> {
             note: format!("The app runs in a sandbox and cannot see your files.\nDeveloper key: {key}"),
             yes: "Open",
             no: "Cancel",
+            picture: None,
         },
         ("url", address) => Question {
             icon: "web-browser-symbolic",
@@ -69,6 +96,7 @@ fn question(kind: &str, arg: &str, more: &str) -> Option<Question> {
             note: "It opens in your browser.".into(),
             yes: "Open",
             no: "Cancel",
+            picture: None,
         },
         _ => return None,
     })
@@ -82,7 +110,11 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
     };
     let picture = gtk::Overlay::builder().halign(gtk::Align::Center).build();
     let icon = var("SATCHEL_ASK_ICON");
-    let app_icon = if icon.is_empty() { gtk::Image::from_icon_name("application-x-executable") } else { gtk::Image::from_file(&icon) };
+    let app_icon = match (&q.picture, icon.is_empty()) {
+        (Some(p), _) => gtk::Image::from_paintable(Some(p)),
+        (None, false) => gtk::Image::from_file(&icon),
+        (None, true) => gtk::Image::from_icon_name("application-x-executable"),
+    };
     app_icon.set_pixel_size(72);
     picture.set_child(Some(&app_icon));
     let badge = gtk::Image::builder().icon_name(q.icon).pixel_size(16).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["satchel-badge"]).build();
@@ -163,6 +195,10 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let get = |i: usize| args.get(i).cloned().unwrap_or_default();
     let (kind, arg, more) = (get(0), get(1), get(2));
+    if kind == "thumbnail" {
+        let p = satchel_format::Opened::open(std::path::Path::new(&arg)).ok().and_then(|o| pixels(o, get(3).parse().ok().filter(|s| (1..=1024).contains(s))?));
+        std::process::exit(if p.is_some_and(|p| p.savev(&more, "png", &[]).is_ok()) { 0 } else { 1 });
+    }
     let app = adw::Application::new(Some("com.man.SatchelAsk"), gio::ApplicationFlags::NON_UNIQUE);
     let done = Rc::new(Cell::new(false));
     app.connect_activate(glib::clone!(#[strong] done, move |app| {

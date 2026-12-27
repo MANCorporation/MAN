@@ -7,7 +7,7 @@ def check(name, ok, more=''):
     global bad; bad += not ok; print(('ok    ' if ok else 'FAIL  ') + name, '' if ok else more, flush=True)
 W = pathlib.Path(tempfile.mkdtemp(prefix='satchel-')); home = W / 'home'; home.mkdir(); (W / 'rt').mkdir(mode=0o700); b = W / 'bin'; b.mkdir()
 shutil.copy2(ROOT / 'target/debug/satchel-run', b); shutil.copy2(SDK / 'target/debug/satchel', b)
-(b / 'satchel-ask').write_text(f'#!/bin/sh\necho "$@" >> {W}/asked\nprintf allow\n'); (b / 'notify-send').write_text(f'#!/bin/sh\necho "$@" >> {W}/notes\n')
+(b / 'satchel-ask').write_text(f'#!/bin/sh\necho "$@" >> {W}/asked\nprintf allow\n'); (b / 'gdbus').write_text(f'#!/bin/sh\necho "$@" >> {W}/notes\n')
 for f in b.iterdir(): f.chmod(0o755)
 real = os.environ['HOME']
 env = {'HOME': str(home), 'PATH': f'{b}:' + os.environ['PATH'], 'XDG_RUNTIME_DIR': str(W / 'rt'), 'USER': 'dev', 'LANG': 'C.UTF-8', 'CARGO_HOME': os.environ.get('CARGO_HOME', real + '/.cargo'), 'RUSTUP_HOME': os.environ.get('RUSTUP_HOME', real + '/.rustup'), 'SATCHEL_SDK': str(SDK)}

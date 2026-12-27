@@ -43,13 +43,13 @@ export function formatSeconds(total) {
 }
 
 // The glow of a pill in colour [r, g, b]: dark at the top, the colour at the bottom.
-function glowStyle([r, g, b], strength = 1) {
+export function glowStyle([r, g, b], strength = 1) {
     const a = v => (v * strength).toFixed(2);
     return `background-gradient-direction: vertical; background-gradient-start: rgba(${r}, ${g}, ${b}, ${a(0.10)}); ` +
         `background-gradient-end: rgba(${r}, ${g}, ${b}, ${a(0.55)}); border-color: rgba(${r}, ${g}, ${b}, ${a(0.70)});`;
 }
 
-function makePill(styleClass, iconGicon, accessibleName) {
+export function makePill(styleClass, iconGicon, accessibleName) {
     const actor = new St.Button({
         style_class: `man-bar-pill man-bar-status ${styleClass}`,
         visible: false,

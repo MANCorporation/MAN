@@ -44,6 +44,15 @@ pub struct State {
     pub internet: Option<bool>,
     #[serde(default)]
     pub notifications: Option<bool>,
+    #[serde(default)]
+    pub microphone: Option<bool>,
+    #[serde(default)]
+    pub camera: Option<bool>,
+    #[serde(default)]
+    pub shortcuts: Option<bool>,
+    /// May show itself in the MAN Bar (yes, unless the user turned it off).
+    #[serde(default = "yes")]
+    pub bar: bool,
     #[serde(default = "yes")]
     pub sandbox: bool,
 }
@@ -54,7 +63,7 @@ fn yes() -> bool {
 
 impl Default for State {
     fn default() -> Self {
-        Self { key: String::new(), opened: false, internet: None, notifications: None, sandbox: true }
+        Self { key: String::new(), opened: false, internet: None, notifications: None, microphone: None, camera: None, shortcuts: None, bar: true, sandbox: true }
     }
 }
 
@@ -259,12 +268,30 @@ impl Store {
         let m = &c.manifest;
         let keywords: String = m.keywords.iter().map(|k| format!("{};", esc(k).replace(';', "\\;"))).collect();
         let icon = self.icon(c).map(|p| esc(&p.to_string_lossy())).unwrap_or_else(|| "application-x-executable".into());
-        let text = format!(
-            "[Desktop Entry]\nType=Application\nName={}\nComment={}\nExec=satchel-run {id}\nIcon={icon}\nKeywords={keywords}\nStartupWMClass={id}\nX-Satchel={id}\n",
+        let groups = satchel_format::CATEGORIES.iter().find(|(n, _)| *n == m.category).map_or("", |(_, g)| g);
+        let mut text = format!(
+            "[Desktop Entry]\nType=Application\nName={}\nComment={}\nExec=satchel-run {id} %F\nIcon={icon}\nKeywords={keywords}\nCategories={groups}\nStartupWMClass={id}\nX-Satchel={id}\n",
             esc(&m.name),
             esc(&m.summary)
         );
-        write_whole(&self.launcher(id), text.as_bytes())
+        if !m.plugin.is_empty() {
+            text += "NoDisplay=true\n";
+        }
+        let kinds = kinds(&m.opens);
+        if !kinds.is_empty() {
+            text += &format!("MimeType={kinds}\n");
+        }
+        if !m.actions.is_empty() {
+            text += &format!("Actions={}\n", m.actions.iter().map(|a| format!("{};", a.id)).collect::<String>());
+            for a in &m.actions {
+                text += &format!("\n[Desktop Action {}]\nName={}\nExec=satchel-run {id} --action {}\n", a.id, esc(&a.name), a.id);
+            }
+        }
+        write_whole(&self.launcher(id), text.as_bytes())?;
+        if !kinds.is_empty() {
+            let _ = Command::new("update-desktop-database").arg("-q").arg(&self.launchers).status();
+        }
+        Ok(())
     }
 
     /// Unpacked apps that are no longer current and not running.
@@ -281,6 +308,16 @@ impl Store {
                 let _ = fs::remove_dir_all(e.path());
             }
         }
+    }
+
+    /// Its file goes to the Trash, so it can come back.
+    pub fn remove(&self, id: &str) -> Result<()> {
+        let c = self.current(id).ok_or_else(|| Problem::new(format!("{id} is not installed."), "Look at `satchel-run --list`."))?;
+        let done = Command::new("gio").arg("trash").arg("--").arg(&c.file).status().is_ok_and(|s| s.success());
+        if !done {
+            return Err(Problem::new("The app could not be moved to the Trash.", "Take its file out of the Satchels folder by hand."));
+        }
+        self.sync().map(drop)
     }
 
     /// Forgets an app that is no longer installed: its data, answers and key.
@@ -301,14 +338,46 @@ impl Store {
     }
 }
 
+/// What the system calls files with these endings, for a launcher entry.
+fn kinds(endings: &[String]) -> String {
+    if endings.is_empty() {
+        return String::new();
+    }
+    let globs = fs::read_to_string("/usr/share/mime/globs2").unwrap_or_default();
+    let mut found = Vec::new();
+    for e in endings {
+        let pattern = format!("*.{e}");
+        // Lines are "weight:type:pattern", the likeliest first.
+        if let Some(k) = globs.lines().filter(|l| !l.starts_with('#')).find_map(|l| { let mut p = l.splitn(3, ':').skip(1); let k = p.next()?; (p.next()? == pattern).then_some(k) }) {
+            if !found.contains(&k) {
+                found.push(k);
+            }
+        }
+    }
+    found.iter().map(|k| format!("{k};")).collect()
+}
+
+/// A text as gdbus reads it on its command line.
+fn quoted(s: &str) -> String {
+    let mut o = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' | '\\' => o.extend(['\\', c]),
+            '\n' => o.push_str("\\n"),
+            _ => o.push(c),
+        }
+    }
+    o + "\""
+}
+
 /// A notification from MAN itself, or from an app the user allowed.
 pub fn notify(app: &str, icon: Option<&Path>, title: &str, body: &str) {
     let clean = |s: &str, n: usize| -> String { s.chars().filter(|c| !c.is_control() || *c == '\n').take(n).collect() };
     let body = clean(body, 500).replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-    let mut c = Command::new("notify-send");
-    c.arg(format!("--app-name={app}"));
-    if let Some(i) = icon {
-        c.arg("--icon").arg(i);
-    }
-    let _ = c.arg("--").arg(clean(title, 100)).arg(body).status();
+    let icon = icon.map(|i| i.to_string_lossy().into_owned()).unwrap_or_else(|| "application-vnd.man.satchel".into());
+    let _ = Command::new("gdbus")
+        .args(["call", "--session", "--dest", "org.freedesktop.Notifications", "--object-path", "/org/freedesktop/Notifications", "--method", "org.freedesktop.Notifications.Notify"])
+        .args([quoted(app), "uint32 0".into(), quoted(&icon), quoted(&clean(title, 100)), quoted(&body), "@as []".into(), "@a{sv} {}".into(), "int32 -1".into()])
+        .stdout(std::process::Stdio::null())
+        .status();
 }

@@ -23,6 +23,7 @@ import {Launcher} from './launcher.js';
 import {DesktopsIndicator, Multitasking} from './multitasking.js';
 import {AutoHide} from './autohide.js';
 import {Places} from './places.js';
+import {SatchelPills} from './satchels.js';
 import {ClockPills, MediaPill, RecordPill, hideDuplicatePlayers, setIconDir} from './pills.js';
 
 let iconSize = 32;
@@ -194,6 +195,7 @@ export default class ManBar extends Extension {
         this._clocks = new ClockPills();
         this._record = new RecordPill();
         this._dnd = new DndPill();
+        this._satchels = new SatchelPills();
         // GNOME's own recording indicator: the red recording pill takes its place.
         this._stockRecord = panel.statusArea.screenRecording?.container ?? null;
         if (this._stockRecord) {
@@ -203,8 +205,8 @@ export default class ManBar extends Extension {
         }
         const quick = panel.statusArea.quickSettings?.container;
         const at = Math.max(0, quick ? panel._rightBox.get_children().indexOf(quick) : 0);
-        // Order: what is playing, alarm/timers/stopwatch, recording, Focus.
-        for (const actor of [this._dnd.actor, this._record.actor, this._clocks.actor, this._media.actor])
+        // Order: what is playing, Satchels, alarm/timers/stopwatch, recording, Focus.
+        for (const actor of [this._dnd.actor, this._record.actor, this._clocks.actor, this._satchels.actor, this._media.actor])
             panel._rightBox.insert_child_at_index(actor, at);
 
         // The Activities view's own dash: hidden and given no room (the bar has the apps).
@@ -435,6 +437,8 @@ export default class ManBar extends Extension {
         this._clocks.destroy();
         this._record.destroy();
         this._dnd.destroy();
+        this._satchels.destroy();
+        this._satchels = null;
         this._media = this._clocks = this._record = this._dnd = null;
         if (this._stockRecord && this._stockRecordParent) {
             this._stockRecordParent.insert_child_at_index(this._stockRecord, Math.max(0, this._stockRecordIndex));

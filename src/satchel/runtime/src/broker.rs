@@ -1,6 +1,7 @@
 //! Answers the app's wishes from outside the sandbox. One JSON line in, one
 //! out; a chosen file comes along as an open handle, never as a path.
-use crate::store::{notify, Store};
+use crate::live::Live;
+use crate::store::{notify, State, Store};
 use rustix::net::{sendmsg, SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
 use satchel_format::{Manifest, Problem};
 use serde::Deserialize;
@@ -24,6 +25,31 @@ const MAX_LINE: u64 = 64 << 10;
 pub enum What {
     Internet,
     Notifications,
+    Microphone,
+    Camera,
+    Shortcuts,
+}
+
+impl What {
+    fn name(self) -> &'static str {
+        match self {
+            What::Internet => "internet",
+            What::Notifications => "notifications",
+            What::Microphone => "microphone",
+            What::Camera => "camera",
+            What::Shortcuts => "shortcuts",
+        }
+    }
+    /// The user's answer in the saved state.
+    fn slot(self, s: &mut State) -> &mut Option<bool> {
+        match self {
+            What::Internet => &mut s.internet,
+            What::Notifications => &mut s.notifications,
+            What::Microphone => &mut s.microphone,
+            What::Camera => &mut s.camera,
+            What::Shortcuts => &mut s.shortcuts,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -44,6 +70,18 @@ enum Call {
     OpenFile { #[serde(default)] types: Vec<String> },
     SaveFile { name: String },
     Look {},
+    /// Sound out: raw samples into the returned pipe. Hears nothing, so nobody is asked.
+    Play { rate: u32, channels: u8 },
+    Record { rate: u32, channels: u8 },
+    Camera { width: u32, height: u32 },
+    Bar { #[serde(default)] text: String, #[serde(default)] icon: String, #[serde(default)] color: String, #[serde(default)] progress: Option<f64> },
+    BarClear {},
+    Shortcuts {},
+    Focus {},
+    /// The next file the user opened with the app.
+    NextFile {},
+    /// From here on this connection only brings events.
+    Events {},
 }
 
 pub struct Broker {
@@ -54,11 +92,15 @@ pub struct Broker {
     /// One question at a time, and when the last one was closed.
     window: Mutex<Option<Instant>>,
     last_note: Mutex<Vec<Instant>>,
+    pub live: Arc<Live>,
+    media: Arc<()>,
 }
 
+const MAX_MEDIA: usize = 6;
+
 impl Broker {
-    pub fn new(manifest: Manifest, store: Store, icon: Option<PathBuf>, ask: PathBuf) -> Self {
-        Self { manifest, store, icon, ask, window: Mutex::new(None), last_note: Mutex::default() }
+    pub fn new(manifest: Manifest, store: Store, icon: Option<PathBuf>, ask: PathBuf, live: Arc<Live>) -> Self {
+        Self { manifest, store, icon, ask, window: Mutex::new(None), last_note: Mutex::default(), live, media: Arc::new(()) }
     }
 
     fn reason(&self, what: What) -> Option<&str> {
@@ -66,6 +108,9 @@ impl Broker {
         match what {
             What::Internet => p.internet.as_ref().map(|i| i.reason.as_str()),
             What::Notifications => p.notifications.as_ref().map(|n| n.reason.as_str()),
+            What::Microphone => p.microphone.as_ref().map(|n| n.reason.as_str()),
+            What::Camera => p.camera.as_ref().map(|n| n.reason.as_str()),
+            What::Shortcuts => p.shortcuts.as_ref().map(|n| n.reason.as_str()),
         }
     }
 
@@ -74,11 +119,7 @@ impl Broker {
         if self.reason(what).is_none() {
             return Answer::Undeclared;
         }
-        let s = self.store.state(&self.manifest.id);
-        match match what {
-            What::Internet => s.internet,
-            What::Notifications => s.notifications,
-        } {
+        match *what.slot(&mut self.store.state(&self.manifest.id)) {
             Some(true) => Answer::Allowed,
             Some(false) => Answer::Denied,
             None => Answer::Unasked,
@@ -96,16 +137,9 @@ impl Broker {
         if now != Answer::Unasked {
             return now;
         }
-        let kind = match what {
-            What::Internet => "internet",
-            What::Notifications => "notifications",
-        };
-        let said = self.window(&mut window, &["permission", kind, self.reason(what).unwrap_or_default()]);
+        let said = self.window(&mut window, &["permission", what.name(), self.reason(what).unwrap_or_default()]);
         let Some(yes) = said.map(|s| s == b"allow") else { return Answer::Denied };
-        let saved = self.store.change_state(&self.manifest.id, |s| match what {
-            What::Internet => s.internet = Some(yes),
-            What::Notifications => s.notifications = Some(yes),
-        });
+        let saved = self.store.change_state(&self.manifest.id, |s| *what.slot(s) = Some(yes));
         if let Err(p) = saved {
             eprintln!("satchel: the answer was not saved: {p}");
         }
@@ -145,6 +179,44 @@ impl Broker {
         ok
     }
 
+    /// Allowed, or None if the user said no; an error if satchel.toml does not list it.
+    fn need(&self, what: What) -> Result<Option<()>, Problem> {
+        match self.request(what) {
+            Answer::Allowed => Ok(Some(())),
+            Answer::Undeclared => Err(Problem::new(format!("The app does not list the permission `{}`.", what.name()), format!("Add [permissions.{}] with a reason to satchel.toml.", what.name()))),
+            _ => Ok(None),
+        }
+    }
+
+    /// Runs one of MAN's own sound or camera programs with a pipe to the app.
+    fn media(&self, mut c: Command, from_app: bool) -> Result<File, Problem> {
+        if Arc::strong_count(&self.media) > MAX_MEDIA {
+            return Err(Problem::new("Too many sounds or pictures at once.", "Close one before opening another."));
+        }
+        let failed = |e: std::io::Error| Problem::new(format!("The device could not be opened: {e}"), "Check it in Settings.");
+        let (read, write) = rustix::pipe::pipe_with(rustix::pipe::PipeFlags::CLOEXEC).map_err(|e| failed(e.into()))?;
+        let (ours, theirs) = if from_app { (read, write) } else { (write, read) };
+        c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        if from_app { c.stdin(ours) } else { c.stdout(ours) };
+        let child = c.spawn().map_err(failed)?;
+        // `c` still holds our end of the pipe; the program ends when the app closes its end.
+        drop(c);
+        let slot = self.media.clone();
+        self.live.adopt(child, slot);
+        Ok(theirs.into())
+    }
+
+    fn sound(&self, rate: u32, channels: u8, record: bool) -> Result<File, Problem> {
+        if !(8000..=192_000).contains(&rate) || !(1..=2).contains(&channels) {
+            return Err(Problem::new("This kind of sound is not possible.", "Use a rate from 8000 to 192000, and 1 or 2 channels."));
+        }
+        let mut c = Command::new("pw-cat");
+        c.arg(if record { "--record" } else { "--playback" }).args(["--raw", "--format", "s16", "--latency", "40ms"]);
+        c.arg(format!("--rate={rate}")).arg(format!("--channels={channels}"));
+        c.arg("--properties").arg(json!({ "application.name": self.manifest.name, "media.name": self.manifest.name }).to_string()).arg("-");
+        self.media(c, !record)
+    }
+
     fn answer(&self, call: Call) -> Result<(Value, Option<File>), Problem> {
         let word = |a: Answer| match a {
             Answer::Allowed => "allowed",
@@ -158,10 +230,8 @@ impl Broker {
             Call::Status { what } => (json!(word(self.status(what))), None),
             Call::Request { what } => (json!(word(self.request(what))), None),
             Call::Notify { title, body } => {
-                match self.request(What::Notifications) {
-                    Answer::Allowed => {}
-                    Answer::Undeclared => return Err(Problem::new("The app does not list notifications.", "Add [permissions.notifications] with a reason to satchel.toml.")),
-                    _ => return Ok((json!(false), None)),
+                if self.need(What::Notifications)?.is_none() {
+                    return Ok((json!(false), None));
                 }
                 if !self.may_notify() {
                     return Err(Problem::new("Too many notifications.", "Send at most 10 in a minute."));
@@ -200,13 +270,55 @@ impl Broker {
                 let f = OpenOptions::new().write(true).create(true).truncate(true).open(&path).map_err(failed)?;
                 (json!(name(&path)), Some(f))
             }
-            Call::Look {} => {
-                let get = |k: &str| {
-                    let o = Command::new("gsettings").args(["get", "org.gnome.desktop.interface", k]).stderr(Stdio::null()).output();
-                    o.map(|o| String::from_utf8_lossy(&o.stdout).trim().trim_matches('\'').to_owned()).unwrap_or_default()
-                };
-                (json!({ "dark": get("color-scheme") == "prefer-dark", "accent": get("accent-color") }), None)
+            Call::Look {} => (crate::live::look(), None),
+            Call::Focus {} => (json!(crate::live::focus()), None),
+            Call::Play { rate, channels } => (json!(true), Some(self.sound(rate, channels, false)?)),
+            Call::Record { rate, channels } => match self.need(What::Microphone)? {
+                Some(()) => (json!(true), Some(self.sound(rate, channels, true)?)),
+                None => (Value::Null, None),
+            },
+            Call::Camera { width, height } => {
+                if !(16..=1920).contains(&width) || !(16..=1080).contains(&height) || width % 4 != 0 || height % 2 != 0 {
+                    return Err(Problem::new("This picture size is not possible.", "Use a common size, like 640 × 480 or 1280 × 720."));
+                }
+                match self.need(What::Camera)? {
+                    Some(()) => {
+                        let mut c = Command::new(self.ask.with_file_name("satchel-camera"));
+                        c.args([width.to_string(), height.to_string()]);
+                        (json!(true), Some(self.media(c, false)?))
+                    }
+                    None => (Value::Null, None),
+                }
             }
+            Call::Bar { text, icon, color, progress } => {
+                let hex = color.len() == 7 && color.starts_with('#') && color[1..].bytes().all(|b| b.is_ascii_hexdigit());
+                let named = icon.len() < 80 && icon.ends_with("-symbolic") && icon.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+                if !(color.is_empty() || hex) || !(icon.is_empty() || named) {
+                    return Err(Problem::new("The pill's colour or icon is not valid.", "Use a colour like #26ea75 and an icon like alarm-symbolic."));
+                }
+                if !self.store.state(&self.manifest.id).bar {
+                    return Ok((json!(false), None));
+                }
+                let text: String = text.chars().filter(|c| !c.is_control()).take(24).collect();
+                self.live.pill(json!({ "text": text, "icon": icon, "color": color, "progress": progress.filter(|p| p.is_finite()).map(|p| p.clamp(0.0, 1.0)) }));
+                (json!(true), None)
+            }
+            Call::BarClear {} => {
+                self.live.pill(Value::Null);
+                (json!(true), None)
+            }
+            Call::Shortcuts {} => {
+                let yes = self.need(What::Shortcuts)?.is_some();
+                if yes {
+                    self.live.shortcuts(json!(self.manifest.shortcuts));
+                }
+                (json!(yes), None)
+            }
+            Call::NextFile {} => match self.live.next_file() {
+                Some((n, f)) => (json!(n), Some(f)),
+                None => (Value::Null, None),
+            },
+            Call::Events {} => return Err(Problem::new("Events come on their own connection.", "Update the Satchel SDK.")),
         })
     }
 
@@ -217,6 +329,9 @@ impl Broker {
             match (&mut r).take(MAX_LINE).read_until(b'\n', &mut line) {
                 Ok(n) if n > 0 && line.ends_with(b"\n") => {}
                 _ => return,
+            }
+            if let Ok(Call::Events {}) = serde_json::from_slice(&line) {
+                return self.live.subscribe(client);
             }
             let answer = serde_json::from_slice(&line)
                 .map_err(|e| Problem::new(format!("The system did not understand the app: {e}"), "Update the Satchel SDK."))

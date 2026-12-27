@@ -487,7 +487,7 @@ export class Launcher {
     _webRow(icon, title, subtitle, onClick, snippet = '') {
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         const top = new St.BoxLayout({style_class: 'man-launcher-web-top'});
-        top.add_child(new St.Icon({icon_name: icon, icon_size: 16, y_align: Clutter.ActorAlign.CENTER}));
+        top.add_child(new St.Icon({...typeof icon === 'string' ? {icon_name: icon} : {gicon: icon}, icon_size: 16, y_align: Clutter.ActorAlign.CENTER}));
         const label = new St.Label({text: title, style_class: 'man-launcher-web-title', x_expand: true});
         label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         top.add_child(label);
@@ -728,6 +728,7 @@ export class Launcher {
                 this._content.add_child(new St.Label({text: t('Applications'), style_class: 'man-launcher-section'}));
                 this._addGrid(found.map(a => a.app));
             }
+            this._addActions(all, query);
             this._filesList = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
             this._content.add_child(this._filesList);
             this._queueFiles(query, found.length > 0);
@@ -750,6 +751,27 @@ export class Launcher {
                 continue;
             this._content.add_child(new St.Label({text: t(g.name), style_class: 'man-launcher-section'}));
             this._addGrid(apps);
+        }
+    }
+
+    // What Satchels offer by name, like "New Note".
+    _addActions(all, query) {
+        if (query.length < 2)
+            return;
+        let n = 0;
+        for (const {app, info, name} of all) {
+            if (!info.get_string?.('X-Satchel'))
+                continue;
+            for (const id of info.list_actions()) {
+                const title = info.get_action_name(id);
+                if (n === 5 || !title?.toLowerCase().includes(query))
+                    continue;
+                n++;
+                this._content.add_child(this._webRow(info.get_icon(), title, name, () => {
+                    this.close();
+                    app.launch_action(id, 0, -1);
+                }));
+            }
         }
     }
 

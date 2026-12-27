@@ -1,5 +1,6 @@
 //! satchel-run: opens Satchels and looks after the Satchels folder.
 mod broker;
+mod live;
 mod net;
 mod sandbox;
 mod seccomp;
@@ -9,12 +10,16 @@ use satchel_format::{fingerprint, Manifest, Problem, Result};
 use std::path::{Path, PathBuf};
 use store::{notify, Change, Store};
 
-const HELP: &str = "satchel-run ID                     open an app
-satchel-run --dev FOLDER           open an unpacked app that is being made
+const HELP: &str = "satchel-run ID [--action A] [FILE…]  open an app (or tell the open one)
+satchel-run --dev FOLDER [FILE…]   open an unpacked app that is being made
+satchel-run ID --plugin            run a plugin on stdin and stdout
+satchel-run --add FILE.satch       ask to put it into the Satchels folder
 satchel-run --sync                 match the apps to the Satchels folder once
 satchel-run --watch                … and again whenever the folder changes
 satchel-run --list                 installed apps, as JSON
-satchel-run --set ID WHAT VALUE    internet|notifications allow|deny|ask, sandbox on|off
+satchel-run --set ID WHAT VALUE    internet|notifications|microphone|camera|shortcuts
+                                   allow|deny|ask, sandbox|bar on|off
+satchel-run --remove ID             move the app's file to the Trash
 satchel-run --forget ID            delete a removed app's data";
 
 /// The program with MAN's question windows sits beside this one.
@@ -23,9 +28,12 @@ fn ask() -> PathBuf {
     beside.unwrap_or_else(|| "/usr/libexec/man/satchel-ask".into())
 }
 
-fn open(store: &Store, id: &str) -> Result<i32> {
+fn open(store: &Store, id: &str, opening: live::Opening) -> Result<i32> {
     let gone = || Problem::new(format!("{id} is not installed."), "Put its .satch file into the Satchels folder.");
     let c = store.current(id).ok_or_else(gone)?;
+    if c.manifest.plugin.is_empty() && live::tell(id, &opening) {
+        return Ok(0);
+    }
     let _use = store.hold(&c)?;
     let state = store.state(id);
     let icon = store.icon(&c);
@@ -34,16 +42,16 @@ fn open(store: &Store, id: &str) -> Result<i32> {
         for (i, b) in key.iter_mut().enumerate() {
             *b = state.key.get(i * 2..i * 2 + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).ok_or_else(gone)?;
         }
-        let b = broker::Broker::new(c.manifest.clone(), store.clone(), icon.clone(), ask());
+        let b = broker::Broker::new(c.manifest.clone(), store.clone(), icon.clone(), ask(), live::Live::none());
         if !b.first_open(&fingerprint(&key)) {
             return Ok(0);
         }
         store.change_state(id, |s| s.opened = true)?;
     }
-    sandbox::run(sandbox::Start { app: &store.app_dir(&c), manifest: &c.manifest, icon, ask: ask(), store, sandbox: state.sandbox })
+    sandbox::run(sandbox::Start { app: &store.app_dir(&c), manifest: &c.manifest, icon, ask: ask(), store, sandbox: state.sandbox, opening })
 }
 
-fn develop(store: &Store, folder: &Path) -> Result<i32> {
+fn develop(store: &Store, folder: &Path, opening: live::Opening) -> Result<i32> {
     let folder = folder.canonicalize().map_err(|e| Problem::new(format!("{}: {e}", folder.display()), "Run `satchel build` first."))?;
     let text = std::fs::read_to_string(folder.join("satchel.toml")).map_err(|e| Problem::new(format!("satchel.toml: {e}"), "Run `satchel build` first."))?;
     let mut m = Manifest::from_toml(&text)?;
@@ -51,7 +59,38 @@ fn develop(store: &Store, folder: &Path) -> Result<i32> {
     m.id += ".dev";
     m.check()?;
     let icon = ["icon.svg", "icon.png"].iter().map(|i| folder.join(i)).find(|p| p.exists());
-    sandbox::run(sandbox::Start { app: &folder, manifest: &m, icon, ask: ask(), store, sandbox: true })
+    sandbox::run(sandbox::Start { app: &folder, manifest: &m, icon, ask: ask(), store, sandbox: true, opening })
+}
+
+/// A .satch opened anywhere: from the folder it starts, from elsewhere MAN offers to add it.
+fn add(store: &Store, file: &Path) -> Result<i32> {
+    let failed = |e: std::io::Error| Problem::new(format!("{}: {e}", file.display()), "Check the file and the Satchels folder.");
+    let file = file.canonicalize().map_err(failed)?;
+    let o = match satchel_format::Opened::open(&file) {
+        Ok(o) => o,
+        Err(p) => {
+            notify("Satchels", None, "This Satchel cannot be opened", &format!("{} {}", p.message, p.fix));
+            return Err(p);
+        }
+    };
+    let id = o.header.manifest.id.clone();
+    if store.folder.canonicalize().is_ok_and(|f| file.parent() == Some(&f)) {
+        store.sync()?;
+        return open(store, &id, live::Opening::default());
+    }
+    let yes = std::process::Command::new(ask()).arg("add").arg(&file).output().is_ok_and(|a| a.stdout == b"allow");
+    if !yes {
+        return Ok(0);
+    }
+    let to = store.folder.join(format!("{}.satch", o.header.manifest.name.replace('/', "-")));
+    let part = store.folder.join(format!(".adding-{}", std::process::id()));
+    std::fs::create_dir_all(&store.folder).and_then(|_| std::fs::copy(&file, &part)).and_then(|_| std::fs::rename(&part, &to)).map_err(failed)?;
+    if let Some(p) = store.sync()?.into_iter().find_map(|c| match c { Change::Failed(n, p) if n == o.header.manifest.name => Some(p), _ => None }) {
+        notify("Satchels", None, "The app could not be added", &format!("{} {}", p.message, p.fix));
+        return Err(p);
+    }
+    notify("Satchels", store.current(&id).and_then(|c| store.icon(&c)).as_deref(), &format!("{} is ready", o.header.manifest.name), "You can open it from the launcher.");
+    Ok(0)
 }
 
 fn sync(store: &Store, quiet: bool) -> Result<()> {
@@ -101,12 +140,16 @@ fn set(store: &Store, id: &str, what: &str, value: &str) -> Result<()> {
         "allow" => Some(true),
         "deny" => Some(false),
         "ask" => None,
-        "on" | "off" if what == "sandbox" => None,
+        "on" | "off" if matches!(what, "sandbox" | "bar") => None,
         _ => return Err(bad()),
     };
     match what {
         "internet" => store.change_state(id, |s| s.internet = answer),
         "notifications" => store.change_state(id, |s| s.notifications = answer),
+        "microphone" => store.change_state(id, |s| s.microphone = answer),
+        "camera" => store.change_state(id, |s| s.camera = answer),
+        "shortcuts" => store.change_state(id, |s| s.shortcuts = answer),
+        "bar" if matches!(value, "on" | "off") => store.change_state(id, |s| s.bar = value == "on"),
         "sandbox" if matches!(value, "on" | "off") => store.change_state(id, |s| s.sandbox = value == "on"),
         _ => Err(bad()),
     }
@@ -121,7 +164,8 @@ fn go(args: &[&str]) -> Result<i32> {
     }
     let store = Store::user()?;
     match args {
-        ["--dev", folder] => return develop(&store, Path::new(folder)),
+        ["--dev", folder, more @ ..] => return develop(&store, Path::new(folder), live::Opening::from_args(more)?),
+        ["--add", file] => return add(&store, Path::new(file)),
         ["--sync"] => sync(&store, true)?,
         ["--watch"] => watch(&store)?,
         ["--list"] => {
@@ -129,9 +173,10 @@ fn go(args: &[&str]) -> Result<i32> {
             println!("{}", serde_json::to_string_pretty(&all).unwrap());
         }
         ["--set", id, what, value] => set(&store, id, what, value)?,
+        ["--remove", id, ..] => store.remove(id)?,
         ["--forget", id] => store.forget(id)?,
-        [id] if !id.starts_with('-') => {
-            let r = open(&store, id);
+        [id, more @ ..] if !id.starts_with('-') => {
+            let r = live::Opening::from_args(if *more == ["--plugin"] { &[] } else { more }).and_then(|o| open(&store, id, o));
             if let Err(p) = &r {
                 notify("Satchels", None, "The app could not be opened", &format!("{} {}", p.message, p.fix));
             }
