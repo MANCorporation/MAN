@@ -1,0 +1,22 @@
+--- a/src/nautilus-bookmark.c
++++ b/src/nautilus-bookmark.c
+@@ -205,6 +205,19 @@
+         }
+     }
+ 
++    /* MAN: the Satchels folder, where the user's apps live. The name alone: in a list
++     * the main theme's plain folder would win over another theme's icon. */
++    g_autoptr (GFile) satchels = g_file_new_build_filename (g_get_home_dir (), "Satchels", NULL);
++    const char *satchels_icon = symbolic ? "folder-satchels-symbolic" : "folder-satchels";
++    GdkDisplay *display = gdk_display_get_default ();
++
++    if (g_file_equal (bookmark->location, satchels) &&
++        display != NULL &&
++        gtk_icon_theme_has_icon (gtk_icon_theme_get_for_display (display), satchels_icon))
++    {
++        return g_themed_icon_new (satchels_icon);
++    }
++
+     return g_themed_icon_new (symbolic ? NAUTILUS_ICON_FOLDER : NAUTILUS_ICON_FULLCOLOR_FOLDER);
+ }
+ 
