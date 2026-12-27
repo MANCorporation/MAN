@@ -958,27 +958,31 @@ msgstr "Aún no hay unidades en la nube"
 msgid "_Add Cloud Drive…"
 msgstr "_Añadir unidad en la nube…"
 
-#: panels/applications/cc-applications-panel.c:1484
+#: panels/applications/cc-applications-panel.c:1491
+msgid "Flatpak apps run isolated from the rest of the system."
+msgstr "Las aplicaciones Flatpak se ejecutan aisladas del resto del sistema."
+
+#: panels/applications/cc-applications-panel.c:1494
 msgid "Unsandboxed"
 msgstr "Sin aislamiento"
 
-#: panels/applications/cc-applications-panel.c:1484
+#: panels/applications/cc-applications-panel.c:1494
 msgid "Sandboxed"
 msgstr "Aislada"
 
-#: panels/applications/cc-applications-panel.c:1486
+#: panels/applications/cc-applications-panel.c:1496
 msgid "The app has full access to your files, devices and the system"
 msgstr "La aplicación tiene acceso completo a sus archivos, dispositivos y al sistema"
 
-#: panels/applications/cc-applications-panel.c:1487
+#: panels/applications/cc-applications-panel.c:1497
 msgid "The app can only use the permissions it was given"
 msgstr "La aplicación solo puede usar los permisos que se le dieron"
 
-#: panels/applications/cc-applications-panel.c:1520
+#: panels/applications/cc-applications-panel.c:1530
 msgid "Unsandbox “%s”?"
 msgstr "¿Quitar el aislamiento de «%s»?"
 
-#: panels/applications/cc-applications-panel.c:1523
+#: panels/applications/cc-applications-panel.c:1533
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -992,111 +996,111 @@ msgstr ""
 "\n"
 "Puede restaurar el aislamiento aquí en cualquier momento. Hay que reiniciar la aplicación para que el cambio se aplique."
 
-#: panels/applications/cc-applications-panel.c:1532
+#: panels/applications/cc-applications-panel.c:1542
 msgid "_Proceed"
 msgstr "_Continuar"
 
-#: panels/applications/cc-applications-panel.c:1559
+#: panels/applications/cc-applications-panel.c:1569
 msgid "Authentication failed. Nothing was changed."
 msgstr "Falló la autenticación. No se ha cambiado nada."
 
-#: panels/applications/cc-applications-panel.c:1561
+#: panels/applications/cc-applications-panel.c:1571
 msgid "The sandbox could not be changed."
 msgstr "No se pudo cambiar el aislamiento."
 
-#: panels/applications/cc-applications-panel.c:1576
+#: panels/applications/cc-applications-panel.c:1588
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "«%s» ya no está aislada. Reiníciela para aplicarlo."
 
-#: panels/applications/cc-applications-panel.c:1579
+#: panels/applications/cc-applications-panel.c:1591
 msgid "The sandbox of “%s” was restored."
 msgstr "Se restauró el aislamiento de «%s»."
 
-#: panels/applications/cc-applications-panel.c:1680
+#: panels/applications/cc-applications-panel.c:1755
+msgid "Move to Trash"
+msgstr "Mover a la papelera"
+
+#: panels/applications/cc-applications-panel.c:1814
 msgid "Checking…"
 msgstr "Comprobando…"
 
-#: panels/applications/cc-applications-panel.c:1686
+#: panels/applications/cc-applications-panel.c:1820
 msgid "Flatpak · %s · only for you"
 msgstr "Flatpak · %s · solo para ti"
 
-#: panels/applications/cc-applications-panel.c:1687
+#: panels/applications/cc-applications-panel.c:1821
 msgid "Flatpak · %s · for all users"
 msgstr "Flatpak · %s · para todos los usuarios"
 
-#: panels/applications/cc-applications-panel.c:1691
+#: panels/applications/cc-applications-panel.c:1825
 msgid "AppImage · %s"
 msgstr "AppImage · %s"
 
-#: panels/applications/cc-applications-panel.c:1696
+#: panels/applications/cc-applications-panel.c:1830
 msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
 msgstr "Paquete .deb · %s · forma parte de MAN, así que no se puede desinstalar"
 
-#: panels/applications/cc-applications-panel.c:1698
+#: panels/applications/cc-applications-panel.c:1832
 msgid ".deb package · %s"
 msgstr "Paquete .deb · %s"
 
-#: panels/applications/cc-applications-panel.c:1701
+#: panels/applications/cc-applications-panel.c:1835
 msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
 msgstr "MAN no sabe cómo se instaló esta aplicación, así que no se puede desinstalar aquí"
 
-#: panels/applications/cc-applications-panel.c:1792
+#: panels/applications/cc-applications-panel.c:1926
 msgid "Uninstall “%s”?"
 msgstr "¿Desinstalar «%s»?"
 
-#: panels/applications/cc-applications-panel.c:1796
+#: panels/applications/cc-applications-panel.c:1930
 msgid "“%s” will be removed from your account."
 msgstr "«%s» se quitará de tu cuenta."
 
-#: panels/applications/cc-applications-panel.c:1798
+#: panels/applications/cc-applications-panel.c:1932
 msgid "“%s” will be removed for all users of this computer."
 msgstr "«%s» se quitará para todos los usuarios de este equipo."
 
-#: panels/applications/cc-applications-panel.c:1801
+#: panels/applications/cc-applications-panel.c:1935
 msgid "These packages are removed with it: %s"
 msgstr "Estos paquetes se quitan con ella: %s"
 
-#: panels/applications/cc-applications-panel.c:1804
+#: panels/applications/cc-applications-panel.c:1938
 msgid "Files you made with the app are kept."
 msgstr "Los archivos que hiciste con la aplicación se conservan."
 
-#: panels/applications/cc-applications-panel.c:1809
+#: panels/applications/cc-applications-panel.c:1943
 msgid "_Uninstall"
 msgstr "_Desinstalar"
 
-#: panels/applications/cc-applications-panel.c:1836
+#: panels/applications/cc-applications-panel.c:1970
 msgid "“%s” could not be uninstalled."
 msgstr "No se pudo desinstalar «%s»."
 
-#: panels/applications/cc-applications-panel.c:1849
+#: panels/applications/cc-applications-panel.c:1983
 msgid "“%s” was uninstalled."
 msgstr "Se desinstaló «%s»."
 
-#: panels/applications/cc-applications-panel.c:2360
+#: panels/applications/cc-applications-panel.c:2509
 msgid "Sandbox"
 msgstr "Aislamiento"
 
-#: panels/applications/cc-applications-panel.c:2361
-msgid "Flatpak apps run isolated from the rest of the system."
-msgstr "Las aplicaciones Flatpak se ejecutan aisladas del resto del sistema."
-
-#: panels/applications/cc-applications-panel.c:2362
+#: panels/applications/cc-applications-panel.c:2511
 msgid "_Unsandbox App…"
 msgstr "_Quitar aislamiento…"
 
-#: panels/applications/cc-applications-panel.c:2363
+#: panels/applications/cc-applications-panel.c:2512
 msgid "_Restore Sandbox"
 msgstr "_Restaurar aislamiento"
 
-#: panels/applications/cc-applications-panel.c:2364
+#: panels/applications/cc-applications-panel.c:2513
 msgid "Uninstall"
 msgstr "Desinstalar"
 
-#: panels/applications/cc-applications-panel.c:2365
+#: panels/applications/cc-applications-panel.c:2514
 msgid "Installed As"
 msgstr "Instalada como"
 
-#: panels/applications/cc-applications-panel.c:2366
+#: panels/applications/cc-applications-panel.c:2515
 msgid "_Uninstall…"
 msgstr "_Desinstalar…"
 
@@ -1548,7 +1552,7 @@ msgstr "Cuánto tiempo lleva grabando. Haz clic para detenerla"
 msgid "The Focus mode that is on"
 msgstr "El modo de concentración activado"
 
-#: panels/man-bar/cc-man-bar-panel.c:235
+#: panels/man-bar/cc-man-bar-panel.c:243
 msgid "_Reset to Defaults"
 msgstr "_Restablecer valores predeterminados"
 
@@ -1691,6 +1695,22 @@ msgstr "Descargando el controlador para %s…"
 #: panels/printers/pp-new-printer.c:555
 msgid "Installing Printer Driver"
 msgstr "Instalando el controlador de la impresora"
+
+#: panels/applications/cc-applications-panel.c:1692
+msgid "Internet"
+msgstr "Internet"
+
+#: panels/applications/cc-applications-panel.c:1693
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#: panels/applications/cc-applications-panel.c:1694
+msgid "Microphone"
+msgstr "Micrófono"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid "Keyboard Shortcuts"
+msgstr "Atajos del teclado"
 
 #: man-printer-driver:373
 msgid "Setting Up {printer}"

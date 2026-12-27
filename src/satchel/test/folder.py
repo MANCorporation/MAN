@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """A developer makes an app with the satchel command; a user drops it in and out of the Satchels folder."""
+import os
+os.environ |= {"LANG": "C.UTF-8", "LC_ALL": "", "LANGUAGE": ""}  # the messages are read in English
 import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent; SDK = pathlib.Path.home() / 'Documents/satchel-sdk'
 bad = 0

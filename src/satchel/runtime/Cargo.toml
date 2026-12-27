@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 satchel-format = { path = "../../../../satchel-sdk/crates/satchel-format" }
+satchel-text = { path = "../text" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rustix = { version = "1", features = ["fs", "net", "process", "event", "pipe"] }

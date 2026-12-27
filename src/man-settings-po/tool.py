@@ -41,6 +41,8 @@ JS_SOURCES = [HERE.parent / 'man-desktop/man-focus/extension.js', HERE.parent / 
 DESKTOPS = ['panels/man-updates/gnome-man-updates-panel.desktop', 'panels/man-cloud/gnome-man-cloud-panel.desktop',
             'panels/man-runtimes/gnome-man-runtimes-panel.desktop', 'panels/man-focus/gnome-man-focus-panel.desktop',
             'panels/man-bar/gnome-man-bar-panel.desktop']
+# In tables, not beside the call that translates them: { "internet", "Internet", … }.
+TABLES = [('panels/applications/cc-applications-panel.c', r'\{ "[a-z]+", "([^"]+)", "[a-z-]+-symbolic" \}')]
 LIT = r'"((?:[^"\\]|\\.)*)"'
 
 
@@ -55,6 +57,10 @@ def msgs():
         for m in re.finditer(call + r'\s*((?:' + LIT + r'\s*)+)\)', text):
             s = ''.join(c_unescape(x) for x in re.findall(LIT, m.group(1)))
             out.setdefault(s, f'{rel}:{text.count(chr(10), 0, m.start()) + 1}')
+    for rel, row in TABLES:
+        text = (GCC / rel).read_text(encoding='utf-8')
+        for m in re.finditer(row, text):
+            out.setdefault(m.group(1), f'{rel}:{text.count(chr(10), 0, m.start()) + 1}')
     for path in PY_SOURCES:
         text = path.read_text(encoding='utf-8')
         for m in re.finditer(r"\bnotify\(\s*'([^']*)',\s*'([^']*)'", text):

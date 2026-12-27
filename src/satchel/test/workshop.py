@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """The permission `developer`: a tool like Atelier gets one folder, and what it builds runs in a sandbox of its own."""
+import os
+os.environ |= {"LANG": "C.UTF-8", "LC_ALL": "", "LANGUAGE": ""}  # the messages are read in English
 import json, os, pathlib, shutil, subprocess, sys, tempfile, time
 ROOT = pathlib.Path(__file__).resolve().parent.parent; SDK = ROOT.parents[2] / 'satchel-sdk/target/debug/satchel'; bad = 0
 def check(name, ok, more=''):

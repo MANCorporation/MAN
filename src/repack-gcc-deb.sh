@@ -19,7 +19,7 @@ if [[ $arch == amd64 ]]; then
     upstream=51.0-1
 else
     base=$BASE bin=$BIN
-    upstream=$(dpkg-deb -f "$base" Version | sed 's/^1://')
+    upstream=$(dpkg-deb -f "$base" Version | sed 's/^1://; s/man[0-9]*$//')
 fi
 out="$here/debs/gnome-control-center_${upstream}${suffix}_$arch.deb"
 [[ $base != "$out" ]] || { echo "$out exists already" >&2; exit 1; }

@@ -20,3 +20,18 @@
      return g_themed_icon_new (symbolic ? NAUTILUS_ICON_FOLDER : NAUTILUS_ICON_FULLCOLOR_FOLDER);
  }
  
+--- a/src/nautilus-image.c
++++ b/src/nautilus-image.c
+@@ -541,7 +541,11 @@
+             gtk_widget_queue_draw (GTK_WIDGET (self));
+         }
+ 
+-        if (texture != NULL)
++        /* MAN: a Satchel's picture is its app's icon, without a photo's frame and grid. */
++        const char *path = self->source != NULL ? g_file_peek_path (self->source) : NULL;
++        gboolean satchel = path != NULL && g_str_has_suffix (path, ".satch");
++
++        if (texture != NULL && !satchel)
+         {
+             gtk_widget_add_css_class (GTK_WIDGET (self), "file-thumbnail");
+         }

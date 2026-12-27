@@ -7,6 +7,7 @@ mod seccomp;
 mod store;
 mod workshop;
 
+use satchel_text::{fill, problem, t};
 use satchel_format::{fingerprint, is_own, Manifest, Problem, Result, OWN};
 use std::path::{Path, PathBuf};
 use store::{notify, Change, Store};
@@ -86,7 +87,7 @@ fn add(store: &Store, file: &Path) -> Result<i32> {
     let o = match satchel_format::Opened::open(&file) {
         Ok(o) => o,
         Err(p) => {
-            notify("Satchels", None, "This Satchel cannot be opened", &format!("{} {}", p.message, p.fix));
+            notify("Satchels", None, &t("This Satchel cannot be opened"), &problem(&p));
             return Err(p);
         }
     };
@@ -103,20 +104,20 @@ fn add(store: &Store, file: &Path) -> Result<i32> {
     let part = store.folder.join(format!(".adding-{}", std::process::id()));
     std::fs::create_dir_all(&store.folder).and_then(|_| std::fs::copy(&file, &part)).and_then(|_| std::fs::rename(&part, &to)).map_err(failed)?;
     if let Some(p) = store.sync()?.into_iter().find_map(|c| match c { Change::Failed(n, p) if n == o.header.manifest.name => Some(p), _ => None }) {
-        notify("Satchels", None, "The app could not be added", &format!("{} {}", p.message, p.fix));
+        notify("Satchels", None, &fill("{n} could not be added", &[("n", &o.header.manifest.name)]), &problem(&p));
         return Err(p);
     }
-    notify("Satchels", store.current(&id).and_then(|c| store.icon(&c)).as_deref(), &format!("{} is ready", o.header.manifest.name), "You can open it from the launcher.");
+    notify("Satchels", store.current(&id).and_then(|c| store.icon(&c)).as_deref(), &fill("{n} is ready", &[("n", &o.header.manifest.name)]), &t("You can open it from the launcher."));
     Ok(0)
 }
 
 fn sync(store: &Store, quiet: bool) -> Result<()> {
     for c in store.sync()? {
         let (title, body) = match &c {
-            Change::Added(n) => (format!("{n} is ready"), "You can open it from the launcher.".to_owned()),
-            Change::Updated(n) => (format!("{n} was updated"), String::new()),
-            Change::Removed(n) => (format!("{n} was removed"), "Its data was kept.".to_owned()),
-            Change::Failed(n, p) => (format!("{n} could not be added"), format!("{} {}", p.message, p.fix)),
+            Change::Added(n) => (fill("{n} is ready", &[("n", n)]), t("You can open it from the launcher.")),
+            Change::Updated(n) => (fill("{n} was updated", &[("n", n)]), String::new()),
+            Change::Removed(n) => (fill("{n} was removed", &[("n", n)]), t("Its data was kept.")),
+            Change::Failed(n, p) => (fill("{n} could not be added", &[("n", n)]), problem(p)),
         };
         println!("{title}{}{body}", if body.is_empty() { "" } else { ": " });
         if !quiet {
@@ -200,7 +201,7 @@ fn go(args: &[&str]) -> Result<i32> {
         [id, more @ ..] if !id.starts_with('-') => {
             let r = live::Opening::from_args(if *more == ["--plugin"] { &[] } else { more }).and_then(|o| open(&store, id, o));
             if let Err(p) = &r {
-                notify("Satchels", None, "The app could not be opened", &format!("{} {}", p.message, p.fix));
+                notify("Satchels", None, &t("The app could not be opened"), &problem(p));
             }
             return r;
         }

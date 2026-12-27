@@ -8,6 +8,7 @@
 //! Prints "allow" or "deny", or the chosen path. Exit code 1: closed without an answer.
 use adw::prelude::*;
 use gtk::{gio, glib};
+use satchel_text::{fill, t};
 use std::cell::Cell;
 use std::io::Write;
 use std::os::unix::ffi::OsStrExt;
@@ -31,8 +32,8 @@ struct Question {
     /// The app's own words, marked as such.
     says: String,
     note: String,
-    yes: &'static str,
-    no: &'static str,
+    yes: String,
+    no: String,
     /// Another icon than the asking app's.
     picture: Option<gtk::gdk::Texture>,
 }
@@ -51,56 +52,56 @@ fn picture(o: satchel_format::Opened, size: i32) -> Option<gtk::gdk::Texture> {
 
 fn question(kind: &str, arg: &str, more: &str) -> Option<Question> {
     let (name, developer) = (var("SATCHEL_ASK_NAME"), var("SATCHEL_ASK_DEVELOPER"));
-    let says = |s: &str| if s.is_empty() { String::new() } else { format!("The app says: “{s}”") };
+    let n = |en: &str| fill(en, &[("n", &name)]);
+    let says = |s: &str| if s.is_empty() { String::new() } else { fill("The app says: “{t}”", &[("t", s)]) };
     Some(match (kind, arg) {
         ("permission", what) => {
-            let (icon, does) = match what {
-                "internet" => ("network-wireless-symbolic", "use the internet"),
-                "notifications" => ("preferences-system-notifications-symbolic", "send notifications"),
-                "microphone" => ("audio-input-microphone-symbolic", "use the microphone"),
-                "camera" => ("camera-photo-symbolic", "use the camera"),
-                "shortcuts" => ("input-keyboard-symbolic", "react to its own keys everywhere"),
-                "developer" => ("applications-engineering-symbolic", "make and run apps"),
+            let (icon, title) = match what {
+                "internet" => ("network-wireless-symbolic", "Allow “{n}” to use the internet?"),
+                "notifications" => ("preferences-system-notifications-symbolic", "Allow “{n}” to send notifications?"),
+                "microphone" => ("audio-input-microphone-symbolic", "Allow “{n}” to use the microphone?"),
+                "camera" => ("camera-photo-symbolic", "Allow “{n}” to use the camera?"),
+                "shortcuts" => ("input-keyboard-symbolic", "Allow “{n}” to react to its own keys everywhere?"),
+                "developer" => ("applications-engineering-symbolic", "Allow “{n}” to make and run apps?"),
                 _ => return None,
             };
-            Question { icon, title: format!("Allow “{name}” to {does}?"), says: says(more), note: if what == "developer" { "It gets the folder Atelier in your home folder and sees no other files of yours. Every app you make runs in its own sandbox.".into() } else { "You can change this later in Settings.".into() }, yes: "Allow", no: "Don’t Allow", picture: None }
+            let note = if what == "developer" { "It gets the folder Atelier in your home folder and sees no other files of yours. Every app you make runs in its own sandbox." } else { "You can change this later in Settings." };
+            Question { icon, title: n(title), says: says(more), note: t(note), yes: t("Allow"), no: t("Don’t Allow"), picture: None }
         }
         ("add", file) => {
             let o = satchel_format::Opened::open(std::path::Path::new(file)).ok()?;
             let m = &o.header.manifest;
             let p = &m.permissions;
-            let asks: Vec<&str> = [(p.internet.is_some(), "internet"), (p.notifications.is_some(), "notifications"), (p.microphone.is_some(), "microphone"), (p.camera.is_some(), "camera"), (p.shortcuts.is_some(), "own keys"), (p.developer.is_some(), "making and running apps")].iter().filter(|a| a.0).map(|a| a.1).collect();
-            let asks = if asks.is_empty() { "It asks for nothing.".into() } else { format!("It may ask for: {}.", asks.join(", ")) };
+            let asks: Vec<String> = [(p.internet.is_some(), "Internet"), (p.notifications.is_some(), "Notifications"), (p.microphone.is_some(), "Microphone"), (p.camera.is_some(), "Camera"), (p.shortcuts.is_some(), "Keyboard Shortcuts"), (p.developer.is_some(), "Making Apps")].iter().filter(|a| a.0).map(|a| t(a.1)).collect();
+            let asks = if asks.is_empty() { t("It asks for nothing.") } else { fill("It may ask for: {l}", &[("l", &asks.join(", "))]) };
+            let from = if satchel_format::is_own(&o.key) { t("Made and signed by MAN Corporation.") } else { fill("It says it was made by {d}. MAN cannot check this.", &[("d", &m.developer)]) };
+            let sandbox = t(if p.developer.is_some() { "It runs in a sandbox and sees only the folder Atelier." } else { "It runs in a sandbox and cannot see your files." });
             Question {
                 icon: "list-add-symbolic",
-                title: format!("Add “{}” to your Satchels?", m.name),
-                says: if m.summary.is_empty() { format!("Version {}", m.version) } else { m.summary.clone() },
-                note: if satchel_format::is_own(&o.key) {
-                    format!("Made and signed by MAN Corporation.\n{asks}\nIt runs in a sandbox and cannot see your files{}.", if p.developer.is_some() { ", only the folder Atelier" } else { "" })
-                } else {
-                    format!("It says it was made by {}. MAN cannot check this.\n{asks}\nIt runs in a sandbox and cannot see your files.", m.developer)
-                },
-                yes: "Add",
-                no: "Cancel",
+                title: fill("Add “{n}” to your Satchels?", &[("n", &m.name)]),
+                says: if m.summary.is_empty() { fill("Version {v}", &[("v", &m.version)]) } else { m.summary.clone() },
+                note: format!("{from}\n{asks}\n{sandbox}"),
+                yes: t("Add"),
+                no: t("Cancel"),
                 picture: picture(o, 144),
             }
         }
         ("first", key) => Question {
             icon: "security-medium-symbolic",
-            title: format!("Open “{name}” for the first time?"),
-            says: format!("It says it was made by {developer}. MAN cannot check this."),
-            note: format!("The app runs in a sandbox and cannot see your files.\nDeveloper key: {key}"),
-            yes: "Open",
-            no: "Cancel",
+            title: n("Open “{n}” for the first time?"),
+            says: fill("It says it was made by {d}. MAN cannot check this.", &[("d", &developer)]),
+            note: format!("{}\n{}", t("It runs in a sandbox and cannot see your files."), fill("Developer key: {k}", &[("k", key)])),
+            yes: t("Open"),
+            no: t("Cancel"),
             picture: None,
         },
         ("url", address) => Question {
             icon: "web-browser-symbolic",
-            title: format!("“{name}” wants to open a web page"),
+            title: n("“{n}” wants to open a web page"),
             says: address.into(),
-            note: "It opens in your browser.".into(),
-            yes: "Open",
-            no: "Cancel",
+            note: t("It opens in your browser."),
+            yes: t("Open"),
+            no: t("Cancel"),
             picture: None,
         },
         _ => return None,
@@ -125,7 +126,7 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
     let badge = gtk::Image::builder().icon_name(q.icon).pixel_size(16).halign(gtk::Align::End).valign(gtk::Align::End).css_classes(["satchel-badge"]).build();
     picture.add_overlay(&badge);
 
-    let (yes, no) = (gtk::Button::with_label(q.yes), gtk::Button::with_label(q.no));
+    let (yes, no) = (gtk::Button::with_label(&q.yes), gtk::Button::with_label(&q.no));
     let buttons = gtk::Box::builder().spacing(10).homogeneous(true).margin_top(10).build();
     for b in [&no, &yes] {
         b.add_css_class("pill");
@@ -170,7 +171,7 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
 
 fn choose(app: &adw::Application, save: bool, arg: &str, done: &Rc<Cell<bool>>) {
     let name = var("SATCHEL_ASK_NAME");
-    let title = if save { format!("Save from “{name}”") } else { format!("Choose a file for “{name}”") };
+    let title = fill(if save { "Save from “{n}”" } else { "Choose a file for “{n}”" }, &[("n", &name)]);
     let dialog = gtk::FileDialog::builder().title(title).modal(true).build();
     if save {
         dialog.set_initial_name(Some(arg));

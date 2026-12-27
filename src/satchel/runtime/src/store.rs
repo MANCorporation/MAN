@@ -241,7 +241,7 @@ impl Store {
         if !state.key.is_empty() && state.key != key {
             return Err(Problem::new(
                 "This app comes from a different developer than the one you had.",
-                "Only use it if you trust the new developer: first delete the old app's data in Settings.",
+                "Only use it if you trust the new developer.",
             ));
         }
         if !opened.has_program(ARCH) {

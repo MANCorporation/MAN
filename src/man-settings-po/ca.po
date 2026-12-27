@@ -958,27 +958,31 @@ msgstr "Encara no hi ha unitats al núvol"
 msgid "_Add Cloud Drive…"
 msgstr "_Afegeix una unitat al núvol…"
 
-#: panels/applications/cc-applications-panel.c:1484
+#: panels/applications/cc-applications-panel.c:1491
+msgid "Flatpak apps run isolated from the rest of the system."
+msgstr "Les aplicacions Flatpak s'executen aïllades de la resta del sistema."
+
+#: panels/applications/cc-applications-panel.c:1494
 msgid "Unsandboxed"
 msgstr "Fora de l'entorn aïllat"
 
-#: panels/applications/cc-applications-panel.c:1484
+#: panels/applications/cc-applications-panel.c:1494
 msgid "Sandboxed"
 msgstr "En un entorn aïllat"
 
-#: panels/applications/cc-applications-panel.c:1486
+#: panels/applications/cc-applications-panel.c:1496
 msgid "The app has full access to your files, devices and the system"
 msgstr "L'aplicació té accés complet als vostres fitxers, dispositius i al sistema"
 
-#: panels/applications/cc-applications-panel.c:1487
+#: panels/applications/cc-applications-panel.c:1497
 msgid "The app can only use the permissions it was given"
 msgstr "L'aplicació només pot fer servir els permisos que se li han donat"
 
-#: panels/applications/cc-applications-panel.c:1520
+#: panels/applications/cc-applications-panel.c:1530
 msgid "Unsandbox “%s”?"
 msgstr "Voleu treure «%s» de l'entorn aïllat?"
 
-#: panels/applications/cc-applications-panel.c:1523
+#: panels/applications/cc-applications-panel.c:1533
 msgid ""
 "The app will get full access to this computer: all your files and the system files, every device, the network, and all system services. It can run commands outside its container and read or change anything your account can.\n"
 "\n"
@@ -992,111 +996,111 @@ msgstr ""
 "\n"
 "Podeu restaurar l'entorn aïllat aquí en qualsevol moment. Cal reiniciar l'aplicació perquè el canvi s'apliqui."
 
-#: panels/applications/cc-applications-panel.c:1532
+#: panels/applications/cc-applications-panel.c:1542
 msgid "_Proceed"
 msgstr "_Continua"
 
-#: panels/applications/cc-applications-panel.c:1559
+#: panels/applications/cc-applications-panel.c:1569
 msgid "Authentication failed. Nothing was changed."
 msgstr "L'autenticació ha fallat. No s'ha canviat res."
 
-#: panels/applications/cc-applications-panel.c:1561
+#: panels/applications/cc-applications-panel.c:1571
 msgid "The sandbox could not be changed."
 msgstr "No s'ha pogut canviar l'entorn aïllat."
 
-#: panels/applications/cc-applications-panel.c:1576
+#: panels/applications/cc-applications-panel.c:1588
 msgid "“%s” is unsandboxed. Restart it to apply."
 msgstr "«%s» és fora de l'entorn aïllat. Reinicieu-la per a aplicar-ho."
 
-#: panels/applications/cc-applications-panel.c:1579
+#: panels/applications/cc-applications-panel.c:1591
 msgid "The sandbox of “%s” was restored."
 msgstr "S'ha restaurat l'entorn aïllat de «%s»."
 
-#: panels/applications/cc-applications-panel.c:1680
+#: panels/applications/cc-applications-panel.c:1755
+msgid "Move to Trash"
+msgstr "Mou a la paperera"
+
+#: panels/applications/cc-applications-panel.c:1814
 msgid "Checking…"
 msgstr "S'està comprovant…"
 
-#: panels/applications/cc-applications-panel.c:1686
+#: panels/applications/cc-applications-panel.c:1820
 msgid "Flatpak · %s · only for you"
 msgstr "Flatpak · %s · només per a vós"
 
-#: panels/applications/cc-applications-panel.c:1687
+#: panels/applications/cc-applications-panel.c:1821
 msgid "Flatpak · %s · for all users"
 msgstr "Flatpak · %s · per a tots els usuaris"
 
-#: panels/applications/cc-applications-panel.c:1691
+#: panels/applications/cc-applications-panel.c:1825
 msgid "AppImage · %s"
 msgstr "AppImage · %s"
 
-#: panels/applications/cc-applications-panel.c:1696
+#: panels/applications/cc-applications-panel.c:1830
 msgid ".deb package · %s · part of MAN, so it can’t be uninstalled"
 msgstr "Paquet .deb · %s · forma part de MAN, per això no es pot desinstal·lar"
 
-#: panels/applications/cc-applications-panel.c:1698
+#: panels/applications/cc-applications-panel.c:1832
 msgid ".deb package · %s"
 msgstr "Paquet .deb · %s"
 
-#: panels/applications/cc-applications-panel.c:1701
+#: panels/applications/cc-applications-panel.c:1835
 msgid "MAN can’t tell how this app was installed, so it can’t be uninstalled here"
 msgstr "MAN no sap com es va instal·lar aquesta aplicació, per això no es pot desinstal·lar aquí"
 
-#: panels/applications/cc-applications-panel.c:1792
+#: panels/applications/cc-applications-panel.c:1926
 msgid "Uninstall “%s”?"
 msgstr "Voleu desinstal·lar «%s»?"
 
-#: panels/applications/cc-applications-panel.c:1796
+#: panels/applications/cc-applications-panel.c:1930
 msgid "“%s” will be removed from your account."
 msgstr "«%s» se suprimirà del vostre compte."
 
-#: panels/applications/cc-applications-panel.c:1798
+#: panels/applications/cc-applications-panel.c:1932
 msgid "“%s” will be removed for all users of this computer."
 msgstr "«%s» se suprimirà per a tots els usuaris d'aquest ordinador."
 
-#: panels/applications/cc-applications-panel.c:1801
+#: panels/applications/cc-applications-panel.c:1935
 msgid "These packages are removed with it: %s"
 msgstr "Aquests paquets se suprimeixen amb ella: %s"
 
-#: panels/applications/cc-applications-panel.c:1804
+#: panels/applications/cc-applications-panel.c:1938
 msgid "Files you made with the app are kept."
 msgstr "Els fitxers que heu fet amb l'aplicació es conserven."
 
-#: panels/applications/cc-applications-panel.c:1809
+#: panels/applications/cc-applications-panel.c:1943
 msgid "_Uninstall"
 msgstr "_Desinstal·la"
 
-#: panels/applications/cc-applications-panel.c:1836
+#: panels/applications/cc-applications-panel.c:1970
 msgid "“%s” could not be uninstalled."
 msgstr "No s'ha pogut desinstal·lar «%s»."
 
-#: panels/applications/cc-applications-panel.c:1849
+#: panels/applications/cc-applications-panel.c:1983
 msgid "“%s” was uninstalled."
 msgstr "S'ha desinstal·lat «%s»."
 
-#: panels/applications/cc-applications-panel.c:2360
+#: panels/applications/cc-applications-panel.c:2509
 msgid "Sandbox"
 msgstr "Entorn aïllat"
 
-#: panels/applications/cc-applications-panel.c:2361
-msgid "Flatpak apps run isolated from the rest of the system."
-msgstr "Les aplicacions Flatpak s'executen aïllades de la resta del sistema."
-
-#: panels/applications/cc-applications-panel.c:2362
+#: panels/applications/cc-applications-panel.c:2511
 msgid "_Unsandbox App…"
 msgstr "_Treu de l'entorn aïllat…"
 
-#: panels/applications/cc-applications-panel.c:2363
+#: panels/applications/cc-applications-panel.c:2512
 msgid "_Restore Sandbox"
 msgstr "_Restaura l'entorn aïllat"
 
-#: panels/applications/cc-applications-panel.c:2364
+#: panels/applications/cc-applications-panel.c:2513
 msgid "Uninstall"
 msgstr "Desinstal·lació"
 
-#: panels/applications/cc-applications-panel.c:2365
+#: panels/applications/cc-applications-panel.c:2514
 msgid "Installed As"
 msgstr "Instal·lada com a"
 
-#: panels/applications/cc-applications-panel.c:2366
+#: panels/applications/cc-applications-panel.c:2515
 msgid "_Uninstall…"
 msgstr "_Desinstal·la…"
 
@@ -1548,7 +1552,7 @@ msgstr "Quant de temps fa que enregistra. Feu-hi clic per aturar-lo"
 msgid "The Focus mode that is on"
 msgstr "El mode de concentració activat"
 
-#: panels/man-bar/cc-man-bar-panel.c:235
+#: panels/man-bar/cc-man-bar-panel.c:243
 msgid "_Reset to Defaults"
 msgstr "_Restableix els valors per defecte"
 
@@ -1691,6 +1695,22 @@ msgstr "S’està baixant el controlador per a %s…"
 #: panels/printers/pp-new-printer.c:555
 msgid "Installing Printer Driver"
 msgstr "S’està instal·lant el controlador de la impressora"
+
+#: panels/applications/cc-applications-panel.c:1692
+msgid "Internet"
+msgstr "Internet"
+
+#: panels/applications/cc-applications-panel.c:1693
+msgid "Notifications"
+msgstr "Notificacions"
+
+#: panels/applications/cc-applications-panel.c:1694
+msgid "Microphone"
+msgstr "Micròfon"
+
+#: panels/applications/cc-applications-panel.c:1696
+msgid "Keyboard Shortcuts"
+msgstr "Dreceres de teclat"
 
 #: man-printer-driver:373
 msgid "Setting Up {printer}"

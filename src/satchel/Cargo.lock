@@ -763,6 +763,7 @@ dependencies = [
  "gtk4",
  "libadwaita",
  "satchel-format",
+ "satchel-text",
 ]
 
 [[package]]
@@ -783,8 +784,16 @@ version = "0.1.0"
 dependencies = [
  "rustix",
  "satchel-format",
+ "satchel-text",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "satchel-text"
+version = "0.1.0"
+dependencies = [
+ "satchel-format",
 ]
 
 [[package]]
