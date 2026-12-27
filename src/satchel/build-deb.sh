@@ -1,17 +1,17 @@
 #!/bin/bash
 # build-deb.sh [VERSION]: debs/man-satchel_VERSION_ARCH.deb. GTK development files: dev-tools/vm/buildenv.sh.
 set -e
-cd "$(dirname "$0")"; V=${1:-0.2.2}; A=$(dpkg --print-architecture); D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+cd "$(dirname "$0")"; V=${1:-0.2.3}; A=$(dpkg --print-architecture); D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cargo build --release -p satchel-runtime
 (. ../../dev-tools/vm/buildenv.sh; CARGO_TARGET_DIR=target/gtk cargo build --release -p satchel-ask)
-install -d $D/DEBIAN $D/usr/{bin,libexec/man,lib/systemd/user/graphical-session.target.wants,share/{mime/packages,applications,thumbnailers,icons/hicolor/{scalable/{mimetypes,apps,places},symbolic/apps}}}
+install -d $D/DEBIAN $D/usr/{bin,libexec/man,lib/systemd/user/graphical-session.target.wants,share/{mime/packages,applications,thumbnailers,icons/hicolor/{scalable/places,symbolic/apps}}}
 install -m755 target/release/satchel-run $D/usr/bin/
 install -m755 target/gtk/release/satchel-ask target/gtk/release/satchel-camera data/satchel-sidebar $D/usr/libexec/man/
 install -m644 data/satchel-folder.service $D/usr/lib/systemd/user/
 ln -s ../satchel-folder.service $D/usr/lib/systemd/user/graphical-session.target.wants/
 install -m644 data/satchel.xml $D/usr/share/mime/packages/
-install -m644 data/application-vnd.man.satchel.svg $D/usr/share/icons/hicolor/scalable/mimetypes/
-install -m644 data/satchel-app.svg $D/usr/share/icons/hicolor/scalable/apps/
+cp -r --no-preserve=mode data/icons/* $D/usr/share/icons/hicolor/   # drawn by dev-tools/icons3d
+chmod -R go-w $D/usr/share/icons
 install -m644 data/folder-satchels.svg $D/usr/share/icons/hicolor/scalable/places/
 install -m644 data/satchel-app-symbolic.svg $D/usr/share/icons/hicolor/symbolic/apps/
 install -m644 data/folder-satchels-symbolic.svg $D/usr/share/icons/hicolor/scalable/places/
