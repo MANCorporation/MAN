@@ -69,7 +69,7 @@ impl Drop for Meeting {
     }
 }
 
-fn arguments(app: &Path, data: &Path, meeting: &Path, manifest: &Manifest, seccomp: i32, a11y: Option<&Path>) -> Result<Args> {
+fn arguments(app: &Path, data: &Path, meeting: &Path, manifest: &Manifest, seccomp: i32, a11y: Option<&Path>, workshop: Option<&Path>) -> Result<Args> {
     let mut a = Args(Vec::new());
     a.add(&["--unshare-all", "--unshare-user", "--disable-userns", "--die-with-parent", "--new-session", "--hostname", "satchel", "--clearenv"]);
     a.add(&["--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev"]);
@@ -96,6 +96,14 @@ fn arguments(app: &Path, data: &Path, meeting: &Path, manifest: &Manifest, secco
     a.add(&["--size", "1073741824", "--tmpfs", "/tmp"]);
     a.bind("--ro-bind", app, "/app");
     a.bind("--bind", data, "/home/app");
+    if let Some(w) = workshop {
+        // Its place must be a real folder, not a link the app left there.
+        let at = data.join("Atelier");
+        if at.is_symlink() || at.is_file() {
+            let _ = fs::remove_file(&at);
+        }
+        a.bind("--bind", w, "/home/app/Atelier");
+    }
     // MAN's look, chosen by the user, for GTK apps.
     if let Some(home) = std::env::var_os("HOME") {
         for f in ["gtk.css", "settings.ini"] {
@@ -183,9 +191,11 @@ pub fn run(s: Start) -> Result<i32> {
     let live = Live::new(s.manifest, s.icon.as_deref(), &runtime_dir()?, s.opening)?;
     let mut a11y = if s.sandbox && s.manifest.plugin.is_empty() { accessibility(&live.dir) } else { None };
 
+    // Only once the user allowed it, see main::open.
+    let workshop = (s.manifest.permissions.developer.is_some() && s.store.state(&s.manifest.id).developer == Some(true)).then(|| s.store.workshop());
     let mut c = if s.sandbox {
         let mut c = Command::new("bwrap");
-        c.args(arguments(s.app, &data, &meeting.0, s.manifest, filter.as_raw_fd(), a11y.as_ref().map(|a| a.0.as_path()))?.0);
+        c.args(arguments(s.app, &data, &meeting.0, s.manifest, filter.as_raw_fd(), a11y.as_ref().map(|a| a.0.as_path()), workshop.as_deref())?.0);
         c
     } else {
         // The user chose this in Settings, against advice.

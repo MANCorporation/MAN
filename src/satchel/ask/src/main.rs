@@ -60,21 +60,26 @@ fn question(kind: &str, arg: &str, more: &str) -> Option<Question> {
                 "microphone" => ("audio-input-microphone-symbolic", "use the microphone"),
                 "camera" => ("camera-photo-symbolic", "use the camera"),
                 "shortcuts" => ("input-keyboard-symbolic", "react to its own keys everywhere"),
+                "developer" => ("applications-engineering-symbolic", "make and run apps"),
                 _ => return None,
             };
-            Question { icon, title: format!("Allow “{name}” to {does}?"), says: says(more), note: "You can change this later in Settings.".into(), yes: "Allow", no: "Don’t Allow", picture: None }
+            Question { icon, title: format!("Allow “{name}” to {does}?"), says: says(more), note: if what == "developer" { "It gets the folder Atelier in your home folder and sees no other files of yours. Every app you make runs in its own sandbox.".into() } else { "You can change this later in Settings.".into() }, yes: "Allow", no: "Don’t Allow", picture: None }
         }
         ("add", file) => {
             let o = satchel_format::Opened::open(std::path::Path::new(file)).ok()?;
             let m = &o.header.manifest;
             let p = &m.permissions;
-            let asks: Vec<&str> = [(p.internet.is_some(), "internet"), (p.notifications.is_some(), "notifications"), (p.microphone.is_some(), "microphone"), (p.camera.is_some(), "camera"), (p.shortcuts.is_some(), "own keys")].iter().filter(|a| a.0).map(|a| a.1).collect();
+            let asks: Vec<&str> = [(p.internet.is_some(), "internet"), (p.notifications.is_some(), "notifications"), (p.microphone.is_some(), "microphone"), (p.camera.is_some(), "camera"), (p.shortcuts.is_some(), "own keys"), (p.developer.is_some(), "making and running apps")].iter().filter(|a| a.0).map(|a| a.1).collect();
             let asks = if asks.is_empty() { "It asks for nothing.".into() } else { format!("It may ask for: {}.", asks.join(", ")) };
             Question {
                 icon: "list-add-symbolic",
                 title: format!("Add “{}” to your Satchels?", m.name),
                 says: if m.summary.is_empty() { format!("Version {}", m.version) } else { m.summary.clone() },
-                note: format!("It says it was made by {}. MAN cannot check this.\n{asks}\nIt runs in a sandbox and cannot see your files.", m.developer),
+                note: if satchel_format::is_own(&o.key) {
+                    format!("Made and signed by MAN Corporation.\n{asks}\nIt runs in a sandbox and cannot see your files{}.", if p.developer.is_some() { ", only the folder Atelier" } else { "" })
+                } else {
+                    format!("It says it was made by {}. MAN cannot check this.\n{asks}\nIt runs in a sandbox and cannot see your files.", m.developer)
+                },
                 yes: "Add",
                 no: "Cancel",
                 picture: picture(o, 144),

@@ -2,6 +2,7 @@
 //! out; a chosen file comes along as an open handle, never as a path.
 use crate::live::Live;
 use crate::store::{notify, State, Store};
+use crate::workshop;
 use rustix::net::{sendmsg, SendAncillaryBuffer, SendAncillaryMessage, SendFlags};
 use satchel_format::{Manifest, Problem};
 use serde::Deserialize;
@@ -28,6 +29,8 @@ pub enum What {
     Microphone,
     Camera,
     Shortcuts,
+    /// Asked before the app starts; without it such a tool is of no use.
+    Developer,
 }
 
 impl What {
@@ -38,6 +41,7 @@ impl What {
             What::Microphone => "microphone",
             What::Camera => "camera",
             What::Shortcuts => "shortcuts",
+            What::Developer => "developer",
         }
     }
     /// The user's answer in the saved state.
@@ -48,6 +52,7 @@ impl What {
             What::Microphone => &mut s.microphone,
             What::Camera => &mut s.camera,
             What::Shortcuts => &mut s.shortcuts,
+            What::Developer => &mut s.developer,
         }
     }
 }
@@ -80,6 +85,11 @@ enum Call {
     Focus {},
     /// The next file the user opened with the app.
     NextFile {},
+    DevelopRun { project: String },
+    DevelopInstall { file: String },
+    DevelopReveal { file: String },
+    DevelopPlugins {},
+    DevelopPlugin { id: String },
     /// From here on this connection only brings events.
     Events {},
 }
@@ -111,6 +121,7 @@ impl Broker {
             What::Microphone => p.microphone.as_ref().map(|n| n.reason.as_str()),
             What::Camera => p.camera.as_ref().map(|n| n.reason.as_str()),
             What::Shortcuts => p.shortcuts.as_ref().map(|n| n.reason.as_str()),
+            What::Developer => p.developer.as_ref().map(|n| n.reason.as_str()),
         }
     }
 
@@ -318,6 +329,14 @@ impl Broker {
                 Some((n, f)) => (json!(n), Some(f)),
                 None => (Value::Null, None),
             },
+            Call::DevelopRun { .. } | Call::DevelopInstall { .. } | Call::DevelopReveal { .. } | Call::DevelopPlugins {} | Call::DevelopPlugin { .. } if self.status(What::Developer) != Answer::Allowed => {
+                return Err(Problem::new("The app may not make apps.", "Close it, open it again and choose Allow."));
+            }
+            Call::DevelopRun { project } => (json!(true), Some(workshop::run(self, &project)?)),
+            Call::DevelopInstall { file } => (json!(workshop::install(self, &file)?), None),
+            Call::DevelopReveal { file } => (json!(workshop::reveal(self, &file)?), None),
+            Call::DevelopPlugins {} => (workshop::plugins(self), None),
+            Call::DevelopPlugin { id } => (json!(true), Some(workshop::plugin(self, &id)?)),
             Call::Events {} => return Err(Problem::new("Events come on their own connection.", "Update the Satchel SDK.")),
         })
     }

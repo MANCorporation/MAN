@@ -50,6 +50,8 @@ pub struct State {
     pub camera: Option<bool>,
     #[serde(default)]
     pub shortcuts: Option<bool>,
+    #[serde(default)]
+    pub developer: Option<bool>,
     /// May show itself in the MAN Bar (yes, unless the user turned it off).
     #[serde(default = "yes")]
     pub bar: bool,
@@ -63,7 +65,7 @@ fn yes() -> bool {
 
 impl Default for State {
     fn default() -> Self {
-        Self { key: String::new(), opened: false, internet: None, notifications: None, microphone: None, camera: None, shortcuts: None, bar: true, sandbox: true }
+        Self { key: String::new(), opened: false, internet: None, notifications: None, microphone: None, camera: None, shortcuts: None, developer: None, bar: true, sandbox: true }
     }
 }
 
@@ -111,6 +113,11 @@ impl Store {
             private_dir(&s.root.join(d))?;
         }
         Ok(s)
+    }
+
+    /// Where apps are made: all a tool with the permission `developer` sees of the user's files.
+    pub fn workshop(&self) -> PathBuf {
+        self.folder.with_file_name("Atelier")
     }
 
     pub fn app_dir(&self, c: &Current) -> PathBuf {
@@ -328,11 +335,14 @@ impl Store {
 
     /// Unpacked apps that are no longer current and not running.
     fn clean(&self) {
-        let keep: Vec<String> = self.all().into_values().map(|c| c.dir).collect();
+        let all = self.all();
+        let keep: Vec<String> = all.values().map(|c| c.dir.clone()).collect();
+        // Noted by a newer version of MAN in a way this one cannot read: not ours to remove.
+        let newer = |id: &str| !all.contains_key(id) && self.root.join(format!("apps/{id}.json")).exists();
         let Ok(dir) = fs::read_dir(self.root.join("apps")) else { return };
         for e in dir.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
-            if !name.contains('@') || keep.contains(&name) {
+            if keep.contains(&name) || name.split_once('@').is_none_or(|(id, _)| newer(id)) {
                 continue;
             }
             let running = File::open(e.path().join(".use")).is_ok_and(|f| flock(&f, FlockOperation::NonBlockingLockExclusive).is_err());

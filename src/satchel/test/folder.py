@@ -50,6 +50,8 @@ try:
     check('another developer cannot replace it', wait(lambda: 'different developer' in (W / 'notes').read_text()) and '"1.1"' in run('satchel-run', '--list').stdout, (W / 'notes').read_text())
     (S / 'bad.satch').write_text('nonsense'); check('a broken file is explained', wait(lambda: 'bad.satch could not be added' in (W / 'notes').read_text()))
     f.unlink(); check('taken out: gone from the launcher', wait(lambda: not L.exists()) and not [d for d in apps.iterdir() if d.is_dir()]); check('its data is kept', (home / '.local/share/satchel/data/com.dev.teatime').is_dir())
+    (apps / 'com.dev.later.json').write_text('{"from": "a newer MAN"}'); (apps / 'com.dev.later@0011').mkdir(); (apps / 'com.dev.none@0011').mkdir(); run('satchel-run', '--sync')
+    check('what a newer MAN noted stays, the rest is cleaned up', (apps / 'com.dev.later@0011').is_dir() and not (apps / 'com.dev.none@0011').exists())
     r = run('satchel-run', '--forget', 'com.dev.teatime'); check('and can be deleted', r.returncode == 0 and not (home / '.local/share/satchel/data/com.dev.teatime').exists(), r)
 finally:
     if watcher: watcher.terminate(); watcher.wait()

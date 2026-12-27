@@ -5,8 +5,9 @@ mod net;
 mod sandbox;
 mod seccomp;
 mod store;
+mod workshop;
 
-use satchel_format::{fingerprint, Manifest, Problem, Result};
+use satchel_format::{fingerprint, is_own, Manifest, Problem, Result, OWN};
 use std::path::{Path, PathBuf};
 use store::{notify, Change, Store};
 
@@ -17,7 +18,7 @@ satchel-run --add FILE.satch       ask to put it into the Satchels folder
 satchel-run --sync                 match the apps to the Satchels folder once
 satchel-run --watch                … and again whenever the folder changes
 satchel-run --list                 installed apps, as JSON
-satchel-run --set ID WHAT VALUE    internet|notifications|microphone|camera|shortcuts
+satchel-run --set ID WHAT VALUE    internet|notifications|microphone|camera|shortcuts|developer
                                    allow|deny|ask, sandbox|bar on|off
 satchel-run --remove ID             move the app's file to the Trash
 satchel-run --forget ID            delete a removed app's data";
@@ -43,10 +44,23 @@ fn open(store: &Store, id: &str, opening: live::Opening) -> Result<i32> {
             *b = state.key.get(i * 2..i * 2 + 2).and_then(|h| u8::from_str_radix(h, 16).ok()).ok_or_else(gone)?;
         }
         let b = broker::Broker::new(c.manifest.clone(), store.clone(), icon.clone(), ask(), live::Live::none());
-        if !b.first_open(&fingerprint(&key)) {
+        // MAN Corporation's own signature was checked when it was added.
+        if !is_own(&key) && !b.first_open(&fingerprint(&key)) {
             return Ok(0);
         }
         store.change_state(id, |s| s.opened = true)?;
+    }
+    if c.manifest.permissions.developer.is_some() {
+        let b = broker::Broker::new(c.manifest.clone(), store.clone(), icon.clone(), ask(), live::Live::none());
+        // A no counts for today: the next time it is opened the user is asked again.
+        if b.status(broker::What::Developer) == broker::Answer::Denied {
+            store.change_state(id, |s| s.developer = None)?;
+        }
+        if b.request(broker::What::Developer) != broker::Answer::Allowed {
+            return Ok(0);
+        }
+        let w = store.workshop();
+        std::fs::create_dir_all(&w).map_err(|e| Problem::new(format!("{}: {e}", w.display()), "Check your home folder."))?;
     }
     sandbox::run(sandbox::Start { app: &store.app_dir(&c), manifest: &c.manifest, icon, ask: ask(), store, sandbox: state.sandbox, opening })
 }
@@ -55,6 +69,9 @@ fn develop(store: &Store, folder: &Path, opening: live::Opening) -> Result<i32> 
     let folder = folder.canonicalize().map_err(|e| Problem::new(format!("{}: {e}", folder.display()), "Run `satchel build` first."))?;
     let text = std::fs::read_to_string(folder.join("satchel.toml")).map_err(|e| Problem::new(format!("satchel.toml: {e}"), "Run `satchel build` first."))?;
     let mut m = Manifest::from_toml(&text)?;
+    if m.id.starts_with(OWN) || m.permissions.developer.is_some() {
+        return Err(Problem::new("This app only runs with MAN Corporation's signature.", "Build it and put the .satch into the Satchels folder."));
+    }
     // Its own answers and data, apart from the installed app's.
     m.id += ".dev";
     m.check()?;
@@ -153,6 +170,7 @@ fn set(store: &Store, id: &str, what: &str, value: &str) -> Result<()> {
         "microphone" => store.change_state(id, |s| s.microphone = answer),
         "camera" => store.change_state(id, |s| s.camera = answer),
         "shortcuts" => store.change_state(id, |s| s.shortcuts = answer),
+        "developer" => store.change_state(id, |s| s.developer = answer),
         "bar" if matches!(value, "on" | "off") => store.change_state(id, |s| s.bar = value == "on"),
         "sandbox" if matches!(value, "on" | "off") => store.change_state(id, |s| s.sandbox = value == "on"),
         _ => Err(bad()),
