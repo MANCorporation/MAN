@@ -19,3 +19,11 @@ GNOME 51) in an emulated ARM64 machine. Everything lives in `lfs/arm64/`.
 
 `man-live-config/` is that package's tree (1.0.5): no x86 kernel dependency, and its
 initramfs hook finds libraries for any processor.
+
+## uinput (TEST 14)
+
+Both ARM64 kernels were built without `CONFIG_INPUT_UINPUT`, so keyd (MAN's shortcut keys) could not
+start on ARM PCs and Macs. `build-uinput.sh arm64|apple WORKDIR` builds only that module for the
+kernels as they are; `add-module.sh IMAGE.img MODULE.ko SUBDIR` puts it into an image (depmod
+included, no root). The kernel configs now say `=m` for the next full build. Check in the live
+session: `systemctl is-active keyd`.
