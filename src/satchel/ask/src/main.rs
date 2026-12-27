@@ -140,7 +140,7 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
     column.append(&note);
     column.append(&buttons);
 
-    let handle = gtk::WindowHandle::builder().child(&column).build();
+    let handle = gtk::WindowHandle::builder().child(&column).css_classes(["satchel-question"]).build();
     let window = adw::ApplicationWindow::builder().application(app).title(&q.title).content(&handle).default_width(380).resizable(false).build();
     // Enter or a click meant for another window must not allow anything:
     // the harmless button has the focus, and "yes" wakes up after a moment.
@@ -203,7 +203,9 @@ fn main() {
     let done = Rc::new(Cell::new(false));
     app.connect_activate(glib::clone!(#[strong] done, move |app| {
         let css = gtk::CssProvider::new();
-        css.load_from_string(".satchel-badge { background: var(--accent-bg-color); color: var(--accent-fg-color); border-radius: 99px; padding: 6px; }");
+        css.load_from_string(".satchel-badge { background: var(--accent-bg-color); color: var(--accent-fg-color); border-radius: 99px; padding: 6px; } .satchel-question { background: rgb(14 22 40 / 58%); border-radius: 20px; } .satchel-question .dim-label { opacity: 0.8; }");
+        // MAN's window glass is dark navy in the light look too.
+        adw::StyleManager::default().set_color_scheme(adw::ColorScheme::ForceDark);
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(), &css, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
         match kind.as_str() {
             "open" | "save" => choose(app, kind == "save", &arg, &done),

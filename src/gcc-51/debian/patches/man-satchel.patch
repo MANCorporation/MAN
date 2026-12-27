@@ -1,0 +1,282 @@
+--- a/panels/applications/cc-applications-panel.blp	2026-12-27 11:53:27.030647361 +0100
++++ b/panels/applications/cc-applications-panel.blp	2026-12-27 11:53:27.034647569 +0100
+@@ -298,6 +298,11 @@
+             }
+           }
+ 
++          Adw.PreferencesGroup man_satchel_group {
++            title: "Satchel";
++            visible: false;
++          }
++
+           Adw.PreferencesGroup man_sandbox_group {
+             title: _("Sandbox");
+             description: _("Flatpak apps run isolated from the rest of the system.");
+--- a/panels/applications/cc-applications-panel.c	2026-12-27 11:53:27.034647569 +0100
++++ b/panels/applications/cc-applications-panel.c	2026-12-27 12:05:56.217094746 +0100
+@@ -29,6 +29,7 @@
+ 
+ #include <gio/gdesktopappinfo.h>
+ #include <string.h>
++#include <json-glib/json-glib.h>
+ 
+ #include "cc-application-shortcut-dialog.h"
+ #include "cc-applications-panel.h"
+@@ -94,6 +95,10 @@
+     GtkButton *launch_button;
+     GtkButton *view_details_button;
+     AdwBanner *sandbox_banner;
++    AdwPreferencesGroup *man_satchel_group;
++    GList *man_satchel_rows;
++    gchar *man_satchel_id;
++    gboolean man_satchel_open;   /* the user took it out of its sandbox */
+     AdwPreferencesGroup *man_sandbox_group;
+     AdwActionRow *man_sandbox_status_row;
+     GtkImage *man_sandbox_status_icon;
+@@ -1473,12 +1478,17 @@
+ static void
+ man_update_sandbox_group (CcApplicationsPanel *self)
+ {
+-    gboolean flatpak = self->man_flatpak_id != NULL;
+-    gboolean open = flatpak && man_is_unsandboxed (self->man_flatpak_id);
++    gboolean flatpak = self->man_flatpak_id != NULL || self->man_satchel_id != NULL;
++    gboolean open = self->man_satchel_id ? self->man_satchel_open
++                                         : flatpak && man_is_unsandboxed (self->man_flatpak_id);
+ 
+     gtk_widget_set_visible (GTK_WIDGET (self->man_sandbox_group), flatpak);
+     if (!flatpak)
+         return;
++    if (self->man_satchel_id)
++        gtk_widget_set_visible (GTK_WIDGET (self->sandbox_banner), open);
++    adw_preferences_group_set_description (self->man_sandbox_group,
++        self->man_satchel_id ? NULL : cc_man_gettext ("Flatpak apps run isolated from the rest of the system."));
+ 
+     adw_preferences_row_set_title (ADW_PREFERENCES_ROW (self->man_sandbox_status_row),
+                                    open ? cc_man_gettext ("Unsandboxed") : cc_man_gettext ("Sandboxed"));
+@@ -1569,7 +1579,9 @@
+         return;
+     }
+ 
+-    if (g_strcmp0 (op->app_id, op->self->man_flatpak_id) == 0)
++    if (op->self->man_satchel_id && g_strcmp0 (op->app_id, op->self->man_satchel_id) == 0)
++        op->self->man_satchel_open = g_str_equal (op->op, "unsandbox");
++    if (g_strcmp0 (op->app_id, op->self->man_flatpak_id) == 0 || g_strcmp0 (op->app_id, op->self->man_satchel_id) == 0)
+         man_update_sandbox_group (op->self);
+ 
+     if (g_str_equal (op->op, "unsandbox")) {
+@@ -1592,6 +1604,11 @@
+     if (g_str_equal (op_name, "auth"))
+         proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
+                                  "pkexec", MAN_SANDBOX_HELPER, "auth", NULL);
++    else if (g_strcmp0 (app_id, self->man_satchel_id) == 0)
++        /* A Satchel belongs to its user: after the password nothing needs administrator rights. */
++        proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
++                                 "satchel-run", "--set", app_id, "sandbox",
++                                 g_str_equal (op_name, "unsandbox") ? "off" : "on", NULL);
+     else
+         proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, &error,
+                                  "pkexec", MAN_SANDBOX_HELPER, op_name, app_id, NULL);
+@@ -1611,23 +1628,139 @@
+ }
+ 
+ static const gchar *
++man_sandbox_id (CcApplicationsPanel *self)
++{
++    return self->man_satchel_id ? self->man_satchel_id : self->man_flatpak_id;
++}
++
++static const gchar *
+ man_current_app_name (CcApplicationsPanel *self)
+ {
+-    return self->current_app_info ? g_app_info_get_display_name (self->current_app_info) : self->man_flatpak_id;
++    return self->current_app_info ? g_app_info_get_display_name (self->current_app_info) : man_sandbox_id (self);
+ }
+ 
+ static void
+ man_unsandbox_cb (CcApplicationsPanel *self)
+ {
+-    if (self->man_flatpak_id)
+-        man_run_helper (self, "auth", self->man_flatpak_id, man_current_app_name (self));
++    if (man_sandbox_id (self))
++        man_run_helper (self, "auth", man_sandbox_id (self), man_current_app_name (self));
+ }
+ 
+ static void
+ man_restore_sandbox_cb (CcApplicationsPanel *self)
+ {
+-    if (self->man_flatpak_id)
+-        man_run_helper (self, "restore", self->man_flatpak_id, man_current_app_name (self));
++    if (man_sandbox_id (self))
++        man_run_helper (self, "restore", man_sandbox_id (self), man_current_app_name (self));
++}
++
++/* --- MAN: what a Satchel may do --- */
++
++static void
++man_satchel_run (CcApplicationsPanel *self, const gchar *verb, const gchar *what, const gchar *value)
++{
++    g_autoptr(GError) error = NULL;
++    g_autoptr(GSubprocess) proc = g_subprocess_new (G_SUBPROCESS_FLAGS_NONE, &error,
++                                                    "satchel-run", verb, self->man_satchel_id, what, value, NULL);
++
++    if (proc == NULL || !g_subprocess_wait_check (proc, NULL, &error))
++        g_warning ("satchel-run %s: %s", verb, error->message);
++}
++
++static void
++man_satchel_switched_cb (AdwSwitchRow *row, GParamSpec *pspec, CcApplicationsPanel *self)
++{
++    const gchar *what = g_object_get_data (G_OBJECT (row), "man-what");
++    gboolean on = adw_switch_row_get_active (row);
++
++    if (self->man_satchel_id)
++        man_satchel_run (self, "--set", what, g_str_equal (what, "bar") ? (on ? "on" : "off") : (on ? "allow" : "deny"));
++}
++
++static void
++man_satchel_remove_cb (CcApplicationsPanel *self)
++{
++    if (!self->man_satchel_id)
++        return;
++    man_satchel_run (self, "--remove", NULL, NULL);
++    gtk_widget_activate_action (GTK_WIDGET (self->app_settings_page), "navigation.pop", NULL);
++}
++
++static void
++man_update_satchel_group (CcApplicationsPanel *self)
++{
++    static const struct { const gchar *what, *title, *icon; } parts[] = {
++        { "internet", "Internet", "network-wireless-symbolic" },
++        { "notifications", "Notifications", "preferences-system-notifications-symbolic" },
++        { "microphone", "Microphone", "audio-input-microphone-symbolic" },
++        { "camera", "Camera", "camera-photo-symbolic" },
++        { "shortcuts", "Keyboard Shortcuts", "input-keyboard-symbolic" },
++        { "bar", "MAN Bar", "view-app-grid-symbolic" },
++    };
++    g_autoptr(GSubprocess) proc = NULL;
++    g_autoptr(JsonParser) parser = json_parser_new ();
++    g_autofree gchar *text = NULL;
++    JsonArray *apps;
++
++    for (GList *l = self->man_satchel_rows; l; l = l->next)
++        adw_preferences_group_remove (self->man_satchel_group, l->data);
++    g_clear_pointer (&self->man_satchel_rows, g_list_free);
++    self->man_satchel_open = FALSE;
++    gtk_widget_set_visible (GTK_WIDGET (self->man_satchel_group), FALSE);
++    if (!self->man_satchel_id)
++        return;
++
++    proc = g_subprocess_new (G_SUBPROCESS_FLAGS_STDOUT_PIPE, NULL, "satchel-run", "--list", NULL);
++    if (proc == NULL || !g_subprocess_communicate_utf8 (proc, NULL, NULL, &text, NULL, NULL) || text == NULL ||
++        !json_parser_load_from_data (parser, text, -1, NULL) || !JSON_NODE_HOLDS_ARRAY (json_parser_get_root (parser)))
++        return;
++    apps = json_node_get_array (json_parser_get_root (parser));
++    for (guint i = 0; i < json_array_get_length (apps); i++) {
++        JsonObject *app = json_array_get_object_element (apps, i);
++        JsonObject *state, *manifest, *wishes;
++
++        if (g_strcmp0 (json_object_get_string_member_with_default (app, "id", ""), self->man_satchel_id) != 0)
++            continue;
++        state = json_object_get_object_member (app, "state");
++        manifest = json_object_get_object_member (app, "manifest");
++        wishes = json_object_get_object_member (manifest, "permissions");
++        self->man_satchel_open = !json_object_get_boolean_member_with_default (state, "sandbox", TRUE);
++
++        for (guint k = 0; k < G_N_ELEMENTS (parts); k++) {
++            gboolean bar = g_str_equal (parts[k].what, "bar");
++            GtkWidget *row;
++
++            if (!bar && !json_object_has_member (wishes, parts[k].what))
++                continue;
++            row = adw_switch_row_new ();
++            adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), cc_man_gettext (parts[k].title));
++            if (!bar) {
++                g_autofree gchar *why = g_markup_escape_text (
++                    json_object_get_string_member_with_default (json_object_get_object_member (wishes, parts[k].what), "reason", ""), -1);
++                adw_action_row_set_subtitle (ADW_ACTION_ROW (row), why);
++            }
++            adw_action_row_add_prefix (ADW_ACTION_ROW (row), gtk_image_new_from_icon_name (parts[k].icon));
++            /* Not asked yet reads as null, which is off. */
++            adw_switch_row_set_active (ADW_SWITCH_ROW (row),
++                                       json_object_has_member (state, parts[k].what) &&
++                                       !json_object_get_null_member (state, parts[k].what) &&
++                                       json_object_get_boolean_member (state, parts[k].what));
++            g_object_set_data (G_OBJECT (row), "man-what", (gpointer) parts[k].what);
++            g_signal_connect_object (row, "notify::active", G_CALLBACK (man_satchel_switched_cb), self, 0);
++            adw_preferences_group_add (self->man_satchel_group, row);
++            self->man_satchel_rows = g_list_prepend (self->man_satchel_rows, row);
++        }
++        {
++            GtkWidget *row = adw_button_row_new ();
++
++            adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), cc_man_gettext ("Move to Trash"));
++            adw_button_row_set_start_icon_name (ADW_BUTTON_ROW (row), "user-trash-symbolic");
++            gtk_widget_add_css_class (row, "destructive-action");
++            g_signal_connect_object (row, "activated", G_CALLBACK (man_satchel_remove_cb), self, G_CONNECT_SWAPPED);
++            adw_preferences_group_add (self->man_satchel_group, row);
++            self->man_satchel_rows = g_list_prepend (self->man_satchel_rows, row);
++        }
++        gtk_widget_set_visible (GTK_WIDGET (self->man_satchel_group), TRUE);
++    }
+ }
+ 
+ /* --- MAN: uninstall apps (Flatpak, AppImage, .deb) --- */
+@@ -1675,7 +1808,8 @@
+     const gchar *icon = "package-x-generic-symbolic";
+     gboolean can_remove = FALSE;
+ 
+-    gtk_widget_set_visible (GTK_WIDGET (self->man_uninstall_group), self->man_desktop_file != NULL);
++    /* A Satchel has its own way out: its file goes to the Trash. */
++    gtk_widget_set_visible (GTK_WIDGET (self->man_uninstall_group), self->man_desktop_file != NULL && self->man_satchel_id == NULL);
+     if (self->man_app_info == NULL) {
+         adw_action_row_set_subtitle (self->man_install_kind_row, cc_man_gettext ("Checking…"));
+         gtk_widget_set_sensitive (GTK_WIDGET (self->man_uninstall_row), FALSE);
+@@ -1942,8 +2076,20 @@
+     g_clear_pointer (&self->man_flatpak_id, g_free);
+     if (G_IS_DESKTOP_APP_INFO (info))
+         self->man_flatpak_id = g_desktop_app_info_get_string (G_DESKTOP_APP_INFO (info), "X-Flatpak");
++    g_clear_pointer (&self->man_satchel_id, g_free);
++    if (G_IS_DESKTOP_APP_INFO (info))
++        self->man_satchel_id = g_desktop_app_info_get_string (G_DESKTOP_APP_INFO (info), "X-Satchel");
++    man_update_satchel_group (self);
+     man_update_sandbox_group (self);
+     man_load_uninstall_info (self, info);
++    /* The heading above the system's own switches, which a Satchel does not have. */
++    gtk_widget_set_visible (gtk_widget_get_ancestor (GTK_WIDGET (self->notifications_row), ADW_TYPE_PREFERENCES_GROUP),
++                            self->man_satchel_id == NULL);
++    if (self->man_satchel_id) {
++        gtk_widget_set_visible (GTK_WIDGET (self->man_uninstall_group), FALSE);
++        /* Its own switch is in the Satchel group. */
++        gtk_widget_set_visible (GTK_WIDGET (self->notifications_row), FALSE);
++    }
+ 
+     /* Don't show the "Open" button for Settings itself. */
+     gtk_widget_set_visible (GTK_WIDGET (self->launch_button), g_strcmp0 (self->current_app_id, APPLICATION_ID) != 0);
+@@ -2186,6 +2332,8 @@
+     g_clear_object (&self->search_settings);
+ 
+     g_clear_object (&self->current_app_info);
++    g_clear_pointer (&self->man_satchel_id, g_free);
++    g_clear_pointer (&self->man_satchel_rows, g_list_free);
+     g_clear_pointer (&self->man_flatpak_id, g_free);
+     g_cancellable_cancel (self->man_info_cancellable);
+     g_clear_object (&self->man_info_cancellable);
+@@ -2299,6 +2447,7 @@
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_uninstall_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_sandbox_status_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_sandbox_status_icon);
++    gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_satchel_group);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_unsandbox_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, man_restore_sandbox_row);
+     gtk_widget_class_bind_template_child (widget_class, CcApplicationsPanel, sandbox_info_button);
+--- a/panels/applications/meson.build	2026-12-27 11:53:27.042647988 +0100
++++ b/panels/applications/meson.build	2026-12-27 11:53:27.042647988 +0100
+@@ -60,7 +60,7 @@
+   install_dir : control_center_datadir + '/dbus-1/interfaces',
+ )
+ 
+-deps = common_deps + [keyboard_shortcuts_dep]
++deps = common_deps + [keyboard_shortcuts_dep, json_glib_dep]
+ 
+ if host_is_linux
+   deps += mm_dep

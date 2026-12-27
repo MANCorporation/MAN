@@ -124,8 +124,10 @@ class Satchel {
         for (const {id, keys} of this.state.shortcuts ?? []) {
             // NONE: the desktop or another app already uses these keys and keeps them.
             const action = global.display.grab_accelerator(keys, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT);
-            if (action === Meta.KeyBindingAction.NONE)
+            if (action === Meta.KeyBindingAction.NONE) {
+                this._tell({event: 'shortcut-taken', id});
                 continue;
+            }
             Main.wm.allowKeybinding(Meta.external_binding_name_for_action(action), Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW);
             this._keys.set(action, id);
         }

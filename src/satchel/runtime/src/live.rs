@@ -91,7 +91,7 @@ fn setting(schema: &str, key: &str) -> String {
 
 pub fn look() -> Value {
     let s = "org.gnome.desktop.interface";
-    json!({ "dark": setting(s, "color-scheme") == "prefer-dark", "accent": setting(s, "accent-color") })
+    json!({ "dark": setting(s, "color-scheme") == "prefer-dark", "accent": setting(s, "accent-color"), "font": setting(s, "font-name") })
 }
 
 /// Is a Focus mode on? Which one is the user's business.
@@ -249,6 +249,7 @@ impl Live {
             match v["event"].as_str() {
                 Some("open") => self.opened(serde_json::from_value(v["opening"].clone()).unwrap_or_default()),
                 Some("bar") => self.send(json!({ "event": "bar" })),
+                Some("shortcut-taken") => self.send(json!({ "event": "shortcut-taken", "id": v["id"] })),
                 Some("shortcut") => self.send(json!({ "event": "shortcut", "id": v["id"] })),
                 _ => {}
             }

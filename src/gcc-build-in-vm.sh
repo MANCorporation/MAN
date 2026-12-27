@@ -2,6 +2,7 @@
 # Run as root inside the build VM (src shared at /mnt/src): builds the patched
 # Settings binary into /mnt/src/out/gnome-control-center.
 set -e
+mkdir -p /w
 rm -rf /w/gcc /w/build
 cp -a /mnt/src/gcc-51 /w/gcc
 cd /w/gcc

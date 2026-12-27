@@ -258,8 +258,19 @@ impl Store {
         self.launchers.join(format!("satchel-{id}.desktop"))
     }
 
+    /// The app's icon, in a place that outlives an update: the desktop goes on using the
+    /// old one for a moment.
     pub fn icon(&self, c: &Current) -> Option<PathBuf> {
-        ["icon.svg", "icon.png"].iter().map(|i| self.app_dir(c).join(i)).find(|p| p.exists())
+        let dir = self.app_dir(c);
+        let from = ["icon.svg", "icon.png"].iter().map(|i| dir.join(i)).find(|p| p.exists())?;
+        let to = self.root.join("icons").join(format!("{}.{}", dir.file_name()?.to_string_lossy(), from.extension()?.to_string_lossy()));
+        if !to.exists() {
+            let bytes = fs::read(&from).ok()?;
+            if private_dir(&self.root.join("icons")).and_then(|_| write_whole(&to, &bytes)).is_err() {
+                return Some(from);
+            }
+        }
+        Some(to)
     }
 
     fn write_launcher(&self, id: &str, c: &Current) -> Result<()> {
@@ -306,6 +317,13 @@ impl Store {
             let running = File::open(e.path().join(".use")).is_ok_and(|f| flock(&f, FlockOperation::NonBlockingLockExclusive).is_err());
             if !running {
                 let _ = fs::remove_dir_all(e.path());
+            }
+        }
+        for e in fs::read_dir(self.root.join("icons")).into_iter().flatten().flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let old = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|t| t.as_secs() > 86400);
+            if old && !name.rsplit_once('.').is_some_and(|(n, _)| keep.iter().any(|k| k == n)) {
+                let _ = fs::remove_file(e.path());
             }
         }
     }

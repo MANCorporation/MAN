@@ -46,7 +46,7 @@ try:
         if l == 'READY\n': break
         k, v = json.loads(l); got[k] = v
     check('opened with an action and a file', got.get('first') == {'event': 'opened', 'action': 'new', 'files': 1} and got['file'] == ['note.txt', 'the note'], got)
-    check('look and Focus', got['look'] == {'dark': True, 'accent': 'teal'} and got['focus'] is False, got)
+    check('look and Focus', got['look'] == {'dark': True, 'accent': 'teal', 'font': ''} and got['focus'] is False, got)
     time.sleep(.3); check('sound reaches the speakers', (W / 'heard').read_bytes() == b'sound!'); check('microphone', got['mic'] == '01020102', got); check('camera', got['camera'] == [True] * 3, got)
     check('wrong wishes are refused with a fix', 'fix' in got['odd size'] and 'fix' in got['bad pill'], got)
     d = next((W / 'rt/satchel-live').iterdir()); s = json.loads((d / 'state.json').read_text()); print(s)
@@ -55,7 +55,7 @@ try:
     check("MAN's glass reaches the app", got['css'] == '/* glass */'); check('the desktop side is hidden from the app', got['hidden'] == [False, ['api', 'net']], got)
     def tell(v): c = socket.socket(socket.AF_UNIX); c.connect(str(d / 'control')); c.sendall(json.dumps(v).encode() + b'\n'); c.close()
     nxt = lambda: json.loads(p.stdout.readline())[1]
-    tell({'event': 'bar'}); check('click on the pill', nxt() == {'event': 'bar'}); tell({'event': 'shortcut', 'id': 'go'}); check('shortcut pressed', nxt() == {'event': 'shortcut', 'id': 'go'})
+    tell({'event': 'bar'}); check('click on the pill', nxt() == {'event': 'bar'}); tell({'event': 'shortcut-taken', 'id': 'go'}); check('keys already in use', nxt() == {'event': 'shortcut-taken', 'id': 'go'}); tell({'event': 'shortcut', 'id': 'go'}); check('shortcut pressed', nxt() == {'event': 'shortcut', 'id': 'go'})
     (W / 'focus').write_text("'work'"); check('Focus turned on', nxt() == {'event': 'focus', 'on': True})
     tell({'event': 'open', 'opening': {'action': None, 'files': [str(W / 'two.txt')]}}); check('opened again: the open app hears it', nxt() == {'event': 'opened', 'action': None, 'files': 1})
     kids = subprocess.run(['pgrep', '-f', 'satchel-camera|pw-cat'], capture_output=True, text=True).stdout
