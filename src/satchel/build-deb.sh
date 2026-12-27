@@ -1,7 +1,7 @@
 #!/bin/bash
 # build-deb.sh [VERSION]: debs/man-satchel_VERSION_ARCH.deb. GTK development files: dev-tools/vm/buildenv.sh.
 set -e
-cd "$(dirname "$0")"; V=${1:-0.2.3}; A=$(dpkg --print-architecture); D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+cd "$(dirname "$0")"; V=${1:-0.2.4}; A=$(dpkg --print-architecture); D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 cargo build --release -p satchel-runtime
 (. ../../dev-tools/vm/buildenv.sh; CARGO_TARGET_DIR=target/gtk cargo build --release -p satchel-ask)
 install -d $D/DEBIAN $D/usr/{bin,libexec/man,lib/systemd/user/graphical-session.target.wants,share/{mime/packages,applications,thumbnailers,icons/hicolor/{scalable/places,symbolic/apps}}}
