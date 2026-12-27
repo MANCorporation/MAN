@@ -42,6 +42,10 @@ echo "==> Opening $image (read-only)"
     { echo "Cannot open the image (was the VM shut down cleanly?)" >&2; exit 1; }
 
 # The processor, from the ELF header of the image's shell (e_machine).
+# The live user must not start with the keyboard of whoever built the image.
+if grep -aq 'input-sources' "$mnt/home/MANInstaller/.config/dconf/user" 2>/dev/null; then
+    echo "The live user has a saved keyboard layout; run dev-tools/live-user-clean.sh $image first." >&2; exit 1
+fi
 case $(od -An -tx1 -j18 -N2 "$mnt/usr/bin/bash" | tr -d ' \n') in
     3e00) arch=amd64 busybox="$project_dir/tools/busybox/busybox"
           grub_dir=/usr/lib/grub/x86_64-efi loader=grubx64.efi console="console=ttyS0,115200" ;;
