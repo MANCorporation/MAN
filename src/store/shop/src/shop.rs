@@ -93,7 +93,7 @@ impl Shop {
 
     pub fn press(self: &Rc<Self>, a: &App) {
         match self.now(a) {
-            Now::Open => data::open(&a.id),
+            Now::Open => crate::look::open(&a.id),
             Now::Get | Now::Update => self.get(a),
             Now::Busy(_) | Now::Not => {}
         }
@@ -124,7 +124,7 @@ impl Shop {
                 Ok(()) if first => {
                     me.confetti.throw();
                     let toast = adw::Toast::builder().title(glib::markup_escape_text(&fill("{n} is ready", &[("n", &app.name)]))).button_label(t("Open")).timeout(6).build();
-                    toast.connect_button_clicked(move |_| data::open(&app.id));
+                    toast.connect_button_clicked(move |_| crate::look::open(&app.id));
                     me.toasts.add_toast(toast);
                 }
                 Ok(()) => me.say(&fill("{n} was updated", &[("n", &app.name)])),

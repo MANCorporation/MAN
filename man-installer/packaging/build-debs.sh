@@ -331,7 +331,7 @@ Architecture: $arch
 Maintainer: MAN Developers <dev@man.local>
 Section: admin
 Priority: optional
-Depends: man-system-tools (= $version), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6)
+Depends: man-system-tools (>= 3.23.0), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6)
 Recommends: gnome-disk-utility
 Description: MAN graphical installer
  Installs MAN from the live session: whole-disk or custom partitioning,
@@ -370,7 +370,7 @@ Architecture: $arch
 Maintainer: MAN Developers <dev@man.local>
 Section: video
 Priority: optional
-Depends: man-system-tools (= $version), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), libasound2t64, libgl1, libx11-6, libxi6, ffmpeg
+Depends: man-system-tools (>= 3.23.0), libgtk-4-1 (>= 4.16), libadwaita-1-0 (>= 1.6), libasound2t64, libgl1, libx11-6, libxi6, ffmpeg
 Recommends: yt-dlp
 Description: Living-room media centre, and sharing of libraries on the network
  Plays movies, music and photos, and shares libraries with other computers

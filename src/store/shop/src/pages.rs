@@ -490,7 +490,7 @@ fn mine_row(shop: &Rc<Shop>, i: &data::Installed, a: Option<&App>) -> adw::Actio
         None => {
             let open = gtk::Button::builder().label(t("Open")).css_classes(["get"]).valign(gtk::Align::Center).build();
             let id = i.id.clone();
-            open.connect_clicked(move |_| data::open(&id));
+            open.connect_clicked(move |_| crate::look::open(&id));
             r.add_suffix(&open);
         }
     }

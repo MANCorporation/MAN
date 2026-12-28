@@ -20,7 +20,7 @@ for disk; do
       dpkg-query -W atelier satchel-sdk 2>&1 | head -2
       for b in /usr/bin/gnome-control-center /usr/bin/nautilus /usr/bin/satchel-run /usr/libexec/man/satchel-ask /usr/libexec/man/satchel-camera /usr/bin/bwrap; do ldd \$b | grep 'not found' | sed \"s|^|\$b: |\"; done
       ls -l /usr/lib/systemd/user/graphical-session.target.wants/satchel-folder.service
-      satchel-run | head -1; dpkg --audit | wc -l
+      satchel-run | head -1; dpkg --audit | wc -l; apt-get check >/dev/null 2>&1 && echo "APT ok" || { echo "APT BROKEN: security updates would stop"; apt-get check 2>&1 | tail -3; }
       man-set-version '$version' $base | tail -1; grep '^VERSION=' /usr/lib/os-release"
     rm -rf $c $T/tmp/t21.log $T/var/log/journal/*/* 2>/dev/null
     echo "MB used: $before -> $(chroot $T df -m / | awk 'END{print $3, "free", $4}')"

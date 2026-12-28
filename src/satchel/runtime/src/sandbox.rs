@@ -25,7 +25,7 @@ fn io(what: &str, e: std::io::Error) -> Problem {
 
 /// What of /etc an app needs to draw text and check websites' certificates.
 const ETC: &[&str] = &["fonts", "ssl/certs", "ca-certificates.conf", "ld.so.cache", "localtime", "alternatives", "gtk-4.0", "vulkan", "glvnd", "drirc"];
-const PASS_ENV: &[&str] = &["LANG", "LANGUAGE", "LC_ALL", "LC_TIME", "LC_NUMERIC", "LC_MESSAGES", "LC_MONETARY", "GDK_SCALE", "GSK_RENDERER"];
+const PASS_ENV: &[&str] = &["LANG", "LANGUAGE", "LC_ALL", "LC_TIME", "LC_NUMERIC", "LC_MESSAGES", "LC_MONETARY", "GDK_SCALE", "GSK_RENDERER", "XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID"];
 
 struct Args(Vec<OsString>);
 impl Args {

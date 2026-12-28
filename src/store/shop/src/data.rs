@@ -176,8 +176,14 @@ pub fn get(a: &App, tell: impl Fn(f64)) -> Result<()> {
     done
 }
 
-pub fn open(id: &str) {
-    if let Ok(mut c) = Command::new(runtime()).arg(id).spawn() {
+/// `token` is the desktop's word that the user asked for the window: it comes to the front.
+pub fn open(id: &str, token: Option<String>) {
+    let mut c = Command::new(runtime());
+    c.arg(id);
+    if let Some(t) = token {
+        c.env("XDG_ACTIVATION_TOKEN", &t).env("DESKTOP_STARTUP_ID", t);
+    }
+    if let Ok(mut c) = c.spawn() {
         std::thread::spawn(move || c.wait());
     }
 }

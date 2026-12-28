@@ -9,6 +9,15 @@ pub fn css() {
     let p = gtk::CssProvider::new();
     p.load_from_string(include_str!("../data/style.css"));
     gtk::style_context_add_provider_for_display(&d, &p, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
+    let p = gtk::CssProvider::new();
+    p.load_from_string(include_str!("../data/buttons.css"));
+    gtk::style_context_add_provider_for_display(&d, &p, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
+}
+
+/// Opens an app in front of the store.
+pub fn open(id: &str) {
+    let token = gdk::Display::default().and_then(|d| d.app_launch_context().startup_notify_id(None::<&gtk::gio::AppInfo>, &[]));
+    crate::data::open(id, token.map(Into::into));
 }
 
 /// Does the desktop draw the frame and the panels?

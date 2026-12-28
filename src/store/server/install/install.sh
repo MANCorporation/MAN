@@ -5,7 +5,7 @@
 set -eu
 SITE=${SITE:-mancorporation.com}
 cd "$(dirname "$0")"
-say() { printf '%s\n' "$*"; }
+say() { printf '%s\n' "$@"; }
 stop() { say "" "STOPPED: $*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || stop "run it with sudo: sudo ./install.sh"
 command -v systemctl >/dev/null || stop "this computer has no systemd"

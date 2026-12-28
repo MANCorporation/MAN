@@ -70,6 +70,19 @@ headerbar menubutton > button, headerbar splitbutton > button, headerbar button.
     --man-glass-drop: rgb(0 0 0 / 35%);
   }
 }
+/* Messages at the bottom of a window and buttons over pictures are dark in both looks: white
+   glass would hide their white words. */
+toast, .osd {
+  --man-glass-fill: rgb(255 255 255 / 14%);
+  --man-glass-hover: rgb(255 255 255 / 22%);
+  --man-glass-active: rgb(255 255 255 / 10%);
+  --man-glass-shine-top: rgb(255 255 255 / 17%);
+  --man-glass-shine-bottom: rgb(255 255 255 / 2%);
+  --man-glass-edge: rgb(255 255 255 / 9%);
+  --man-glass-rim: rgb(255 255 255 / 30%);
+  --man-glass-inner: rgb(255 255 255 / 20%);
+  --man-glass-drop: rgb(0 0 0 / 35%);
+}
 /* Buttons with text or an icon (also the flat ones in title bars and toolbars: macOS 26
    puts them in glass capsules). Not the window controls, not colour or picture buttons. */
 button.text-button:not(.flat):not(.suggested-action):not(.destructive-action):not(.osd):not(.link):not(.minimize):not(.maximize):not(.close),
