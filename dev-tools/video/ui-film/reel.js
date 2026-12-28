@@ -29,8 +29,8 @@ function render(time) { const t = time + START;
   const dm = keys(t, [[0, 0], [T(24) - .1, .6, .5, E.out3], [T(30) - .1, .2, .6, E.out3]]); show(dim, t > T(23) && t < T(32)); dim.style.opacity = dm;
   if (show(alps, t >= BX && t < T(15, 1))) { const p = P(t, BX, 1.15, E.out), q = P(t, T(14, 9), .42, E.io), c = CY * (1 - p * (1 - q)); alps.style.clipPath = `inset(${c.toFixed(1)}px 0 ${c.toFixed(1)}px 0)`; alpZ = mix(1.3, 1.06, p) + .006 * (t - BX); alps.style.transform = `translate(${CX}px,${CY}px) scale(${alpZ}) translate(${-CX}px,${-CY}px)`; }
   behind = t < T(15, 8) ? { src: 'alps-blur-p.png', z: alpZ, dim: 0 } : { src: 'gal-blur-p.png', z: galZ, dim: dm };
-  w1(t, [T(8) - .28, T(8, 4) - .05, T(8, 8) - .05], T(9, 2));
-  if (show(seed, t > T(9, 4) && t < BX + .02)) put(dot, { s: P(t, T(9, 4), .4, E.spr) * mix(1, .86, P(t, T(9, 7), .1, E.io3)) });
+  w1(t, [T(8) - .28, T(8, 4) - .05, T(8, 8) - .05], T(9));
+  if (show(seed, t > T(9, 5) && t < BX + .02)) put(dot, { s: P(t, T(9, 5), .3, E.spr) * mix(1, .86, P(t, T(9, 7), .1, E.io3)) });
   // the MAN Bar: [x in the middle, zoom, y]
   if (show(world, t >= BX && t < T(15, 1))) {
     const b = keys(t, [[0, [410, 1, CY]], [BX, [205, 2.6, CY], .9, E.out], [T(10, 9), [405, 2.6, CY], .95, E.io], [T(11, 2), [610, 2.6, CY], .7, E.io], [T(11, 10), [410, 1.3, 1000], .9, E.io], [T(12, 4), [410, 1.3, 1450], .5, E.io], [T(14, 9), [410, 1.3, 2050], .4, E.in]]), z = b[1];
