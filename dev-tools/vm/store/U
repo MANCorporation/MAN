@@ -1,0 +1,2 @@
+#!/bin/bash
+exec runuser -u MANInstaller -- env HOME=$(getent passwd 1001 | cut -d: -f6) XDG_RUNTIME_DIR=/run/user/1001 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1001/bus "$@"

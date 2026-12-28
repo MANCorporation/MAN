@@ -1,0 +1,3 @@
+S=/tmp/claude-1000/s/328287123715/scratchpad; V=$S/vm
+EXTRA_ARGS="systemd.debug-shell=1 systemd.default_debug_tty=ttyS1" MAN_DISPLAY=none nohup ~/MAN-store/start.sh -virtfs local,path=$V/share,mount_tag=share,security_model=none -global virtio-vga.xres=1920 -global virtio-vga.yres=1080 -serial null -serial unix:$V/s1,server,nowait -monitor unix:$V/mon,server,nowait -qmp unix:$V/qmp,server,nowait > $V/log 2>&1 & echo $! > $S/vm.pid
+for i in $(seq 25); do sleep 2; python3 ~/Documents/MANRUST/dev-tools/vm/ser.py $V/s1 "echo UP-\$((40+2)); mkdir -p /mnt/s; mount -t 9p -o trans=virtio share /mnt/s" 1.5 2>/dev/null | grep -q 'UP-42' && break; done; sleep 5
