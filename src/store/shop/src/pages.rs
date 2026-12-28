@@ -508,8 +508,8 @@ fn withdrawn(shop: &Rc<Shop>, id: &str, name: &str, why: &str) -> gtk::Box {
     text.append(&words(why, "quiet"));
     b.append(&text);
     let go = gtk::Button::builder().label(t("Move to Trash")).css_classes(["pill", "destructive-action"]).valign(gtk::Align::Center).build();
-    let id = id.to_owned();
-    go.connect_clicked(glib::clone!(#[weak] shop, move |_| shop.remove(&id)));
+    let (id, name) = (id.to_owned(), name.to_owned());
+    go.connect_clicked(glib::clone!(#[weak] shop, move |_| ask_remove(&shop, &id, &name)));
     b.append(&go);
     b
 }

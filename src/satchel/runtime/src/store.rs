@@ -27,7 +27,7 @@ pub struct Store {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Current {
     pub dir: String,
-    file: PathBuf,
+    pub file: PathBuf,
     size: u64,
     mtime: i64,
     pub manifest: Manifest,
@@ -57,6 +57,9 @@ pub struct State {
     pub bar: bool,
     #[serde(default = "yes")]
     pub sandbox: bool,
+    /// The user already said that it should go.
+    #[serde(default)]
+    pub leaving: bool,
 }
 
 fn yes() -> bool {
@@ -65,7 +68,7 @@ fn yes() -> bool {
 
 impl Default for State {
     fn default() -> Self {
-        Self { key: String::new(), opened: false, internet: None, notifications: None, microphone: None, camera: None, shortcuts: None, developer: None, bar: true, sandbox: true }
+        Self { key: String::new(), opened: false, internet: None, notifications: None, microphone: None, camera: None, shortcuts: None, developer: None, bar: true, sandbox: true, leaving: false }
     }
 }
 
@@ -93,6 +96,17 @@ fn write_whole(path: &Path, bytes: &[u8]) -> Result<()> {
 
 pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+/// "%20" and the like, as the notes in the Trash have them.
+fn unescape(s: &str) -> Vec<u8> {
+    let (b, mut out, mut i) = (s.as_bytes(), Vec::new(), 0);
+    while i < b.len() {
+        let code = (b[i] == b'%').then(|| s.get(i + 1..i + 3)).flatten().and_then(|h| u8::from_str_radix(h, 16).ok());
+        out.push(code.unwrap_or(b[i]));
+        i += if code.is_some() { 3 } else { 1 };
+    }
+    out
 }
 
 fn other_developer() -> Problem {
@@ -291,7 +305,10 @@ impl Store {
         write_whole(&to.join(".use"), b"")?;
         let current = Current { dir, file: path.into(), size: m.len(), mtime: m.mtime_nsec() + m.mtime() * 1_000_000_000, manifest: header.manifest };
         // The key first: from here on only this developer can update the app.
-        self.change_locked(id, |s| s.key = key)?;
+        self.change_locked(id, |s| {
+            s.key = key;
+            s.leaving = false;
+        })?;
         write_whole(&self.root.join(format!("apps/{id}.json")), &serde_json::to_vec_pretty(&current).unwrap())?;
         self.write_launcher(id, &current)
     }
@@ -397,11 +414,30 @@ impl Store {
     /// Its file goes to the Trash, so it can come back.
     pub fn remove(&self, id: &str) -> Result<()> {
         let c = self.current(id).ok_or_else(|| Problem::new(format!("{id} is not installed."), "Look at `satchel-run --list`."))?;
+        self.change_state(id, |s| s.leaving = true)?;
         let done = Command::new("gio").arg("trash").arg("--").arg(&c.file).status().is_ok_and(|s| s.success());
         if !done {
+            self.change_state(id, |s| s.leaving = false)?;
             return Err(Problem::new("The app could not be moved to the Trash.", "Take its file out of the Satchels folder by hand."));
         }
         self.sync().map(drop)
+    }
+
+    /// Where in the Trash a file is that was in the Satchels folder: the file and its note.
+    pub fn in_trash(&self, file: &Path) -> Option<(PathBuf, PathBuf)> {
+        let trash = std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".local/share")))?.join("Trash");
+        let mut found: Vec<(String, PathBuf, PathBuf)> = fs::read_dir(trash.join("info")).ok()?.flatten().filter_map(|e| {
+            let note = e.path();
+            let text = fs::read_to_string(&note).ok()?;
+            let get = |k: &str| text.lines().find_map(|l| l.strip_prefix(k));
+            if unescape(get("Path=")?) != std::os::unix::ffi::OsStrExt::as_bytes(file.as_os_str()) {
+                return None;
+            }
+            let there = trash.join("files").join(note.file_stem()?);
+            there.is_file().then(|| (get("DeletionDate=").unwrap_or_default().to_owned(), there, note))
+        }).collect();
+        found.sort();
+        found.pop().map(|f| (f.1, f.2))
     }
 
     /// Forgets an app that is no longer installed: its data, answers and key.

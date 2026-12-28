@@ -65,6 +65,18 @@ try:
     r = run('satchel-run', '--store', away / 'three.satch'); check('not from another developer', r.returncode != 0 and (S / 'Tea Time.satch').read_bytes() == kept, r)
     t = bytearray(v2.read_bytes()); t[-20] ^= 1; (away / 'four.satch').write_bytes(t)
     r = run('satchel-run', '--store', away / 'four.satch'); check('a changed file is refused', r.returncode != 0 and (S / 'Tea Time.satch').read_bytes() == kept, r)
+    # Removing asks first: the command before, the folder after (Files does not ask).
+    T = home / '.local/share/Trash'; (T / 'files').mkdir(parents=True); (T / 'info').mkdir()
+    def trash(p, n):  # what Files does
+        (T / f'info/{n}.trashinfo').write_text(f'[Trash Info]\nPath={str(p).replace(" ", "%20")}\nDeletionDate=2026-12-28T20:00:0{n[-1]}\n'); p.rename(T / 'files' / n)
+    def say(a): (b / 'satchel-ask').write_text(f'#!/bin/sh\necho "$@" >> {W}/asked\nprintf {a}\n')
+    app = S / 'Tea Time.satch'; asked = lambda: (W / 'asked').read_text().splitlines()[-1]
+    say('deny'); told = (W / 'notes').read_text().count('was removed'); trash(app, 'a.satch.1'); check('thrown away in Files: asked, and put back', wait(lambda: app.is_file() and L.exists()) and asked().startswith('removed ') and not list((T / 'info').iterdir()) and (W / 'notes').read_text().count('was removed') == told, asked())
+    r = run('satchel-run', '--remove', 'com.dev.teatime'); wait(lambda: asked().startswith('remove ')); time.sleep(.5); check('--remove asks; no: it stays', app.is_file() and asked().startswith('remove '), (r, asked()))
+    say('allow'); n = len((W / 'asked').read_text().splitlines()); trash(app, 'b.satch.2'); check('yes: it is gone', wait(lambda: len((W / 'asked').read_text().splitlines()) == n + 1) and not app.exists() and wait(lambda: not L.exists()))
+    (T / 'files/b.satch.2').rename(app); (T / 'info/b.satch.2.trashinfo').unlink(); check('taken back by hand: it is there again', wait(L.exists))
+    (b / 'gio').write_text(f'#!/bin/sh\n[ "$1" = trash ] && mv "$3" {T}/files/c.satch.3 && printf "[Trash Info]\\nPath=%s\\nDeletionDate=2026-12-28T20:00:03\\n" "$(echo "$3" | sed "s/ /%20/g")" > {T}/info/c.satch.3.trashinfo\nexit 0\n')
+    r = run('satchel-run', '--remove', 'com.dev.teatime', '--yes'); time.sleep(1.2); check('the store asked already: not asked again', r.returncode == 0 and not app.exists() and not L.exists() and len((W / 'asked').read_text().splitlines()) == n + 1, (r, asked()))
 finally:
     if watcher: watcher.terminate(); watcher.wait()
     shutil.rmtree(W, ignore_errors=True)

@@ -15,7 +15,7 @@ install -m755 $R/satchel-store $D/usr/bin/
 install -m644 data/com.man.SatchelStore.desktop $D/usr/share/applications/
 install -m644 data/satchel-store-check.{service,timer} $D/usr/lib/systemd/user/
 ln -s ../satchel-store-check.timer $D/usr/lib/systemd/user/timers.target.wants/
-cp -r --no-preserve=mode data/icons/hicolor/* $D/usr/share/icons/hicolor/   # drawn by dev-tools/icons3d
+cp -r --no-preserve=mode data/icons/hicolor/* $D/usr/share/icons/hicolor/
 chmod -R go-w $D/usr/share
 cat > $D/DEBIAN/control <<C
 Package: man-satchel-store

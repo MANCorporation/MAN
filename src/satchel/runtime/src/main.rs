@@ -22,7 +22,7 @@ satchel-run --watch                … and again whenever the folder changes
 satchel-run --list                 installed apps, as JSON
 satchel-run --set ID WHAT VALUE    internet|notifications|microphone|camera|shortcuts|developer
                                    allow|deny|ask, sandbox|bar on|off
-satchel-run --remove ID             move the app's file to the Trash
+satchel-run --remove ID [--yes]     move the app's file to the Trash, after asking
 satchel-run --forget ID            delete a removed app's data";
 
 /// The program with MAN's question windows sits beside this one.
@@ -125,7 +125,34 @@ fn from_store(store: &Store, file: &Path) -> Result<()> {
     store.change_state(id, |s| s.opened = true)
 }
 
-fn sync(store: &Store, quiet: bool) -> Result<()> {
+/// The question before an app goes. `None`: nobody could be asked.
+fn sure(kind: &str, files: &[PathBuf]) -> Option<bool> {
+    let a = std::process::Command::new(ask()).arg(kind).args(files).stdin(std::process::Stdio::null()).output().ok()?;
+    match a.stdout.as_slice() {
+        b"allow" => Some(true),
+        b"deny" => Some(false),
+        _ => None,
+    }
+}
+
+/// Somebody threw these into the Trash in Files, which does not ask. MAN asks, and puts them
+/// back if it was a mistake: with their data and everything they were allowed.
+fn ask_about(gone: Vec<(PathBuf, PathBuf, PathBuf)>) {
+    std::thread::spawn(move || {
+        let files: Vec<PathBuf> = gone.iter().map(|g| g.1.clone()).collect();
+        if sure("removed", &files) != Some(false) {
+            return;
+        }
+        for (home, there, note) in gone {
+            if !home.exists() && std::fs::rename(&there, &home).or_else(|_| std::fs::copy(&there, &home).and_then(|_| std::fs::remove_file(&there))).is_ok() {
+                let _ = std::fs::remove_file(note);
+            }
+        }
+    });
+}
+
+/// `asked`: about these the user gets a question, so no notification as well.
+fn sync(store: &Store, quiet: bool, asked: &[String]) -> Result<()> {
     for c in store.sync()? {
         let (title, body) = match &c {
             Change::Added(n) => (fill("{n} is ready", &[("n", n)]), t("You can open it from the launcher.")),
@@ -134,7 +161,7 @@ fn sync(store: &Store, quiet: bool) -> Result<()> {
             Change::Failed(n, p) => (fill("{n} could not be added", &[("n", n)]), problem(p)),
         };
         println!("{title}{}{body}", if body.is_empty() { "" } else { ": " });
-        if !quiet {
+        if !quiet && !matches!(&c, Change::Removed(n) if asked.contains(n)) {
             notify("Satchels", None, &title, &body);
         }
     }
@@ -155,8 +182,16 @@ fn watch(store: &Store) -> Result<()> {
         inotify::add_watch(&i, &store.folder, W::CLOSE_WRITE | W::MOVED_TO | W::MOVED_FROM | W::DELETE | W::DELETE_SELF | W::MOVE_SELF | W::ONLYDIR).map_err(failed)?;
         // Watching starts before looking, so nothing falls between.
         while store.folder.is_dir() {
-            if let Err(p) = sync(store, false) {
+            // Whose file is in the Trash now, without anybody having asked.
+            let mut gone: Vec<_> = store.all().into_iter().filter(|(id, c)| !c.file.exists() && !store.state(id).leaving).filter_map(|(id, c)| store.in_trash(&c.file).map(|t| (id, c, t))).collect();
+            let names: Vec<String> = gone.iter().map(|g| g.1.manifest.name.clone()).collect();
+            if let Err(p) = sync(store, false, &names) {
                 eprintln!("satchel: {p}");
+            }
+            let now = store.all();
+            gone.retain(|g| !now.iter().any(|n| *n.0 == *g.0));
+            if !gone.is_empty() && store.folder.is_dir() {
+                ask_about(gone.into_iter().map(|(_, c, (there, note))| (c.file, there, note)).collect());
             }
             store.dress();
             let mut buf = [std::mem::MaybeUninit::uninit(); 4096];
@@ -204,14 +239,28 @@ fn go(args: &[&str]) -> Result<i32> {
         ["--dev", folder, more @ ..] => return develop(&store, Path::new(folder), live::Opening::from_args(more)?),
         ["--add", file] => return add(&store, Path::new(file)),
         ["--store", file] => from_store(&store, Path::new(file))?,
-        ["--sync"] => sync(&store, true)?,
+        ["--sync"] => sync(&store, true, &[])?,
         ["--watch"] => watch(&store)?,
         ["--list"] => {
             let all: Vec<_> = store.all().into_iter().map(|(id, c)| serde_json::json!({ "id": id, "manifest": c.manifest, "state": store.state(&id), "icon": store.icon(&c) })).collect();
             println!("{}", serde_json::to_string_pretty(&all).unwrap());
         }
         ["--set", id, what, value] => set(&store, id, what, value)?,
-        ["--remove", id, ..] => store.remove(id)?,
+        ["--remove", id, "--yes"] => store.remove(id)?,
+        // Settings waits for the answer to this command, so the question gets its own process.
+        ["--remove", id] => {
+            store.current(id).ok_or_else(|| Problem::new(format!("{id} is not installed."), "Look at `satchel-run --list`."))?;
+            use std::os::unix::process::CommandExt;
+            let me = std::env::current_exe().map_err(|e| Problem::new(format!("satchel-run: {e}"), "Try again."))?;
+            let null = std::process::Stdio::null;
+            std::process::Command::new(me).args(["--ask-remove", id]).stdin(null()).stdout(null()).stderr(null()).process_group(0).spawn().map_err(|e| Problem::new(format!("satchel-run: {e}"), "Try again."))?;
+        }
+        ["--ask-remove", id] => {
+            let c = store.current(id).ok_or_else(|| Problem::new(format!("{id} is not installed."), "Look at `satchel-run --list`."))?;
+            if sure("remove", &[c.file]) == Some(true) {
+                store.remove(id)?;
+            }
+        }
         ["--forget", id] => store.forget(id)?,
         [id, more @ ..] if !id.starts_with('-') => {
             let r = live::Opening::from_args(if *more == ["--plugin"] { &[] } else { more }).and_then(|o| open(&store, id, o));

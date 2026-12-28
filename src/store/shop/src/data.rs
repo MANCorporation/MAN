@@ -189,7 +189,7 @@ pub fn open(id: &str, token: Option<String>) {
 }
 
 pub fn remove(id: &str) -> bool {
-    Command::new(runtime()).args(["--remove", id]).status().is_ok_and(|s| s.success())
+    Command::new(runtime()).args(["--remove", id, "--yes"]).status().is_ok_and(|s| s.success())
 }
 
 /// This computer's own key for stars and feedback. It says nothing about who uses it.

@@ -3,6 +3,7 @@
 //!
 //! satchel-ask permission WHAT REASON
 //! satchel-ask add FILE.satch | thumbnail FILE.satch OUT.png SIZE
+//! satchel-ask remove FILE.satch... | removed FILE.satch... (already in the Trash: "deny" puts them back)
 //! satchel-ask first FINGERPRINT | url ADDRESS | open TYPES | save NAME
 //!
 //! Prints "allow" or "deny", or the chosen path. Exit code 1: closed without an answer.
@@ -48,6 +49,22 @@ fn pixels(o: satchel_format::Opened, size: i32) -> Option<gtk::gdk_pixbuf::Pixbu
 fn picture(o: satchel_format::Opened, size: i32) -> Option<gtk::gdk::Texture> {
     let png = pixels(o, size)?.save_to_bufferv("png", &[]).ok()?;
     gtk::gdk::Texture::from_bytes(&glib::Bytes::from_owned(png)).ok()
+}
+
+fn remove(kind: &str, files: &[String]) -> Option<Question> {
+    let all: Vec<_> = files.iter().filter_map(|f| satchel_format::Opened::open(std::path::Path::new(f)).ok()).collect();
+    let names = all.iter().map(|o| o.header.manifest.name.as_str()).collect::<Vec<_>>().join(", ");
+    let first = all.into_iter().next()?;
+    let (yes, no) = if kind == "remove" { ("Move to Trash", "Cancel") } else { ("Remove", "Put Back") };
+    Some(Question {
+        icon: "user-trash-symbolic",
+        title: fill("Remove {n}?", &[("n", &names)]),
+        says: String::new(),
+        note: t("It goes to the Trash. Its data is kept in case you get it again."),
+        yes: t(yes),
+        no: t(no),
+        picture: picture(first, 144),
+    })
 }
 
 fn question(kind: &str, arg: &str, more: &str) -> Option<Question> {
@@ -133,7 +150,8 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
         b.set_hexpand(true);
         buttons.append(b);
     }
-    yes.add_css_class("suggested-action");
+    let going = q.icon == "user-trash-symbolic";
+    yes.add_css_class(if going { "destructive-action" } else { "suggested-action" });
 
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(10).margin_top(26).margin_bottom(22).margin_start(26).margin_end(26).build();
     column.append(&picture);
@@ -166,6 +184,13 @@ fn show(app: &adw::Application, q: &Question, done: &Rc<Cell<bool>>) {
         glib::Propagation::Proceed
     }));
     window.add_controller(keys);
+    if going {
+        // Closing the window keeps the app.
+        window.connect_close_request(glib::clone!(#[weak] app, #[strong] done, #[upgrade_or] glib::Propagation::Proceed, move |_| {
+            finish(&app, &done, b"deny");
+            glib::Propagation::Proceed
+        }));
+    }
     window.present();
 }
 
@@ -215,7 +240,7 @@ fn main() {
         gtk::style_context_add_provider_for_display(&gtk::gdk::Display::default().unwrap(), &css, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
         match kind.as_str() {
             "open" | "save" => choose(app, kind == "save", &arg, &done),
-            _ => match question(&kind, &arg, &more) {
+            _ => match if kind.starts_with("remove") { remove(&kind, &args[1..]) } else { question(&kind, &arg, &more) } {
                 Some(q) => show(app, &q, &done),
                 None => app.quit(),
             },
