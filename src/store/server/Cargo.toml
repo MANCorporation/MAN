@@ -1,0 +1,19 @@
+[package]
+name = "satchel-store-server"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-MAN-Proprietary"
+publish = false
+
+[dependencies]
+satchel-format = { path = "../../../../satchel-sdk/crates/satchel-format" }
+satchel-store = { path = "../../../../satchel-sdk/crates/satchel-store" }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = "1"
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "sync"] }
+
+[dev-dependencies]
+satchel-store = { path = "../../../../satchel-sdk/crates/satchel-store", features = ["client"] }
+ureq = "3"

@@ -1,0 +1,8 @@
+[workspace]
+resolver = "2"
+members = ["server", "shop", "review"]
+default-members = ["server"]
+
+[profile.release]
+lto = "thin"
+strip = true

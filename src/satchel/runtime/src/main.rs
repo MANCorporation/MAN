@@ -16,6 +16,7 @@ const HELP: &str = "satchel-run ID [--action A] [FILE…]  open an app (or tell 
 satchel-run --dev FOLDER [FILE…]   open an unpacked app that is being made
 satchel-run ID --plugin            run a plugin on stdin and stdout
 satchel-run --add FILE.satch       ask to put it into the Satchels folder
+satchel-run --store FILE.satch     add or update it for the Satchel Store, which has checked it
 satchel-run --sync                 match the apps to the Satchels folder once
 satchel-run --watch                … and again whenever the folder changes
 satchel-run --list                 installed apps, as JSON
@@ -111,6 +112,19 @@ fn add(store: &Store, file: &Path) -> Result<i32> {
     Ok(0)
 }
 
+/// From the Satchel Store: somebody looked at the app and the user pressed Get, so nothing is
+/// asked again. What the app may do is still asked when it wants it.
+fn from_store(store: &Store, file: &Path) -> Result<()> {
+    let o = satchel_format::Opened::open(file)?;
+    store.put(file, &o)?;
+    let (id, name) = (&o.header.manifest.id, &o.header.manifest.name);
+    if let Some(p) = store.sync()?.into_iter().find_map(|c| match c { Change::Failed(n, p) if n == *name => Some(p), _ => None }) {
+        return Err(p);
+    }
+    store.dress();
+    store.change_state(id, |s| s.opened = true)
+}
+
 fn sync(store: &Store, quiet: bool) -> Result<()> {
     for c in store.sync()? {
         let (title, body) = match &c {
@@ -189,6 +203,7 @@ fn go(args: &[&str]) -> Result<i32> {
     match args {
         ["--dev", folder, more @ ..] => return develop(&store, Path::new(folder), live::Opening::from_args(more)?),
         ["--add", file] => return add(&store, Path::new(file)),
+        ["--store", file] => from_store(&store, Path::new(file))?,
         ["--sync"] => sync(&store, true)?,
         ["--watch"] => watch(&store)?,
         ["--list"] => {

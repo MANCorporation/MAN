@@ -1,0 +1,10 @@
+[Unit]
+Description=Looks for updates in the Satchel Store every day
+
+[Timer]
+OnStartupSec=10min
+OnUnitActiveSec=1d
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

@@ -2,7 +2,7 @@
 # build-deb.sh [VERSION]: debs/man-satchel_VERSION_ARCH.deb. GTK development files: dev-tools/vm/buildenv.sh.
 # DEB_ARCH=arm64 build-deb.sh: for ARM64, on the PC (dev-tools/arm64/cross-env.sh).
 set -e
-cd "$(dirname "$0")"; V=${1:-0.4.0}; A=${DEB_ARCH:-$(dpkg --print-architecture)}; D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
+cd "$(dirname "$0")"; V=${1:-0.5.0}; A=${DEB_ARCH:-$(dpkg --print-architecture)}; D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 if [ $A = arm64 ]; then
     (. ../../dev-tools/arm64/cross-env.sh; CARGO_TARGET_DIR=target/arm cargo build --release --target aarch64-unknown-linux-gnu -p satchel-runtime -p satchel-ask)
     R=target/arm/aarch64-unknown-linux-gnu/release G=$R

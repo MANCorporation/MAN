@@ -95,6 +95,14 @@ pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+fn other_developer() -> Problem {
+    Problem::new("This app comes from a different developer than the one you had.", "Only use it if you trust the new developer.")
+}
+
+fn other_processor() -> Problem {
+    Problem::new("This app was not made for this computer's processor.", format!("Ask its developer for a version for {ARCH}."))
+}
+
 /// What `sync` did, for the notification.
 #[derive(Debug, PartialEq)]
 pub enum Change {
@@ -231,6 +239,36 @@ impl Store {
         Ok(changes)
     }
 
+    /// Copies a `.satch` into the folder, in the place of the one that is there.
+    pub fn put(&self, file: &Path, o: &Opened) -> Result<()> {
+        let m = &o.header.manifest;
+        let known = self.state(&m.id).key;
+        if !known.is_empty() && known != hex(&o.key) {
+            return Err(other_developer());
+        }
+        let name = m.name.replace('/', "-");
+        let free = || (1..).map(|n| self.folder.join(if n == 1 { format!("{name}.satch") } else { format!("{name} {n}.satch") })).find(|p| !p.exists()).unwrap();
+        let to = self.current(&m.id).map(|c| c.file).filter(|f| f.exists()).unwrap_or_else(free);
+        let part = self.folder.join(format!(".adding-{}", std::process::id()));
+        fs::create_dir_all(&self.folder).map_err(|e| io(self.folder.display(), e))?;
+        // The copy is read whole before it takes the place of a good one.
+        let copy = || {
+            fs::copy(file, &part).map_err(|e| io(to.display(), e))?;
+            let c = Opened::open(&part)?;
+            if c.header.manifest.id != m.id || c.key != o.key {
+                return Err(Problem::new("The file changed while it was read.", "Try again."));
+            }
+            if !c.has_program(ARCH) {
+                return Err(other_processor());
+            }
+            c.verify()?;
+            fs::rename(&part, &to).map_err(|e| io(to.display(), e))
+        };
+        copy().inspect_err(|_| {
+            let _ = fs::remove_file(&part);
+        })
+    }
+
     fn same_file(&self, c: &Current) -> bool {
         fs::metadata(&c.file).is_ok_and(|m| m.len() == c.size && m.mtime_nsec() + m.mtime() * 1_000_000_000 == c.mtime)
     }
@@ -239,13 +277,10 @@ impl Store {
         let key = hex(&opened.key);
         let state = self.state(id);
         if !state.key.is_empty() && state.key != key {
-            return Err(Problem::new(
-                "This app comes from a different developer than the one you had.",
-                "Only use it if you trust the new developer.",
-            ));
+            return Err(other_developer());
         }
         if !opened.has_program(ARCH) {
-            return Err(Problem::new("This app was not made for this computer's processor.", format!("Ask its developer for a version for {ARCH}.")));
+            return Err(other_processor());
         }
         let m = fs::metadata(path).map_err(|e| io(path.display(), e))?;
         let mut stamp = [0u8; 8];

@@ -1,0 +1,32 @@
+[Unit]
+Description=Satchel Store: waiting apps, stars and feedback
+After=network.target
+
+[Service]
+ExecStart=/opt/satchel-store/satchel-store-server /var/lib/satchel-store OWNER_KEY 127.0.0.1:8790
+User=satchel-store
+Group=satchel-store
+StateDirectory=satchel-store
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+MemoryMax=600M
+TasksMax=64
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

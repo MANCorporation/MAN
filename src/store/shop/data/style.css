@@ -1,0 +1,71 @@
+/* The Satchel Store. On MAN the frame and the panels are drawn by the desktop. */
+window.store.plain { background: linear-gradient(165deg, #22304f, #141f3a); color: #eaf0ff; }
+window.store.plain .sidebar-pane, window.store.plain .content-pane { margin: 8px; border-radius: 14px; }
+window.store.plain .content-pane { background: var(--view-bg-color); color: var(--view-fg-color); }
+window.store.plain .sidebar-pane { margin-right: 0; }
+window.store headerbar, window.store navigation-view, window.store navigation-view-page { background: transparent; box-shadow: none; }
+window.store .content-pane navigation-view-page { background: var(--view-bg-color); }
+
+.side { background: transparent; padding: 0 8px; }
+.side > row { border-radius: 10px; min-height: 36px; margin: 1px 0; padding: 0 4px; transition: background 160ms ease-out; }
+.side > row:selected { background: color-mix(in srgb, var(--accent-bg-color) 22%, transparent); color: inherit; }
+.side-title { font-size: 0.8em; font-weight: 700; opacity: 0.6; margin: 14px 12px 4px; }
+.count { background: var(--accent-bg-color); color: var(--accent-fg-color); border-radius: 99px; padding: 1px 8px; font-size: 0.8em; font-weight: 700; }
+
+.big-title { font-size: 2.1em; font-weight: 800; letter-spacing: -0.02em; }
+.shelf-title { font-size: 1.35em; font-weight: 800; letter-spacing: -0.01em; }
+.quiet { opacity: 0.62; }
+
+/* the big pictures */
+.banner { border-radius: 24px; color: white; box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 0 0 1px rgb(255 255 255 / 12%); transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.banner .over { font-size: 0.82em; font-weight: 700; letter-spacing: 0.08em; opacity: 0.85; }
+.banner .title { font-size: 2.3em; font-weight: 800; letter-spacing: -0.02em; }
+.banner .text { font-size: 1.1em; opacity: 0.9; }
+.banner:hover .float { transform: translateY(-6px) rotate(-3deg) scale(1.04); }
+.float { transition: transform 700ms cubic-bezier(0.34, 1.56, 0.64, 1); filter: drop-shadow(0 14px 18px rgb(0 0 0 / 38%)); }
+
+/* apps */
+.tile { padding: 14px; border-radius: 18px; background: var(--card-bg-color); color: var(--card-fg-color); border: 1px solid color-mix(in srgb, currentColor 9%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 2px 8px rgb(0 10 40 / 7%); transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease-out; font-weight: normal; }
+.tile:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 10px 24px rgb(0 10 40 / 16%); }
+.tile:active { transform: scale(0.97); transition: transform 90ms ease-out; }
+.tile .name { font-weight: 700; font-size: 1.05em; }
+.tile.lucky { box-shadow: 0 0 0 3px var(--accent-bg-color), 0 10px 26px color-mix(in srgb, var(--accent-bg-color) 40%, transparent); transform: scale(1.03); }
+.place { font-size: 1.7em; font-weight: 800; opacity: 0.35; min-width: 30px; }
+.icon { border-radius: 22%; }
+
+button.get, button.get:first-child { min-height: 28px; padding: 0 16px; border-radius: 99px; font-weight: 700; color: var(--accent-color); background: color-mix(in srgb, var(--accent-bg-color) 15%, transparent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%); border: none; transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1), background 180ms ease-out; }
+button.get:hover { background: color-mix(in srgb, var(--accent-bg-color) 26%, transparent); }
+button.get:active { transform: scale(0.92); transition: transform 90ms ease-out; }
+button.get.first { color: var(--accent-fg-color); background: var(--accent-bg-color); }
+button.get.large { min-height: 38px; padding: 0 28px; font-size: 1.05em; }
+.banner button.get { color: white; background: rgb(255 255 255 / 24%); }
+.banner button.get:hover { background: rgb(255 255 255 / 36%); }
+
+.stars { color: #f5a524; }
+.stars.none { color: inherit; opacity: 0.45; }
+button.star { background: transparent; box-shadow: none; border: none; padding: 4px; color: #f5a524; transition: transform 420ms cubic-bezier(0.34, 1.7, 0.6, 1); }
+button.star:hover { transform: scale(1.22) rotate(-6deg); }
+button.star:active { transform: scale(0.85); }
+
+/* kinds of apps */
+.kind { border-radius: 18px; padding: 16px; min-height: 58px; color: white; font-weight: 700; font-size: 1.05em; border: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / 38%), inset 0 -18px 30px rgb(0 0 0 / 10%); transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.kind:hover { transform: translateY(-3px) scale(1.015); }
+.kind:active { transform: scale(0.96); transition: transform 90ms ease-out; }
+.kind.social { background: linear-gradient(135deg, #24b47e, #0c8a86); }
+.kind.creativity { background: linear-gradient(135deg, #f0568c, #b13bd0); }
+.kind.productivity { background: linear-gradient(135deg, #3f8cff, #2b56d9); }
+.kind.games { background: linear-gradient(135deg, #ff9640, #ee4d4d); }
+.kind.utilities { background: linear-gradient(135deg, #7a83a3, #465073); }
+.kind.development { background: linear-gradient(135deg, #7b61ff, #4130b8); }
+
+.panel { border-radius: 18px; padding: 18px; background: var(--card-bg-color); color: var(--card-fg-color); border: 1px solid color-mix(in srgb, currentColor 9%, transparent); }
+.warn { background: color-mix(in srgb, var(--error-bg-color) 16%, transparent); }
+.shot { border-radius: 14px; }
+.average { font-size: 3.2em; font-weight: 800; letter-spacing: -0.03em; }
+.bars progress, .bars trough { min-height: 6px; border-radius: 9px; }
+.answer { border-left: 3px solid var(--accent-bg-color); padding-left: 12px; }
+.monogram { border-radius: 99px; color: white; font-weight: 800; background: linear-gradient(145deg, #3f8cff, #6a45e0); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); }
+.surprise { border-radius: 99px; padding: 6px 18px; font-weight: 700; color: white; border: none; background: linear-gradient(100deg, #f0568c, #7b61ff 55%, #3f8cff); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%); transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.surprise:hover { transform: scale(1.05) rotate(-1deg); }
+.surprise:active { transform: scale(0.94); }
+button.plain-link { padding-left: 0; padding-right: 0; min-height: 26px; }

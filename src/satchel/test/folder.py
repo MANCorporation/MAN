@@ -55,6 +55,16 @@ try:
     (apps / 'com.dev.later.json').write_text('{"from": "a newer MAN"}'); (apps / 'com.dev.later@0011').mkdir(); (apps / 'com.dev.none@0011').mkdir(); run('satchel-run', '--sync')
     check('what a newer MAN noted stays, the rest is cleaned up', (apps / 'com.dev.later@0011').is_dir() and not (apps / 'com.dev.none@0011').exists())
     r = run('satchel-run', '--forget', 'com.dev.teatime'); check('and can be deleted', r.returncode == 0 and not (home / '.local/share/satchel/data/com.dev.teatime').exists(), r)
+    # From the Satchel Store: it was looked at there and the user pressed Get, so nothing is asked.
+    before = (W / 'asked').read_text(); away = W / 'away'; away.mkdir(); v1 = away / 'one.satch'; v1.write_bytes(good_bytes)
+    r = run('satchel-run', '--store', v1); check('the store adds an app', r.returncode == 0 and wait(L.exists) and (S / 'Tea Time.satch').is_file(), r)
+    r = run('satchel-run', 'com.dev.teatime'); check('it opens and nothing was asked', 'Hello from Tea Time!' in r.stdout and (W / 'asked').read_text() == before, r)
+    v2 = away / 'two.satch'; (P / 'satchel.toml').write_text(toml.replace('"1.0"', '"1.2"')); run('satchel', 'build', cwd=P); shutil.copy(satch, v2)
+    r = run('satchel-run', '--store', v2); check('the store updates it', r.returncode == 0 and '"1.2"' in run('satchel-run', '--list').stdout and len(list(S.glob('Tea*.satch'))) == 1, r)
+    run('satchel', 'build', cwd=P, XDG_CONFIG_HOME=str(W / 'other')); shutil.copy(satch, away / 'three.satch'); kept = (S / 'Tea Time.satch').read_bytes()
+    r = run('satchel-run', '--store', away / 'three.satch'); check('not from another developer', r.returncode != 0 and (S / 'Tea Time.satch').read_bytes() == kept, r)
+    t = bytearray(v2.read_bytes()); t[-20] ^= 1; (away / 'four.satch').write_bytes(t)
+    r = run('satchel-run', '--store', away / 'four.satch'); check('a changed file is refused', r.returncode != 0 and (S / 'Tea Time.satch').read_bytes() == kept, r)
 finally:
     if watcher: watcher.terminate(); watcher.wait()
     shutil.rmtree(W, ignore_errors=True)

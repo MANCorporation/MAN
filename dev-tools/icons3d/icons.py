@@ -1,4 +1,4 @@
-# blender -b --python icons.py -- SCENE SIZE SAMPLES CC0_FOLDER OUT.png   (SCENE: atelier, satchel, file)
+# blender -b --python icons.py -- SCENE SIZE SAMPLES CC0_FOLDER OUT.png   (SCENE: atelier, satchel, file, store)
 import bpy, sys, math, os
 import numpy as np
 from mathutils import Matrix, Vector
@@ -281,7 +281,32 @@ def paper():
             t = (k - a2 - b2) / k; v.append((w - k + a2, h - k + b2, .004 + .055 * math.sin(math.pi * min(t, 1) * .75)))
     f = [(i * (N + 1) + j, (i + 1) * (N + 1) + j, (i + 1) * (N + 1) + j + 1, i * (N + 1) + j + 1) for i in range(N) for j in range(N)]
     c = Mat('corner', Base_Color=lin('c9d9f4'), Roughness=.45); o = mesh('corner', v, f, c.m); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .008
+def awning():
+    # a shop's awning along the top: cloth stripes that fall forward and end in round tongues
+    n, W0, J, K = 7, 1.86, 24, 30; w = W0 / n
+    for i in range(n):
+        x0 = -W0 / 2 + i * w; V = []; F = []
+        for k in range(K + 1):
+            v = k / K
+            for j in range(J + 1):
+                u = j / J; c = 2 * u - 1
+                y = .905 - .40 * v ** 1.15; z = .20 + .62 * math.sin(v * math.pi / 2) ** .9
+                if v > .80:                              # the tongue hangs straight down
+                    q = (v - .80) / .20; y0 = .905 - .40 * .80 ** 1.15; z = .20 + .62 * math.sin(.80 * math.pi / 2) ** .9 + .05 * math.sin(q * math.pi / 2)
+                    y = y0 - q * (.05 + .125 * math.sqrt(max(0, 1 - c * c)))
+                V.append((x0 + w * u, y, z + .022 * (1 - c * c)))
+        for k in range(K):
+            for j in range(J):
+                a = k * (J + 1) + j; F.append((a, a + J + 1, a + J + 2, a + 1))
+        m = bpy.data.materials.new('cloth'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = lin('f4f6fb' if i % 2 else 'e5383b'); b.inputs['Roughness'].default_value = .62
+        b.inputs['Sheen Weight'].default_value = .25
+        o = mesh('awning', V, F, m); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .02; s.offset = 0
+        e = o.modifiers.new('b', 'BEVEL'); e.width = .006; e.segments = 3
+def store():
+    studio('studio_small_09', .55, 330, 40); tile('2f7bf0', '0d2f94'); satchel(); place(14, -24, (-.005, -.270, .46), 1.02); awning()
 if SCENE == 'atelier': atelier()
+elif SCENE == 'store': store()
 elif SCENE == 'satchel':
     studio('studio_small_09', .55, 330, 40); tile('2f7bf0', '0d2f94'); satchel(); place(14, -24, (-.005, -.130, .46), 1.19)
 else:

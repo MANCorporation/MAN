@@ -1,0 +1,9 @@
+[Unit]
+Description=Updates apps from the Satchel Store
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/satchel-store --check
+Slice=background.slice
+Nice=10
+IOSchedulingClass=idle
