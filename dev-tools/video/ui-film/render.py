@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """rnd.py URL OUT FPS N T0 T1 [k/n]: draws the film's frames with headless Firefox (Marionette).
-Every frame is render(t) of the page, 3840x2160 PNG; existing frames are kept (resume)."""
+Every frame is render(t) of the page (SIZE x SCALE), PNG; existing frames are kept (resume)."""
 import shutil,socket,json,sys,os,time,subprocess,base64,tempfile,concurrent.futures as C
 url,out,fps,n=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]); t0,t1=float(sys.argv[5]),float(sys.argv[6])
-scale=float(os.environ.get('SCALE','2')); os.makedirs(out,exist_ok=True)
+PW,PH=(int(x) for x in os.environ.get('SIZE','1920x1080').split('x')); scale=float(os.environ.get('SCALE','2')); os.makedirs(out,exist_ok=True)
 step=1/fps; frames=[i for i in range(round(t0*fps),round(t1*fps)) if not os.path.exists(f'{out}/{i:05d}.png')]
 if os.environ.get('FRAMES'): frames=sorted({int(x) for x in os.environ['FRAMES'].split(',')})
 class M:
@@ -27,18 +27,22 @@ def work(w):
     mine=frames[w::n]
     if not mine: return 0
     d=tempfile.mkdtemp(prefix='ff'); port=29100+os.getpid()%500*20+w
-    open(d+'/user.js','w').write(''.join(f'user_pref("{k}",{json.dumps(v)});\n' for k,v in {'marionette.port':port,'layout.css.devPixelsPerPx':str(scale),'toolkit.telemetry.enabled':False,'browser.shell.checkDefaultBrowser':False,'datareporting.policy.dataSubmissionEnabled':False,'gfx.webrender.software':True,'ui.prefersReducedMotion':0,'app.update.enabled':False,'network.captive-portal-service.enabled':False,'network.connectivity-service.enabled':False,'security.fileuri.strict_origin_policy':False}.items()))
-    p=subprocess.Popen(['firefox','--headless','--marionette','--no-remote','--profile',d,'--window-size=1920,1080'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,'MOZ_HEADLESS_WIDTH':'2200','MOZ_HEADLESS_HEIGHT':'1300'},start_new_session=True)
+    open(d+'/user.js','w').write(''.join(f'user_pref("{k}",{json.dumps(v)});\n' for k,v in {'marionette.port':port,'layout.css.devPixelsPerPx':str(scale),'toolkit.telemetry.enabled':False,'browser.shell.checkDefaultBrowser':False,'datareporting.policy.dataSubmissionEnabled':False,'gfx.webrender.software':True,'layout.css.getBoxQuads.enabled':True,'ui.prefersReducedMotion':0,'app.update.enabled':False,'network.captive-portal-service.enabled':False,'network.connectivity-service.enabled':False,'security.fileuri.strict_origin_policy':False}.items()))
+    p=subprocess.Popen(['firefox','--headless','--marionette','--no-remote','--profile',d,'--window-size=1920,1080'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={**os.environ,'MOZ_HEADLESS_WIDTH':str(PW+300),'MOZ_HEADLESS_HEIGHT':str(PH+300)},start_new_session=True)
     try:
         m=M(port); m.c('WebDriver:NewSession',{'capabilities':{'alwaysMatch':{'acceptInsecureCerts':True}}})
-        m.c('WebDriver:SetWindowRect',{'width':1920,'height':1300}); m.c('WebDriver:Navigate',{'url':url})
-        ih=m.c('WebDriver:ExecuteScript',{'script':'return [innerWidth,innerHeight]','args':[]})['value']
-        m.c('WebDriver:SetWindowRect',{'width':1920+1920-ih[0],'height':1300+1080-ih[1]})
+        m.c('WebDriver:SetWindowRect',{'width':PW,'height':PH+200}); m.c('WebDriver:Navigate',{'url':url})
+        for _ in range(60):   # until the page has exactly the size asked for
+            iw,ih,ow,oh=m.c('WebDriver:ExecuteScript',{'script':'return [innerWidth,innerHeight,outerWidth,outerHeight]','args':[]})['value']
+            if (iw,ih)==(PW,PH): break
+            m.c('WebDriver:SetWindowRect',{'width':max(500,ow+PW-iw),'height':max(600,oh+PH-ih)}); time.sleep(.4)
+        else: raise SystemExit('window size')
         miss=m.c('WebDriver:ExecuteAsyncScript',{'script':'const d=arguments[0]; ready().then(()=>d(window.bad||[]),e=>d([String(e)]))','args':[]})['value']
         if miss and w==0: print('missing:',miss)
         for i in mine:
             m.c('WebDriver:ExecuteAsyncScript',{'script':'const d=arguments[1]; render(arguments[0]); requestAnimationFrame(()=>requestAnimationFrame(()=>d(1)))','args':[i*step]})
             b=base64.b64decode(m.c('WebDriver:TakeScreenshot',{'full':False,'hash':False})['value'])
+            if (int.from_bytes(b[16:20],'big'),int.from_bytes(b[20:24],'big'))!=(round(PW*scale),round(PH*scale)): raise SystemExit(f'frame {i}: wrong size')
             open(f'{out}/{i:05d}.tmp','wb').write(b); os.rename(f'{out}/{i:05d}.tmp',f'{out}/{i:05d}.png')
     finally:
         os.killpg(p.pid,15); p.wait(); shutil.rmtree(d,ignore_errors=True)
