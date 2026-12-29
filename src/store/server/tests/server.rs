@@ -29,11 +29,15 @@ fn key(n: u8) -> SigningKey {
 const PNG: &[u8] = b"\x89PNG\r\n\x1a\nabc";
 
 fn app(dir: &std::path::Path, id: &str, version: &str, k: &SigningKey, icon: bool) -> Vec<u8> {
+    app_for("x86_64", dir, id, version, k, icon)
+}
+
+fn app_for(processor: &str, dir: &std::path::Path, id: &str, version: &str, k: &SigningKey, icon: bool) -> Vec<u8> {
     let m = Manifest::from_toml(&format!("id = \"{id}\"\nname = \"Cats\"\nversion = \"{version}\"\ndeveloper = \"Anna\"\nsummary = \"Shows cats\"\ncategory = \"games\"")).unwrap();
     let (a, i, out) = (dir.join("app"), dir.join("icon.png"), dir.join("x.satch"));
     std::fs::write(&a, b"program").unwrap();
     std::fs::write(&i, PNG).unwrap();
-    let mut files = vec![Input { path: "bin/x86_64/app".into(), source: a }];
+    let mut files = vec![Input { path: format!("bin/{processor}/app"), source: a }];
     if icon {
         files.push(Input { path: "icon.png".into(), source: i });
     }
@@ -102,6 +106,15 @@ fn a_whole_life() {
     // Nobody takes over an app, and versions only go up.
     assert!(send(id, "2.0", &thief).unwrap_err().message.contains("another developer"));
     assert!(send(id, "1.0", &anna).unwrap_err().message.contains("already"));
+    // The same version for the other processor is welcome, waits beside others, and is there once.
+    let arm = || { let a = app_for("aarch64", &dir, id, "1.0", &anna, true); client::publish(&listing(id, "1.0", &a), &a, &shots, &anna) };
+    arm().unwrap();
+    send(id, "1.1", &anna).unwrap();
+    let w = waiting();
+    assert_eq!(w.apps.iter().map(|a| (a.version.as_str(), a.processors.as_str())).collect::<Vec<_>>(), [("1.0", "aarch64"), ("1.1", "x86_64")]);
+    client::order(What::Decide { number: w.apps[1].number, published: false, why: "No.".into() }, &owner).unwrap();
+    client::order(What::Decide { number: w.apps[0].number, published: true, why: String::new() }, &owner).unwrap();
+    assert!(arm().unwrap_err().message.contains("already"));
     let a = app(&dir, "com.anna.dogs", "1.0", &anna, false);
     assert!(client::publish(&listing("com.anna.dogs", "1.0", &a), &a, &shots, &anna).unwrap_err().message.contains("icon"));
     // An app of someone else with one's own page.

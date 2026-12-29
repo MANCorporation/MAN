@@ -52,7 +52,7 @@ fn json(v: &impl serde::Serialize) -> Answer {
 
 const TABLES: &str = "
 PRAGMA journal_mode = WAL;
-CREATE TABLE IF NOT EXISTS sent (number INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL, version TEXT NOT NULL, time INTEGER NOT NULL, size INTEGER NOT NULL, state TEXT NOT NULL, why TEXT NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS sent (number INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT NOT NULL, key TEXT NOT NULL, name TEXT NOT NULL, version TEXT NOT NULL, processors TEXT NOT NULL DEFAULT 'x86_64', time INTEGER NOT NULL, size INTEGER NOT NULL, state TEXT NOT NULL, why TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS sent_id ON sent (id, state);
 CREATE INDEX IF NOT EXISTS sent_key ON sent (key);
 CREATE TABLE IF NOT EXISTS ratings (number INTEGER PRIMARY KEY AUTOINCREMENT, app TEXT NOT NULL, key TEXT NOT NULL, stars INTEGER NOT NULL, name TEXT NOT NULL, text TEXT NOT NULL, version TEXT NOT NULL, time INTEGER NOT NULL, state INTEGER NOT NULL, answer TEXT NOT NULL DEFAULT '', answer_state INTEGER NOT NULL DEFAULT 0, UNIQUE (app, key));
@@ -84,6 +84,10 @@ impl Desk {
         let db = Connection::open(folder.join("store.db"))?;
         db.busy_timeout(std::time::Duration::from_secs(10))?;
         db.execute_batch(TABLES)?;
+        // From before apps had a file for each processor.
+        if db.prepare("SELECT processors FROM sent").is_err() {
+            db.execute("ALTER TABLE sent ADD COLUMN processors TEXT NOT NULL DEFAULT 'x86_64'", [])?;
+        }
         // Left by an upload that was cut off.
         for e in std::fs::read_dir(folder.join("waiting"))?.flatten() {
             if e.path().extension().is_some_and(|x| x == "part") {
@@ -138,6 +142,8 @@ impl Desk {
             std::fs::write(&part, &p.app)?;
             let o = Opened::open(&part)?;
             check_app(&o, &p.listing, &p.key)?;
+            let made_for = satchel_store::processors(&o);
+            let processors = made_for.join(" ");
             if o.size() > MAX_UNPACKED {
                 return Err(No::bad("The app is too big for the store.", "Unpacked it may have 1 GB."));
             }
@@ -147,12 +153,12 @@ impl Desk {
             if Self::developer(&t, &p.listing.id)?.is_some_and(|k| k != key) {
                 return Err(No::bad("An app with this id is already in the store, from another developer.", "Give your app an id of its own in satchel.toml."));
             }
-            let latest: Vec<String> = t.prepare("SELECT version FROM sent WHERE id = ? AND key = ? AND state = 'published'")?.query_map([&p.listing.id, &key], |r| r.get(0))?.collect::<Result<_, _>>()?;
-            if latest.iter().any(|v| !newer(&p.listing.version, v)) {
+            let latest: Vec<(String, String)> = t.prepare("SELECT version, processors FROM sent WHERE id = ? AND key = ? AND state = 'published'")?.query_map([&p.listing.id, &key], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<Result<_, _>>()?;
+            if !takes(latest.iter().flat_map(|(v, all)| all.split(' ').map(move |p| (p, v.as_str()))), &p.listing.version, &made_for) {
                 return Err(No::bad("This version, or a newer one, is already in the store.", "Make `version` in satchel.toml higher and build again."));
             }
             // Sent again before it was looked at: the new one takes its place.
-            let old: Vec<i64> = t.prepare("SELECT number FROM sent WHERE id = ? AND key = ? AND state = 'waiting'")?.query_map([&p.listing.id, &key], |r| r.get(0))?.collect::<Result<_, _>>()?;
+            let old: Vec<i64> = t.prepare("SELECT number FROM sent WHERE id = ? AND key = ? AND state = 'waiting' AND processors = ?")?.query_map([&p.listing.id, &key, &processors], |r| r.get(0))?.collect::<Result<_, _>>()?;
             for n in &old {
                 t.execute("DELETE FROM sent WHERE number = ?", [n])?;
             }
@@ -164,7 +170,7 @@ impl Desk {
             if all as u64 + body.len() as u64 > ROOM {
                 return Err(No(503, Problem::new("Too many apps are waiting at the moment.", "Try again in a few days.")));
             }
-            t.execute("INSERT INTO sent (id, key, name, version, time, size, state) VALUES (?, ?, ?, ?, ?, ?, 'waiting')", params![p.listing.id, key, o.header.manifest.name, p.listing.version, now() as i64, body.len() as i64])?;
+            t.execute("INSERT INTO sent (id, key, name, version, processors, time, size, state) VALUES (?, ?, ?, ?, ?, ?, ?, 'waiting')", params![p.listing.id, key, o.header.manifest.name, p.listing.version, processors, now() as i64, body.len() as i64])?;
             let n = t.last_insert_rowid();
             std::fs::rename(&part, self.parcel(n))?;
             t.commit()?;
@@ -273,8 +279,8 @@ impl Desk {
     }
 
     fn sent(db: &Connection, rest: &str, values: impl rusqlite::Params) -> rusqlite::Result<Vec<Sent>> {
-        let mut q = db.prepare(&format!("SELECT number, id, name, version, time, state, why FROM sent WHERE {rest}"))?;
-        let rows = q.query_map(values, |r| Ok(Sent { number: r.get(0)?, id: r.get(1)?, name: r.get(2)?, version: r.get(3)?, time: r.get::<_, i64>(4)? as u64, state: r.get(5)?, why: r.get(6)? }))?;
+        let mut q = db.prepare(&format!("SELECT number, id, name, version, time, state, why, processors FROM sent WHERE {rest}"))?;
+        let rows = q.query_map(values, |r| Ok(Sent { number: r.get(0)?, id: r.get(1)?, name: r.get(2)?, version: r.get(3)?, time: r.get::<_, i64>(4)? as u64, state: r.get(5)?, why: r.get(6)?, processors: r.get(7)? }))?;
         rows.collect()
     }
 

@@ -44,6 +44,12 @@ pub fn t(en: &str) -> String {
     find(session(), en).unwrap_or(en).to_owned()
 }
 
+/// Is it said in the user's language, also when that is English?
+pub fn knows(en: &str) -> bool {
+    let lang = session();
+    lang.is_none() || lang == line("en") || find(lang, en).is_some()
+}
+
 /// Like `t`, with the values for "{n}" and so on. A value is never looked into.
 pub fn fill(en: &str, values: &[(&str, &str)]) -> String {
     let text = t(en);

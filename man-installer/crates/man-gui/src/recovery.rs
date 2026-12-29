@@ -661,7 +661,7 @@ pub fn run(app: &adw::Application) {
 }
 
 pub fn main() -> glib::ExitCode {
-    crate::i18n::init();
+    crate::drawing::start();
     let app = adw::Application::builder().application_id("com.man.Recovery").build();
     app.connect_activate(|app| {
         if let Some(w) = app.active_window() {

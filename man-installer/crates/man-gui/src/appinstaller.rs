@@ -1402,7 +1402,7 @@ fn choose_file(app: &adw::Application) {
 }
 
 pub fn main() -> glib::ExitCode {
-    crate::i18n::init();
+    crate::drawing::start();
     let app = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN | gio::ApplicationFlags::NON_UNIQUE).build();
     app.connect_open(|app, files, _| {
         for path in files.iter().filter_map(|f| f.path()) {

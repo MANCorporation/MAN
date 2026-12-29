@@ -121,12 +121,13 @@ impl Shelf {
             if o.developer != key {
                 return Err(Problem::new("This app is in the store from another developer.", "Refuse it."));
             }
-            if !newer(&p.listing.version, &o.version) {
-                return Err(Problem::new(format!("Version {} is in the store already.", o.version), "Refuse it, or do nothing."));
-            }
         }
         let checked = Checked::new(p)?;
         let m = &checked.header.manifest;
+        let made_for: Vec<&str> = PROCESSORS.into_iter().filter(|a| checked.header.files.iter().any(|f| f.path == format!("bin/{a}/app"))).collect();
+        if let Some(o) = old.as_ref().filter(|o| !o.takes(&m.version, &made_for)) {
+            return Err(Problem::new(format!("Version {} is in the store already.", o.version), "Refuse it, or do nothing."));
+        }
         let folder = self.folder.join("apps").join(id);
         let _ = fs::remove_dir_all(&folder);
         let (bytes, kind, w, h) = redraw(&checked.icon, 384, 384)?;
@@ -136,7 +137,7 @@ impl Shelf {
             let (bytes, kind, w, h) = redraw(s, 1920, 1200)?;
             shots.push(self.put(id, &bytes, kind, w, h)?);
         }
-        let file = format!("{id}-{}.satch", m.version);
+        let file = format!("{id}-{}-{}.satch", m.version, made_for.join("-"));
         if self.local {
             fs::write(self.folder.join(&file), &p.app).map_err(failed(&file))?;
         } else {
@@ -149,18 +150,21 @@ impl Shelf {
             let _ = fs::remove_dir_all(&at);
             up?;
         }
-        let made_for = ["x86_64", "aarch64"].iter().filter(|a| checked.header.files.iter().any(|f| f.path == format!("bin/{a}/app"))).map(|a| a.to_string()).collect();
+        let mut builds = old.as_ref().map(|o| o.builds.clone()).unwrap_or_default();
+        for a in &made_for {
+            builds.insert(a.to_string(), Build { version: m.version.clone(), file: file.clone(), app: p.listing.app.clone() });
+        }
         let d = c.developers.entry(key.clone()).or_default();
         if !d.known {
             d.name = m.developer.clone();
         }
         let app = App {
-            id: id.clone(), name: m.name.clone(), developer: key, version: m.version.clone(), summary: m.summary.clone(), description: p.listing.description.clone(), news: p.listing.news.clone(), category: m.category.clone(), keywords: m.keywords.clone(), website: m.website.clone(), permissions: m.permissions.clone(), made_for, file, app: p.listing.app.clone(), icon, shots, first: old.as_ref().map_or(now(), |o| o.first), updated: now(),
+            id: id.clone(), name: m.name.clone(), developer: key, version: m.version.clone(), summary: m.summary.clone(), description: p.listing.description.clone(), news: p.listing.news.clone(), category: m.category.clone(), keywords: m.keywords.clone(), website: m.website.clone(), permissions: m.permissions.clone(), builds, icon, shots, first: old.as_ref().map_or(now(), |o| o.first), updated: now(),
         };
         c.apps.retain(|a| a.id != *id);
         c.apps.push(app);
         c.withdrawn.remove(id);
-        self.save(c, &format!("{} {}", m.name, m.version))
+        self.save(c, &format!("{} {} ({})", m.name, m.version, processor_names(made_for)))
     }
 
     /// Out of the store; with `why` everybody who has it is warned.

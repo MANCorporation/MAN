@@ -4,6 +4,7 @@ pub mod backend;
 pub mod chronos;
 pub mod chronosui;
 pub mod disks;
+pub mod drawing;
 pub mod i18n;
 pub mod installer;
 pub mod keysui;

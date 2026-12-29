@@ -133,7 +133,7 @@ impl Desk {
             let g = group("Apps", "Look at an app, then let it in or tell its developer what is missing.");
             for a in &w.apps {
                 let new = if self.list.borrow().app(&a.id).is_some() { "Update" } else { "New" };
-                let r = adw::ActionRow::builder().title(glib::markup_escape_text(&format!("{} {}", a.name, a.version))).subtitle(glib::markup_escape_text(&format!("{new} · {} · {}", a.id, date(a.time)))).build();
+                let r = adw::ActionRow::builder().title(glib::markup_escape_text(&format!("{} {}", a.name, a.version))).subtitle(glib::markup_escape_text(&format!("{new} · {} · {} · {}", processor_names(a.processors.split_whitespace()), a.id, date(a.time)))).build();
                 let look = button("Look at It", "suggested-action pill");
                 let number = a.number;
                 look.connect_clicked(glib::clone!(#[strong(rename_to = me)] self, move |b| {

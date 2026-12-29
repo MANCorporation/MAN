@@ -31,11 +31,11 @@ fn cache() -> PathBuf {
 }
 
 fn failed(e: impl std::fmt::Display) -> Problem {
-    Problem::new(format!("The Satchel Store cannot be reached ({e})."), "Check the internet connection and try again.")
+    Problem::new("The Satchel Store cannot be reached.", format!("Check the internet connection and try again ({e})."))
 }
 
 fn disk(e: std::io::Error) -> Problem {
-    Problem::new(format!("The app could not be saved ({e})."), "Check that the disk is not full.")
+    Problem::new("The app could not be saved.", format!("Check that the disk is not full ({e})."))
 }
 
 fn write(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
@@ -129,21 +129,23 @@ pub fn installed() -> BTreeMap<String, Installed> {
 
 /// Is the store's app newer than this one, and from the same developer?
 pub fn has_update(a: &App, i: &Installed) -> bool {
-    i.state.key == a.developer && newer(&a.version, &i.manifest.version) && fits(a)
+    i.state.key == a.developer && a.here().is_some_and(|b| newer(&b.version, &i.manifest.version))
 }
 
 pub fn fits(a: &App) -> bool {
-    a.made_for.iter().any(|m| m == std::env::consts::ARCH)
+    a.here().is_some()
 }
 
 /// Downloads an app, makes sure it is the one that was looked at, and adds it.
 pub fn get(a: &App, tell: impl Fn(f64)) -> Result<()> {
+    // The file for this computer's processor, and no other.
+    let b = a.here().ok_or_else(|| Problem::new("This app was not made for this computer's processor.", ""))?;
     let folder = cache().join("getting");
     fs::create_dir_all(&folder).map_err(disk)?;
     let file = folder.join(format!("{}-{}.satch", a.id, std::process::id()));
     let done = (|| {
-        let mut r = agent(3600).get(format!("{}/{}", place(FILES), a.file)).call().map_err(failed)?;
-        let mut from = r.body_mut().as_reader().take(a.app.size + 1);
+        let mut r = agent(3600).get(format!("{}/{}", place(FILES), b.file)).call().map_err(failed)?;
+        let mut from = r.body_mut().as_reader().take(b.app.size + 1);
         let mut to = fs::File::create(&file).map_err(disk)?;
         let (mut buf, mut n) = (vec![0u8; 1 << 16], 0u64);
         loop {
@@ -153,16 +155,16 @@ pub fn get(a: &App, tell: impl Fn(f64)) -> Result<()> {
             }
             to.write_all(&buf[..got]).map_err(disk)?;
             n += got as u64;
-            tell(n as f64 / a.app.size.max(1) as f64);
+            tell(n as f64 / b.app.size.max(1) as f64);
         }
         to.sync_all().map_err(disk)?;
         let wrong = || Problem::new("The download is not the app that was approved.", "Nothing was installed. Try again later.");
-        if sha256(&fs::read(&file).map_err(disk)?) != a.app.sha256 {
+        if sha256(&fs::read(&file).map_err(disk)?) != b.app.sha256 {
             return Err(wrong());
         }
         let o = Opened::open(&file)?;
         let m = &o.header.manifest;
-        if satchel_store::hex(&o.key) != a.developer || m.id != a.id || m.version != a.version {
+        if satchel_store::hex(&o.key) != a.developer || m.id != a.id || m.version != b.version {
             return Err(wrong());
         }
         let r = Command::new(runtime()).arg("--store").arg(&file).output().map_err(|_| Problem::new("MAN’s Satchel support is missing.", "Update MAN."))?;

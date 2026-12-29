@@ -255,7 +255,7 @@ pub fn discover(shop: &Rc<Shop>) -> adw::NavigationPage {
     }
     b.append(&head);
     if list.apps.is_empty() {
-        let (icon, title, text) = if shop.offline.get() { ("network-offline-symbolic", "The store cannot be reached", "Check the internet connection and try again.") } else { ("satchel-app", "Opening the store…", "") };
+        let (icon, title, text) = if shop.offline.get() { ("network-offline-symbolic", "The Satchel Store cannot be reached.", "Check the internet connection and try again.") } else { ("satchel-app", "Opening the store…", "") };
         let s = adw::StatusPage::builder().icon_name(icon).title(t(title)).description(t(text)).vexpand(true).build();
         if shop.offline.get() {
             let again = gtk::Button::builder().label(t("Try Again")).css_classes(["pill"]).halign(gtk::Align::Center).build();
@@ -276,7 +276,9 @@ pub fn discover(shop: &Rc<Shop>) -> adw::NavigationPage {
     for s in &list.front.shelves {
         let apps = pick(&s.apps);
         if !apps.is_empty() {
-            b.append(&shelf(&t(&s.title), &t(&s.text)));
+            // Words written for this week are in English only; two languages side by side look broken.
+            let text = if satchel_text::knows(&s.text) || !satchel_text::knows(&s.title) { t(&s.text) } else { String::new() };
+            b.append(&shelf(&t(&s.title), &text));
             b.append(&grid(shop, &apps, false));
         }
     }
@@ -466,8 +468,8 @@ pub fn mine(shop: &Rc<Shop>) -> adw::NavigationPage {
 fn mine_row(shop: &Rc<Shop>, i: &data::Installed, a: Option<&App>) -> adw::ActionRow {
     let update = a.filter(|a| data::has_update(a, i));
     let about = match update {
-        Some(a) if !a.news.is_empty() => format!("{} · {}", fill("Version {v}", &[("v", &a.version)]), a.news),
-        Some(a) => fill("Version {v}", &[("v", &a.version)]),
+        Some(a) if !a.news.is_empty() => format!("{} · {}", fill("Version {v}", &[("v", version(a))]), a.news),
+        Some(a) => fill("Version {v}", &[("v", version(a))]),
         None => fill("Version {v}", &[("v", &i.manifest.version)]),
     };
     let r = adw::ActionRow::builder().title(glib::markup_escape_text(&i.manifest.name)).subtitle(glib::markup_escape_text(&about)).subtitle_lines(3).build();
@@ -536,6 +538,11 @@ pub fn show_app(shop: &Rc<Shop>, id: &str) {
     }
 }
 
+/// The version for this computer, or the newest one if there is none for it.
+fn version(a: &App) -> &str {
+    a.here().map_or(&a.version, |b| &b.version)
+}
+
 fn fact(over: &str, big: &str, under: &str) -> gtk::Box {
     let b = column(2);
     b.set_hexpand(true);
@@ -579,8 +586,10 @@ pub fn app(shop: &Rc<Shop>, a: &App) -> adw::NavigationPage {
     });
     facts.append(&stars);
     facts.append(&fact(&t("Category"), &t(kind(&a.category).0), ""));
-    facts.append(&fact(&t("Version"), &a.version, &date(a.updated)));
-    facts.append(&fact(&t("Size"), &glib::format_size(a.app.size), ""));
+    facts.append(&fact(&t("Version"), version(a), &date(a.updated)));
+    if let Some(b) = a.here().or_else(|| a.builds.values().next()) {
+        facts.append(&fact(&t("Size"), &glib::format_size(b.app.size), &satchel_store::processor_names(a.builds.keys().map(String::as_str))));
+    }
     b.append(&facts);
 
     if !a.shots.is_empty() {
@@ -844,7 +853,7 @@ fn rate(shop: &Rc<Shop>, a: &App) {
         }
     };
     let app = a.clone();
-    let version = shop.have.borrow().get(&a.id).map_or(a.version.clone(), |i| i.manifest.version.clone());
+    let version = shop.have.borrow().get(&a.id).map_or(version(a).to_owned(), |i| i.manifest.version.clone());
     send.connect_clicked(glib::clone!(#[weak] shop, #[weak] d, move |_| {
         let r = Rating { app: app.id.clone(), version: version.clone(), stars: chosen.get(), name: name.text().trim().to_owned(), text: written(&field), time: satchel_store::now() };
         d.set_sensitive(false);

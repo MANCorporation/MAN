@@ -528,7 +528,7 @@ pub fn notify(app: &adw::Application) {
 }
 
 pub fn main() -> glib::ExitCode {
-    crate::i18n::init();
+    crate::drawing::start();
     let notify_mode = std::env::args().nth(1).as_deref() == Some("--notify");
     let app = adw::Application::builder()
         .application_id(if notify_mode { "com.man.UpdateNotice" } else { "com.man.Updater" })
