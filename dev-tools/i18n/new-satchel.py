@@ -27,9 +27,10 @@ for f in sorted(HERE.glob('tx-store-*.txt')):
         lang, _, rest = ln.partition(': ')
         STORE[lang] = rest.split('|')
 OWN = STORE.pop('en')
-FOUND = ["Apps", "Creativity", "Games", "Installed", "Nothing here yet", "Search", "Size", "Social", "Try Again", "Updates", "Utilities", "Version", "Website", "What’s New"]
+PUT_BACK = dict(p.split("=") for p in (HERE / "tx-putback.txt").read_text(encoding="utf-8").strip().split("|"))
+FOUND = ["Remove", "Apps", "Creativity", "Games", "Installed", "Nothing here yet", "Search", "Size", "Social", "Try Again", "Updates", "Utilities", "Version", "Website", "What’s New"]
 keys = KEYS + ["Add", "Cancel", "Camera", "Internet", "Making Apps"]
-keys += [k for k in FOUND + OWN if k not in keys]
+keys += [k for k in FOUND + ["Put Back"] + OWN if k not in keys]
 out = {'en': keys}
 for f in sorted(HERE.glob('tx-satchel-*.txt')):
     for ln in f.read_text(encoding='utf-8').splitlines():
@@ -38,7 +39,7 @@ for f in sorted(HERE.glob('tx-satchel-*.txt')):
         po, widgets = tool.read_po(PO / f'{lang}.po'), json.loads((ROOT / f'src/man-widgets/locales/{lang}.json').read_text(encoding='utf-8'))
         t |= {"Add": widgets["Add"], "Cancel": widgets["Cancel"], "Camera": po["Camera"], **WORDS[lang]}
         installer = tool.read_po(ROOT / f'man-installer/po/{lang}.po')
-        t |= {k: widgets.get(k) or po.get(k) or installer[k] for k in FOUND} | dict(zip(OWN, STORE[lang], strict=True))
+        t |= {k: widgets.get(k) or po.get(k) or installer[k] for k in FOUND} | {"Put Back": PUT_BACK[lang]} | dict(zip(OWN, STORE[lang], strict=True))
         out[lang] = [t[k] for k in keys]
         po |= {k: t[k] for k in SETTINGS if k in t}
         if lost := [m for m in msgs if m not in po]:

@@ -6,7 +6,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 DIRECT = re.compile(r'\b(?:t|fill)\("((?:[^"\\]|\\.)*)"')
 # Chosen while running, so not written inside t("…"), and what the user may do about a problem.
-MORE = """Social
+MORE = """Remove
+Put Back
+Move to Trash
+Cancel
+Social
 Creativity
 Productivity
 Games
