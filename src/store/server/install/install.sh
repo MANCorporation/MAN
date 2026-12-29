@@ -79,6 +79,24 @@ for f in $(nginx -T 2>/dev/null | sed -n 's/^# configuration file \(.*\):$/\1/p'
     cat "$SAVED/new" > "$f"
 done
 if [ -z "$found" ]; then
+    # The site may answer to any name. That is clear when nginx has only one website.
+    start='^[ \t]*server[ \t]*([{]|$)'
+    all=$(nginx -T 2>/dev/null | sed -n 's/^# configuration file \(.*\):$/\1/p' | xargs -r -n1 readlink -f | sort -u)
+    if [ "$(cat $all | grep -cE "$start")" = 1 ]; then
+        f=$(grep -lE "$start" $all)
+        if ! grep -qF "$INCLUDE" "$f"; then
+            CHANGED="$CHANGED $f"
+            awk -v inc="$INCLUDE" '
+                { print; line = $0; sub(/#.*/, "", line) }
+                !done && !open && line ~ /^[ \t]*server[ \t]*([{]|$)/ { open = 1; match($0, /^[ \t]*/); pad = substr($0, 1, RLENGTH) }
+                open && line ~ /[{]/ { print pad "    " inc; open = 0; done = 1 }' "$f" > "$SAVED/new"
+            grep -qF "$INCLUDE" "$SAVED/new" && cat "$SAVED/new" > "$f" && found=1
+        else
+            found=1
+        fi
+    fi
+fi
+if [ -z "$found" ]; then
     back; stop "nginx has no website called $SITE here. The program runs; put this line into the website's server { } block yourself, after copying nginx.conf to /etc/nginx/satchel-store.conf and nginx-http.conf to $HTTP:   $INCLUDE"
 fi
 nginx -t 2>"$SAVED/said" || { cat "$SAVED/said"; back; stop "nginx did not like the change (see above); its settings are as they were"; }
