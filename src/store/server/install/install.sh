@@ -97,6 +97,8 @@ if [ -z "$found" ]; then
     fi
 fi
 if [ -z "$found" ]; then
+    say "" "The websites nginx has here:"
+    nginx -T 2>/dev/null | grep -E '^# configuration file|^[ \t]*(server[ \t]*([{]|$)|listen|server_name|root)' | grep -vE 'mime.types|modules-enabled' | cut -c1-160
     back; stop "nginx has no website called $SITE here. The program runs; put this line into the website's server { } block yourself, after copying nginx.conf to /etc/nginx/satchel-store.conf and nginx-http.conf to $HTTP:   $INCLUDE"
 fi
 nginx -t 2>"$SAVED/said" || { cat "$SAVED/said"; back; stop "nginx did not like the change (see above); its settings are as they were"; }
