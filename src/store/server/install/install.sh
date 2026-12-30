@@ -79,11 +79,13 @@ for f in $(nginx -T 2>/dev/null | sed -n 's/^# configuration file \(.*\):$/\1/p'
     cat "$SAVED/new" > "$f"
 done
 if [ -z "$found" ]; then
-    # The site may answer to any name. That is clear when nginx has only one website.
+    # The site may answer to any name. Then it is the only one, or the default one.
     start='^[ \t]*server[ \t]*([{]|$)'
     all=$(nginx -T 2>/dev/null | sed -n 's/^# configuration file \(.*\):$/\1/p' | xargs -r -n1 readlink -f | sort -u)
-    if [ "$(cat $all | grep -cE "$start")" = 1 ]; then
-        f=$(grep -lE "$start" $all)
+    f=$(grep -lE "$start" $all || true)
+    # With more websites it is the default one, when that has a file of its own.
+    [ "$(cat $all | grep -cE "$start")" = 1 ] || f=$(grep -lE '^[ \t]*listen[ \t][^#]*default_server' $f || true)
+    if [ "$(echo "$f" | grep -c .)" = 1 ] && [ "$(grep -cE "$start" "$f")" = 1 ]; then
         if ! grep -qF "$INCLUDE" "$f"; then
             CHANGED="$CHANGED $f"
             awk -v inc="$INCLUDE" '
